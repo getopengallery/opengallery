@@ -36,6 +36,9 @@ class BackgroundJobs
     /** Setting: task key => unix time it last ran. */
     public const TASKS_RUN = 'jobs.tasks';
 
+    /** Setting: task key => how many times in a row it was started and not finished, because the server stopped the pass. */
+    public const TASKS_STOPPED = 'jobs.tasks_stopped';
+
     /** Setting: the secret part of the webcron address. */
     public const WEBCRON_TOKEN = 'jobs.webcron_token';
 
@@ -66,9 +69,20 @@ class BackgroundJobs
     /** Without a pass for this long, site health reports that the jobs do not run. */
     public const LATE_SECONDS = 26 * 3600;
 
+    /**
+     * When a task the server stopped in the middle is tried again, if that is
+     * sooner than its interval: after one hour, then four, then twelve, then
+     * only at its interval. The first one is far longer than any task takes,
+     * so a task that is still running is not started a second time.
+     */
+    public const RETRY_SECONDS = [3600, 14400, 43200];
+
     private const DAY = 86400;
 
     private const LOCK = 'gallery.background-jobs';
+
+    /** How long a stopped pass keeps the others from starting; a pass that ends gives the lock back at once. */
+    private const LOCK_SECONDS = self::QUEUE_SECONDS + 600;
 
     /** Cache key prefix: when each trigger last called run(), even if the pass was skipped. */
     private const SEEN = 'gallery.background-jobs.seen.';
@@ -112,10 +126,9 @@ class BackgroundJobs
         if (self::worksQueue()) {
             $tasks['queue'] = ['interval' => self::MIN_SECONDS, 'seconds' => self::QUEUE_SECONDS, 'run' => fn (int $seconds) => Artisan::call('queue:work', [
                 'connection' => config('queue.default'),
-                '--stop-when-empty' => true,
                 '--max-time' => $seconds,
-                '--memory' => MailQueue::WORKER_MEMORY_MB,
                 '--tries' => 3,
+                ...MailQueue::WORKER_OPTIONS,
             ])];
         }
 
@@ -141,7 +154,7 @@ class BackgroundJobs
             @set_time_limit(self::QUEUE_SECONDS + 120);
         }
 
-        return (bool) Cache::lock(self::LOCK, self::QUEUE_SECONDS + 600)->get(function () use ($via): bool {
+        return (bool) Cache::lock(self::LOCK, self::LOCK_SECONDS)->get(function () use ($via): bool {
             if (! self::due(self::MIN_SECONDS)) {
                 return false;
             }
@@ -160,16 +173,20 @@ class BackgroundJobs
      * $budget seconds are used up. Every task of a pass is remembered with the
      * start of the pass, so tasks there was no time for come first in the next
      * one. A task is remembered before it runs: if the server stops the
-     * request in the middle of it, the next pass goes on with the others.
+     * request in the middle of it, the next pass goes on with the others. Such
+     * a task does not wait for its whole interval (RETRY_SECONDS), but until
+     * then it only comes after all other tasks, in case it is stopped again.
      */
     private static function runTasks(int $startedAt, int $budget): void
     {
         $deadline = now()->addSeconds($budget);
         $ran = (array) Setting::get(self::TASKS_RUN, []);
+        $stopped = (array) Setting::get(self::TASKS_STOPPED, []);
+        $secondsSince = fn (string $key): int => $startedAt - (int) ($ran[$key] ?? 0);
 
         $due = collect(self::tasks())
-            ->filter(fn (array $task, string $key) => $startedAt - (int) ($ran[$key] ?? 0) >= $task['interval'])
-            ->sortBy(fn (array $task, string $key) => (int) ($ran[$key] ?? 0));
+            ->filter(fn (array $task, string $key) => $secondsSince($key) >= min($task['interval'], self::RETRY_SECONDS[($stopped[$key] ?? 0) - 1] ?? $task['interval']))
+            ->sortBy(fn (array $task, string $key) => [$secondsSince($key) < $task['interval'], -$secondsSince($key)]);
         $limitedLeft = $due->whereNotNull('seconds')->count();
 
         foreach ($due as $key => $task) {
@@ -182,6 +199,14 @@ class BackgroundJobs
             $limitedLeft -= isset($task['seconds']) ? 1 : 0;
             $seconds = max(self::MIN_TASK_SECONDS, min($task['seconds'] ?? $secondsLeft, $secondsLeft - $limitedLeft * self::MIN_TASK_SECONDS));
 
+            // Tasks that run again soon anyway need no record of whether they finished.
+            $isRetried = $task['interval'] > self::RETRY_SECONDS[0];
+
+            if ($isRetried) {
+                $stopped[$key] = ($stopped[$key] ?? 0) + 1;
+                Setting::put(self::TASKS_STOPPED, $stopped);
+            }
+
             $ran[$key] = $startedAt;
             Setting::put(self::TASKS_RUN, $ran);
 
@@ -189,6 +214,11 @@ class BackgroundJobs
                 $task['run']($seconds);
             } catch (Throwable $exception) {
                 report($exception);
+            }
+
+            if ($isRetried) {
+                unset($stopped[$key]);
+                Setting::put(self::TASKS_STOPPED, $stopped);
             }
         }
     }

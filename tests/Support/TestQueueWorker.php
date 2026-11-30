@@ -24,11 +24,18 @@ class TestQueueWorker extends Worker
         );
     }
 
+    /** @var list<int|float> how long it was asked to sleep, each time no job was ready */
+    public array $sleeps = [];
+
+    /** A worker that keeps looking for jobs without waiting is stopped after this many looks in vain. */
+    private const MAX_SLEEPS = 100;
+
     /**
      * @param  int|float  $seconds
      */
     public function sleep($seconds): void
     {
-        $this->shouldQuit = true;
+        $this->sleeps[] = $seconds;
+        $this->shouldQuit = $seconds > 0 || count($this->sleeps) >= self::MAX_SLEEPS;
     }
 }

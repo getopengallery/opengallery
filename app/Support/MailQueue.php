@@ -47,11 +47,15 @@ final class MailQueue
     public const NOTICE_SECONDS = 3;
 
     /**
-     * The worker's own memory check, set out of the way: it is meant for
-     * long-running workers and would stop this short run after one e-mail when
+     * For every queue worker a background pass runs. It ends as soon as no job
+     * is ready. Without `--sleep=0` it would first wait 3 seconds; it does not
+     * loop, because --stop-when-empty ends it after the first look in vain.
+     *
+     * The worker's own memory check is set out of the way: it is meant for
+     * long-running workers and would stop this short run after one job when
      * the pass has already used memory. PHP's memory_limit still applies.
      */
-    public const WORKER_MEMORY_MB = 4096;
+    public const WORKER_OPTIONS = ['--stop-when-empty' => true, '--sleep' => 0, '--memory' => 4096];
 
     private const SENT = 'gallery.mail-sent';
 
@@ -125,26 +129,34 @@ final class MailQueue
         return max(0, min(self::PER_PASS, RateLimiter::remaining(self::SENT, SiteSettings::mailHourlyLimit())));
     }
 
+    /**
+     * Whether the queue would hand out a job now (the conditions of
+     * DatabaseQueue::getNextAvailableJob()): one that waits, or one a pass took
+     * longer than `retry_after` ago and never finished, because the server
+     * stopped it. Each take counts as a try, so it fails after TRIES.
+     */
     private static function isDue(string $queue): bool
     {
+        $now = now()->getTimestamp();
+
         return self::jobs()
             ->where('queue', $queue)
-            ->whereNull('reserved_at')
-            ->where('available_at', '<=', now()->getTimestamp())
+            ->where(fn (Builder $jobs) => $jobs
+                ->where(fn (Builder $waiting) => $waiting->whereNull('reserved_at')->where('available_at', '<=', $now))
+                ->orWhere('reserved_at', '<=', $now - (int) config('queue.connections.'.self::CONNECTION.'.retry_after', 60)))
             ->exists();
     }
 
     private static function runWorker(string $queue, int $seconds, ?int $maxJobs = null): void
     {
-        Artisan::call('queue:work', array_filter([
+        Artisan::call('queue:work', [
             'connection' => self::CONNECTION,
             '--queue' => $queue,
-            '--stop-when-empty' => true,
             '--max-time' => $seconds,
-            '--max-jobs' => $maxJobs,
-            '--memory' => self::WORKER_MEMORY_MB,
+            '--max-jobs' => $maxJobs ?? 0,
             '--tries' => self::TRIES,
-        ]));
+            ...self::WORKER_OPTIONS,
+        ]);
     }
 
     private static function jobs(): Builder
