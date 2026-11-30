@@ -2,6 +2,7 @@
 
 use App\Models\Album;
 use App\Models\Photo;
+use App\Support\AlbumCollaboration;
 use Illuminate\Support\Facades\DB;
 
 /*
@@ -189,4 +190,57 @@ it('reads level by level for the whole list where the tree paths cannot help', f
 
     // The albums, then at most one level after the other.
     expect(countQueries(fn () => $photo->albums->map(fn (Album $album) => $album->path())))->toBeLessThanOrEqual(6);
+});
+
+it('names the albums above an album by their parents, whatever the tree path says', function (Closure $change) {
+    $chain = albumChain(6);
+    $other = albumChain(3);
+    $change($chain, $other);
+
+    foreach (Album::withTrashed()->get() as $album) {
+        // Climbing one parent at a time, to the top or to an album that was already there.
+        $expected = [$album->id];
+        $parentId = $album->parent_id;
+
+        while ($parentId !== null && ! in_array($parentId, $expected, true)) {
+            $expected[] = $parentId;
+            $parentId = DB::table('albums')->where('id', $parentId)->value('parent_id');
+        }
+
+        expect(AlbumCollaboration::selfAndAncestorIds($album))->toBe($expected);
+    }
+})->with([
+    'nothing special' => function () {},
+    'albums in the trash' => fn (array $chain) => $chain[2]->delete(),
+    'albums in the trash without a tree path' => function (array $chain) {
+        $chain[2]->delete();
+        DB::table('albums')->update(['tree_path' => null]);
+    },
+    'a move without a new tree path' => fn (array $chain, array $other) => DB::table('albums')->where('id', $chain[3]->id)->update(['parent_id' => $other[2]->id]),
+    'albums without a tree path' => fn () => DB::table('albums')->update(['tree_path' => null]),
+    'tree paths that make no sense' => fn () => DB::table('albums')->update(['tree_path' => 'x/0/9999999999999999999999/']),
+    'the tree path of another album' => fn (array $chain, array $other) => DB::table('albums')->whereIn('id', array_column($chain, 'id'))->update(['tree_path' => $other[2]->fresh()->tree_path]),
+    'a top-level album whose tree path names a parent' => fn (array $chain) => DB::table('albums')->where('id', $chain[4]->id)->update(['parent_id' => null]),
+    'albums inside each other' => fn (array $chain) => DB::table('albums')->where('id', $chain[0]->id)->update(['parent_id' => $chain[2]->id]),
+    'an album inside itself' => fn (array $chain) => DB::table('albums')->where('id', $chain[0]->id)->update(['parent_id' => $chain[0]->id]),
+]);
+
+it('names the albums above an album that is not saved yet or only partly read', function () {
+    [$top, $middle, $deep] = albumChain(3);
+
+    expect(AlbumCollaboration::selfAndAncestorIds(Album::query()->select(['id', 'parent_id'])->find($deep->id)))->toBe([$deep->id, $middle->id, $top->id])
+        ->and(AlbumCollaboration::selfAndAncestorIds(new Album(['parent_id' => $middle->id])))->toBe([null, $middle->id, $top->id]);
+});
+
+it('reads the albums above an album in one go, however deep it is', function (int $levels, int $queries) {
+    $album = last(albumChain($levels))->fresh();
+
+    expect(countQueries(fn () => AlbumCollaboration::selfAndAncestorIds($album)))->toBe($queries);
+})->with([[1, 0], [2, 1], [4, 1], [9, 1]]);
+
+it('reads albums in the trash along with the others', function () {
+    $chain = albumChain(4);
+    $chain[1]->delete();
+
+    expect(countQueries(fn () => AlbumCollaboration::selfAndAncestorIds(Album::withTrashed()->find($chain[3]->id))))->toBe(2);
 });
