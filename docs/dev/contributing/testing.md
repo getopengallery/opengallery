@@ -47,11 +47,13 @@ Every test is a Pest feature test under `tests/Feature`, bound to `Tests\TestCas
 
 ## Performance measurements
 
-Each of `tests/Feature/Frontend`, `Backend` and `System` has a `Performance` folder with tests in the Pest group `performance`. They request the public site, admin pages and system code against a `small` and a `large` gallery (`Tests\Support\PerformanceGallery`) and record queries, duplicate queries, time, memory and page size (`Tests\Support\PerformanceProbe`). They only check that the request or work succeeded, never a budget, and each result is appended as a JSON line to `storage/framework/testing/performance.jsonl` (or the file in `PERFORMANCE_RESULTS`), so two runs can be compared. The normal run and CI skip them; run them on purpose:
+Each of `tests/Feature/Frontend`, `Backend` and `System` has a `Performance` folder with tests in the Pest group `performance`. They request the public site, admin pages and system code against a `small` and a `large` gallery (`Tests\Support\PerformanceGallery`) and record queries, duplicate queries, time, memory and page size (`Tests\Support\PerformanceProbe`). They only check that the request or work succeeded, never a budget, and each result is appended as a JSON line to `storage/framework/testing/performance.jsonl` (or the file in `PERFORMANCE_RESULTS`), so two runs can be compared. The normal run and CI skip them; run them on purpose, one file at a time (the whole suite in one process exceeds the 512 MB limit of `phpunit.xml`):
 
 ```bash
-php artisan test --testsuite=Performance
+php artisan test tests/Feature/Frontend/Performance/HomeTest.php
 ```
+
+To compare two versions, run both one after the other on the same machine with nothing else running: query counts and sizes are stable, times are not.
 
 A new measurement goes into the `Performance` folder of its area, calls `pest()->group('performance')`, and records through `recordPerformance()` in `tests/Helpers/Performance.php`.
 
