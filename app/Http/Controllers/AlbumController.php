@@ -78,7 +78,7 @@ class AlbumController extends Controller
             ->paginate(24, pageName: 'shared')->withQueryString();
 
         // Their private Favorites, once they liked a photo they can still see.
-        $favorites = Favorites::enabledFor($user) && Favorites::ids($user) !== [] ? Favorites::page($user, 1) : null;
+        $favorites = Favorites::enabledFor($user) ? Favorites::page($user, 1) : null;
 
         return view('albums.mine', [
             'own' => $own,
