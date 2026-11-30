@@ -51,7 +51,7 @@ final class MailQueue
      * long-running workers and would stop this short run after one e-mail when
      * the pass has already used memory. PHP's memory_limit still applies.
      */
-    private const WORKER_MEMORY_MB = 4096;
+    public const WORKER_MEMORY_MB = 4096;
 
     private const SENT = 'gallery.mail-sent';
 
@@ -90,17 +90,28 @@ final class MailQueue
         return self::isDue(self::NOTICES) || (self::allowance() > 0 && self::isDue(self::MAIL));
     }
 
-    /** Works through what is due, within the limits. Called by every background pass. */
+    /** Works through what is due, within the limits. */
     public static function work(): void
     {
-        if (self::isDue(self::NOTICES)) {
-            self::runWorker(self::NOTICES, self::NOTICE_SECONDS);
-        }
+        self::workNotices();
+        self::workMail();
+    }
 
+    /** Works through NOTICES for up to $seconds. Called by every background pass, like workMail(). */
+    public static function workNotices(int $seconds = self::NOTICE_SECONDS): void
+    {
+        if (self::isDue(self::NOTICES)) {
+            self::runWorker(self::NOTICES, $seconds);
+        }
+    }
+
+    /** Sends e-mails for up to $seconds, within the limits. */
+    public static function workMail(int $seconds = self::MAIL_SECONDS): void
+    {
         $allowance = self::allowance();
 
         if ($allowance > 0 && self::isDue(self::MAIL)) {
-            self::runWorker(self::MAIL, self::MAIL_SECONDS, $allowance);
+            self::runWorker(self::MAIL, $seconds, $allowance);
         }
     }
 
