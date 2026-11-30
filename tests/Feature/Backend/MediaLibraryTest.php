@@ -392,6 +392,42 @@ describe('for an administrator', function () {
     });
 });
 
+describe('albums a photo is the cover of', function () {
+    it('names and links each of them, without those in the trash', function () {
+        $helper = uploadOnlyStaff();
+        $photo = Photo::factory()->create(['uploader_id' => $helper->id]);
+        $foreign = Album::factory()->create(['title' => 'Foreign album', 'cover_photo_id' => $photo->id]);
+        $own = Album::factory()->for($helper, 'owner')->create(['title' => 'Own album', 'cover_photo_id' => $photo->id]);
+        $trashed = Album::factory()->create(['title' => 'Trashed album', 'cover_photo_id' => $photo->id]);
+        $trashed->delete();
+        $link = fn (Album $album): string => AlbumResource::getUrl('edit', ['record' => $album]);
+
+        $this->actingAs($helper);
+        Livewire::test(EditPhoto::class, ['record' => $photo->getRouteKey()])
+            ->assertSeeText('Own album')->assertSeeHtml($link($own))
+            ->assertSeeText('Foreign album')->assertDontSeeHtml($link($foreign))
+            ->assertDontSeeText('Trashed album');
+
+        Album::query()->update(['cover_photo_id' => null]);
+        Livewire::test(EditPhoto::class, ['record' => $photo->getRouteKey()])->assertSeeText('Not used as a cover');
+    });
+
+    it('looks them up once, however many there are', function () {
+        $admin = actingAsRole(Role::Admin);
+        $photo = Photo::factory()->create(['uploader_id' => $admin->id]);
+        $queries = function (int $albums) use ($photo): int {
+            Album::factory()->count($albums)->create(['cover_photo_id' => $photo->id]);
+
+            return countQueries(fn () => Livewire::test(EditPhoto::class, ['record' => $photo->getRouteKey()])->assertOk());
+        };
+        // Once before, for what is only worked out the first time.
+        $queries(0);
+        $one = $queries(1);
+
+        expect($queries(8))->toBe($one);
+    });
+});
+
 describe('album paths and inherited tags', function () {
     it('runs the same number of queries however many albums there are and however deep they are nested', function (Role $role, Closure $work) {
         $user = actingAsRole($role);

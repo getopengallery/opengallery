@@ -95,7 +95,8 @@ class AlbumCollaboration
     }
 
     /**
-     * This album and the albums above it, nearest first.
+     * This album and the albums above it, nearest first. `parent_id` decides;
+     * the tree path only says which albums to read together.
      *
      * @return list<int>
      */
@@ -103,10 +104,12 @@ class AlbumCollaboration
     {
         $ids = [$album->id];
         $parentId = $album->parent_id;
+        $hints = array_slice(Album::idsInTreePath($album->tree_path), 0, -1);
+        $parentIds = $hints === [] ? [] : Album::withTrashed()->whereIntegerInRaw('id', $hints)->pluck('parent_id', 'id')->all();
 
         while ($parentId !== null && ! in_array((int) $parentId, $ids, true)) {
             $ids[] = (int) $parentId;
-            $parentId = Album::withTrashed()->whereKey($parentId)->value('parent_id');
+            $parentId = array_key_exists($parentId, $parentIds) ? $parentIds[$parentId] : Album::withTrashed()->whereKey($parentId)->value('parent_id');
         }
 
         return $ids;

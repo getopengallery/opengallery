@@ -43,9 +43,11 @@ class AlbumController extends Controller
         $search = is_string($request->query('q')) ? trim($request->query('q')) : '';
 
         if ($search !== '') {
+            $results = new AlbumSearch($request->user(), $search);
+
             return view('albums.index', [
-                'albums' => AlbumSearch::run($request->user(), $search),
-                'photos' => AlbumSearch::photos($request->user(), $search),
+                'albums' => $results->albums(),
+                'photos' => $results->photos(),
                 'search' => $search,
             ]);
         }
@@ -142,12 +144,12 @@ class AlbumController extends Controller
         abort_unless(AlbumAccess::canView($request->user(), $album), 404);
         abort_unless(SiteSettings::downloadsEnabled() && ($album->allow_downloads || $request->user()?->can('update', $album)), 404);
 
-        $photos = $album->photos()->with(['media', 'albums'])->get();
-        abort_if($photos->isEmpty(), 404);
+        $ids = $album->photos()->pluck('photos.id');
+        abort_if($ids->isEmpty(), 404);
 
-        ActivityLog::zipDownload($album, $photos->count(), $request);
+        ActivityLog::zipDownload($album, $ids->count(), $request);
 
-        return PhotoZip::make($album->title, $photos, withoutLocation: fn (Photo $photo) => PhotoLocation::isHiddenFrom($request->user(), $photo));
+        return PhotoZip::make($album->title, PhotoZip::photos($ids), withoutLocation: fn (Photo $photo) => PhotoLocation::isHiddenFrom($request->user(), $photo));
     }
 
     /** Password form submitted for a password-protected album. */

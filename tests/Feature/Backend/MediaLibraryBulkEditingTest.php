@@ -519,12 +519,12 @@ describe('downloading a selection', function () {
         $second->update(['title' => 'beach: DAY 1']);
         $third->update(['title' => 'Beach: day 1']);
         $untitled->update(['title' => null]);
-        $key = PhotoSelectionDownloadController::prepare([$first->id, $second->id, $third->id, $untitled->id]);
+        $key = PhotoSelectionDownloadController::prepare([$third->id, $second->id, $first->id, $untitled->id]);
 
         $response = $this->get(route('media.selection.download', $key));
 
         $response->assertOk();
-        expect(zipEntries($response))->toBe(['Beach- day 1 (2).jpg', 'Beach- day 1.jpg', 'beach- DAY 1 (1).jpg', $untitled->original()->file_name]);
+        expect(zipEntries($response, sorted: false))->toBe(['Beach- day 1.jpg', 'beach- DAY 1 (1).jpg', 'Beach- day 1 (2).jpg', $untitled->original()->file_name]);
     });
 
     it('checks the selection again when the zip is fetched and refuses unknown keys', function () {

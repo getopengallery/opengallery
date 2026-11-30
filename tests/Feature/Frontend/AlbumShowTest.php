@@ -20,6 +20,7 @@ use App\Support\PageMeta;
 use App\Support\PhotoExif;
 use App\Support\PhotoGridItems;
 use App\Support\SiteSettings;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Js;
 
@@ -534,6 +535,29 @@ describe('downloads', function () {
 
         $response->assertOk()->assertDownload('summer-camp.zip');
         expect(zipEntries($response))->toBe(['holiday-beach (1).jpg', 'holiday-beach.jpg']);
+    });
+
+    it('puts the photos into the zip in the order of the album, without trashed ones and those whose file is gone', function () {
+        Setting::put(SiteSettings::DOWNLOADS_ENABLED, true);
+        $album = Album::factory()->visibility(Visibility::Public)->create(['allow_downloads' => true, 'photo_order' => PhotoOrder::Manual]);
+        $photos = collect(['Lake', 'Hill', 'Gone', 'Lake', 'Trash', 'Wood'])
+            ->map(fn (string $name) => galleryPhoto($album, name: "{$name}.jpg", width: 80, height: 60));
+        $photos[2]->original()->deleteQuietly();
+        $photos[4]->delete();
+
+        foreach ([5, 3, 2, 0, 4, 1] as $position => $index) {
+            DB::table('album_photo')->where('photo_id', $photos[$index]->id)->update(['sort_order' => $position]);
+        }
+
+        expect(zipEntries($this->get(route('albums.download', $album)), sorted: false))->toBe(['wood.jpg', 'lake.jpg', 'lake (1).jpg', 'hill.jpg']);
+    });
+
+    it('has no zip for an album without photos', function () {
+        Setting::put(SiteSettings::DOWNLOADS_ENABLED, true);
+        $album = Album::factory()->visibility(Visibility::Public)->create(['allow_downloads' => true]);
+        galleryPhoto($album, name: 'Trash.jpg', width: 80, height: 60)->delete();
+
+        $this->get(route('albums.download', $album))->assertNotFound();
     });
 
     it('offers nothing where the album does not allow downloads, and keeps the zip from a locked album', function () {

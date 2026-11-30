@@ -6,6 +6,7 @@ use App\Models\Photo;
 use App\Models\Setting;
 use App\Support\SiteSettings;
 use App\Support\Tagging;
+use Illuminate\Support\Facades\DB;
 
 describe('searching by title and description', function () {
     it('finds albums by title or description, also inside other albums', function () {
@@ -176,6 +177,19 @@ describe('searching by tags passed on to sub-albums', function () {
             : expect(foundAlbums($response))->toBe([$top->id]);
         expect(foundPhotos($response))->toBe($passesOn ? [$photo->id] : []);
     })->with(['turned on' => true, 'turned off' => false]);
+
+    it('looks the tags and the albums passing them on up once for albums and photos together', function () {
+        albumTree(true);
+        DB::enableQueryLog();
+
+        $response = $this->get(route('home', ['q' => 'family']))->assertOk();
+
+        $queries = collect(DB::getQueryLog())->pluck('query');
+        expect(foundAlbums($response))->not->toBe([])
+            ->and(foundPhotos($response))->not->toBe([])
+            ->and($queries->filter(fn (string $query) => str_contains($query, '"search_key" like')))->toHaveCount(1)
+            ->and($queries->filter(fn (string $query) => str_contains($query, '"tags_apply_to_sub_albums" = ?')))->toHaveCount(1);
+    });
 
     it('does not pass on tags from behind a password until it is entered', function () {
         [$top, $bottom, $photo] = albumTree(true, ['password' => 'secret']);
