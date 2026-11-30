@@ -480,6 +480,26 @@ describe('as a user manager', function () {
         $this->actingAs($this->manager);
     });
 
+    it('runs the same number of queries however many people are listed', function () {
+        $queries = fn () => countQueries(fn () => Livewire::test(ListUsers::class));
+        Group::factory()->create()->users()->attach(userWithRole(BuiltInRole::User));
+        $queries();
+        $few = $queries();
+
+        User::factory()->count(6)->create()->each->assignRole(BuiltInRole::User->value);
+        User::factory()->count(2)->create(['awaiting_approval' => true]);
+        userWithRole(BuiltInRole::SuperAdmin);
+
+        expect($queries())->toBe($few);
+
+        $this->actingAs(userWithRole(BuiltInRole::Admin));
+        $queries();
+        $few = $queries();
+        User::factory()->count(6)->create(['awaiting_approval' => true])->each->assignRole(BuiltInRole::Admin->value);
+
+        expect($queries())->toBe($few);
+    });
+
     it('names people, roles and groups as plain text to those who may not open them', function () {
         $member = userWithRole(BuiltInRole::Uploader);
         $group = Group::factory()->create();

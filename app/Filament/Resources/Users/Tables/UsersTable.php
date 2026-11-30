@@ -33,6 +33,8 @@ class UsersTable
     public static function configure(Table $table): Table
     {
         return $table
+            // Each row's actions depend on what the viewer may do with the person (UserPolicy).
+            ->modifyQueryUsing(fn ($query) => $query->withManageChecks())
             ->columns([
                 UserAvatarColumn::make(),
                 TextColumn::make('name')

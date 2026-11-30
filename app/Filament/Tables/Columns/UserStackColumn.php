@@ -45,6 +45,6 @@ class UserStackColumn extends ViewColumn
     {
         return $query
             ->withCount($relationship)
-            ->with([$relationship => fn ($query) => $query->orderBy('name')->limit(self::SHOWN)]);
+            ->with([$relationship => fn ($query) => $query->withManageChecks()->orderBy('name')->limit(self::SHOWN)]);
     }
 }
