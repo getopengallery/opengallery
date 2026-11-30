@@ -26,6 +26,23 @@ use Livewire\Livewire;
 describe('as an admin', function () {
     beforeEach(fn () => actingAsRole(Role::Admin));
 
+    it('runs the same number of queries however many members are shown', function () {
+        $choir = Group::factory()->create();
+        $choir->users()->attach(userWithRole(Role::User));
+        $queries = [
+            'list' => fn () => countQueries(fn () => Livewire::test(ListGroups::class)),
+            'members' => fn () => countQueries(fn () => Livewire::test(MembersRelationManager::class, ['ownerRecord' => $choir, 'pageClass' => EditGroup::class])),
+        ];
+        collect($queries)->map(fn (Closure $count) => $count());
+        $few = collect($queries)->map(fn (Closure $count) => $count())->all();
+
+        foreach ([$choir, ...Group::factory()->count(4)->create()] as $group) {
+            $group->users()->attach(User::factory()->count(5)->create()->each->assignRole(Role::Uploader->value));
+        }
+
+        expect(collect($queries)->map(fn (Closure $count) => $count())->all())->toBe($few);
+    });
+
     it('lists the first members of each group, linked and escaped, and counts the rest', function () {
         $choir = Group::factory()->create();
         $choir->users()->attach(User::factory()->count(UserStackColumn::SHOWN + 2)

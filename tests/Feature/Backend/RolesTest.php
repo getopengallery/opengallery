@@ -54,6 +54,23 @@ it('lists the first holders of each role with their pictures, links them, and fi
         ->assertCanNotSeeTableRecords([Role::findByName(BuiltInRole::Admin->value)]);
 });
 
+it('runs the same number of queries however many holders are shown', function () {
+    [$curators, $critics, $printers] = [Role::findOrCreate('curator'), Role::findOrCreate('critic'), Role::findOrCreate('printer')];
+    $curators->users()->attach(User::factory()->create());
+    $queries = [
+        'list' => fn () => countQueries(fn () => Livewire::test(ListRoles::class)),
+        'holders' => fn () => countQueries(fn () => Livewire::test(HoldersRelationManager::class, ['ownerRecord' => $curators, 'pageClass' => EditRole::class])),
+    ];
+    collect($queries)->map(fn (Closure $count) => $count());
+    $few = collect($queries)->map(fn (Closure $count) => $count())->all();
+
+    foreach ([$curators, $critics, $printers, Role::findByName(BuiltInRole::Uploader->value)] as $role) {
+        $role->users()->attach(User::factory()->count(5)->create());
+    }
+
+    expect(collect($queries)->map(fn (Closure $count) => $count())->all())->toBe($few);
+});
+
 it('shows a role\'s permissions in their groups and saves each group on its own', function () {
     $role = Role::findOrCreate('curator');
     $role->givePermissionTo([Permission::CreateAlbums->value, Permission::ManagePages->value]);

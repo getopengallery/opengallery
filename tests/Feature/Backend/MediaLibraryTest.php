@@ -34,6 +34,20 @@ beforeEach(fn () => Storage::fake('gallery'));
 describe('for an administrator', function () {
     beforeEach(fn () => $this->admin = actingAsRole(Role::Admin));
 
+    it('runs the same number of queries however many people uploaded the listed photos', function () {
+        $album = Album::factory()->create();
+        $upload = fn (User $uploader) => $album->addPhotos(Photo::factory()->create(['uploader_id' => $uploader->id]));
+        session(['media-layout' => ListPhotos::LIST]);
+        $queries = fn () => countQueries(fn () => Livewire::test(ListPhotos::class, ['mediaLayout' => ListPhotos::LIST]));
+        $upload(userWithRole(Role::Uploader));
+        $queries();
+        $few = $queries();
+
+        User::factory()->count(6)->create()->each(fn (User $uploader) => $upload($uploader->assignRole(Role::Uploader->value)));
+
+        expect($queries())->toBe($few);
+    });
+
     it('shows the library as a grid of compact tiles in each photo\'s shape and remembers a switch to the list', function () {
         $album = Album::factory()->create();
         galleryPhoto($album, name: 'Wide.jpg', width: 300, height: 200);

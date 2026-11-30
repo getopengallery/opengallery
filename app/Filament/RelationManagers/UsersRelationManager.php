@@ -62,6 +62,7 @@ abstract class UsersRelationManager extends RelationManager
     {
         return $table
             ->recordTitleAttribute('name')
+            ->modifyQueryUsing(fn ($query) => $query->withManageChecks())
             ->defaultSort('name')
             ->columns([
                 UserAvatarColumn::make(),

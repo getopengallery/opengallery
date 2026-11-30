@@ -10,6 +10,7 @@ use App\Models\Pivots\UserRole;
 use App\Notifications\AccountCreated;
 use App\Support\AlbumCollaboration;
 use App\Support\Avatars;
+use App\Support\HeldRoles;
 use App\Support\Inbox;
 use App\Support\Locales;
 use App\Support\Mailing;
@@ -21,6 +22,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -127,13 +129,22 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasLocale
     /**
      * Whether this user may edit or delete $other: only when every role $other
      * holds is one this user could give (Role::assignableBy()), so managing
-     * users never reaches people with more rights than oneself.
+     * users never reaches people with more rights than oneself. Both sides are
+     * read once per request (HeldRoles, Role::idsAssignableBy()).
      */
     public function canManage(User $other): bool
     {
-        return $other->roles()
-            ->whereNotIn('roles.id', Role::query()->assignableBy($this)->select('roles.id'))
-            ->doesntExist();
+        return array_diff(HeldRoles::idsOf($other), Role::idsAssignableBy($this)) === [];
+    }
+
+    /** For lists that check canManage() for every person: their roles are then read in one query (HeldRoles). */
+    public function scopeWithManageChecks(Builder $query): void
+    {
+        $query->afterQuery(function (mixed $results): void {
+            if (is_iterable($results)) {
+                HeldRoles::announce($results);
+            }
+        });
     }
 
     /**

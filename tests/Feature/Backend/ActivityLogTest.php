@@ -46,6 +46,18 @@ describe('as an admin', function () {
             ->assertDontSeeHtml(UserResource::getUrl('edit', ['record' => $target]));
     });
 
+    it('runs the same number of queries however many people are listed', function () {
+        $log = fn () => ActivityEvent::factory()->create(['user_id' => userWithRole(Role::Uploader)->id]);
+        $queries = fn () => countQueries(fn () => Livewire::test(ManageActivityEvents::class));
+        $log();
+        $queries();
+        $few = $queries();
+
+        collect(range(1, 2))->each($log);
+
+        expect($queries())->toBe($few);
+    });
+
     it('filters the activity log by kind and by members or guests', function () {
         $member = User::factory()->create();
         $login = ActivityEvent::factory()->for($member)->create();

@@ -77,6 +77,19 @@ describe('the albums list', function () {
         }
     });
 
+    it('runs the same number of queries however many people own the listed albums', function () {
+        actingAsRole(Role::Admin);
+        $own = fn () => Album::factory()->for(userWithRole(Role::Uploader), 'owner')->create();
+        $queries = fn () => countQueries(fn () => Livewire::test(ListAlbums::class));
+        $own();
+        $queries();
+        $few = $queries();
+
+        collect(range(1, 6))->each($own);
+
+        expect($queries())->toBe($few);
+    });
+
     it('lists the albums someone works on and nobody else\'s', function () {
         $album = Album::factory()->create();
         $child = Album::factory()->for($album->owner, 'owner')->create(['parent_id' => $album->id]);
