@@ -305,6 +305,20 @@ describe('downloading the own photos', function () {
         $response->assertOk()->assertDownload('my-photos.zip');
         expect(zipEntries($response))->toBe(['Camp/Day 3/holiday-beach.jpg', 'Camp/holiday-beach.jpg']);
     });
+
+    it('puts the oldest photo first and has no zip for people without photos', function () {
+        $owner = User::factory()->create();
+        $album = Album::factory()->for($owner, 'owner')->create(['title' => 'Camp']);
+
+        foreach (['Second' => 2, 'Third' => 1, 'First' => 3] as $name => $daysAgo) {
+            galleryPhoto($album, $owner, "{$name}.jpg", 80, 60)->forceFill(['created_at' => now()->subDays($daysAgo)])->save();
+        }
+
+        $response = $this->actingAs($owner)->get(route('profile.photos.download'));
+
+        expect(zipEntries($response, sorted: false))->toBe(['Camp/first.jpg', 'Camp/second.jpg', 'Camp/third.jpg']);
+        $this->actingAs(User::factory()->create())->get(route('profile.photos.download'))->assertNotFound();
+    });
 });
 
 describe('active sessions', function () {

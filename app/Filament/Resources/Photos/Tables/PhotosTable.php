@@ -18,6 +18,7 @@ use App\Models\Album;
 use App\Models\Photo;
 use App\Support\ActivityLog;
 use App\Support\AlbumCollaboration;
+use App\Support\AlbumPaths;
 use App\Support\Licensing;
 use App\Support\SiteSettings;
 use Filament\Actions\Action;
@@ -401,9 +402,9 @@ class PhotosTable
         $user = auth()->user();
 
         return Album::query()
-            ->with('parent')
             ->get()
             ->filter(fn (Album $album) => $user->can($ability, $album))
+            ->tap(AlbumPaths::share(...))
             ->mapWithKeys(fn (Album $album) => [$album->id => $album->path()])
             ->sort()
             ->all();

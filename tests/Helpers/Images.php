@@ -116,17 +116,17 @@ function pngChecksumsAreValid(string $png): bool
 }
 
 /**
- * File names inside a streamed zip response, sorted.
+ * File names inside a streamed zip response, by name or in the order of the zip.
  *
  * @return list<string>
  */
-function zipEntries(TestResponse $response): array
+function zipEntries(TestResponse $response, bool $sorted = true): array
 {
     $path = tempnam(sys_get_temp_dir(), 'og-zip');
     file_put_contents($path, $response->streamedContent());
     $zip = new ZipArchive;
     $zip->open($path);
-    $names = collect(range(0, $zip->numFiles - 1))->map(fn (int $i) => $zip->getNameIndex($i))->sort()->values()->all();
+    $names = collect(range(0, $zip->numFiles - 1))->map(fn (int $i) => $zip->getNameIndex($i))->when($sorted, fn ($names) => $names->sort())->values()->all();
     $zip->close();
 
     return $names;

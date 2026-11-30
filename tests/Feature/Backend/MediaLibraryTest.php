@@ -34,6 +34,20 @@ beforeEach(fn () => Storage::fake('gallery'));
 describe('for an administrator', function () {
     beforeEach(fn () => $this->admin = actingAsRole(Role::Admin));
 
+    it('runs the same number of queries however many people uploaded the listed photos', function () {
+        $album = Album::factory()->create();
+        $upload = fn (User $uploader) => $album->addPhotos(Photo::factory()->create(['uploader_id' => $uploader->id]));
+        session(['media-layout' => ListPhotos::LIST]);
+        $queries = fn () => countQueries(fn () => Livewire::test(ListPhotos::class, ['mediaLayout' => ListPhotos::LIST]));
+        $upload(userWithRole(Role::Uploader));
+        $queries();
+        $few = $queries();
+
+        User::factory()->count(6)->create()->each(fn (User $uploader) => $upload($uploader->assignRole(Role::Uploader->value)));
+
+        expect($queries())->toBe($few);
+    });
+
     it('shows the library as a grid of compact tiles in each photo\'s shape and remembers a switch to the list', function () {
         $album = Album::factory()->create();
         galleryPhoto($album, name: 'Wide.jpg', width: 300, height: 200);
@@ -390,6 +404,117 @@ describe('for an administrator', function () {
 
         $this->get(route('albums.show', $public))->assertSee($thumb, false);
         $this->get($thumb)->assertOk();
+    });
+});
+
+describe('albums a photo is the cover of', function () {
+    it('names and links each of them, without those in the trash', function () {
+        $helper = uploadOnlyStaff();
+        $photo = Photo::factory()->create(['uploader_id' => $helper->id]);
+        $foreign = Album::factory()->create(['title' => 'Foreign album', 'cover_photo_id' => $photo->id]);
+        $own = Album::factory()->for($helper, 'owner')->create(['title' => 'Own album', 'cover_photo_id' => $photo->id]);
+        $trashed = Album::factory()->create(['title' => 'Trashed album', 'cover_photo_id' => $photo->id]);
+        $trashed->delete();
+        $link = fn (Album $album): string => AlbumResource::getUrl('edit', ['record' => $album]);
+
+        $this->actingAs($helper);
+        Livewire::test(EditPhoto::class, ['record' => $photo->getRouteKey()])
+            ->assertSeeText('Own album')->assertSeeHtml($link($own))
+            ->assertSeeText('Foreign album')->assertDontSeeHtml($link($foreign))
+            ->assertDontSeeText('Trashed album');
+
+        Album::query()->update(['cover_photo_id' => null]);
+        Livewire::test(EditPhoto::class, ['record' => $photo->getRouteKey()])->assertSeeText('Not used as a cover');
+    });
+
+    it('looks them up once, however many there are', function () {
+        $admin = actingAsRole(Role::Admin);
+        $photo = Photo::factory()->create(['uploader_id' => $admin->id]);
+        $queries = function (int $albums) use ($photo): int {
+            Album::factory()->count($albums)->create(['cover_photo_id' => $photo->id]);
+
+            return countQueries(fn () => Livewire::test(EditPhoto::class, ['record' => $photo->getRouteKey()])->assertOk());
+        };
+        // Once before, for what is only worked out the first time.
+        $queries(0);
+        $one = $queries(1);
+
+        expect($queries(8))->toBe($one);
+    });
+});
+
+describe('album paths and inherited tags', function () {
+    it('runs the same number of queries however many albums there are and however deep they are nested', function (Role $role, Closure $work) {
+        $user = actingAsRole($role);
+        $chain = ['owner_id' => $user->id, 'tags_apply_to_sub_albums' => true];
+        $photoIn = fn (array $albums) => tap(Photo::factory()->create(['uploader_id' => $user->id]), fn (Photo $photo) => $photo->albums()->attach(array_column($albums, 'id')));
+        session(['media-layout' => ListPhotos::LIST]);
+        $queries = function (Photo $photo) use ($work): int {
+            // Once before, for what is only worked out the first time.
+            $work($photo);
+
+            return countQueries(fn () => $work($photo));
+        };
+        $few = $queries($photoIn(array_slice(albumChain(3, $chain), 1)));
+
+        $deep = collect(range(1, 4))->map(fn () => $photoIn(array_slice(albumChain(8, $chain), 6)))->last();
+
+        expect($queries($deep))->toBe($few);
+    })->with([Role::Admin, Role::Uploader])->with([
+        'library' => fn () => Livewire::test(ListPhotos::class, ['mediaLayout' => ListPhotos::LIST])->assertOk(),
+        'edit page' => fn (Photo $photo) => Livewire::test(EditPhoto::class, ['record' => $photo->getRouteKey()])->assertOk(),
+        'saving' => fn (Photo $photo) => Livewire::test(EditPhoto::class, ['record' => $photo->getRouteKey()])->call('save')->assertHasNoFormErrors(),
+    ]);
+
+    it('runs the same number of queries on the read-only page however many albums the photo is in and however deep', function () {
+        $chain = ['visibility' => Visibility::Public, 'tags_apply_to_sub_albums' => true];
+        $this->actingAs(uploadOnlyStaff());
+        $queries = function (array $albums): int {
+            $photo = Photo::factory()->create();
+            $photo->albums()->attach(array_column($albums, 'id'));
+            // "Cover of" is not what is counted here.
+            $photo->coverOf()->update(['cover_photo_id' => null]);
+            $work = fn () => Livewire::test(ViewPhoto::class, ['record' => $photo->getRouteKey()])->assertNoRedirect();
+            $work();
+
+            return countQueries($work);
+        };
+        $few = $queries(array_slice(albumChain(3, $chain), 1));
+
+        expect($queries(array_slice([...albumChain(8, $chain), ...albumChain(8, $chain)], 3)))->toBe($few);
+    });
+
+    it('offers albums and names those of a photo with their full paths', function (Role $role) {
+        $user = actingAsRole($role);
+        $chain = albumChain(7, ['owner_id' => $user->id, 'visibility' => Visibility::Public]);
+        $photo = Photo::factory()->create(['uploader_id' => $user->id]);
+        $photo->albums()->attach($chain[6]);
+        $chain[6]->delete();
+        $paths = collect($chain)->mapWithKeys(fn (Album $album) => [$album->id => climbedPath($album)]);
+
+        Livewire::test(EditPhoto::class, ['record' => $photo->getRouteKey()])
+            ->assertFormFieldExists('albums', fn (Select $select): bool => $select->getOptions() === $paths->all()
+                && $select->getOptionLabels() === [$chain[6]->id => $paths->last()]);
+
+        $this->actingAs(uploadOnlyStaff());
+        $chain[6]->fresh()->restore();
+        Livewire::test(ViewPhoto::class, ['record' => $photo->getRouteKey()])->assertSee($paths->last());
+    })->with([Role::Admin, Role::Uploader]);
+
+    it('shows the tags from its albums on both photo pages, also after an album changed or access ended', function () {
+        [$top,, $photo] = albumTree(true);
+        $own = Photo::factory()->create(['uploader_id' => actingAsRole(Role::Uploader)->id]);
+        $own->albums()->attach($photo->albums);
+        $edit = Livewire::test(EditPhoto::class, ['record' => $own->getRouteKey()])->assertSee('From its albums: Family');
+        $view = Livewire::test(ViewPhoto::class, ['record' => $photo->getRouteKey()])->assertNoRedirect()->assertSee('Family');
+
+        $edit->call('save')->assertSee('From its albums: Family');
+        tagged($top, 'Summer');
+        $edit->call('$refresh')->assertSee('From its albums: Family, Summer');
+        $view->call('$refresh')->assertSee('Summer');
+        $top->update(['visibility' => Visibility::Private]);
+        $edit->call('$refresh')->assertDontSee('From its albums');
+        $view->call('$refresh')->assertDontSee('Summer');
     });
 });
 

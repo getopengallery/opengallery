@@ -10,9 +10,11 @@ use App\Support\Avatars;
 use App\Support\SiteSettings;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Permission\PermissionRegistrar;
 
 beforeEach(fn () => Storage::fake('gallery'));
 
@@ -54,6 +56,76 @@ describe('a photo file', function () {
         $album->update(['visibility' => Visibility::Private]);
 
         $this->get($url, ['If-None-Match' => $etag])->assertNotFound();
+    });
+
+    it('goes out as WebP in every smaller size, whatever the stored file looks like', function (?string $sendfile) {
+        config(['gallery.sendfile' => $sendfile]);
+        $media = galleryPhoto(Album::factory()->visibility(Visibility::Public)->create(), name: 'Holiday Beach.jpg', width: 800, height: 600)->original();
+
+        foreach (array_keys(Photo::CONVERSION_SIZES) as $conversion) {
+            $path = $media->getPathRelativeToRoot($conversion);
+            expect(Storage::disk('gallery')->mimeType($path))->toBe('image/webp');
+
+            Storage::disk('gallery')->put($path, '<!doctype html><html><body>Not a photo</body></html>');
+
+            $this->get(route('media.show', [$media, $conversion]))
+                ->assertOk()
+                ->assertHeader('Content-Type', 'image/webp')
+                ->assertHeader('X-Content-Type-Options', 'nosniff');
+        }
+    })->with([
+        'sent by PHP' => null,
+        'sent by the web server' => 'apache',
+    ]);
+
+    it('keeps its size and name in the answer', function () {
+        $media = galleryPhoto(Album::factory()->visibility(Visibility::Public)->create(), name: 'Holiday Beach.jpg', width: 800, height: 600)->original();
+        $file = Storage::disk('gallery')->get($media->getPathRelativeToRoot('thumb'));
+
+        $response = $this->get(route('media.show', [$media, 'thumb']));
+
+        $response->assertOk()
+            ->assertHeader('Content-Length', (string) strlen($file))
+            ->assertHeader('Content-Disposition', 'inline; filename=holiday-beach-thumb.webp')
+            ->assertStreamedContent($file);
+    });
+
+    it('goes out as what the original file is, not as what was stored about it', function (?string $sendfile, array $query) {
+        config(['gallery.sendfile' => $sendfile]);
+        $album = Album::factory()->create();
+        $media = galleryPhoto($album, name: 'Holiday Beach.jpg', width: 800, height: 600)->original();
+        $media->updateQuietly(['mime_type' => 'text/html']);
+
+        $this->actingAs($album->owner)->get(route('media.show', ['media' => $media, ...$query]))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/jpeg');
+    })->with([
+        'shown' => [null, []],
+        'downloaded' => [null, ['download' => 1]],
+        'sent by the web server' => ['apache', []],
+    ]);
+
+    it('costs a member of an open album one query more than a guest, whatever albums they work on', function (Visibility $visibility) {
+        $album = Album::factory()->visibility($visibility)->create();
+        $url = route('media.show', [galleryPhoto($album)->original(), 'thumb']);
+        $member = addCollaborator(Album::factory()->create(), CollaboratorRole::Editor)->fresh();
+        app(PermissionRegistrar::class)->getPermissions();
+        nextRequest();
+        DB::enableQueryLog();
+
+        $this->actingAs($member)->get($url)->assertOk();
+
+        // The media item, the photo, its albums and the person's roles.
+        expect(DB::getQueryLog())->toHaveCount(4);
+    })->with([Visibility::Public, Visibility::Registered]);
+
+    it('costs a guest three queries', function () {
+        $url = route('media.show', [galleryPhoto(Album::factory()->visibility(Visibility::Public)->create())->original(), 'thumb']);
+        DB::enableQueryLog();
+
+        $this->get($url)->assertOk();
+
+        expect(DB::getQueryLog())->toHaveCount(3);
     });
 });
 
@@ -268,6 +340,42 @@ describe('other files', function () {
         $this->get(route('home'))->assertSee(SiteSettings::assetUrl('logo'), false);
         $this->get('/site/favicon')->assertNotFound();
     });
+
+    it('serves each kind of branding file as what it is', function (string $path, string $contents, string $type) {
+        Storage::fake(SiteSettings::DISK);
+        Storage::disk(SiteSettings::DISK)->put($path, $contents);
+        applySiteSettings([SiteSettings::LOGO => $path]);
+
+        $this->get(SiteSettings::assetUrl('logo'))
+            ->assertOk()
+            ->assertHeader('Content-Type', $type)
+            ->assertHeader('Content-Length', (string) strlen($contents))
+            ->assertHeader('Content-Disposition', 'inline; filename='.basename($path))
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('Cache-Control', 'immutable, max-age=31536000, public')
+            ->assertStreamedContent($contents);
+    })->with([
+        'PNG' => fn () => ['branding/logo.png', imageBytes('png'), 'image/png'],
+        'WebP' => fn () => ['branding/logo.webp', imageBytes('webp'), 'image/webp'],
+        'JPEG' => fn () => ['branding/logo.jpg', imageBytes('jpeg'), 'image/jpeg'],
+        'JPEG with the long ending' => fn () => ['branding/logo.jpeg', imageBytes('jpeg'), 'image/jpeg'],
+        'ending in capitals' => fn () => ['branding/logo.PNG', imageBytes('png'), 'image/png'],
+        'SVG' => ['branding/logo.svg', '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>', 'image/svg+xml'],
+        'SVG with an XML header' => ['branding/logo.svg', '<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg"/>', 'image/svg+xml'],
+        'icon' => ['branding/logo.ico', "\x00\x00\x01\x00\x01\x00\x10\x10\x00\x00\x01\x00\x20\x00\x68\x04\x00\x00\x16\x00\x00\x00".str_repeat("\x00", 64), 'image/vnd.microsoft.icon'],
+        'without an ending' => fn () => ['branding/logo', imageBytes('png'), 'image/png'],
+        'with an unknown ending' => fn () => ['branding/logo.gif2', imageBytes('webp'), 'image/webp'],
+    ]);
+
+    it('never serves a web page as branding, whatever is in the file', function (string $ending) {
+        Storage::fake(SiteSettings::DISK);
+        Storage::disk(SiteSettings::DISK)->put("branding/logo.{$ending}", '<!doctype html><html><body>Not a logo</body></html>');
+        applySiteSettings([SiteSettings::LOGO => "branding/logo.{$ending}"]);
+
+        $type = $this->get(SiteSettings::assetUrl('logo'))->assertOk()->headers->get('Content-Type');
+
+        expect($type)->toStartWith('image/');
+    })->with(['png', 'svg', 'webp', 'jpg', 'ico']);
 
     it('serves theme assets without allowing path traversal', function () {
         useFixtureThemes();

@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Photo;
 use Illuminate\Support\Collection;
+use Illuminate\Support\LazyCollection;
 use Illuminate\Support\Str;
 use Spatie\MediaLibrary\Support\MediaStream;
 use ZipStream\CompressionMethod;
@@ -23,6 +24,29 @@ class PhotoZip
     public const FILE_NAME = 'zip_file_name';
 
     /**
+     * The photos with these ids in this order, with media and albums, loaded a
+     * few at a time: a zip needs only their files, and a large library as
+     * models would not fit into the memory of shared hosting.
+     *
+     * @param  Collection<int, int>  $ids
+     * @return LazyCollection<int, Photo>
+     */
+    public static function photos(Collection $ids, int $atOnce = 250): LazyCollection
+    {
+        return LazyCollection::make(function () use ($ids, $atOnce) {
+            foreach ($ids->chunk($atOnce) as $chunk) {
+                $photos = Photo::query()->whereKey($chunk)->with(['media', 'albums'])->get()->keyBy('id');
+
+                foreach ($chunk as $id) {
+                    if ($photos->has($id)) {
+                        yield $photos->get($id);
+                    }
+                }
+            }
+        });
+    }
+
+    /**
      * @param  iterable<Photo>  $photos  with media loaded
      * @param  (callable(Photo): ?string)|null  $folder  folder inside the zip for each photo
      * @param  (callable(Photo): bool)|null  $withoutLocation  photos that go in without GPS data
@@ -34,7 +58,7 @@ class PhotoZip
             @set_time_limit(0);
         }
 
-        $media = Collection::make($photos)
+        $media = LazyCollection::make($photos)
             ->map(function (Photo $photo) use ($folder, $withoutLocation, $namedByTitle) {
                 $original = $photo->original();
 
@@ -54,7 +78,7 @@ class PhotoZip
                 return $original;
             })
             ->filter()
-            ->values();
+            ->collect();
 
         return PhotoZipStream::create((Str::slug($name) ?: 'photos').'.zip')
             ->useZipOptions(function (array &$options) {

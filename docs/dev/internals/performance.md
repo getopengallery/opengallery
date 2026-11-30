@@ -9,7 +9,8 @@ OpenGallery runs on shared hosting, so speed comes from doing less per request, 
 ## Work once per request
 
 - **Settings**: `Setting::get()` reads all settings from the cache store once per request (`Cache::memo()`), see [Site settings internals](../architecture/site-settings.md).
-- **`App\Support\RequestMemo`**: a scoped instance for values that are worked out once and reused during the request: the albums shared with a person (`Album::idsSharedWith()`), trash counts (`TrashActions::count()`), the pages linked in menus (`Page::linkable()`) and the order of images on the page (`ImageLoading`). It starts empty for every HTTP request (`RequestHandled`), queued job and test, and is never written to the cache, so it may hold access decisions. Whoever changes what a value depends on calls `forget($prefix)`; `AppServiceProvider` and the models do this for shares, group members, the trash and pages.
+- **`App\Support\RequestMemo`**: a scoped instance for values that are worked out once and reused during the request: the albums shared with a person (`Album::idsSharedWith()`), the roles of listed people and the roles a person may hand out (`HeldRoles`, `Role::idsAssignableBy()`, for `User::canManage()`), the albums above a list of albums (`AlbumPaths`), trash counts (`TrashActions::count()`), the pages linked in menus (`Page::linkable()`) and the order of images on the page (`ImageLoading`). It starts empty for every HTTP request (`RequestHandled`), queued job and test, and is never written to the cache, so it may hold access decisions. Whoever changes what a value depends on calls `forget($prefix)`; `AppServiceProvider` and the models do this for shares, group members, roles and their permissions, albums, the trash and pages. A rolled-back transaction (`TransactionRolledBack`) forgets the role and album values too, because it undoes changes without a model event.
+- **Lists of albums and people**: a list reads what its rows need together instead of once per row. `Album::scopeSharingPaths()` hands the albums it found to `AlbumPaths::share()`, so the first `Album::path()` reads every album above all of them with one query per level (`Photo::albums()` uses it); `parent_id` decides what the parent is, the `tree_path` only says which albums to read in one go, so an outdated tree path costs queries, not a wrong path. `User::scopeWithManageChecks()` announces the people of a list to `HeldRoles`, whose first `idsOf()` reads all their roles in one query; a list that never calls `canManage()` reads none. Use these scopes on a new list that shows album paths or checks `canManage()` for each row.
 
 Rules: never cache an access decision across requests (a revoked share must count at once), and never use `once()` for request state (it survives between queued jobs).
 
@@ -26,9 +27,21 @@ Photos, profile pictures, branding and theme images are served by the routes in 
 
 With `config('gallery.sendfile')` set (`GALLERY_SENDFILE=apache|nginx`), `PhotoFileResponse` returns an empty response with `X-Sendfile` (absolute path) or `X-Accel-Redirect` (`gallery.sendfile_nginx_prefix` + path below `storage/`) instead of streaming, only for files inside `storage/`. `App\Support\PhotoFileResponse` sends the file after those checks: `Cache-Control: private, max-age=86400`, `ETag` and `Last-Modified`, and `304 Not Modified` for an unchanged file. See [Media library](media-library.md#serving-photos).
 
+`PhotoFileResponse::make()` takes the content type of files the gallery made itself (the `Photo::CONVERSION_MIME_TYPE` of thumbnails and previews, passed by `MediaController`), so PHP's MIME database is not loaded for each one; originals and uploaded files are still looked at. `BrandingController` sets the type of logos and icons from the ending of the stored file (`CONTENT_TYPES`), which the upload (`hashName()`) chose from the file's content; a file with another ending is looked at, and SVGs keep their restrictive `Content-Security-Policy`. `AlbumAccess::canView()` and `Album::isVisibleTo()` check the owner, visibility and password first and look up direct access through roles last, which costs several queries.
+
 ## Photo sizes
 
 Each photo has three WebP conversions (`Photo::CONVERSION_SIZES`): `preview` (1920 px), `thumb` (720 px) and `small` (360 px). `preview` is made first and `App\Support\ConversionsFromPreview` (the media library's image generator) starts `thumb` and `small` from it, so the original is decoded once per upload. Blocks offer `small` and `thumb` in a `srcset` (`App\Support\Srcset`), see [Blocks](../extending/blocks.md#loading-photos). Photos uploaded before `small` existed get it from the background jobs (`App\Support\SmallThumbnails`, made from their `thumb`).
+
+## Many items at once
+
+Code that handles a list reads what it needs for the whole list, not for each item, and keeps events as they are:
+
+- Adding or removing many photos goes through `Album::addPhotos()`, `removePhotos()` and `detachPhotos()`, tagging many through `Tagging::addToAll()` and `removeFromAll()`; see [Many photos at once](media-library.md#many-photos-at-once).
+- `Setting::putMany()` stores the values of a settings page together, see [Site settings](../architecture/site-settings.md#how-a-setting-flows).
+- `PhotoZip::photos($ids)` loads the photos of a zip a few at a time (a lazy collection), so a zip of a large selection stays within the memory of shared hosting.
+- `Favorites::page()` first reads only ids, asks each album once and loads just the photos of the page, see [Downloads and favourites](../architecture/access-model.md#downloads-and-favourites).
+- A search is an `AlbumSearch` instance: `albums()` and `photos()` share the tags the term finds.
 
 ## Statistics
 
@@ -36,7 +49,9 @@ The Statistics page and the dashboard's figures read from `App\Support\Statistic
 
 ## Production caches
 
-Live sites (`APP_ENV=production`) keep Laravel's configuration, route and event caches and Filament's component and icon caches built without anyone running a command (`App\Support\ProductionCaches`, run by the global `KeepProductionCachesFresh` middleware):
+Live sites (`APP_ENV=production`) keep Laravel's configuration, route and event caches and Filament's component and icon caches built without anyone running a command (`App\Support\ProductionCaches`, run by the global `KeepProductionCachesFresh` middleware on every request except the file routes below):
+
+- The check reads dozens of file dates and one page loads dozens of files, so addresses in `KeepProductionCachesFresh::FILES` skip it; the next page does it. The middleware runs before the route is known, so the list is of addresses (`$request->is()`), not route names. **A new route in `routes/files.php` needs its address in that list**, or its requests keep paying for the check (`ProductionCachesTest` fails when a `files` or `static` route is missing). Do not add a page to it: outdated code or routes must not be able to stop the check.
 
 - A request without caches builds them after the response is sent. While building fails (for example because `bootstrap/cache` is not writable), it is tried at most once an hour and **Site health** reports it.
 - `config('gallery.code_fingerprint')` records the dates of `.env`, `bootstrap/app.php`, the route and configuration files, the installed packages, the admin page folders and the plugins when the configuration cache is built. A request whose live fingerprint differs drops the caches at once and rebuilds them, so uploading a new release or editing `.env` needs no command.

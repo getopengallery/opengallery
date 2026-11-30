@@ -72,7 +72,7 @@ class ActivityEventResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['user', 'album', 'subject']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['user' => fn ($query) => $query->withManageChecks(), 'album', 'subject']))
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('created_at')

@@ -140,6 +140,8 @@ abstract class SettingsPage extends Page
 
         $data = $this->form->getState();
         $changed = [];
+        $values = [];
+        $replaced = [];
 
         foreach (static::FIELDS as $field => [$key, $label]) {
             // Hidden fields are not part of the state; keep their stored values.
@@ -152,12 +154,8 @@ abstract class SettingsPage extends Page
             if (in_array($field, static::FILE_FIELDS, true)) {
                 $previous = Setting::get($key);
 
-                if ($previous && $previous !== $value) {
-                    Storage::disk(SiteSettings::DISK)->delete($previous);
-                }
-
                 if ($previous !== $value) {
-                    $this->fileReplaced($field);
+                    $replaced[$field] = $previous;
                 }
             }
 
@@ -168,7 +166,7 @@ abstract class SettingsPage extends Page
 
             if (in_array($field, static::SECRET_FIELDS, true)) {
                 $changed[] = $label;
-                Setting::put($key, SiteSettings::encrypt($value));
+                $values[$key] = SiteSettings::encrypt($value);
 
                 continue;
             }
@@ -177,7 +175,18 @@ abstract class SettingsPage extends Page
                 $changed[] = $label;
             }
 
-            Setting::put($key, $value);
+            $values[$key] = $value;
+        }
+
+        Setting::putMany($values);
+
+        // Only now: the settings no longer name the old files.
+        foreach ($replaced as $field => $previous) {
+            if ($previous) {
+                Storage::disk(SiteSettings::DISK)->delete($previous);
+            }
+
+            $this->fileReplaced($field);
         }
 
         $this->afterFieldsStored($data);

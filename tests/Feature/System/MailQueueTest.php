@@ -14,6 +14,7 @@ use App\Support\SiteSettings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Queue;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mailer\Transport\AbstractTransport;
@@ -167,6 +168,116 @@ describe('sending in portions', function () {
 
         expect(SiteHealth::refresh()['stuckJobs'])->toBe(0);
     });
+});
+
+describe('a pass the server stopped while it sent an e-mail', function () {
+    beforeEach(function () {
+        $this->freezeTime();
+        deliverToMemory();
+        [$ada, $album] = restrictedAlbumBy();
+        shareWith($album, [User::factory()->create()], $ada);
+        // What the stopped pass leaves behind: an e-mail it took and never finished.
+        $this->stopPassWhileSending = fn (int $attempts = 1) => tap(
+            Queue::connection(MailQueue::CONNECTION)->pop(MailQueue::MAIL),
+            fn () => DB::table('jobs')->update(['attempts' => $attempts]),
+        );
+        $this->retryAfter = config('queue.connections.database.retry_after');
+    });
+
+    it('does not keep the e-mail back until another one waits', function () {
+        ($this->stopPassWhileSending)();
+        $this->travel($this->retryAfter)->seconds();
+
+        expect(MailQueue::hasWork())->toBeTrue();
+
+        MailQueue::work();
+
+        expect(mailsSent())->toBe(1)
+            ->and(mailJobs())->toBe(0)
+            ->and(MailQueue::hasWork())->toBeFalse();
+    });
+
+    it('leaves the e-mail alone while it may still be on its way', function () {
+        ($this->stopPassWhileSending)();
+        $this->travel($this->retryAfter - 1)->seconds();
+
+        expect(MailQueue::hasWork())->toBeFalse();
+
+        MailQueue::work();
+
+        expect(mailsSent())->toBe(0)
+            ->and(DB::table('jobs')->sole()->attempts)->toBe(1);
+    });
+
+    it('gives up an e-mail that stops every pass', function () {
+        ($this->stopPassWhileSending)(MailQueue::TRIES);
+        $this->travel($this->retryAfter)->seconds();
+
+        MailQueue::work();
+
+        expect(mailsSent())->toBe(0)
+            ->and(mailJobs())->toBe(0)
+            ->and(DB::table('failed_jobs')->count())->toBe(1);
+    });
+
+    it('still sends the e-mail on its last try', function () {
+        ($this->stopPassWhileSending)(MailQueue::TRIES - 1);
+        $this->travel($this->retryAfter)->seconds();
+
+        MailQueue::work();
+
+        expect(mailsSent())->toBe(1)
+            ->and(DB::table('failed_jobs')->count())->toBe(0);
+    });
+
+    it('still waits for the hourly limit', function () {
+        Setting::put(SiteSettings::MAIL_HOURLY_LIMIT, 1);
+        MailQueue::countSent();
+        ($this->stopPassWhileSending)();
+        $this->travel($this->retryAfter)->seconds();
+
+        expect(MailQueue::hasWork())->toBeFalse();
+
+        MailQueue::work();
+
+        expect(mailsSent())->toBe(0)
+            ->and(DB::table('jobs')->sole()->attempts)->toBe(1);
+    });
+
+    it('also picks up other work taken by a stopped pass', function () {
+        DB::table('jobs')->delete();
+        MailQueue::later(fn () => Setting::put('test.job', 'done'));
+        Queue::connection(MailQueue::CONNECTION)->pop(MailQueue::NOTICES);
+        $this->travel($this->retryAfter)->seconds();
+
+        expect(MailQueue::hasWork())->toBeTrue();
+
+        MailQueue::work();
+
+        expect(Setting::get('test.job'))->toBe('done');
+    });
+
+    it('agrees with the queue on which e-mails may be taken', function (?int $takenAgo, int $availableIn, int $retryAfter, bool $due) {
+        config(['queue.connections.database.retry_after' => $retryAfter]);
+        $this->app->forgetInstance('queue');
+        Queue::clearResolvedInstance('queue');
+        DB::table('jobs')->update([
+            'reserved_at' => $takenAgo === null ? null : now()->getTimestamp() - $takenAgo,
+            'available_at' => now()->getTimestamp() + $availableIn,
+        ]);
+
+        expect(MailQueue::hasWork())->toBe($due)
+            ->and(Queue::connection(MailQueue::CONNECTION)->pop(MailQueue::MAIL) !== null)->toBe($due);
+    })->with([
+        'waiting' => [null, 0, 90, true],
+        'waiting for another try' => [null, 1, 90, false],
+        'just taken' => [0, 0, 90, false],
+        'taken almost long enough ago' => [89, -89, 90, false],
+        'taken long enough ago' => [90, -90, 90, true],
+        'taken long enough ago, though not available yet' => [90, 1, 90, true],
+        'taken not long enough ago for this server' => [599, -599, 600, false],
+        'taken long enough ago for this server' => [600, -600, 600, true],
+    ]);
 });
 
 describe('blocked logins', function () {

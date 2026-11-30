@@ -108,7 +108,7 @@ class PhotoResource extends Resource
         return parent::getEloquentQuery()
             ->withoutGlobalScopes([SoftDeletingScope::class])
             ->visibleTo(auth()->user())
-            ->with(['media', 'albums.parent', 'uploader']);
+            ->with(['media', 'albums', 'uploader' => fn ($query) => $query->withManageChecks()]);
     }
 
     /** A trashed photo opens only for people who may restore it, as MediaController serves its files. */

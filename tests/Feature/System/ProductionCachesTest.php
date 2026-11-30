@@ -4,6 +4,8 @@ use App\Extensions\PluginManager;
 use App\Support\ProductionCaches;
 use Filament\Facades\Filament;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Routing\Route as RoutingRoute;
+use Illuminate\Support\Facades\Route;
 use Mockery\MockInterface;
 
 it('decides what to drop and what to build', function (bool $built, bool $fresh, bool $wanted, array $expected) {
@@ -88,6 +90,32 @@ describe('on a live site', function () {
 
         expect($commands->getArrayCopy())->toBe([]);
     });
+
+    it('leaves outdated caches to the next page when a file is asked for', function () {
+        temporaryCacheFolder();
+        cachesBuilt(outdated: true);
+        $commands = recordCacheCommands();
+        $files = collect(Route::getRoutes()->getRoutes())
+            ->filter(fn (RoutingRoute $route) => array_intersect(['files', 'static'], $route->middleware()) !== [])
+            ->map(fn (RoutingRoute $route) => '/'.preg_replace('/\{\w+\??\}/', '1', $route->uri()));
+
+        expect($files)->toContain('/media/1/1', '/site/1');
+        $files->each(fn (string $address) => $this->get($address));
+        expect($commands->getArrayCopy())->toBe([]);
+
+        $this->get(route('home'))->assertOk();
+        expect($commands->getArrayCopy())->toBe(['config:clear', 'event:clear', 'route:clear', 'config:cache', 'event:cache', 'route:cache']);
+    });
+
+    it('drops outdated caches whatever page is asked for', function (string $address) {
+        temporaryCacheFolder();
+        cachesBuilt(outdated: true);
+        $commands = recordCacheCommands();
+
+        $this->get($address);
+
+        expect($commands->getArrayCopy())->toContain('config:clear', 'config:cache');
+    })->with(['/albums/summer', '/albums/summer/photos', '/s/token', '/pages/about', '/favorites', '/login', '/admin', '/admin/media', '/admin/themes', '/up', '/not-a-page']);
 
     it('tries again at most once an hour while building fails, and says so in Site health', function () {
         temporaryCacheFolder();

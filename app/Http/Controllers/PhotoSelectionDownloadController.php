@@ -42,22 +42,24 @@ class PhotoSelectionDownloadController extends Controller
         abort_unless(is_array($ids) && $ids !== [], 404);
 
         $user = $request->user();
-        $photos = Photo::visibleTo($user)
-            ->whereKey($ids)
-            ->with(['media', 'albums'])
-            ->orderBy('photos.id')
-            ->get()
-            ->filter(fn (Photo $photo): bool => AlbumAccess::canDownload($user, $photo));
+        $visibleIds = Photo::visibleTo($user)->whereKey($ids)->orderBy('photos.id')->pluck('photos.id');
+        $count = 0;
 
-        abort_if($photos->isEmpty(), 404);
-
-        ActivityLog::zipDownload(null, $photos->count(), $request);
-
-        return PhotoZip::make(
+        $zip = PhotoZip::make(
             __('Photos'),
-            $photos,
+            PhotoZip::photos($visibleIds)
+                ->filter(fn (Photo $photo): bool => AlbumAccess::canDownload($user, $photo))
+                ->tapEach(function () use (&$count): void {
+                    $count++;
+                }),
             withoutLocation: fn (Photo $photo): bool => PhotoLocation::isHiddenFrom($user, $photo),
             namedByTitle: true,
         );
+
+        abort_if($count === 0, 404);
+
+        ActivityLog::zipDownload(null, $count, $request);
+
+        return $zip;
     }
 }

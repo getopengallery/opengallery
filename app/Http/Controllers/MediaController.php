@@ -55,6 +55,7 @@ class MediaController extends Controller
             $path,
             $download ? $media->file_name : null,
             PhotoLocation::isHiddenFrom($request->user(), $photo, $conversion === null),
+            $conversion !== null ? Photo::CONVERSION_MIME_TYPE : null,
         );
     }
 }

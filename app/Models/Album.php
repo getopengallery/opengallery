@@ -10,10 +10,12 @@ use App\Models\Pivots\AlbumCollaborator;
 use App\Models\Pivots\AlbumGroup;
 use App\Models\Pivots\AlbumGroupCollaborator;
 use App\Models\Pivots\AlbumPhoto;
+use App\Models\Pivots\AlbumPhotoBatch;
 use App\Models\Pivots\AlbumTag;
 use App\Models\Pivots\AlbumUser;
 use App\Support\ActivityLog;
 use App\Support\AlbumCollaboration;
+use App\Support\AlbumPaths;
 use App\Support\RequestMemo;
 use App\Support\SiteSettings;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -35,6 +37,12 @@ use Illuminate\Support\Str;
 class Album extends Model
 {
     use HasFactory, SoftDeletes;
+
+    /** How many titles path() shows at most, the album's own included. */
+    public const PATH_TITLES = 6;
+
+    /** The list this album was read with, for path(). */
+    protected ?AlbumPaths $paths = null;
 
     /** Same default as the database column, so new instances have it too. */
     protected function casts(): array
@@ -73,6 +81,8 @@ class Album extends Model
                 $album->collaborators()->detach($album->owner_id);
             }
         });
+
+        static::saved(AlbumPhotoBatch::forget(...));
 
         // Keep the tree position (for listing albums under their parents) up to date.
         static::saved(fn (Album $album) => $album->refreshTreePath());
@@ -117,6 +127,20 @@ class Album extends Model
         $this->forceFill(['tree_path' => $path])->saveQuietly();
 
         static::withTrashed()->where('parent_id', $this->id)->get()->each(fn (Album $child) => $child->refreshTreePath());
+    }
+
+    /**
+     * The albums a tree path names, from the top level to the album itself.
+     * Only a hint: the parent of an album is the one in `parent_id`.
+     *
+     * @return list<int>
+     */
+    public static function idsInTreePath(?string $treePath): array
+    {
+        return $treePath === null || $treePath === '' ? [] : array_map(
+            fn (string $segment): int => (int) substr($segment, 28),
+            explode('/', rtrim($treePath, '/')),
+        );
     }
 
     /** 0 for top-level albums, 1 for their sub-albums, ... */
@@ -277,13 +301,26 @@ class Album extends Model
     public function addPhotos(Photo|array $photos): void
     {
         $ids = $photos instanceof Photo ? [$photos->id] : array_map(fn ($p) => $p instanceof Photo ? $p->id : (int) $p, $photos);
-        $ids = array_values(array_diff($ids, $this->photos()->pluck('photos.id')->all()));
+        $present = array_map(
+            fn (array $chunk) => $this->photos()->whereIntegerInRaw('photos.id', $chunk)->pluck('photos.id')->all(),
+            array_chunk($ids, 1000),
+        );
+        $ids = array_values(array_diff($ids, ...$present));
         $next = (int) $this->photos()->max('album_photo.sort_order');
 
         // Photos leave "Unsorted uploads" through the pivot (AlbumPhoto::created).
-        foreach ($ids as $i => $id) {
-            $this->photos()->attach($id, ['sort_order' => $next + $i + 1]);
-        }
+        AlbumPhotoBatch::attach($this, $ids, $next + 1);
+    }
+
+    /**
+     * Takes these photos out of this album, whatever other albums they are in
+     * (no activity entry). Covers are passed on through the pivot (AlbumPhoto::deleted).
+     *
+     * @param  list<int>  $photoIds
+     */
+    public function detachPhotos(array $photoIds): void
+    {
+        AlbumPhotoBatch::detach($this, $photoIds);
     }
 
     /**
@@ -316,8 +353,7 @@ class Album extends Model
             $removable = $removable->concat($movable);
         }
 
-        // Covers are passed on through the pivot (AlbumPhoto::deleted).
-        $this->photos()->detach($removable->modelKeys());
+        $this->detachPhotos($removable->modelKeys());
         ActivityLog::photosRemoved($this, $removable->count());
 
         return ['removed' => $removable->count(), 'kept' => $kept->count()];
@@ -328,21 +364,41 @@ class Album extends Model
     {
         if ($this->cover_photo_id === $photoId) {
             $this->updateQuietly(['cover_photo_id' => $this->photos()->whereKeyNot($photoId)->value('photos.id')]);
+            AlbumPhotoBatch::forget($this);
         }
     }
 
     /** "Summer camp 2026 › Day 3" */
     public function path(): string
     {
+        ($this->paths ?? new AlbumPaths([$this]))->connect($this);
+
         $titles = [];
         $album = $this;
 
-        while ($album && count($titles) < 6) {
+        while ($album) {
             array_unshift($titles, $album->title);
-            $album = $album->parent;
+            $album = count($titles) < self::PATH_TITLES ? $album->parent : null;
         }
 
         return implode(' › ', $titles);
+    }
+
+    /** Shows this album's path together with those of other albums (AlbumPaths::share()). */
+    public function sharePaths(AlbumPaths $paths): void
+    {
+        $this->paths = $paths;
+    }
+
+    /**
+     * For lists that show paths: the albums found read the ones above them
+     * together, once the first path is shown.
+     *
+     * @param  Builder<Album>  $query
+     */
+    public function scopeSharingPaths(Builder $query): void
+    {
+        $query->afterQuery(fn (mixed $albums) => AlbumPaths::share($albums));
     }
 
     /** @return BelongsTo<Photo, $this> */
@@ -407,21 +463,15 @@ class Album extends Model
      */
     public function isVisibleTo(?User $user): bool
     {
-        if ($this->hasDirectAccess($user)) {
-            return true;
-        }
-
         // After the end date only direct access remains. (A password, if set,
         // is checked on top of this per session: see App\Support\AlbumAccess.)
-        if ($this->accessExpired()) {
-            return false;
-        }
-
-        return match ($this->visibility) {
+        $isOpen = ! $this->accessExpired() && match ($this->visibility) {
             Visibility::Public => $user !== null || config('gallery.public_albums_enabled'),
             Visibility::Registered => $user !== null,
             Visibility::Restricted, Visibility::Unlisted, Visibility::Private => false,
         };
+
+        return $isOpen || $this->hasDirectAccess($user);
     }
 
     public function isSharedWith(User $user): bool

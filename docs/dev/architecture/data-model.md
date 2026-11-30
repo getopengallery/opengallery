@@ -35,7 +35,7 @@ The tables OpenGallery creates, what each column means and how the models relate
 | `cover_photo_id` | Chosen cover, or null (the first photo is shown). Set to null when that photo is deleted. |
 | `sort_order` | Position among its siblings |
 | `photo_order` | `App\Enums\PhotoOrder` value; applied in `Album::photos()`. New albums take `SiteSettings::defaultPhotoOrder()`. |
-| `tree_path` | Position in the whole tree, maintained by `Album::refreshTreePath()`; never set by hand |
+| `tree_path` | Position in the whole tree, maintained by `Album::refreshTreePath()`; never set by hand. Only a hint for which albums above to read together (`Album::idsInTreePath()`); `parent_id` decides what the parent is |
 | `deleted_at` | Trash |
 
 Relations: `owner()`, `parent()`, `children()` (ordered by `sort_order`), `photos()`, `coverPhoto()`, `sharedUsers()`, `sharedGroups()`, `collaborators()`, `collaboratorGroups()`.
@@ -54,17 +54,17 @@ Every person can have two **system albums**, created on demand by `Album::inbox(
 | `exif` | Camera data read on upload (JSON) |
 | `deleted_at` | Trash |
 
-Relations: `albums()` (including trashed albums), `activeAlbums()` (a collection without them), `coverOf()` (albums using it as cover), `uploader()`, `license()`. `original()` returns the file (`Photo::COLLECTION`, `original`).
+Relations: `albums()` (including trashed albums; the albums it loads read the albums above them together for their `path()`, see `Album::scopeSharingPaths()`), `activeAlbums()` (a collection without them), `coverOf()` (albums using it as cover), `uploader()`, `license()`. `original()` returns the file (`Photo::COLLECTION`, `original`).
 
 ### `album_photo` (pivot `App\Models\Pivots\AlbumPhoto`)
 
 `album_id`, `photo_id` (primary key together), `sort_order` (position in the album with manual order), `created_at`. Both foreign keys cascade on delete. To keep every photo in at least one album, delete albums permanently only through `App\Support\AlbumDeletion::forceDelete()` (used by the admin's "Delete permanently" actions): photos left in no album move to "Unsorted uploads", or are deleted on request unless a page uses them (`Page::usedPhotoIds()`).
 
-Add photos with `Album::addPhotos()` (no log entry; uploads are logged per batch, other callers log `photosAdded()`) or `$photo->albums()->attach()` (logged as "Albums: +X" through the pivot). Remove several photos from one album with `Album::removePhotos()`, which keeps every photo in at least one album and logs once; with `moveLastCopies: true` a photo in no other album moves to its uploader's "Unsorted uploads" instead of staying. Covers are kept valid by the pivot and by `Photo` model events.
+Add photos with `Album::addPhotos()` (no log entry; uploads are logged per batch, other callers log `photosAdded()`; several photos are attached through `App\Models\Pivots\AlbumPhotoBatch`, see [Many photos at once](../internals/media-library.md#many-photos-at-once)) or `$photo->albums()->attach()` (logged as "Albums: +X" through the pivot). Remove several photos from one album with `Album::removePhotos()`, which keeps every photo in at least one album and logs once (`Album::detachPhotos()` is the same without the rule and the log entry); with `moveLastCopies: true` a photo in no other album moves to its uploader's "Unsorted uploads" instead of staying. Covers are kept valid by the pivot and by `Photo` model events.
 
 ### `photo_favorites`
 
-Each person's favourite photos (`App\Support\Favorites`, `User::favoritePhotos()`): `id`, `user_id`, `photo_id` (both cascade on delete, unique together) and timestamps; the creation time orders Favorites, newest first. It is a table of its own, not `album_photo` and not a system album, so a like never gives rights to a photo (see [Downloads and favourites](access-model.md#downloads-and-favourites)). Trashing a photo only hides it from Favorites; deleting it for good (or the person) removes the rows.
+Each person's favourite photos (`App\Support\Favorites`, `User::favoritePhotos()`; `Favorites::page()` loads only the photos of the page, see [Downloads and favourites](access-model.md#downloads-and-favourites)): `id`, `user_id`, `photo_id` (both cascade on delete, unique together) and timestamps; the creation time orders Favorites, newest first. It is a table of its own, not `album_photo` and not a system album, so a like never gives rights to a photo (see [Downloads and favourites](access-model.md#downloads-and-favourites)). Trashing a photo only hides it from Favorites; deleting it for good (or the person) removes the rows.
 
 ### `media` (Spatie Media Library)
 
@@ -92,9 +92,9 @@ Two custom properties on a photo's original feed the disk-space statistics (see 
 
 `album_tag` (pivot `AlbumTag`) and `photo_tag` (pivot `PhotoTag`) link tags to albums and photos; all foreign keys cascade on delete. Tag changes appear in the activity log through these pivots.
 
-Tags from other albums are never copied into `photo_tag` or `album_tag`. A photo gets the tags of its albums, and an album with `tags_apply_to_sub_albums` passes its tags to every album below it and their photos. `App\Support\Tagging::inheritedNames()`, `Tagging::namesFromParents()` and `App\Support\AlbumSearch` work them out when read, counting only source albums the viewer may open, so a tag on a private or password-protected album never reveals anything through a photo or sub-album the viewer can see.
+Tags from other albums are never copied into `photo_tag` or `album_tag`. A photo gets the tags of its albums, and an album with `tags_apply_to_sub_albums` passes its tags to every album below it and their photos. `App\Support\Tagging::inheritedNames()`, `Tagging::namesFromParents()` and `App\Support\AlbumSearch` (an instance per search: `albums()` and `photos()`) work them out when read, fresh every time, because they depend on what the person may open (a form works them out once, not for each field), counting only source albums the viewer may open, so a tag on a private or password-protected album never reveals anything through a photo or sub-album the viewer can see.
 
-`Tagging` holds the rules: `suggestionsFor()`, `problemWith()` and `sync()`. Always save tags through `sync()`, which enforces the settings and removes tags nothing uses any more. Predefined tags are a list in the `tags.predefined` setting and get a row only once they are used. The form field is `App\Filament\Forms\Components\TagPicker`, an input with a scrollable dropdown; its matching compares the same way as `Tag::searchKey()`.
+`Tagging` holds the rules: `suggestionsFor()`, `problemWith()` and `sync()`. Always save tags through `sync()` (or, for many records, `addToAll()` and `removeFromAll()`, which read the records' tags together and still save each link on its own), which enforces the settings and removes tags nothing uses any more. Predefined tags are a list in the `tags.predefined` setting and get a row only once they are used. The form field is `App\Filament\Forms\Components\TagPicker`, an input with a scrollable dropdown; its matching compares the same way as `Tag::searchKey()`.
 
 ### `licenses` (`App\Models\License`)
 

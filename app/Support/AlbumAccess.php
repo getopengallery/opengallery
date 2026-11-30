@@ -34,6 +34,7 @@ class AlbumAccess
      * Whether $user may see $photo on the site: through any of its albums
      * that is not in the trash and that they may open (as MediaController
      * serves its thumbnails). Trashed photos are only for people who may edit them.
+     * Favorites::page() answers the same for many photos at once: keep the two consistent.
      */
     public static function canViewPhoto(?User $user, Photo $photo): bool
     {
@@ -43,11 +44,10 @@ class AlbumAccess
 
     public static function canView(?User $user, Album $album): bool
     {
-        if ($album->hasDirectAccess($user)) {
-            return true;
-        }
-
-        return self::reachable($user, $album) && (! $album->hasPassword() || self::passwordEntered($album));
+        // Direct access through roles costs several queries, so it is only looked up if nothing else lets them in.
+        return ($user !== null && $user->id === $album->owner_id)
+            || ((! $album->hasPassword() || self::passwordEntered($album)) && self::reachable($user, $album))
+            || $album->hasDirectAccess($user);
     }
 
     /**

@@ -20,6 +20,8 @@ use App\Models\Pivots\AlbumGroup;
 use App\Models\Pivots\AlbumGroupCollaborator;
 use App\Models\Pivots\AlbumUser;
 use App\Models\Pivots\GroupUser;
+use App\Models\Pivots\RolePermission;
+use App\Models\Pivots\UserRole;
 use App\Models\Role as RoleModel;
 use App\Models\User;
 use App\Observers\ActivityObserver;
@@ -27,7 +29,9 @@ use App\Support\AccountApproval;
 use App\Support\AccountNotices;
 use App\Support\ActivityLog;
 use App\Support\AlbumCollaboration;
+use App\Support\AlbumPaths;
 use App\Support\DateFormat;
+use App\Support\HeldRoles;
 use App\Support\Locales;
 use App\Support\MailboxTransport;
 use App\Support\MailQueue;
@@ -55,9 +59,11 @@ use Illuminate\Auth\Events\Lockout;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Events\Registered;
+use Illuminate\Cache\Events\ForgettingKey;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Database\Events\TransactionRolledBack;
 use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Http\Request;
 use Illuminate\Mail\Events\MessageSent;
@@ -71,6 +77,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Translation\FileLoader;
 use Illuminate\Validation\Rules\Password;
 use Spatie\MediaLibrary\Conversions\Events\ConversionHasBeenCompletedEvent;
+use Spatie\Permission\Models\Permission as PermissionModel;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -150,6 +157,13 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('password-check', fn (Request $request) => $request->filled('current_password') || $request->filled('password')
             ? Limit::perMinute(6)->by((string) ($request->user()?->id ?? $request->ip()))
             : Limit::none());
+    }
+
+    /** What User::canManage() worked out so far in this request. */
+    private static function forgetManageableRoles(): void
+    {
+        RequestMemo::instance()->forget(HeldRoles::MEMO);
+        RequestMemo::instance()->forget(RoleModel::ASSIGNABLE_MEMO);
     }
 
     /**
@@ -240,6 +254,26 @@ class AppServiceProvider extends ServiceProvider
                 ->all(),
             fn () => RequestMemo::instance()->forget(AlbumCollaboration::MEMO),
         );
+        // Album paths read for a list (AlbumPaths) follow the titles and places of the albums above.
+        Event::listen(
+            ['eloquent.saved: '.Album::class, 'eloquent.deleted: '.Album::class, 'eloquent.restored: '.Album::class, TransactionRolledBack::class],
+            fn () => RequestMemo::instance()->forget(AlbumPaths::MEMO),
+        );
+        // Who may manage whom (User::canManage()) follows the roles people hold and what each role may do. Spatie's
+        // own permission cache is thrown away whenever a role's permissions change, also without our pivot models,
+        // and a rolled-back transaction undoes changes without any model event.
+        Event::listen(
+            collect([UserRole::class, RolePermission::class, RoleModel::class, PermissionModel::class])
+                ->flatMap(fn (string $model) => ["eloquent.saved: {$model}", "eloquent.deleted: {$model}"])
+                ->push(TransactionRolledBack::class)
+                ->all(),
+            fn () => self::forgetManageableRoles(),
+        );
+        Event::listen(function (ForgettingKey $event): void {
+            if ($event->key === config('permission.cache.key')) {
+                self::forgetManageableRoles();
+            }
+        });
         Event::listen(
             ['eloquent.deleted: *', 'eloquent.restored: *', 'eloquent.forceDeleted: *'],
             fn () => RequestMemo::instance()->forget(TrashActions::COUNT_MEMO),

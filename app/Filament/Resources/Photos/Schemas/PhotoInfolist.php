@@ -116,9 +116,9 @@ class PhotoInfolist
     {
         return TextEntry::make('cover_of')
             ->label(__('Cover of'))
-            ->state(fn (Photo $record) => $record->coverOf()->pluck('id')->all() ?: null)
-            ->formatStateUsing(fn (mixed $state): string => (string) Album::find($state)?->title)
-            ->url(fn (mixed $state): ?string => self::albumUrl(Album::find($state)))
+            ->state(fn (Photo $record) => $record->coverOf->modelKeys() ?: null)
+            ->formatStateUsing(fn (Photo $record, mixed $state): string => (string) $record->coverOf->find($state)?->title)
+            ->url(fn (Photo $record, mixed $state): ?string => self::albumUrl($record->coverOf->find($state)))
             ->badge()
             ->placeholder(__('Not used as a cover'));
     }

@@ -24,6 +24,7 @@ use Filament\Schemas\Components\Grid;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Spatie\Permission\Models\Permission as PermissionModel;
 
@@ -65,13 +66,8 @@ class PhotoBulkActions
                     ->required(),
             ])
             ->action(function (Collection $records, array $data): void {
-                $user = auth()->user();
                 $editable = self::editable($records);
-                $full = 0;
-
-                foreach ($editable as $photo) {
-                    $full += Tagging::add($photo, (array) $data['tags'], $user) ? 0 : 1;
-                }
+                $full = Tagging::addToAll($editable, (array) $data['tags'], auth()->user());
 
                 self::notify(
                     trans_choice('Tags added to :count photo|Tags added to :count photos', $editable->count()),
@@ -104,10 +100,10 @@ class PhotoBulkActions
             ])
             ->action(function (Collection $records, array $data): void {
                 $editable = self::editable($records);
-                $changed = $editable->filter(fn (Photo $photo): bool => Tagging::remove($photo, (array) $data['tags']));
+                $changed = Tagging::removeFromAll($editable, (array) $data['tags']);
 
                 self::notify(
-                    trans_choice('Tags removed from :count photo|Tags removed from :count photos', $changed->count()),
+                    trans_choice('Tags removed from :count photo|Tags removed from :count photos', $changed),
                     $records->count() - $editable->count(),
                 );
             })
@@ -245,7 +241,7 @@ class PhotoBulkActions
                 }
 
                 foreach ($byAlbum as ['album' => $album, 'photos' => $photoIds]) {
-                    $album->photos()->detach($photoIds);
+                    $album->detachPhotos($photoIds);
                     ActivityLog::photosRemoved($album, count($photoIds));
                 }
 
@@ -292,28 +288,71 @@ class PhotoBulkActions
 
         $editable = self::editable($photos);
 
-        foreach ($editable as $photo) {
-            $previous = $photo->uploader_id;
-
-            if (! $photo->update(['uploader_id' => $uploader->id]) || ! $photo->wasChanged('uploader_id')) {
-                continue;
-            }
-
-            ActivityLog::changedInBulk($photo);
-
-            // The previous uploader's private "Unsorted uploads" is no place for someone else's photo.
-            $oldInbox = $photo->albums->first(fn (Album $album) => $album->system_album === Album::INBOX && $album->owner_id === $previous);
-
-            if ($oldInbox) {
-                Album::inbox($uploader)->addPhotos($photo);
-                $oldInbox->photos()->detach($photo->id);
-            }
+        // A few at a time, so a request that ends early leaves little half done.
+        foreach ($editable->chunk(50) as $chunk) {
+            self::changeUploaderOf($chunk, $uploader);
         }
 
         self::notify(
             trans_choice(':count photo now belongs to :name|:count photos now belong to :name', $editable->count(), ['name' => $uploader->name]),
             $photos->count() - $editable->count(),
         );
+    }
+
+    /** @param Collection<int, Photo> $photos with their albums */
+    private static function changeUploaderOf(Collection $photos, User $uploader): void
+    {
+        $oldInboxes = [];
+        $moving = [];
+
+        try {
+            foreach ($photos as $photo) {
+                $previous = $photo->uploader_id;
+
+                if (! $photo->update(['uploader_id' => $uploader->id]) || ! $photo->wasChanged('uploader_id')) {
+                    continue;
+                }
+
+                ActivityLog::changedInBulk($photo);
+
+                // The previous uploader's private "Unsorted uploads" is no place for someone else's photo.
+                $oldInbox = $photo->albums->first(fn (Album $album) => $album->system_album === Album::INBOX && $album->owner_id === $previous);
+
+                if ($oldInbox) {
+                    $oldInboxes[$oldInbox->id] ??= $oldInbox;
+                    $moving[$photo->id] = $oldInbox->id;
+                }
+            }
+        } finally {
+            // Also when changing one of the photos failed: those changed before it move.
+            if ($moving !== []) {
+                self::moveToInbox(Album::inbox($uploader), $moving, $oldInboxes);
+            }
+        }
+    }
+
+    /**
+     * @param  array<int, int>  $moving  photo id => id of the "Unsorted uploads" it leaves
+     * @param  array<int, Album>  $oldInboxes
+     */
+    private static function moveToInbox(Album $inbox, array $moving, array $oldInboxes): void
+    {
+        try {
+            $inbox->addPhotos(array_keys($moving));
+        } finally {
+            // Only photos that did arrive leave the old one, so each stays in an album.
+            $arrived = DB::table('album_photo')->where('album_id', $inbox->id)
+                ->whereIntegerInRaw('photo_id', array_keys($moving))->pluck('photo_id')->flip()->all();
+            $byOldInbox = [];
+
+            foreach (array_intersect_key($moving, $arrived) as $photoId => $oldInboxId) {
+                $byOldInbox[$oldInboxId][] = $photoId;
+            }
+
+            foreach ($byOldInbox as $oldInboxId => $photoIds) {
+                $oldInboxes[$oldInboxId]->detachPhotos($photoIds);
+            }
+        }
     }
 
     /**

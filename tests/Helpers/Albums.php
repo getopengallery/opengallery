@@ -12,6 +12,7 @@ use App\Models\Group;
 use App\Models\Photo;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 
 /** Gives $user (a new member without admin access by default) a direct role on $album. */
@@ -97,4 +98,61 @@ function addMembers(Group $group, array $people, bool $tell = true): void
             'notify_group_access' => $tell,
         ])
         ->assertHasNoFormErrors();
+}
+
+/**
+ * A chain of albums, each inside the one before: ["Level 1", "Level 2", ...].
+ *
+ * @param  array<string, mixed>  $attributes
+ * @return list<Album>
+ */
+function albumChain(int $levels, array $attributes = []): array
+{
+    $chain = [];
+
+    foreach (range(1, $levels) as $level) {
+        $chain[] = Album::factory()->create([...$attributes, 'title' => "Level {$level}", 'parent_id' => $level === 1 ? null : $chain[$level - 2]->id]);
+    }
+
+    return $chain;
+}
+
+/** What Album::path() has to say: climbs one parent at a time, asking the database for each. */
+function climbedPath(Album $album): string
+{
+    $titles = [$album->title];
+    $parentId = $album->parent_id;
+
+    while (count($titles) < 6 && ($parent = Album::query()->whereKey($parentId)->first()) !== null) {
+        array_unshift($titles, $parent->title);
+        $parentId = $parent->parent_id;
+    }
+
+    return implode(' › ', $titles);
+}
+
+/** A photo in every album there is, so that its albums are read as one list. */
+function photoInEveryAlbum(): Photo
+{
+    $photo = Photo::factory()->create();
+    Album::withTrashed()->get()->each(fn (Album $album) => $photo->albums()->attach($album));
+
+    return $photo->fresh();
+}
+
+/**
+ * The albums above $album, at every level and whether in the trash or not: climbs
+ * one parent at a time, asking the database for each.
+ *
+ * @return list<int>
+ */
+function climbedIdsAbove(int $albumId): array
+{
+    $above = [];
+
+    while (($albumId = (int) DB::table('albums')->where('id', $albumId)->value('parent_id')) !== 0 && ! in_array($albumId, $above, true)) {
+        $above[] = $albumId;
+    }
+
+    return $above;
 }

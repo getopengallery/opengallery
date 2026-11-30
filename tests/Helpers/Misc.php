@@ -13,6 +13,7 @@ use Filament\Navigation\NavigationItem;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -238,4 +239,16 @@ function adminMenu(): array
                 ->all(),
         ])
         ->all();
+}
+
+/** How many database queries $work runs. */
+function countQueries(Closure $work): int
+{
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    $work();
+    $count = count(DB::getQueryLog());
+    DB::disableQueryLog();
+
+    return $count;
 }

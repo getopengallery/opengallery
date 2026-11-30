@@ -99,3 +99,29 @@ describe('for people with fewer rights', function () {
         expect((new AdminSearchProvider)->getResults('Camp')->getCategories())->toBeEmpty();
     });
 });
+
+it('finds albums and photos with their full album paths in the same number of queries however many and deep', function (Role $role) {
+    $user = actingAsRole($role);
+    $photoIn = fn (Album $album, string $title) => Photo::factory()->inAlbum($album)->create(['title' => $title, 'uploader_id' => $user->id]);
+    $queries = function (): int {
+        // Once before, for what is only worked out on the first search.
+        adminSearch('Level');
+
+        return countQueries(fn () => adminSearch('Level'));
+    };
+    $photoIn(albumChain(3, ['owner_id' => $user->id])[2], 'Level photo');
+    $few = $queries();
+
+    $chains = collect(range(1, 4))->map(fn () => albumChain(8, ['owner_id' => $user->id]));
+    $chains->each(fn (array $chain) => $photoIn($chain[7], 'Level photo, deep'));
+
+    expect($queries())->toBe($few);
+
+    $results = collect(adminSearch('Level'))->flatten(1);
+    $paths = Album::all()->mapWithKeys(fn (Album $album) => [AlbumResource::getUrl('edit', ['record' => $album]) => climbedPath($album)]);
+    $albums = $results->whereIn('url', $paths->keys());
+
+    expect($albums)->not->toBeEmpty()
+        ->and($albums->pluck('title')->all())->toBe($albums->map(fn ($result) => $paths[$result->url])->values()->all())
+        ->and($results->firstWhere('title', 'Level photo, deep')->details)->toContain(climbedPath($chains[0][7]));
+})->with([Role::Admin, Role::Uploader]);
