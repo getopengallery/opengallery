@@ -299,6 +299,6 @@ class AlbumController extends Controller
         $path = AlbumPreviewImage::path($album, $badge);
         abort_unless($path !== null, 404);
 
-        return PhotoFileResponse::make($request, Storage::disk(AlbumPreviewImage::DISK), $path);
+        return PhotoFileResponse::make($request, Storage::disk(AlbumPreviewImage::DISK), $path, contentType: AlbumPreviewImage::MIME_TYPE);
     }
 }

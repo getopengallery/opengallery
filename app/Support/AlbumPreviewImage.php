@@ -28,6 +28,8 @@ class AlbumPreviewImage
 
     public const HEIGHT = 630;
 
+    public const MIME_TYPE = 'image/jpeg';
+
     public const DISK = 'local';
 
     public const DIRECTORY = 'link-previews';

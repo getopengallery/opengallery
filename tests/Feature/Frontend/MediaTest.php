@@ -10,9 +10,11 @@ use App\Support\Avatars;
 use App\Support\SiteSettings;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Permission\PermissionRegistrar;
 
 beforeEach(fn () => Storage::fake('gallery'));
 
@@ -54,6 +56,76 @@ describe('a photo file', function () {
         $album->update(['visibility' => Visibility::Private]);
 
         $this->get($url, ['If-None-Match' => $etag])->assertNotFound();
+    });
+
+    it('goes out as WebP in every smaller size, whatever the stored file looks like', function (?string $sendfile) {
+        config(['gallery.sendfile' => $sendfile]);
+        $media = galleryPhoto(Album::factory()->visibility(Visibility::Public)->create(), name: 'Holiday Beach.jpg', width: 800, height: 600)->original();
+
+        foreach (array_keys(Photo::CONVERSION_SIZES) as $conversion) {
+            $path = $media->getPathRelativeToRoot($conversion);
+            expect(Storage::disk('gallery')->mimeType($path))->toBe('image/webp');
+
+            Storage::disk('gallery')->put($path, '<!doctype html><html><body>Not a photo</body></html>');
+
+            $this->get(route('media.show', [$media, $conversion]))
+                ->assertOk()
+                ->assertHeader('Content-Type', 'image/webp')
+                ->assertHeader('X-Content-Type-Options', 'nosniff');
+        }
+    })->with([
+        'sent by PHP' => null,
+        'sent by the web server' => 'apache',
+    ]);
+
+    it('keeps its size and name in the answer', function () {
+        $media = galleryPhoto(Album::factory()->visibility(Visibility::Public)->create(), name: 'Holiday Beach.jpg', width: 800, height: 600)->original();
+        $file = Storage::disk('gallery')->get($media->getPathRelativeToRoot('thumb'));
+
+        $response = $this->get(route('media.show', [$media, 'thumb']));
+
+        $response->assertOk()
+            ->assertHeader('Content-Length', (string) strlen($file))
+            ->assertHeader('Content-Disposition', 'inline; filename=holiday-beach-thumb.webp')
+            ->assertStreamedContent($file);
+    });
+
+    it('goes out as what the original file is, not as what was stored about it', function (?string $sendfile, array $query) {
+        config(['gallery.sendfile' => $sendfile]);
+        $album = Album::factory()->create();
+        $media = galleryPhoto($album, name: 'Holiday Beach.jpg', width: 800, height: 600)->original();
+        $media->updateQuietly(['mime_type' => 'text/html']);
+
+        $this->actingAs($album->owner)->get(route('media.show', ['media' => $media, ...$query]))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/jpeg');
+    })->with([
+        'shown' => [null, []],
+        'downloaded' => [null, ['download' => 1]],
+        'sent by the web server' => ['apache', []],
+    ]);
+
+    it('costs a member of an open album one query more than a guest, whatever albums they work on', function (Visibility $visibility) {
+        $album = Album::factory()->visibility($visibility)->create();
+        $url = route('media.show', [galleryPhoto($album)->original(), 'thumb']);
+        $member = addCollaborator(Album::factory()->create(), CollaboratorRole::Editor)->fresh();
+        app(PermissionRegistrar::class)->getPermissions();
+        nextRequest();
+        DB::enableQueryLog();
+
+        $this->actingAs($member)->get($url)->assertOk();
+
+        // The media item, the photo, its albums and the person's roles.
+        expect(DB::getQueryLog())->toHaveCount(4);
+    })->with([Visibility::Public, Visibility::Registered]);
+
+    it('costs a guest three queries', function () {
+        $url = route('media.show', [galleryPhoto(Album::factory()->visibility(Visibility::Public)->create())->original(), 'thumb']);
+        DB::enableQueryLog();
+
+        $this->get($url)->assertOk();
+
+        expect(DB::getQueryLog())->toHaveCount(3);
     });
 });
 

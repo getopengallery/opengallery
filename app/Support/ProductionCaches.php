@@ -69,7 +69,7 @@ class ProductionCaches
         ];
     }
 
-    /** Called for every request (KeepProductionCachesFresh); builds after the response. */
+    /** Called for every request except files (KeepProductionCachesFresh); builds after the response. */
     public static function check(): void
     {
         $built = self::built();
@@ -223,7 +223,7 @@ class ProductionCaches
      * Changes whenever something the caches are made from changes: `.env`,
      * the configuration and route files, the installed packages, the admin
      * pages (added or removed) and the plugins. A few dozen file dates, read
-     * on every request while the caches are built.
+     * on every request but files while the caches are built.
      */
     public static function fingerprint(): string
     {

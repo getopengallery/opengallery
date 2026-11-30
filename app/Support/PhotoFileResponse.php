@@ -25,8 +25,9 @@ class PhotoFileResponse
     /**
      * @param  string|null  $downloadName  save as this name instead of showing the file
      * @param  bool  $withoutLocation  send the file without GPS data (PhotoLocation)
+     * @param  string|null  $contentType  only for files the gallery made itself; uploaded files are looked at
      */
-    public static function make(Request $request, FilesystemAdapter $disk, string $path, ?string $downloadName = null, bool $withoutLocation = false): Response
+    public static function make(Request $request, FilesystemAdapter $disk, string $path, ?string $downloadName = null, bool $withoutLocation = false, ?string $contentType = null): Response
     {
         $modified = (int) $disk->lastModified($path);
         $etag = hash('xxh128', $path.'|'.$disk->size($path).'|'.$modified.($withoutLocation ? '|without-location' : ''));
@@ -38,22 +39,22 @@ class PhotoFileResponse
         }
 
         $response = $withoutLocation
-            ? self::streamWithoutLocation($disk, $path, $downloadName)
-            : self::viaWebServer($disk, $path, $downloadName)
-                ?? ($downloadName !== null ? $disk->download($path, $downloadName) : $disk->response($path));
+            ? self::streamWithoutLocation($disk, $path, $downloadName, $contentType)
+            : self::viaWebServer($disk, $path, $downloadName, $contentType)
+                ?? $disk->response($path, $downloadName, array_filter(['Content-Type' => $contentType]), $downloadName !== null ? 'attachment' : 'inline');
 
         return self::withCacheHeaders($response, $etag, $modified);
     }
 
     /** PHP has to send this one: the web server would send the stored file as it is. */
-    private static function streamWithoutLocation(FilesystemAdapter $disk, string $path, ?string $downloadName): StreamedResponse
+    private static function streamWithoutLocation(FilesystemAdapter $disk, string $path, ?string $downloadName, ?string $contentType): StreamedResponse
     {
         $response = new StreamedResponse(function () use ($disk, $path) {
             $stream = PhotoLocation::withoutLocation($disk->readStream($path));
             fpassthru($stream);
             fclose($stream);
         }, 200, [
-            'Content-Type' => $disk->mimeType($path) ?: 'application/octet-stream',
+            'Content-Type' => $contentType ?? ($disk->mimeType($path) ?: 'application/octet-stream'),
             'Content-Length' => (string) $disk->size($path),
         ]);
 
@@ -71,7 +72,7 @@ class PhotoFileResponse
      * nginx), so the PHP worker is free as soon as access is checked. Files
      * stay private: the header only names the file to the web server.
      */
-    private static function viaWebServer(FilesystemAdapter $disk, string $path, ?string $downloadName): ?Response
+    private static function viaWebServer(FilesystemAdapter $disk, string $path, ?string $downloadName, ?string $contentType): ?Response
     {
         $mode = config('gallery.sendfile');
         $file = realpath($disk->path($path));
@@ -81,7 +82,7 @@ class PhotoFileResponse
             return null;
         }
 
-        $response = new Response('', 200, ['Content-Type' => $disk->mimeType($path) ?: 'application/octet-stream']);
+        $response = new Response('', 200, ['Content-Type' => $contentType ?? ($disk->mimeType($path) ?: 'application/octet-stream')]);
 
         if ($mode === 'apache') {
             $response->headers->set('X-Sendfile', $file);
