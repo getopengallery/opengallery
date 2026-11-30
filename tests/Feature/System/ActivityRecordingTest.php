@@ -2,6 +2,7 @@
 
 use App\Enums\ActivityLevel;
 use App\Enums\ActivityType;
+use App\Enums\CollaboratorRole;
 use App\Enums\Role;
 use App\Enums\StatisticsRange;
 use App\Enums\Visibility;
@@ -548,6 +549,27 @@ describe('downloads', function () {
             ->and($events->pluck('album_id')->filter()->all())->toBe([])
             ->and($events->pluck('user_id')->unique()->all())->toBe([$admin->id])
             ->and($events[0]->properties['count'])->toBe(1);
+    });
+
+    it('counts the photos that go into a zip: not trashed ones, and in a selection only those the person may download', function () {
+        $admin = actingAsRole();
+        $missing = galleryPhoto($this->album, name: 'Missing.jpg', width: 80, height: 60);
+        $missing->original()->deleteQuietly();
+        galleryPhoto($this->album, name: 'Trashed.jpg', width: 80, height: 60)->delete();
+        $this->get(route('albums.download', $this->album))->assertOk();
+
+        $helper = uploadOnlyStaff();
+        $mine = galleryPhoto(Album::factory()->for($helper, 'owner')->create(), $helper, 'Mine.jpg', 80, 60);
+        $hidden = galleryPhoto(Album::factory()->visibility(Visibility::Private)->create(), name: 'Hidden.jpg', width: 80, height: 60);
+        $collaborating = Album::factory()->visibility(Visibility::Private)->create(['allow_downloads' => true]);
+        addCollaborator($collaborating, CollaboratorRole::Contributor, $helper);
+        $onSiteOnly = galleryPhoto($collaborating, name: 'OnSite.jpg', width: 80, height: 60);
+        $shown = galleryPhoto(Album::factory()->visibility(Visibility::Public)->create(), name: 'Shown.jpg', width: 80, height: 60);
+        $this->actingAs($helper);
+        $key = PhotoSelectionDownloadController::prepare([$hidden->id, $mine->id, $missing->id, $shown->id, $onSiteOnly->id]);
+        $this->get(route('media.selection.download', $key))->assertOk();
+
+        expect(($this->downloads)()->map(fn (ActivityEvent $event): int => $event->properties['count'])->all())->toBe([2, 2]);
     });
 
     it('records downloads only at the level "everything"', function (ActivityLevel $level, int $recorded) {

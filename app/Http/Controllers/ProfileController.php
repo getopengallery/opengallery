@@ -37,15 +37,14 @@ class ProfileController extends Controller
      */
     public function downloadPhotos(Request $request): MediaStream
     {
-        $photos = Photo::query()
+        $ids = Photo::query()
             ->where('uploader_id', $request->user()->id)
-            ->with(['media', 'albums'])
             ->oldest()
-            ->get();
+            ->pluck('id');
 
-        abort_if($photos->isEmpty(), 404);
+        abort_if($ids->isEmpty(), 404);
 
-        return PhotoZip::make(__('My photos'), $photos, fn (Photo $photo) => ($album = $photo->activeAlbums()->first())
+        return PhotoZip::make(__('My photos'), PhotoZip::photos($ids), fn (Photo $photo) => ($album = $photo->activeAlbums()->first())
             ? PhotoZip::folderFor($album->path())
             : __('In no album'));
     }
