@@ -2,8 +2,11 @@
 
 namespace App\Support;
 
+use App\Models\Album;
 use App\Models\Photo;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 
@@ -20,6 +23,9 @@ use Illuminate\Pagination\Paginator;
  */
 class Favorites
 {
+    /** How many photos visibleIds() loads at a time to ask for them on their own. */
+    private const CHUNK = 200;
+
     public static function enabledFor(?User $user): bool
     {
         return $user !== null && SiteSettings::favoritesEnabled();
@@ -30,7 +36,7 @@ class Favorites
     {
         return RequestMemo::instance()->remember(
             'favorites.'.$user->id,
-            fn () => array_fill_keys($user->favoritePhotos()->pluck('photos.id')->all(), true),
+            fn () => array_fill_keys($user->favoritePhotos()->toBase()->pluck('photos.id')->all(), true),
         );
     }
 
@@ -56,28 +62,85 @@ class Favorites
     }
 
     /**
-     * One page of the favourites $user may still see, the most recently liked first.
+     * One page of the favourites $user may still see, the most recently liked
+     * first. Only the photos of that page are loaded.
      *
      * @return LengthAwarePaginator<int, Photo>
      */
     public static function page(User $user, int $perPage): LengthAwarePaginator
     {
-        $photos = $user->favoritePhotos()
-            ->with(['media', 'albums'])
-            ->orderByPivot('created_at', 'desc')
-            ->orderByPivot('id', 'desc')
-            ->get()
-            ->filter(fn (Photo $photo) => AlbumAccess::canViewPhoto($user, $photo))
-            ->values();
-
+        $ids = self::visibleIds($user);
         $page = Paginator::resolveCurrentPage();
+        $pageIds = collect($ids)->forPage($page, $perPage)->all();
 
         return new LengthAwarePaginator(
-            $photos->forPage($page, $perPage)->values(),
-            $photos->count(),
+            $pageIds === [] ? new Collection : self::newestFirst($user)->with(['media', 'albums'])->whereIntegerInRaw('photos.id', $pageIds)->get(),
+            count($ids),
             $perPage,
             $page,
             ['path' => Paginator::resolveCurrentPath()],
         );
+    }
+
+    /**
+     * Ids of the favourites $user may still see, in order: exactly those
+     * AlbumAccess::canViewPhoto() allows, worked out anew for every request.
+     *
+     * Each album is asked for once. An album they may open shows all its
+     * photos, so those need no model of their own. The answer "no" is not
+     * taken from the albums: someone may see a photo because they may edit it,
+     * which policies (and Gate callbacks of plugins) decide per photo. Photos
+     * that no open album shows are therefore asked for one by one (the second
+     * half of canViewPhoto()), loaded in bulk and sharing the album models.
+     *
+     * @return list<int>
+     */
+    private static function visibleIds(User $user): array
+    {
+        $ids = array_map(intval(...), self::newestFirst($user)->toBase()->pluck('photos.id')->all());
+
+        if ($ids === []) {
+            return [];
+        }
+
+        $albumIds = [];
+        $distinctAlbumIds = [];
+        $photosInAlbums = $user->favoritePhotos()
+            ->join('album_photo', 'album_photo.photo_id', '=', 'photos.id')
+            ->toBase()
+            ->select(['album_photo.photo_id', 'album_photo.album_id']);
+
+        foreach ($photosInAlbums->cursor() as $row) {
+            $albumIds[(int) $row->photo_id][] = (int) $row->album_id;
+            $distinctAlbumIds[(int) $row->album_id] = true;
+        }
+
+        // Like Photo::albums(), which the right to edit a photo looks at: with albums in the trash. Those show no photos.
+        $albums = Album::withTrashed()->whereIntegerInRaw('albums.id', array_keys($distinctAlbumIds))->get()->keyBy('id');
+        $open = $albums->filter(fn (Album $album) => ! $album->trashed() && AlbumAccess::canView($user, $album))->all();
+
+        $undecided = array_filter($ids, fn (int $id) => array_intersect_key(array_flip($albumIds[$id] ?? []), $open) === []);
+        $hidden = array_fill_keys($undecided, true);
+
+        foreach (array_chunk($undecided, self::CHUNK) as $chunk) {
+            foreach ($user->favoritePhotos()->whereIntegerInRaw('photos.id', $chunk)->get() as $photo) {
+                $ofPhoto = array_map(fn (int $id) => $albums->get($id), $albumIds[$photo->id] ?? []);
+                $photo->setRelation('albums', new Collection(array_values(array_filter($ofPhoto))));
+
+                if ($user->can('update', $photo)) {
+                    unset($hidden[$photo->id]);
+                }
+            }
+        }
+
+        return array_values(array_filter($ids, fn (int $id) => ! isset($hidden[$id])));
+    }
+
+    /** @return BelongsToMany<Photo, User> $user's favourites, the most recently liked first */
+    private static function newestFirst(User $user): BelongsToMany
+    {
+        return $user->favoritePhotos()
+            ->orderByPivot('created_at', 'desc')
+            ->orderByPivot('id', 'desc');
     }
 }

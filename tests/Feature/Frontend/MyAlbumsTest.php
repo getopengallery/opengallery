@@ -5,7 +5,9 @@ use App\Enums\Role;
 use App\Enums\Visibility;
 use App\Filament\Resources\Albums\AlbumResource;
 use App\Models\Album;
+use App\Models\Photo;
 use App\Models\User;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 
 describe('a person without albums of their own', function () {
@@ -103,5 +105,42 @@ describe('the Favorites tile', function () {
         $photo->delete();
 
         $this->actingAs($user)->get(route('dashboard'))->assertOk()->assertDontSee(route('favorites.index'));
+    });
+
+    it('is not shown when the person can no longer see any favourite', function () {
+        $user = User::factory()->create();
+        $user->favoritePhotos()->attach(favoriteInSituation('a private album', $user));
+
+        $this->actingAs($user)->get(route('dashboard'))->assertOk()->assertDontSee(route('favorites.index'));
+    });
+
+    it('loads only the photo it shows, however many favourites there are', function () {
+        $user = User::factory()->create();
+        $user->favoritePhotos()->attach(Photo::factory()->count(12)->inAlbum(Album::factory()->visibility(Visibility::Public)->create())->create()->modelKeys());
+        $loaded = 0;
+        Event::listen('eloquent.retrieved: '.Photo::class, function () use (&$loaded) {
+            $loaded++;
+        });
+
+        $this->actingAs($user)->get(route('dashboard'))->assertOk()->assertSee('12 photos');
+
+        expect($loaded)->toBe(1);
+    });
+
+    it('counts and shows only photos the person can see, the latest of them as its picture', function () {
+        $user = User::factory()->create();
+        $hidden = galleryPhoto(Album::factory()->visibility(Visibility::Private)->create());
+        $photos = [favoritesPublicPhoto(), favoritesPublicPhoto(), $hidden];
+
+        foreach ($photos as $day => $photo) {
+            $user->favoritePhotos()->attach($photo, ['created_at' => now()->subDays(5 - $day)]);
+        }
+
+        $this->actingAs($user)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('2 photos')
+            ->assertSee(photoThumbUrl($photos[1]), false)
+            ->assertDontSee(photoThumbUrl($photos[0]), false)
+            ->assertDontSee(photoThumbUrl($hidden), false);
     });
 });

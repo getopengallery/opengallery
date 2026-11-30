@@ -34,6 +34,7 @@ class AlbumAccess
      * Whether $user may see $photo on the site: through any of its albums
      * that is not in the trash and that they may open (as MediaController
      * serves its thumbnails). Trashed photos are only for people who may edit them.
+     * Favorites::page() answers the same for many photos at once: keep the two consistent.
      */
     public static function canViewPhoto(?User $user, Photo $photo): bool
     {
