@@ -39,6 +39,7 @@ use Filament\Forms\Components\Select;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Components\Text;
 use Filament\Tables\Enums\FiltersLayout;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
@@ -480,6 +481,63 @@ describe('the album settings', function () {
             ->and($existing->fresh()->photo_order)->toBe(PhotoOrder::Manual);
 
         Livewire::test(CreateAlbum::class)->assertSchemaStateSet(['photo_order' => PhotoOrder::TakenDesc]);
+    });
+});
+
+describe('album paths and inherited tags', function () {
+    it('runs the same number of queries however many albums it offers and however deep those are', function (Role $role, Closure $work) {
+        $chain = ['owner_id' => actingAsRole($role)->id, 'tags_apply_to_sub_albums' => true];
+        $queries = function (Album $album) use ($work): int {
+            // Once before, for what is only worked out the first time.
+            $work($album);
+
+            return countQueries(fn () => $work($album));
+        };
+        $album = albumChain(3, $chain)[2];
+        $few = $queries($album);
+
+        collect(range(1, 4))->each(fn () => albumChain(8, $chain));
+
+        expect($queries($album))->toBe($few);
+    })->with([Role::Admin, Role::Uploader])->with([
+        'create page' => fn () => Livewire::test(CreateAlbum::class)->assertOk(),
+        'edit page' => fn (Album $album) => albumPage($album)->assertOk(),
+        'saving' => fn (Album $album) => albumPage($album)->call('save')->assertHasNoFormErrors(),
+        'list sorted by title' => fn () => Livewire::test(ListAlbums::class)->sortTable('title', 'desc')->assertSee('In Level 1 › Level 2'),
+    ]);
+
+    it('offers albums to nest into and lists them with their full paths', function (Role $role) {
+        $user = actingAsRole($role);
+        $chain = albumChain(7, ['owner_id' => $user->id]);
+        $paths = collect($chain)->mapWithKeys(fn (Album $album) => [$album->id => climbedPath($album)]);
+
+        Livewire::test(CreateAlbum::class)
+            ->assertFormFieldExists('parent_id', fn (Select $select): bool => $select->getOptions() === $paths->all()
+                && array_values($select->getSearchResults('Level 7')) === [$paths->last()]);
+        Livewire::test(ListAlbums::class)->sortTable('title')->assertSee('In Level 1 › Level 2 › Level 3 › Level 4 › Level 5 › Level 6');
+    })->with([Role::Admin, Role::Uploader]);
+
+    it('works the tags from parent albums out once to show the edit page', function () {
+        [, $bottom] = albumTree(true);
+        actingAsRole(Role::Admin);
+
+        DB::enableQueryLog();
+        albumPage($bottom)->assertSee('From parent albums: Family');
+
+        expect(array_filter(array_column(DB::getQueryLog(), 'query'), fn (string $query) => str_contains($query, 'tags_apply_to_sub_albums')))->toHaveCount(1);
+        DB::disableQueryLog();
+    });
+
+    it('shows the tags from parent albums on the edit page, also after the parent changed or access ended', function () {
+        [$top, $bottom] = albumTree(true);
+        $bottom->update(['owner_id' => actingAsRole(Role::Uploader)->id]);
+        $page = albumPage($bottom)->assertSee('From parent albums: Family');
+
+        $page->call('save')->assertSee('From parent albums: Family');
+        tagged($top, 'Summer');
+        $page->call('$refresh')->assertSee('From parent albums: Family, Summer');
+        $top->update(['visibility' => Visibility::Private]);
+        $page->call('$refresh')->assertSee('Photos in this album get these tags too.')->assertDontSee('From parent albums');
     });
 });
 

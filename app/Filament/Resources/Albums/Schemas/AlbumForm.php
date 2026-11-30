@@ -116,7 +116,8 @@ class AlbumForm
                         ->unless(auth()->user()->can(Permission::EditAnyAlbum->value), fn (Builder $q) => $q->where(fn (Builder $mine) => $mine
                             ->where('owner_id', auth()->id())
                             ->when($record?->parent_id, fn (Builder $current, int $parentId) => $current->orWhereKey($parentId))))
-                        ->orderBy('tree_path'))
+                        ->orderBy('tree_path')
+                        ->sharingPaths())
                     ->getOptionLabelFromRecordUsing(fn (Album $album) => $album->path())
                     ->default(fn () => request()->integer('parent') ?: null)
                     ->searchable()

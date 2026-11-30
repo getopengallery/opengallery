@@ -9,6 +9,7 @@ use App\Models\Photo;
 use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -259,9 +260,11 @@ class Tagging
      */
     public static function inheritedNames(Photo $photo, User $user): array
     {
-        $albumIds = DB::table('album_photo')->where('photo_id', $photo->id)->pluck('album_id')->map(fn ($id) => (int) $id)->all();
+        $albums = DB::table('album_photo')->join('albums', 'albums.id', '=', 'album_photo.album_id')
+            ->where('album_photo.photo_id', $photo->id)
+            ->get(['albums.id', 'albums.parent_id', 'albums.tree_path']);
 
-        return self::namesFrom($albumIds, self::idsAbove($albumIds), $user);
+        return self::namesFrom($albums->map(fn (object $album) => (int) $album->id)->all(), self::idsAbove($albums), $user);
     }
 
     /**
@@ -272,7 +275,10 @@ class Tagging
      */
     public static function namesFromParents(Album $album, User $user): array
     {
-        return self::namesFrom([], self::idsAbove([$album->id]), $user);
+        // Read again: $album may have been loaded before it or an album above it moved.
+        $albums = DB::table('albums')->where('id', $album->id)->get(['id', 'parent_id', 'tree_path']);
+
+        return self::namesFrom([], self::idsAbove($albums), $user);
     }
 
     /**
@@ -296,22 +302,49 @@ class Tagging
     }
 
     /**
-     * @param  list<int>  $albumIds
-     * @return list<int> ids of all albums above these
+     * Ids of all albums above these, whether in the trash or not. `parent_id`
+     * decides; the tree path only says which albums to read together, and what
+     * it misses is read level by level.
+     *
+     * @param  Collection<int, object{id: int, parent_id: int|null, tree_path: string|null}>  $albums
+     * @return list<int>
      */
-    private static function idsAbove(array $albumIds): array
+    private static function idsAbove(Collection $albums): array
     {
         $above = [];
-        $pending = $albumIds;
+        $parentIds = [];
+        $read = $albums;
+        $pending = $albums->map(fn (object $album) => (int) $album->id)->all();
 
         while ($pending !== []) {
-            $parents = DB::table('albums')->whereIntegerInRaw('id', $pending)->whereNotNull('parent_id')
-                ->pluck('parent_id')->map(fn ($id) => (int) $id)->unique()->all();
-            $pending = array_values(array_diff($parents, $above));
-            $above = [...$above, ...$pending];
+            $hints = [];
+
+            foreach ($read as $album) {
+                $parentIds[(int) $album->id] = (int) $album->parent_id;
+                $hints = [...$hints, ...Album::idsInTreePath($album->tree_path)];
+            }
+
+            $missing = [];
+
+            foreach ($pending as $id) {
+                while (($id = $parentIds[$id] ?? 0) !== 0 && ! isset($above[$id])) {
+                    $above[$id] = $id;
+
+                    if (! isset($parentIds[$id])) {
+                        $missing[] = $id;
+                    }
+                }
+            }
+
+            $pending = $missing;
+
+            if ($pending !== []) {
+                $ids = array_diff(array_unique([...$pending, ...$hints]), array_keys($parentIds));
+                $read = DB::table('albums')->whereIntegerInRaw('id', $ids)->get(['id', 'parent_id', 'tree_path']);
+            }
         }
 
-        return $above;
+        return array_values($above);
     }
 
     /**

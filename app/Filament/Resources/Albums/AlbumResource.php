@@ -62,7 +62,7 @@ class AlbumResource extends Resource
     {
         $user = auth()->user();
 
-        $query->with('parent.parent.parent.parent.parent');
+        $query->sharingPaths();
 
         if (! $user->can(Permission::EditAnyAlbum->value)) {
             $query->where(fn (Builder $mine) => $mine

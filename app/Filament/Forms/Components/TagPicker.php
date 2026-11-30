@@ -20,6 +20,8 @@ class TagPicker extends Field
 {
     protected string $view = 'filament.forms.tag-picker';
 
+    private bool $isRendering = false;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -39,7 +41,19 @@ class TagPicker extends Field
                 Tagging::sync($record, $state ?? [], auth()->user());
                 $component->state(Tagging::namesOf($record));
             })
-            ->helperText(fn (Album|Photo|null $record): ?string => $this->help($record));
+            // The form asks for this every time it goes through its fields; only showing it needs the tags.
+            ->helperText(fn (TagPicker $component, Album|Photo|null $record): ?string => $component->isRendering ? $component->help($record) : null);
+    }
+
+    public function toHtml(): string
+    {
+        $this->isRendering = true;
+
+        try {
+            return parent::toHtml();
+        } finally {
+            $this->isRendering = false;
+        }
     }
 
     /** @return list<string> */

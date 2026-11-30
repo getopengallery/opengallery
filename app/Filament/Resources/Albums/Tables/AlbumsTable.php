@@ -53,7 +53,7 @@ class AlbumsTable
                 ->button()
                 ->label($isReordering ? __('Done') : __('Change order'))
                 ->icon($isReordering ? Heroicon::OutlinedCheck : Heroicon::OutlinedArrowsUpDown))
-            ->modifyQueryUsing(fn ($query) => $query->with(['parent', 'owner' => fn ($query) => $query->withManageChecks()])->withCount(['photos', 'children']))
+            ->modifyQueryUsing(fn ($query) => $query->with(['parent' => fn ($query) => $query->sharingPaths(), 'owner' => fn ($query) => $query->withManageChecks()])->withCount(['photos', 'children']))
             ->columns([
                 TextColumn::make('title')
                     ->label(__('Album'))
