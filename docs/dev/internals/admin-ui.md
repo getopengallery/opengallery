@@ -148,6 +148,10 @@ Filament passes values into closures **by parameter name**. Use the names Filame
 - Static label properties cannot call `__()`. Override `getModelLabel()`, `getPluralModelLabel()`, `getNavigationLabel()`, `getTitle()` and `getSubheading()` instead (see [Languages and translations](../extending/translations.md)).
 - Pages and resources check access in `canAccess()` with a permission from `App\Enums\Permission`. Only albums and photos have policies.
 
+## Selects on a relationship
+
+On a select with `relationship()`, `->options()` limits only the initial list. The search and the labels (also for ids sent by the browser) still cover every record of the related model, so titles you did not mean to offer can be found or read out. Restrict them too: either the relationship's `modifyQueryUsing`, or `getSearchResultsUsing()` together with `getOptionLabelsUsing()` (an id without a label is rejected on save). Do not name records in validation errors that the person may not see; fall back to a generic message. `PhotoForm`'s `albums` select is the example (see [Media library and photo picker](media-library.md)).
+
 ## Users on a record
 
 Lists of users that belong to a record (group members, role holders) can grow to thousands of people:
