@@ -1,12 +1,15 @@
 <?php
 
+use App\Enums\ActivityType;
 use App\Enums\Role;
 use App\Filament\Clusters\Settings\Pages\GeneralSettings;
 use App\Filament\Forms\Components\ImageUpload;
+use App\Models\ActivityEvent;
 use App\Models\Setting;
 use App\Support\Locales;
 use App\Support\SiteSettings;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
@@ -86,4 +89,68 @@ it('rejects a default language core has no translation for', function () {
         ->assertHasErrors(['data.locale']);
 
     expect(Setting::get(SiteSettings::LOCALE))->toBeNull();
+});
+
+it('logs the changed fields once and deletes a replaced logo', function () {
+    Storage::disk('local')->put('branding/old.png', UploadedFile::fake()->image('old.png')->getContent());
+    Storage::disk('local')->put('branding/icon.png', UploadedFile::fake()->image('icon.png')->getContent());
+    Setting::put(SiteSettings::LOGO, 'branding/old.png');
+    Setting::put(SiteSettings::FAVICON, 'branding/icon.png');
+
+    Livewire::test(GeneralSettings::class)
+        ->set('data.name', 'Lighthouse Family Photos')
+        ->set('data.locale', 'de')
+        ->set('data.logo', [])
+        ->set('data.logo', [UploadedFile::fake()->image('logo.png', 200, 40)])
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $logged = ActivityEvent::query()->where('type', ActivityType::SettingsChanged)->get();
+    expect($logged)->toHaveCount(1)
+        ->and($logged->first()->properties)->toBe(['fields' => ['Site name', 'Default language', 'Logo']])
+        ->and(Setting::get(SiteSettings::LOGO))->toStartWith('branding/')->not->toBe('branding/old.png')
+        ->and(Storage::disk('local')->exists('branding/old.png'))->toBeFalse()
+        ->and(Setting::get(SiteSettings::FAVICON))->toBe('branding/icon.png')
+        ->and(Storage::disk('local')->exists('branding/icon.png'))->toBeTrue();
+});
+
+it('keeps and shows what was stored before a value that cannot be written', function () {
+    Storage::disk('local')->put('branding/icon.png', UploadedFile::fake()->image('icon.png')->getContent());
+    Setting::put(SiteSettings::NAME, 'Before');
+    Setting::put(SiteSettings::FAVICON, 'branding/icon.png');
+    SiteSettings::apply();
+    Setting::saving(function (Setting $setting) {
+        if ($setting->key === SiteSettings::LOCALE) {
+            throw new RuntimeException('The disk is full.');
+        }
+    });
+
+    $component = Livewire::test(GeneralSettings::class)
+        ->set('data.name', 'After')
+        ->set('data.locale', 'de')
+        ->set('data.favicon', [])
+        ->set('data.favicon', [UploadedFile::fake()->image('new.png', 64, 64)]);
+
+    expect(fn () => $component->call('save'))->toThrow(RuntimeException::class, 'The disk is full.')
+        ->and(Setting::get(SiteSettings::NAME))->toBe('After')
+        ->and(Setting::query()->find(SiteSettings::NAME)->value)->toBe('After')
+        ->and(Setting::get(SiteSettings::LOCALE))->toBeNull()
+        ->and(Setting::get(SiteSettings::FAVICON))->toBe('branding/icon.png')
+        ->and(Storage::disk('local')->exists('branding/icon.png'))->toBeTrue()
+        ->and(config('app.name'))->toBe('Before')
+        ->and(ActivityEvent::query()->where('type', ActivityType::SettingsChanged)->exists())->toBeFalse();
+});
+
+it('reads the stored settings once while saving, however many fields the page has', function () {
+    config(['cache.default' => 'database']);
+    Setting::put(SiteSettings::NAME, 'Before');
+    $component = Livewire::test(GeneralSettings::class)->set('data.name', 'After');
+    DB::enableQueryLog();
+
+    $component->call('save')->assertHasNoErrors();
+
+    $queries = collect(DB::getQueryLog())->pluck('query');
+    // Reading the settings again after the save (SiteSettings::apply()) is the only full read.
+    expect($queries->filter(fn (string $query) => $query === 'select "value", "key" from "settings"'))->toHaveCount(1)
+        ->and($queries->filter(fn (string $query) => str_starts_with($query, 'delete from "cache"')))->toHaveCount(1);
 });

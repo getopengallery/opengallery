@@ -24,6 +24,11 @@ class Setting extends Model
 
     private const CACHE_KEY = 'gallery.settings';
 
+    /** While putMany() writes: the cached values are dropped when they are next read, or at the end. */
+    private static bool $writingMany = false;
+
+    private static bool $outdated = false;
+
     protected function casts(): array
     {
         return ['value' => 'json'];
@@ -31,7 +36,7 @@ class Setting extends Model
 
     protected static function booted(): void
     {
-        static::saved(fn () => self::forgetCached());
+        static::saved(fn () => self::$writingMany ? self::$outdated = true : self::forgetCached());
         static::deleted(fn () => self::forgetCached());
     }
 
@@ -52,6 +57,36 @@ class Setting extends Model
     }
 
     /**
+     * Stores several values in their order, like put() for each, but looks the
+     * stored ones up together and drops the cached values once. When one value
+     * cannot be written, the ones before it stay stored.
+     *
+     * @param  array<string, mixed>  $values  setting key => value
+     */
+    public static function putMany(array $values): void
+    {
+        $stored = static::query()->findMany(array_keys($values))->keyBy('key');
+        self::$writingMany = true;
+
+        try {
+            foreach ($values as $key => $value) {
+                $stored->has($key) ? $stored[$key]->update(['value' => $value]) : self::put($key, $value);
+            }
+        } finally {
+            self::$writingMany = false;
+            self::forgetOutdated();
+        }
+    }
+
+    private static function forgetOutdated(): void
+    {
+        if (self::$outdated) {
+            self::$outdated = false;
+            self::forgetCached();
+        }
+    }
+
+    /**
      * Loaded during boot (themes/plugins), so it must survive a missing
      * table, e.g. before the first `php artisan migrate`.
      *
@@ -59,6 +94,8 @@ class Setting extends Model
      */
     private static function cachedValues(): array
     {
+        self::forgetOutdated();
+
         try {
             return Cache::memo()->rememberForever(self::CACHE_KEY, fn () => static::query()->pluck('value', 'key')->all());
         } catch (Throwable) {
