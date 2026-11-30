@@ -341,6 +341,42 @@ describe('other files', function () {
         $this->get('/site/favicon')->assertNotFound();
     });
 
+    it('serves each kind of branding file as what it is', function (string $path, string $contents, string $type) {
+        Storage::fake(SiteSettings::DISK);
+        Storage::disk(SiteSettings::DISK)->put($path, $contents);
+        applySiteSettings([SiteSettings::LOGO => $path]);
+
+        $this->get(SiteSettings::assetUrl('logo'))
+            ->assertOk()
+            ->assertHeader('Content-Type', $type)
+            ->assertHeader('Content-Length', (string) strlen($contents))
+            ->assertHeader('Content-Disposition', 'inline; filename='.basename($path))
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('Cache-Control', 'immutable, max-age=31536000, public')
+            ->assertStreamedContent($contents);
+    })->with([
+        'PNG' => fn () => ['branding/logo.png', imageBytes('png'), 'image/png'],
+        'WebP' => fn () => ['branding/logo.webp', imageBytes('webp'), 'image/webp'],
+        'JPEG' => fn () => ['branding/logo.jpg', imageBytes('jpeg'), 'image/jpeg'],
+        'JPEG with the long ending' => fn () => ['branding/logo.jpeg', imageBytes('jpeg'), 'image/jpeg'],
+        'ending in capitals' => fn () => ['branding/logo.PNG', imageBytes('png'), 'image/png'],
+        'SVG' => ['branding/logo.svg', '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>', 'image/svg+xml'],
+        'SVG with an XML header' => ['branding/logo.svg', '<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg"/>', 'image/svg+xml'],
+        'icon' => ['branding/logo.ico', "\x00\x00\x01\x00\x01\x00\x10\x10\x00\x00\x01\x00\x20\x00\x68\x04\x00\x00\x16\x00\x00\x00".str_repeat("\x00", 64), 'image/vnd.microsoft.icon'],
+        'without an ending' => fn () => ['branding/logo', imageBytes('png'), 'image/png'],
+        'with an unknown ending' => fn () => ['branding/logo.gif2', imageBytes('webp'), 'image/webp'],
+    ]);
+
+    it('never serves a web page as branding, whatever is in the file', function (string $ending) {
+        Storage::fake(SiteSettings::DISK);
+        Storage::disk(SiteSettings::DISK)->put("branding/logo.{$ending}", '<!doctype html><html><body>Not a logo</body></html>');
+        applySiteSettings([SiteSettings::LOGO => "branding/logo.{$ending}"]);
+
+        $type = $this->get(SiteSettings::assetUrl('logo'))->assertOk()->headers->get('Content-Type');
+
+        expect($type)->toStartWith('image/');
+    })->with(['png', 'svg', 'webp', 'jpg', 'ico']);
+
     it('serves theme assets without allowing path traversal', function () {
         useFixtureThemes();
 
