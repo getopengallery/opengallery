@@ -216,6 +216,11 @@ class ActivityLog
             return;
         }
 
+        // mergeOrWrite() would write nothing: do not look up names for each item of a bulk action.
+        if (! self::enabled() || self::$batch !== null) {
+            return;
+        }
+
         $changes = [];
         foreach (array_diff(array_keys($subject->getChanges()), self::IGNORED) as $key) {
             $changes[self::fieldLabel($subject, $key)] = in_array($key, $subject->getHidden(), true)
@@ -254,7 +259,8 @@ class ActivityLog
         $label = self::PIVOT_RELATIONS[$pivot::class][$parent::class] ?? self::RELATIONS[$parent::class][$related::class] ?? null;
         $relatedId = $pivot->getAttribute($pivot->getRelatedKey());
 
-        if (! $label || $relatedId === null) {
+        // mergeOrWrite() would write nothing: do not look up the name for each link of a bulk action.
+        if (! $label || $relatedId === null || ! self::enabled() || self::$batch !== null) {
             return;
         }
 

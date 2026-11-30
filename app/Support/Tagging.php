@@ -8,7 +8,11 @@ use App\Models\Album;
 use App\Models\Photo;
 use App\Models\Tag;
 use App\Models\User;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\QueryException;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -26,6 +30,9 @@ class Tagging
     public const MAX_PER_ITEM = 30;
 
     public const MAX_PREDEFINED = 200;
+
+    /** How many records of a bulk action have their tags read together. */
+    private const BULK_CHUNK = 100;
 
     private const MAX_SUGGESTIONS = 500;
 
@@ -185,7 +192,19 @@ class Tagging
      */
     public static function add(Album|Photo $record, array $names, User $user): bool
     {
-        $current = $record->tags()->pluck('normalized')->all();
+        return self::addToAll([$record], $names, $user) === 0;
+    }
+
+    /**
+     * Adds these tags to each record, like add(), reading the tags the
+     * records have together. Every link is still saved on its own.
+     *
+     * @param  iterable<Album>|iterable<Photo>  $records
+     * @param  array<int, mixed>  $names
+     * @return int how many records had no room for every tag
+     */
+    public static function addToAll(iterable $records, array $names, User $user): int
+    {
         $allowsCustom = SiteSettings::allowsCustomTags();
         $predefined = [];
 
@@ -193,29 +212,111 @@ class Tagging
             $predefined[Tag::normalize($name)] = $name;
         }
 
-        $ids = [];
-        $fits = true;
+        $wanted = [];
 
         foreach (self::uniqueNames($names) as $name) {
             $key = Tag::normalize($name);
 
-            if (in_array($key, $current, true) || ! ($allowsCustom || isset($predefined[$key]))) {
-                continue;
+            if ($allowsCustom || isset($predefined[$key])) {
+                $wanted[$key] = $predefined[$key] ?? $name;
             }
-
-            if (count($current) >= self::MAX_PER_ITEM) {
-                $fits = false;
-
-                continue;
-            }
-
-            $current[] = $key;
-            $ids[] = Tag::firstOrCreate(['normalized' => $key], ['name' => $predefined[$key] ?? $name, 'created_by' => $user->id])->id;
         }
 
-        $record->tags()->syncWithoutDetaching($ids);
+        $ids = [];
+        $full = 0;
 
-        return $fits;
+        foreach (collect($records)->chunk(self::BULK_CHUNK) as $chunk) {
+            $tagsOf = self::tagsOf($chunk);
+
+            foreach ($chunk as $record) {
+                $current = $tagsOf[$record->getKey()] ?? [];
+                $missing = array_diff_key($wanted, $current);
+                $fitting = array_slice($missing, 0, max(0, self::MAX_PER_ITEM - count($current)), preserve_keys: true);
+                $full += count($fitting) < count($missing) ? 1 : 0;
+
+                // All tags exist before the first one is added.
+                foreach ($fitting as $key => $name) {
+                    $ids[$key] ??= self::tagId($key, $name, $user);
+                }
+
+                $linked = array_column($current, 'tag_id', 'tag_id');
+
+                foreach ($fitting as $key => $name) {
+                    // The database may take two names for the same tag.
+                    if (! isset($linked[$ids[$key]])) {
+                        $ids[$key] = self::attach($record, $ids[$key], fn (): int => self::tagId($key, $name, $user));
+                        $linked[$ids[$key]] = true;
+                    }
+                }
+            }
+        }
+
+        return $full;
+    }
+
+    /** Array keys made of digits only are integers. */
+    private static function tagId(string|int $key, string $name, User $user): int
+    {
+        return Tag::firstOrCreate(['normalized' => (string) $key], ['name' => $name, 'created_by' => $user->id])->id;
+    }
+
+    /**
+     * Links one tag to $record. The tags of a bulk action were read when it
+     * began: another request may have added this one meanwhile, or deleted the
+     * tag because nothing used it ($tagId creates it again).
+     *
+     * @param  Closure(): int  $findAgain
+     * @return int the id of the linked tag
+     */
+    private static function attach(Album|Photo $record, int $tagId, Closure $findAgain): int
+    {
+        try {
+            $record->tags()->attach($tagId);
+        } catch (UniqueConstraintViolationException) {
+            return $tagId;
+        } catch (QueryException $e) {
+            $newId = $findAgain();
+
+            if ($newId === $tagId) {
+                throw $e;
+            }
+
+            $record->tags()->syncWithoutDetaching([$newId]);
+
+            return $newId;
+        }
+
+        return $tagId;
+    }
+
+    /**
+     * The links of the records' own tags.
+     *
+     * @param  Collection<int, Album>|Collection<int, Photo>  $records
+     * @param  list<string>|null  $keys  only these tags
+     * @return array<int, array<string|int, array<string, mixed>>> record id => the tag's normalized name => the pivot row
+     */
+    private static function tagsOf(Collection $records, ?array $keys = null): array
+    {
+        $tags = $records->first()->tags();
+        $pivot = $tags->getTable();
+        $links = [];
+
+        $rows = DB::table($pivot)
+            ->join('tags', 'tags.id', '=', $tags->getQualifiedRelatedPivotKeyName())
+            ->whereIntegerInRaw($tags->getQualifiedForeignPivotKeyName(), $records->map->getKey()->all())
+            ->when($keys !== null, fn ($query) => $query->whereIn('tags.normalized', $keys))
+            ->orderBy('tags.id')
+            ->get([$pivot.'.*', 'tags.normalized as tag_key']);
+
+        foreach ($rows as $row) {
+            $link = (array) $row;
+            $key = $link['tag_key'];
+            unset($link['tag_key']);
+            $links[$link[$tags->getForeignPivotKeyName()]][$key] = $link;
+        }
+
+        return $links;
     }
 
     /**
@@ -227,17 +328,38 @@ class Tagging
      */
     public static function remove(Album|Photo $record, array $names): bool
     {
-        $keys = array_map(Tag::normalize(...), self::uniqueNames($names));
-        $ids = $record->tags()->whereIn('normalized', $keys)->pluck('tags.id')->all();
+        return self::removeFromAll([$record], $names) > 0;
+    }
 
-        if ($ids === []) {
-            return false;
+    /**
+     * Takes these tags off each record, like remove(), reading the tags the
+     * records have together. Every link is still deleted on its own.
+     *
+     * @param  iterable<Album>|iterable<Photo>  $records
+     * @param  array<int, mixed>  $names
+     * @return int how many records had any of them
+     */
+    public static function removeFromAll(iterable $records, array $names): int
+    {
+        $keys = array_map(Tag::normalize(...), self::uniqueNames($names));
+        $changed = 0;
+
+        foreach (collect($records)->chunk(self::BULK_CHUNK) as $chunk) {
+            $tagsOf = self::tagsOf($chunk, $keys);
+            $changed += count($tagsOf);
+
+            try {
+                foreach ($chunk as $record) {
+                    foreach ($tagsOf[$record->getKey()] ?? [] as $link) {
+                        $record->tags()->newExistingPivot($link)->delete();
+                    }
+                }
+            } finally {
+                self::deleteUnused(array_values(array_unique(array_merge(...array_map(fn (array $links) => array_column($links, 'tag_id'), array_values($tagsOf))))));
+            }
         }
 
-        $record->tags()->detach($ids);
-        self::deleteUnused($ids);
-
-        return true;
+        return $changed;
     }
 
     /**
@@ -247,6 +369,10 @@ class Tagging
      */
     private static function deleteUnused(array $ids): void
     {
+        if ($ids === []) {
+            return;
+        }
+
         Tag::query()->whereKey($ids)->doesntHave('albums')->doesntHave('photos')->delete();
     }
 

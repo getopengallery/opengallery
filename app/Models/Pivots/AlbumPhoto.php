@@ -23,6 +23,12 @@ class AlbumPhoto extends Pivot
     protected static function booted(): void
     {
         static::created(function (AlbumPhoto $link) {
+            if ($batch = AlbumPhotoBatch::running()) {
+                $batch->linkCreated($link);
+
+                return;
+            }
+
             $album = Album::withTrashed()->find($link->album_id);
 
             if ($album && $album->cover_photo_id === null) {
@@ -32,15 +38,26 @@ class AlbumPhoto extends Pivot
             // A photo that waited in "Unsorted uploads" leaves it once it is in a real album,
             // however it was added (album form, Photos section, media library, photo form).
             if ($album && $album->system_album !== Album::INBOX) {
-                Album::withTrashed()->where('system_album', Album::INBOX)
-                    ->whereHas('photos', fn ($query) => $query->whereKey($link->photo_id))
-                    ->get()
-                    ->each(fn (Album $inbox) => $inbox->photos()->detach($link->photo_id));
+                $link->takePhotoOutOfInboxes();
             }
         });
 
         static::deleted(function (AlbumPhoto $link) {
+            if ($batch = AlbumPhotoBatch::running()) {
+                $batch->linkDeleted($link);
+
+                return;
+            }
+
             Album::withTrashed()->find($link->album_id)?->releaseCover((int) $link->photo_id);
         });
+    }
+
+    public function takePhotoOutOfInboxes(): void
+    {
+        Album::withTrashed()->where('system_album', Album::INBOX)
+            ->whereHas('photos', fn ($query) => $query->whereKey($this->photo_id))
+            ->get()
+            ->each(fn (Album $inbox) => $inbox->photos()->detach($this->photo_id));
     }
 }

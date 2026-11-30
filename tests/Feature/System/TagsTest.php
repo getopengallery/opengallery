@@ -3,11 +3,14 @@
 use App\Enums\Visibility;
 use App\Models\Album;
 use App\Models\Photo;
+use App\Models\Pivots\PhotoTag;
 use App\Models\Setting;
 use App\Models\Tag;
 use App\Models\User;
+use App\Support\ActivityLog;
 use App\Support\SiteSettings;
 use App\Support\Tagging;
+use Illuminate\Support\Facades\DB;
 
 describe('tag names', function () {
     it('treats case and extra spaces as the same tag and keeps other spellings apart', function () {
@@ -44,6 +47,110 @@ describe('tag names', function () {
         Tagging::sync($other, [], $user);
 
         expect(Tag::pluck('name')->all())->toBe(['kept']);
+    });
+});
+
+describe('bulk tagging', function () {
+    beforeEach(function () {
+        $this->freezeTime();
+        $this->user = User::factory()->create();
+        Setting::put(SiteSettings::TAGS_PREDEFINED, ['Harbour', 'Summer Camp']);
+
+        // Random own tags for each photo, some close to the limit.
+        $this->randomPhotos = function (int $seed): array {
+            mt_srand($seed);
+            $names = array_map(fn (int $i) => "Tag {$i}", range(1, 32));
+            $photos = [];
+
+            foreach (range(1, 6) as $i) {
+                shuffle($names);
+                $photos[] = tagged(Photo::factory()->create(), ...array_slice($names, 0, [0, 2, 10, 28, 29, 30][mt_rand(0, 5)]));
+            }
+
+            $chosen = array_map(fn () => ['tag '.mt_rand(1, 32), 'HARBOUR', 'New '.mt_rand(1, 3), '2026', '!!!', 'new  1'][mt_rand(0, 5)], range(1, mt_rand(1, 6)));
+            mt_srand();
+
+            return [$photos, $chosen];
+        };
+    });
+
+    it('adds the same tags as photo by photo', function (int $seed, bool $allowsCustom) {
+        Setting::put(SiteSettings::TAGS_ALLOW_CUSTOM, $allowsCustom);
+        [$photos, $names] = ($this->randomPhotos)($seed);
+
+        $oneByOne = outcomeOf(fn () => addTagsOneByOne($photos, $names, $this->user));
+
+        expect(outcomeOf(fn () => Tagging::addToAll($photos, $names, $this->user)))->toEqual($oneByOne);
+    })->with(range(1, 8))->with(['any tag' => true, 'predefined tags only' => false]);
+
+    it('removes the same tags as photo by photo', function (int $seed) {
+        [$photos, $names] = ($this->randomPhotos)($seed);
+
+        $oneByOne = outcomeOf(fn () => removeTagsOneByOne($photos, $names));
+
+        expect(outcomeOf(fn () => Tagging::removeFromAll($photos, $names)))->toEqual($oneByOne);
+    })->with(range(1, 8));
+
+    it('keeps a tag that a photo outside the selection or an album still has', function () {
+        [$first, $second, $other] = Photo::factory()->count(3)->create()->all();
+        tagged($first, 'Shared', 'Gone', 'On album');
+        tagged($second, 'Gone');
+        tagged($other, 'Shared');
+        tagged(Album::factory()->create(), 'On album');
+
+        expect(Tagging::removeFromAll([$first, $second], ['shared', 'gone', 'on album']))->toBe(2)
+            ->and(Tag::orderBy('name')->pluck('name')->all())->toBe(['On album', 'Shared'])
+            ->and(Tagging::namesOf($other))->toBe(['Shared']);
+    });
+
+    it('copes with a tag another request deletes, and with one it adds to a photo, meanwhile', function () {
+        [$first, $second, $third] = Photo::factory()->count(3)->create()->all();
+        PhotoTag::created(function (PhotoTag $link) use ($first, $third) {
+            if ((int) $link->photo_id === $first->id) {
+                DB::table('tags')->delete();
+            } elseif (! $third->tags()->exists()) {
+                DB::table('photo_tag')->insert(['photo_id' => $third->id, 'tag_id' => $link->tag_id]);
+            }
+        });
+
+        Tagging::addToAll([$first, $second, $third], ['Lake'], $this->user);
+
+        expect(Tagging::namesOf($second))->toBe(['Lake'])
+            ->and(Tagging::namesOf($third))->toBe(['Lake'])
+            ->and(Tag::count())->toBe(1);
+    });
+
+    it('leaves nothing half done when removing from one photo fails', function () {
+        [$first, $second] = Photo::factory()->count(2)->create()->all();
+        tagged($first, 'Lake');
+        tagged($second, 'Lake', 'Sea');
+        PhotoTag::deleting(fn (PhotoTag $link) => (int) $link->photo_id === $second->id ? throw new RuntimeException('Kept') : null);
+
+        expect(fn () => Tagging::removeFromAll([$first, $second], ['Lake', 'Sea']))->toThrow('Kept')
+            ->and(Tagging::namesOf($first))->toBe([])
+            ->and(Tagging::namesOf($second))->toBe(['Lake', 'Sea']);
+    });
+
+    it('costs one query for each link in a bulk action', function () {
+        // Filament runs bulk actions in an activity-log batch.
+        ActivityLog::startBatch();
+        tagged(Album::factory()->create(), 'Lake', 'Sea');
+
+        $perPhoto = queriesPerItem(function (int $count): Closure {
+            $photos = Photo::factory()->count($count)->create();
+
+            return fn () => Tagging::addToAll($photos, ['Lake', 'Sea'], $this->user);
+        });
+
+        $perPhotoRemoved = queriesPerItem(function (int $count): Closure {
+            $photos = Photo::factory()->count($count)->create()->each(fn (Photo $photo) => tagged($photo, 'Lake', 'Sea'));
+
+            return fn () => Tagging::removeFromAll($photos, ['Lake', 'Sea']);
+        });
+
+        ActivityLog::finishBatch();
+
+        expect($perPhoto)->toEqual(2)->and($perPhotoRemoved)->toEqual(2);
     });
 });
 

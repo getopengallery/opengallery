@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Support\SiteSettings;
 use App\Support\Tagging;
 use Filament\Actions\Testing\TestAction;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
@@ -383,6 +384,50 @@ describe('changing the uploader', function () {
             ->and(Album::inbox($previous)->photos()->count())->toBe(0);
     });
 
+    it('moves photos of several uploaders in the order shown, passes covers on and logs one entry', function () {
+        actingAsRole(Role::Admin);
+        [$anna, $ben, $next] = [userWithRole(Role::Uploader), userWithRole(Role::Uploader), userWithRole(Role::Uploader)];
+        $present = galleryPhoto(Album::inbox($next), $next, 'Present.jpg');
+        $ofAnna = Photo::factory()->count(3)->inAlbum(Album::inbox($anna))->create(['uploader_id' => $anna->id]);
+        $ofBen = Photo::factory()->count(2)->inAlbum(Album::inbox($ben))->create(['uploader_id' => $ben->id]);
+        $selected = [$ofAnna[0]->id, $ofBen[0]->id, $ofAnna[1]->id, $ofBen[1]->id];
+        $before = (int) ActivityEvent::max('id');
+
+        Livewire::test(ListPhotos::class)
+            ->selectTableRecords($selected)
+            ->callAction(TestAction::make('changeUploader')->table()->bulk(), ['uploader_id' => $next->id])
+            ->assertNotified('4 photos now belong to '.$next->name);
+
+        expect(DB::table('album_photo')->where('album_id', Album::inbox($next)->id)->orderBy('sort_order')->pluck('photo_id', 'sort_order')->all())
+            // Newest first, like the table.
+            ->toBe([1 => $present->id, 2 => $selected[3], 3 => $selected[1], 4 => $selected[2], 5 => $selected[0]])
+            ->and(Album::inbox($next)->cover_photo_id)->toBe($present->id)
+            ->and(Album::inbox($anna)->photos()->pluck('photos.id')->all())->toBe([$ofAnna[2]->id])
+            ->and(Album::inbox($anna)->cover_photo_id)->toBe($ofAnna[2]->id)
+            ->and(Album::inbox($ben)->cover_photo_id)->toBeNull()
+            ->and(ActivityEvent::where('id', '>', $before)->sole()->properties['count'])->toBe(4);
+    });
+
+    it('moves the photos changed before one that fails', function () {
+        actingAsRole(Role::Admin);
+        [$previous, $next] = [userWithRole(Role::Uploader), userWithRole(Role::Uploader)];
+        $photos = Photo::factory()->count(4)->inAlbum(Album::inbox($previous))->create(['uploader_id' => $previous->id]);
+        $changed = 0;
+        Photo::updating(function () use (&$changed) {
+            if (++$changed === 3) {
+                throw new RuntimeException('Disk full');
+            }
+        });
+
+        expect(fn () => Livewire::test(ListPhotos::class)
+            ->selectTableRecords($photos->modelKeys())
+            ->callAction(TestAction::make('changeUploader')->table()->bulk(), ['uploader_id' => $next->id]))->toThrow('Disk full');
+
+        expect(Photo::where('uploader_id', $next->id)->pluck('id')->all())->toEqualCanonicalizing(Album::inbox($next)->photos()->pluck('photos.id')->all())
+            ->and(Album::inbox($next)->photos()->count())->toBe(2)
+            ->and(Album::inbox($previous)->photos()->pluck('photos.id')->all())->toEqualCanonicalizing(Photo::where('uploader_id', $previous->id)->pluck('id')->all());
+    });
+
     it('refuses someone who may not upload photos', function () {
         actingAsRole(Role::Admin);
         $photo = galleryPhoto(Album::factory()->create(), null, 'Lake.jpg');
@@ -494,4 +539,36 @@ describe('downloading a selection', function () {
         auth()->logout();
         $this->get(route('media.selection.download', $key))->assertRedirect(route('login'));
     });
+});
+
+describe('queries', function () {
+    it('costs a fixed number of queries for each selected photo', function (string $action, float $expected, Closure $prepare) {
+        actingAsRole(Role::Admin);
+        tagged(Album::factory()->create(), 'Lake');
+        $data = [];
+
+        $perPhoto = queriesPerItem(function (int $count) use ($action, $prepare, &$data): Closure {
+            [$photos, $data] = $prepare($count);
+            $component = Livewire::test(ListPhotos::class)->set('tableRecordsPerPage', 10)->selectTableRecords($photos->modelKeys());
+
+            return fn () => $component->callAction(TestAction::make($action)->table()->bulk(), $data)->assertHasNoFormErrors();
+        });
+
+        expect($perPhoto)->toEqual($expected);
+    })->with([
+        'adding a tag' => ['addTags', 1, fn (int $count) => [Photo::factory()->count($count)->inAlbum(Album::factory()->create())->create(), ['tags' => ['Lake']]]],
+        'removing a tag' => ['removeTags', 1, fn (int $count) => [Photo::factory()->count($count)->inAlbum(Album::factory()->create())->create()->each(fn (Photo $photo) => tagged($photo, 'Lake')), ['tags' => ['Lake']]]],
+        'adding to an album' => ['addToAlbum', 1, fn (int $count) => [Photo::factory()->count($count)->inAlbum(Album::factory()->create())->create(), ['album_id' => Album::factory()->create()->id]]],
+        'changing the uploader' => ['changeUploader', 3, function (int $count) {
+            $previous = userWithRole(Role::Uploader);
+
+            return [Photo::factory()->count($count)->inAlbum(Album::inbox($previous))->create(['uploader_id' => $previous->id]), ['uploader_id' => userWithRole(Role::Uploader)->id]];
+        }],
+        'removing from all albums' => ['removeFromAllAlbums', 2, fn (int $count) => [Photo::factory()->count($count)->inAlbum(Album::factory()->create())->create(), []]],
+        'setting the license' => ['setLicense', 1, function (int $count) {
+            enableLicensing();
+
+            return [Photo::factory()->count($count)->inAlbum(Album::factory()->create())->create(), ['license_id' => packLicense('CC0 1.0')->id]];
+        }],
+    ]);
 });
