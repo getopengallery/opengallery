@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Support\BackgroundJobs;
 use App\Support\MailQueue;
 use Illuminate\Database\Events\ModelsPruned;
+use Illuminate\Queue\Events\JobPopping;
 use Illuminate\Queue\Events\WorkerStarting;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -164,6 +165,22 @@ describe('the time budget of a pass', function () {
         expect($remembered)->toHaveKey('notices')->not->toHaveKey('mail');
     });
 
+    it('is not spent on waiting for jobs that are not ready', function () {
+        ($this->addJobs)();
+        dispatch(fn () => null)->delay(300);
+        $lookedFor = [];
+        Event::listen(function (JobPopping $event) use (&$lookedFor) {
+            $lookedFor[] = $event->queue;
+        });
+
+        BackgroundJobs::run(BackgroundJobMode::Ajax);
+
+        // Each worker looks once more after its one job, and ends without waiting.
+        expect($lookedFor)->toBe([MailQueue::NOTICES, MailQueue::NOTICES, MailQueue::MAIL, MailQueue::MAIL, 'default', 'default'])
+            ->and(app('queue.worker')->sleeps)->toBe([0, 0, 0])
+            ->and(DB::table('jobs')->sole()->attempts)->toBe(0);
+    });
+
     it('does not let the worker stop early because the pass already used memory', function () {
         ($this->addJobs)();
         $memory = [];
@@ -173,7 +190,7 @@ describe('the time budget of a pass', function () {
 
         BackgroundJobs::run(BackgroundJobMode::Ajax);
 
-        expect($memory)->toBe(array_fill_keys([MailQueue::NOTICES, MailQueue::MAIL, 'default'], MailQueue::WORKER_MEMORY_MB));
+        expect($memory)->toBe(array_fill_keys([MailQueue::NOTICES, MailQueue::MAIL, 'default'], 4096));
     });
 });
 

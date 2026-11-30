@@ -112,10 +112,9 @@ class BackgroundJobs
         if (self::worksQueue()) {
             $tasks['queue'] = ['interval' => self::MIN_SECONDS, 'seconds' => self::QUEUE_SECONDS, 'run' => fn (int $seconds) => Artisan::call('queue:work', [
                 'connection' => config('queue.default'),
-                '--stop-when-empty' => true,
                 '--max-time' => $seconds,
-                '--memory' => MailQueue::WORKER_MEMORY_MB,
                 '--tries' => 3,
+                ...MailQueue::WORKER_OPTIONS,
             ])];
         }
 
