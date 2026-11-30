@@ -29,12 +29,21 @@ class AlbumSearch
 
     public const PHOTOS_PER_PAGE = 60;
 
+    /** @var list<int>|null */
+    private ?array $tagIds = null;
+
+    /** @var list<int>|null */
+    private ?array $inheriting = null;
+
+    public function __construct(private ?User $user, private string $term) {}
+
     /** @return LengthAwarePaginator<int, Album> */
-    public static function run(?User $user, string $term): LengthAwarePaginator
+    public function albums(): LengthAwarePaginator
     {
-        $like = '%'.addcslashes($term, '\\%_').'%';
-        $tagIds = Tagging::idsMatching($term);
-        $inheriting = self::albumsGettingTags($tagIds, $user);
+        $user = $this->user;
+        $like = '%'.addcslashes($this->term, '\\%_').'%';
+        $tagIds = $this->tagIds();
+        $inheriting = $this->albumsGettingTags();
 
         $matches = Album::query()
             ->listableFor($user)
@@ -63,7 +72,7 @@ class AlbumSearch
             $found->count(),
             self::PER_PAGE,
             $page,
-            ['path' => Paginator::resolveCurrentPath(), 'query' => ['q' => $term]],
+            ['path' => Paginator::resolveCurrentPath(), 'query' => ['q' => $this->term]],
         ))->withQueryString();
     }
 
@@ -74,15 +83,16 @@ class AlbumSearch
      *
      * @return LengthAwarePaginator<int, Photo>|null null when no tag matches
      */
-    public static function photos(?User $user, string $term): ?LengthAwarePaginator
+    public function photos(): ?LengthAwarePaginator
     {
-        $tagIds = Tagging::idsMatching($term);
+        $user = $this->user;
+        $tagIds = $this->tagIds();
 
         if ($tagIds === []) {
             return null;
         }
 
-        $inheriting = self::albumsGettingTags($tagIds, $user);
+        $inheriting = $this->albumsGettingTags();
         $ownTags = DB::table('photo_tag')->select('photo_id')->whereIntegerInRaw('tag_id', $tagIds);
 
         $candidates = Album::query()
@@ -124,29 +134,31 @@ class AlbumSearch
             ->withQueryString();
     }
 
+    /** @return list<int> ids of the tags the term finds */
+    private function tagIds(): array
+    {
+        return $this->tagIds ??= Tagging::idsMatching($this->term);
+    }
+
     /**
      * Albums that get one of these tags from an album above them. Only an
      * album the visitor can open passes its tags on: a tag behind a password
      * must not become searchable through a public sub-album.
      *
-     * @param  list<int>  $tagIds
      * @return list<int>
      */
-    private static function albumsGettingTags(array $tagIds, ?User $user): array
+    private function albumsGettingTags(): array
     {
-        if ($tagIds === []) {
-            return [];
-        }
-
-        $sources = Album::query()
-            ->listableFor($user)
-            ->where('tags_apply_to_sub_albums', true)
-            ->whereHas('tags', fn (Builder $tags) => $tags->whereKey($tagIds))
-            ->limit(self::MAX_MATCHES)
-            ->get()
-            ->filter(fn (Album $album) => self::canOpen($album, $user));
-
-        return Tagging::idsBelow($sources->modelKeys());
+        return $this->inheriting ??= $this->tagIds() === [] ? [] : Tagging::idsBelow(
+            Album::query()
+                ->listableFor($this->user)
+                ->where('tags_apply_to_sub_albums', true)
+                ->whereHas('tags', fn (Builder $tags) => $tags->whereKey($this->tagIds()))
+                ->limit(self::MAX_MATCHES)
+                ->get()
+                ->filter(fn (Album $album) => self::canOpen($album, $this->user))
+                ->modelKeys()
+        );
     }
 
     /** No password, or the visitor has direct access or entered it. */

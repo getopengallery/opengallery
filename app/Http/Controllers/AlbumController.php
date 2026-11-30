@@ -43,9 +43,11 @@ class AlbumController extends Controller
         $search = is_string($request->query('q')) ? trim($request->query('q')) : '';
 
         if ($search !== '') {
+            $results = new AlbumSearch($request->user(), $search);
+
             return view('albums.index', [
-                'albums' => AlbumSearch::run($request->user(), $search),
-                'photos' => AlbumSearch::photos($request->user(), $search),
+                'albums' => $results->albums(),
+                'photos' => $results->photos(),
                 'search' => $search,
             ]);
         }
