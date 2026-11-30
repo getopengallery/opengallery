@@ -53,6 +53,9 @@ class Photo extends Model implements HasMedia
     /** WebP quality of the conversions (GD's own default; set so Imagick gives the same). */
     public const CONVERSION_QUALITY = 80;
 
+    /** Type of every conversion (registerMediaConversions()). */
+    public const CONVERSION_MIME_TYPE = 'image/webp';
+
     /** Longest side of each conversion, in pixels: lightbox, grids on large screens, grids on phones. */
     public const CONVERSION_SIZES = ['preview' => 1920, 'thumb' => 720, 'small' => 360];
 

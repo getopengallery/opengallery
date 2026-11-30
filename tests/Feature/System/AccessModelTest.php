@@ -13,6 +13,7 @@ use App\Support\AlbumAccess;
 use App\Support\AlbumCollaboration;
 use App\Support\RequestMemo;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(fn () => Storage::fake('gallery'));
@@ -357,6 +358,47 @@ describe('the owner', function () {
 
         expect($album->collaboratorRole($album->owner))->toBeNull()
             ->and($album->owner->can('update', $album))->toBeTrue();
+    });
+});
+
+describe('opening an album', function () {
+    it('is up to direct access, or to the visibility, the end date and the password together', function (Visibility $visibility, bool $ended, bool $password) {
+        config(['gallery.public_albums_enabled' => true]);
+        $album = Album::factory()->visibility($visibility)->create([
+            'access_expires_at' => $ended ? now()->subDay() : null,
+            'password' => $password ? 'lake-2026' : null,
+        ]);
+        $shared = userWithRole(Role::User);
+        $album->sharedUsers()->attach($shared);
+        $people = [
+            'owner' => $album->owner,
+            'super admin' => userWithRole(Role::SuperAdmin),
+            'staff' => userWithPermissions('viewer', [Permission::ViewAnyAlbum]),
+            'collaborator' => addCollaborator($album, CollaboratorRole::Contributor),
+            'shared' => $shared,
+            'member' => userWithRole(Role::User),
+            'guest' => null,
+        ];
+        $openToMembers = in_array($visibility, [Visibility::Public, Visibility::Registered], true) && ! $ended;
+        $openToGuests = $visibility === Visibility::Public && ! $ended;
+        $sharedDirectly = $visibility === Visibility::Restricted;
+
+        $visible = array_map(fn (?User $person) => $album->isVisibleTo($person), $people);
+        $opened = array_map(fn (?User $person) => AlbumAccess::canView($person, $album), $people);
+
+        $direct = ['owner' => true, 'super admin' => true, 'staff' => true, 'collaborator' => true];
+        expect($visible)->toBe([...$direct, 'shared' => $sharedDirectly || $openToMembers, 'member' => $openToMembers, 'guest' => $openToGuests])
+            ->and($opened)->toBe([...$direct, 'shared' => $sharedDirectly || ($openToMembers && ! $password), 'member' => $openToMembers && ! $password, 'guest' => $openToGuests && ! $password]);
+    })->with(Visibility::cases())->with(['ended' => true, 'not ended' => false])->with(['password' => true, 'no password' => false]);
+
+    it('still asks the gate, so a plugin can close an open album', function () {
+        $album = Album::factory()->visibility(Visibility::Public)->create();
+        $member = userWithRole(Role::User);
+        Gate::before(fn (User $user, string $ability) => $ability === 'view' ? false : null);
+
+        $opens = AlbumAccess::canView($member, $album);
+
+        expect($opens)->toBeFalse();
     });
 });
 

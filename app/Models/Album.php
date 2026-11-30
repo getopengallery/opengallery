@@ -407,21 +407,15 @@ class Album extends Model
      */
     public function isVisibleTo(?User $user): bool
     {
-        if ($this->hasDirectAccess($user)) {
-            return true;
-        }
-
         // After the end date only direct access remains. (A password, if set,
         // is checked on top of this per session: see App\Support\AlbumAccess.)
-        if ($this->accessExpired()) {
-            return false;
-        }
-
-        return match ($this->visibility) {
+        $isOpen = ! $this->accessExpired() && match ($this->visibility) {
             Visibility::Public => $user !== null || config('gallery.public_albums_enabled'),
             Visibility::Registered => $user !== null,
             Visibility::Restricted, Visibility::Unlisted, Visibility::Private => false,
         };
+
+        return $isOpen || $this->hasDirectAccess($user);
     }
 
     public function isSharedWith(User $user): bool

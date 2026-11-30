@@ -40,6 +40,6 @@ class PageController extends Controller
         abort_unless($disk->exists($path), 404);
 
         // Private like every photo file: once the page is unpublished or the photo taken off it, no shared cache keeps serving it.
-        return PhotoFileResponse::make($request, $disk, $path, withoutLocation: PhotoLocation::isHiddenFrom($request->user(), $photo, false));
+        return PhotoFileResponse::make($request, $disk, $path, withoutLocation: PhotoLocation::isHiddenFrom($request->user(), $photo, false), contentType: Photo::CONVERSION_MIME_TYPE);
     }
 }

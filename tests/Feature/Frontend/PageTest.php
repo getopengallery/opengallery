@@ -88,6 +88,7 @@ describe('photos on a page', function () {
         // Not "public": no shared cache may keep serving it once the page is unpublished.
         $this->get(route('pages.photo', [$page, $placed, 'preview']))
             ->assertOk()
+            ->assertHeader('Content-Type', 'image/webp')
             ->assertHeader('Cache-Control', 'max-age=86400, private');
         $this->get(route('pages.photo', [$page, $other, 'preview']))->assertNotFound();
         $this->get(route('media.show', [$placed->original(), 'preview']))->assertNotFound();

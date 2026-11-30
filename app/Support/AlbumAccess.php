@@ -43,11 +43,10 @@ class AlbumAccess
 
     public static function canView(?User $user, Album $album): bool
     {
-        if ($album->hasDirectAccess($user)) {
-            return true;
-        }
-
-        return self::reachable($user, $album) && (! $album->hasPassword() || self::passwordEntered($album));
+        // Direct access through roles costs several queries, so it is only looked up if nothing else lets them in.
+        return ($user !== null && $user->id === $album->owner_id)
+            || ((! $album->hasPassword() || self::passwordEntered($album)) && self::reachable($user, $album))
+            || $album->hasDirectAccess($user);
     }
 
     /**
