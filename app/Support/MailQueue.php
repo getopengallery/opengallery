@@ -125,12 +125,21 @@ final class MailQueue
         return max(0, min(self::PER_PASS, RateLimiter::remaining(self::SENT, SiteSettings::mailHourlyLimit())));
     }
 
+    /**
+     * Whether the queue would hand out a job now (the conditions of
+     * DatabaseQueue::getNextAvailableJob()): one that waits, or one a pass took
+     * longer than `retry_after` ago and never finished, because the server
+     * stopped it. Each take counts as a try, so it fails after TRIES.
+     */
     private static function isDue(string $queue): bool
     {
+        $now = now()->getTimestamp();
+
         return self::jobs()
             ->where('queue', $queue)
-            ->whereNull('reserved_at')
-            ->where('available_at', '<=', now()->getTimestamp())
+            ->where(fn (Builder $jobs) => $jobs
+                ->where(fn (Builder $waiting) => $waiting->whereNull('reserved_at')->where('available_at', '<=', $now))
+                ->orWhere('reserved_at', '<=', $now - (int) config('queue.connections.'.self::CONNECTION.'.retry_after', 60)))
             ->exists();
     }
 
