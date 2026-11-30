@@ -41,9 +41,19 @@ Every test is a Pest feature test under `tests/Feature`, bound to `Tests\TestCas
 
 ## Setup
 
-- **Pest 5** with the Laravel plugin. There is no unit test suite (`phpunit.xml` only lists `Feature`).
+- **Pest 5** with the Laravel plugin. There is no unit test suite. `phpunit.xml` has two suites: `Feature` (the default; it leaves out the `Performance` folders) and `Performance` (see [Performance measurements](#performance-measurements)).
 - **`tests/Pest.php`** binds every feature test to `Tests\TestCase` with `RefreshDatabase` and loads every file in `tests/Helpers`.
 - **`phpunit.xml`** sets the test environment: SQLite in memory, array cache, session and mail, synchronous queue, fast password hashing (`BCRYPT_ROUNDS=4`), `GALLERY_PLUGINS=identity-providers`, so the identity-providers plugin is loaded in every test, and `GALLERY_INSTALLED=true`, so requests are not sent to the [setup wizard](../internals/setup-wizard.md). `Tests\TestCase` keeps the installation marker files of each test in a temporary folder.
+
+## Performance measurements
+
+Each of `tests/Feature/Frontend`, `Backend` and `System` has a `Performance` folder with tests in the Pest group `performance`. They request the public site, admin pages and system code against a `small` and a `large` gallery (`Tests\Support\PerformanceGallery`) and record queries, duplicate queries, time, memory and page size (`Tests\Support\PerformanceProbe`). They only check that the request or work succeeded, never a budget, and each result is appended as a JSON line to `storage/framework/testing/performance.jsonl` (or the file in `PERFORMANCE_RESULTS`), so two runs can be compared. The normal run and CI skip them; run them on purpose:
+
+```bash
+php artisan test --testsuite=Performance
+```
+
+A new measurement goes into the `Performance` folder of its area, calls `pest()->group('performance')`, and records through `recordPerformance()` in `tests/Helpers/Performance.php`.
 
 ## Helpers
 

@@ -12,10 +12,15 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 
 - The admin menu now lists every settings page directly, in a **Settings** and a **System** group, instead of a separate menu inside Settings. The activity log's settings open with a **Log settings** button on the log.
 - All documentation screenshots were retaken from the current version, the missing ones were added, and the README now shows the OpenGallery logo and new screenshots.
+- Pages that show photos and files need fewer database queries and less memory. Photos, profile pictures and logos no longer check whether the server caches are outdated for each file, and the lists of users, albums and favorites read what they show together instead of one by one.
+- Adding or removing many photos or tags at once, saving a settings page and downloading a large zip file are faster and use less memory.
+- The work that runs in the background now shares a time budget of 20 seconds for each run started from a page view (60 seconds for the server's cron job), so a run is less likely to be stopped by the web server. Work that did not fit is done first in the next run, and a run no longer waits a few seconds for nothing after sending e-mails or making thumbnails.
 
 ### Fixed
 
 - New admin pages, such as **Settings → Tags**, now appear after an update. Before, the admin could keep its page list from the previous version.
+- An e-mail that was being sent when the server stopped a background run is now sent in the next run. Before, it could wait until another e-mail was due.
+- A daily task that the server stopped part-way (for example the check for new versions) no longer starts over at the front of every run. It is tried again after an hour, then after four and twelve hours, and then at its usual time.
 
 ### Security
 

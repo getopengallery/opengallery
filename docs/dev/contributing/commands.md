@@ -56,24 +56,25 @@ Defined in `routes/console.php`; makes one pass of the background jobs (`App\Sup
 
 ## Background jobs
 
-`App\Support\BackgroundJobs` runs the regular housekeeping. One pass (`run()`) happens at most every `MIN_SECONDS` (55 s), guarded by a cache lock, and:
+`App\Support\BackgroundJobs` runs the regular housekeeping. One pass (`run()`) happens at most every `MIN_SECONDS` (55 s), guarded by a cache lock (`LOCK_SECONDS`: a pass that ends gives it back at once, one the server stopped keeps the others out for at most that long), and runs the tasks of `BackgroundJobs::tasks()` whose own interval has passed (last runs are stored in the setting `jobs.tasks`):
 
-1. runs each task in `BackgroundJobs::tasks()` whose own interval has passed (last runs are stored in the setting `jobs.tasks`):
+| Task | Interval | Why |
+| --- | --- | --- |
+| `model:prune` | daily | Activity log retention (`config('gallery.activity_retention_days')`) |
+| `PhotoUploads::prune()` | daily | Unfinished chunked uploads |
+| `UpdateCheck::run()` | daily | Reads the newest releases while the admin has update checks on; see [Update checks](frontend-build.md#update-checks) |
+| `UpdateInstaller::prune()` | daily | Update preparations nobody finished and leftovers of a finished update |
+| `SmallThumbnails::makeMissing()` | every pass | The `small` size for photos uploaded before it existed, made from their `thumb`, at most 15 s per pass |
+| `PhotoCompression::compressExisting()` | every pass | Compresses stored photos after an admin pressed "Compress existing photos" (cursor setting `uploads.compression_existing`), up to `PhotoCompression::SECONDS` (15 s) and `BATCH` (50) photos per pass; does nothing without a cursor |
+| `MediaSizes::fillMissing()` | every pass | Records the file sizes of older photos for the statistics (300 photos, 10 s per pass, cursor setting `statistics.media_sizes_cursor`); see [File sizes](../internals/media-library.md#file-sizes) |
+| `SiteHealth::refresh()` | `SiteHealth::REFRESH_SECONDS` (5 min) | The site health checks that scan tables and files (pending migrations, stuck and failed jobs, missing thumbnails), cached for `LATE_SECONDS`; the widget only reads them and runs them itself only when no result is cached. Then `SiteHealthNotices::check()` tells people who change settings about new problems |
+| `Inbox::prune()` | daily | Notifications older than `Inbox::KEEP_DAYS` (180 days) |
+| `notices`, `mail` | every pass | Waiting e-mails and the work that must not run during a request (`MailQueue::workNotices()`, `workMail()`; see [The mail queue](../internals/emails.md#the-mail-queue)) |
+| `queue` | every pass | Only with `GALLERY_QUEUE_CONVERSIONS=true` on the `database` queue: `queue:work` in-process for up to `QUEUE_SECONDS` (20 s), so shared hosting needs no separate worker. It uses `MailQueue::WORKER_OPTIONS`, so it ends as soon as no job is ready |
 
-   | Task | Interval | Why |
-   | --- | --- | --- |
-   | `model:prune` | daily | Activity log retention (`config('gallery.activity_retention_days')`) |
-   | `PhotoUploads::prune()` | daily | Unfinished chunked uploads |
-   | `UpdateCheck::run()` | daily | Reads the newest releases while the admin has update checks on; see [Update checks](frontend-build.md#update-checks) |
-   | `UpdateInstaller::prune()` | daily | Update preparations nobody finished and leftovers of a finished update |
-   | `SmallThumbnails::makeMissing()` | every pass | The `small` size for photos uploaded before it existed, made from their `thumb`, at most 15 s per pass |
-   | `PhotoCompression::compressExisting()` | every pass | Compresses stored photos after an admin pressed "Compress existing photos" (cursor setting `uploads.compression_existing`), up to `PhotoCompression::SECONDS` (15 s) and `BATCH` (50) photos per pass; does nothing without a cursor |
-   | `MediaSizes::fillMissing()` | every pass | Records the file sizes of older photos for the statistics (300 photos, 10 s per pass, cursor setting `statistics.media_sizes_cursor`); see [File sizes](../internals/media-library.md#file-sizes) |
-   | `SiteHealth::refresh()` | `SiteHealth::REFRESH_SECONDS` (5 min) | The site health checks that scan tables and files (pending migrations, stuck and failed jobs, missing thumbnails), cached for `LATE_SECONDS`; the widget only reads them and runs them itself only when no result is cached. Then `SiteHealthNotices::check()` tells people who change settings about new problems |
-   | `Inbox::prune()` | daily | Notifications older than `Inbox::KEEP_DAYS` (180 days) |
+**One time budget.** All tasks of a pass share `PASS_SECONDS` (20 s; `CRON_PASS_SECONDS`, 60 s, for the cron job, which no web server stops), because many hosts stop a web request after 30 seconds. A task with its own time limit (an entry with `seconds` in `tasks()`, and `run` taking the seconds it may spend) gets at most that limit and at least `MIN_TASK_SECONDS` (2 s), leaving that much for each such task after it; no task starts with less than `MIN_TASK_SECONDS` left. A task finishes the photo or e-mail it is at, so a pass can end a little after its budget; that is why the budget stays well below 30 s. A mail server that answers very slowly can still take a pass past that limit. Due tasks run in the order of their last start, longest ago first, and every task is stored with the start of the pass: tasks there was no time for come first in the next pass.
 
-2. sends waiting e-mails in a limited portion (`MailQueue::work()`, see [The mail queue](../internals/emails.md#the-mail-queue));
-3. with `GALLERY_QUEUE_CONVERSIONS=true` on the `database` queue, runs `queue:work --stop-when-empty` in-process for what is left of `QUEUE_SECONDS` (20 s, at least 5 s), so shared hosting needs no separate worker.
+**Stopped tasks.** A task is stored as run before it starts, so a pass the server stops in the middle does not begin with the same task again. For tasks with an interval longer than the first retry time, the setting `jobs.tasks_stopped` counts how often in a row a task was started and not finished. Such a task is tried again after `RETRY_SECONDS` (1 hour, then 4, then 12, then only at its interval) instead of waiting for its whole interval, and until then only after all other due tasks, in case it is stopped again. A task that throws an exception is reported and waits for its interval as usual. A new task whose run could be stopped should take its time limit as the `seconds` entry instead of its own `microtime()` checks.
 
 The last pass is stored in the setting `jobs.last_run` (`lastRun()`: time and trigger). `isLate()` feeds the "Background jobs do not run" check of the site health widget: no pass for `LATE_SECONDS` (26 hours), or none ever while cron or webcron is chosen.
 

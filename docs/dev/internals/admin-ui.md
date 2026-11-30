@@ -159,7 +159,7 @@ Lists of users that belong to a record (group members, role holders) can grow to
 - Use a relation manager extending `App\Filament\RelationManagers\UsersRelationManager`. It is searchable and paginated, adds people by searching for their name or e-mail (nothing is preloaded) and removes them per row. Subclasses set `$relationship` (default `users`) and override the wording: `getTitle()`, `addLabel()`, `removeHeading()`, `emptyHeading()`. Examples: `MembersRelationManager` (groups), `HoldersRelationManager` (roles).
 - Never use a multi-select or a preloaded list for members.
 - Show a person's picture in front of their name with `App\Filament\Tables\Columns\UserAvatarColumn::make()` (the users list and `UsersRelationManager` use it).
-- In tables, show them with `App\Filament\Tables\Columns\UserStackColumn` (overlapping pictures with names as tooltips and "+N"), and load them with `UserStackColumn::withUsers($query)` in `modifyQueryUsing()`, so only the first few users per row are fetched. `GroupResource` and `RoleResource` show how.
+- In tables, show them with `App\Filament\Tables\Columns\UserStackColumn` (overlapping pictures with names as tooltips and "+N"), and load them with `UserStackColumn::withUsers($query)` in `modifyQueryUsing()`, so only the first few users per row are fetched; it also announces them to `HeldRoles` (`User::scopeWithManageChecks()`), so checking `canManage()` for each takes one query. A new user list that checks `canManage()` per row adds that scope (see [Access model](../architecture/access-model.md#managing-users-without-escalation)). `GroupResource` and `RoleResource` show how.
 
 ## Photos
 
