@@ -16,7 +16,9 @@ use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 
 class PhotoForm
 {
@@ -53,7 +55,10 @@ class PhotoForm
                                     ->multiple()
                                     ->relationship('albums', 'title')
                                     ->options(fn (?Photo $record) => self::albumOptions($record))
-                                    ->getOptionLabelFromRecordUsing(fn (Album $album) => $album->path())
+                                    // relationship() searches and names every album; nobody may see
+                                    // the titles of other people's albums here.
+                                    ->getSearchResultsUsing(fn (Select $component, ?string $search, ?Photo $record): array => self::searchAlbums($record, (string) $search, $component->getOptionsLimit()))
+                                    ->getOptionLabelsUsing(fn (array $values, ?Photo $record): array => self::albumLabels($record, $values))
                                     ->searchable()
                                     ->required()
                                     ->rule(fn (?Photo $record) => self::albumChangesAllowed($record))
@@ -122,6 +127,41 @@ class PhotoForm
         return $options;
     }
 
+    /**
+     * The offered albums whose path contains the search.
+     *
+     * @return array<int, string>
+     */
+    private static function searchAlbums(?Photo $record, string $search, int $limit): array
+    {
+        return collect(self::albumOptions($record))
+            ->filter(fn (string $path): bool => Str::contains($path, trim($search), ignoreCase: true))
+            ->take($limit)
+            ->all();
+    }
+
+    /**
+     * Paths of the chosen albums that are also offered. Other ids get no
+     * label, so Filament rejects them on save.
+     *
+     * @param  array<mixed>  $ids
+     * @return array<int, string>
+     */
+    private static function albumLabels(?Photo $record, array $ids): array
+    {
+        $ids = array_map('intval', $ids);
+        $current = $record?->albums->only($ids) ?? new Collection;
+        $user = auth()->user();
+
+        return Album::query()
+            ->whereKey(array_diff($ids, $current->modelKeys()))
+            ->get()
+            ->filter(fn (Album $album): bool => $user->can('upload', $album))
+            ->merge($current)
+            ->mapWithKeys(fn (Album $album): array => [$album->id => $album->path()])
+            ->all();
+    }
+
     /** Added albums must allow uploading; removed albums must be ones the user manages. */
     private static function albumChangesAllowed(?Photo $record): Closure
     {
@@ -133,7 +173,10 @@ class PhotoForm
             foreach (Album::withTrashed()->whereKey(array_diff($selected, $current))->get() as $album) {
                 // With only a collaborator role, own uploads only: adding a photo publishes it there.
                 if (! $user->can('upload', $album) || ($record && ! AlbumCollaboration::mayAddPhoto($album, $record, $user))) {
-                    $fail(__('You cannot add photos to ":album".', ['album' => $album->title]));
+                    // Someone else's album is not named.
+                    $user->can('view', $album)
+                        ? $fail(__('You cannot add photos to ":album".', ['album' => $album->title]))
+                        : $fail('validation.in')->translate();
                 }
             }
 

@@ -377,6 +377,21 @@ describe('for an administrator', function () {
         expect($event->subjectUrl())->toBe(PhotoResource::getUrl('edit', ['record' => $photo]));
     });
 
+    it('searches, names and adds every album in the photo form', function () {
+        $secret = Album::factory()->create(['title' => 'Secret plans']);
+        $photo = galleryPhoto(Album::factory()->create(['title' => 'Camp']), $this->admin);
+
+        $page = Livewire::test(EditPhoto::class, ['record' => $photo->id])
+            ->set('data.albums', [$photo->albums->first()->id, $secret->id]);
+
+        expect(albumSelectOf($page)->getSearchResults('secret'))->toBe([$secret->id => 'Secret plans'])
+            ->and(albumSelectOf($page)->getOptionLabels())->toHaveKey($secret->id, 'Secret plans');
+
+        $page->call('save')->assertHasNoErrors();
+
+        expect($secret->photos()->count())->toBe(1);
+    });
+
     it('shows a photo in every album it is in, and to everyone who can see one of them', function () {
         $private = Album::factory()->create(['title' => 'Family only']);
         $public = Album::factory()->visibility(Visibility::Public)->create(['title' => 'Best of']);
@@ -546,10 +561,14 @@ describe('for upload-only staff', function () {
         $foreign = Album::factory()->create(['title' => 'Not mine']);
         $photo = galleryPhoto($from, $this->helper, 'Lake.jpg', 300, 200);
 
-        Livewire::test(EditPhoto::class, ['record' => $photo->id])
+        $page = Livewire::test(EditPhoto::class, ['record' => $photo->id])
             ->set('data.albums', [$from->id, $foreign->id])
             ->call('save')
-            ->assertHasErrors(['data.albums' => 'You cannot add photos to "Not mine".']);
+            ->assertHasErrors(['data.albums'])
+            ->assertDontSee('Not mine');
+
+        expect(json_encode($page->errors()->toArray()))->not->toContain('Not mine')
+            ->and($photo->albums()->pluck('albums.id')->all())->toBe([$from->id]);
 
         Livewire::test(EditPhoto::class, ['record' => $photo->id])
             ->set('data.title', 'Sunset at the lake')
@@ -566,6 +585,59 @@ describe('for upload-only staff', function () {
 
         $event = ActivityEvent::where('type', ActivityType::Updated)->where('subject_type', Photo::class)->sole();
         expect($event->details())->toContain('Title: Lake → Sunset at the lake', 'Albums: +Best of, −Camp');
+    });
+
+    it('searches and names only the albums the photo form offers, not other people\'s private ones', function () {
+        $parent = Album::factory()->for($this->helper, 'owner')->create(['title' => 'Holidays']);
+        $child = Album::factory()->for($this->helper, 'owner')->create(['title' => 'Alps', 'parent_id' => $parent->id]);
+        Album::factory()->create(['title' => 'Secret plans']);
+        $photo = galleryPhoto($parent, $this->helper);
+
+        $select = albumSelectOf(Livewire::test(EditPhoto::class, ['record' => $photo->id]));
+
+        expect($select->getSearchResults('HOLIDAYS › alps'))->toBe([$child->id => 'Holidays › Alps'])
+            ->and($select->getSearchResults('holid'))->toBe([$parent->id => 'Holidays', $child->id => 'Holidays › Alps'])
+            ->and($select->getSearchResults('Secret'))->toBe([])
+            ->and($select->getSearchResults('plans'))->toBe([])
+            ->and(json_encode($select->getSearchResultsForJs('')))->not->toContain('Secret');
+    });
+
+    it('names only the albums offered when the browser sends other ids, and keeps the photo\'s own albums', function () {
+        $own = Album::factory()->for($this->helper, 'owner')->create(['title' => 'Camp']);
+        $trashed = Album::factory()->for($this->helper, 'owner')->create(['title' => 'Old camp']);
+        $theirs = Album::factory()->create(['title' => 'Their album']);
+        $secret = Album::factory()->create(['title' => 'Secret plans']);
+        $photo = galleryPhoto($own, $this->helper);
+        $trashed->addPhotos($photo);
+        $theirs->addPhotos($photo);
+        $trashed->delete();
+
+        $page = Livewire::test(EditPhoto::class, ['record' => $photo->id])
+            ->set('data.albums', [$own->id, $trashed->id, $theirs->id, $secret->id]);
+
+        expect(albumSelectOf($page)->getOptionLabels())->toBe([$own->id => 'Camp', $trashed->id => 'Old camp', $theirs->id => 'Their album'])
+            ->and(albumSelectOf($page)->getSearchResults('album'))->toBe([$theirs->id => 'Their album']);
+
+        $page->set('data.albums', [$own->id, $trashed->id, $theirs->id])->call('save')->assertHasNoErrors();
+
+        expect($photo->albums()->pluck('albums.id')->sort()->values()->all())->toBe(collect([$own->id, $trashed->id, $theirs->id])->sort()->values()->all());
+    });
+
+    it('names an album they may see but not upload to in the error, and not one they may not see', function () {
+        $own = Album::factory()->for($this->helper, 'owner')->create();
+        $public = Album::factory()->visibility(Visibility::Public)->create(['title' => 'Open day']);
+        $secret = Album::factory()->create(['title' => 'Secret plans']);
+        $photo = galleryPhoto($own, $this->helper);
+
+        $page = Livewire::test(EditPhoto::class, ['record' => $photo->id])
+            ->set('data.albums', [$own->id, $public->id])
+            ->call('save')
+            ->assertHasErrors(['data.albums' => 'You cannot add photos to "Open day".']);
+
+        $page->set('data.albums', [$own->id, $secret->id])->call('save')->assertHasErrors(['data.albums']);
+
+        expect(json_encode($page->errors()->toArray()))->not->toContain('Secret')
+            ->and($photo->albums()->pluck('albums.id')->all())->toBe([$own->id]);
     });
 
     it('lets them pick only from the licenses they may choose and refuses any other id', function () {
@@ -817,6 +889,16 @@ it('adds only own uploads to an album reached through a role, from the library a
 
     expect($target->photos()->count())->toBe(0);
 });
+
+it('finds an album reached through a role in the search of the photo form', function (CollaboratorRole $role) {
+    $user = addCollaborator($target = Album::factory()->create(['title' => 'Shared trip']), $role, userWithRole(Role::Uploader));
+    $photo = Photo::factory()->inAlbum(Album::factory()->for($user, 'owner')->create())->create(['uploader_id' => $user->id]);
+    $this->actingAs($user);
+
+    $select = albumSelectOf(Livewire::test(EditPhoto::class, ['record' => $photo->getRouteKey()]));
+
+    expect($select->getSearchResults('shared'))->toBe([$target->id => 'Shared trip']);
+})->with([CollaboratorRole::Contributor, CollaboratorRole::Editor]);
 
 it('sends each person to the photo page that fits them', function (string $viewer, string $opens, bool $trashed, string $lands) {
     $photo = galleryPhoto(Album::factory()->create(['title' => 'Family only']), name: 'Lake.jpg', width: 300, height: 200);

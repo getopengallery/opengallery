@@ -6,10 +6,12 @@ use App\Models\Album;
 use App\Models\Photo;
 use App\Models\User;
 use App\Support\PhotoGridItems;
+use Filament\Forms\Components\Select;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Livewire\Features\SupportTesting\Testable;
 
 /** A real photo (a generated JPEG with its media files) uploaded by $uploader into $album. */
 function galleryPhoto(Album $album, ?User $uploader = null, string $name = 'Photo.jpg', int $width = 240, int $height = 160): Photo
@@ -18,6 +20,12 @@ function galleryPhoto(Album $album, ?User $uploader = null, string $name = 'Phot
     imagejpeg(imagecreatetruecolor($width, $height), $path);
 
     return app(AddPhotoToAlbum::class)->handle($album, $path, $name, $uploader);
+}
+
+/** The "Albums" select of the photo form on the edit page $page, in the state the page is in now. */
+function albumSelectOf(Testable $page): Select
+{
+    return $page->instance()->form->getComponent(fn ($component) => $component instanceof Select && $component->getName() === 'albums');
 }
 
 /**
