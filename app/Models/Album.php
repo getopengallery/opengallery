@@ -10,6 +10,7 @@ use App\Models\Pivots\AlbumCollaborator;
 use App\Models\Pivots\AlbumGroup;
 use App\Models\Pivots\AlbumGroupCollaborator;
 use App\Models\Pivots\AlbumPhoto;
+use App\Models\Pivots\AlbumPhotoBatch;
 use App\Models\Pivots\AlbumTag;
 use App\Models\Pivots\AlbumUser;
 use App\Support\ActivityLog;
@@ -80,6 +81,8 @@ class Album extends Model
                 $album->collaborators()->detach($album->owner_id);
             }
         });
+
+        static::saved(AlbumPhotoBatch::forget(...));
 
         // Keep the tree position (for listing albums under their parents) up to date.
         static::saved(fn (Album $album) => $album->refreshTreePath());
@@ -298,13 +301,26 @@ class Album extends Model
     public function addPhotos(Photo|array $photos): void
     {
         $ids = $photos instanceof Photo ? [$photos->id] : array_map(fn ($p) => $p instanceof Photo ? $p->id : (int) $p, $photos);
-        $ids = array_values(array_diff($ids, $this->photos()->pluck('photos.id')->all()));
+        $present = array_map(
+            fn (array $chunk) => $this->photos()->whereIntegerInRaw('photos.id', $chunk)->pluck('photos.id')->all(),
+            array_chunk($ids, 1000),
+        );
+        $ids = array_values(array_diff($ids, ...$present));
         $next = (int) $this->photos()->max('album_photo.sort_order');
 
         // Photos leave "Unsorted uploads" through the pivot (AlbumPhoto::created).
-        foreach ($ids as $i => $id) {
-            $this->photos()->attach($id, ['sort_order' => $next + $i + 1]);
-        }
+        AlbumPhotoBatch::attach($this, $ids, $next + 1);
+    }
+
+    /**
+     * Takes these photos out of this album, whatever other albums they are in
+     * (no activity entry). Covers are passed on through the pivot (AlbumPhoto::deleted).
+     *
+     * @param  list<int>  $photoIds
+     */
+    public function detachPhotos(array $photoIds): void
+    {
+        AlbumPhotoBatch::detach($this, $photoIds);
     }
 
     /**
@@ -337,8 +353,7 @@ class Album extends Model
             $removable = $removable->concat($movable);
         }
 
-        // Covers are passed on through the pivot (AlbumPhoto::deleted).
-        $this->photos()->detach($removable->modelKeys());
+        $this->detachPhotos($removable->modelKeys());
         ActivityLog::photosRemoved($this, $removable->count());
 
         return ['removed' => $removable->count(), 'kept' => $kept->count()];
@@ -349,6 +364,7 @@ class Album extends Model
     {
         if ($this->cover_photo_id === $photoId) {
             $this->updateQuietly(['cover_photo_id' => $this->photos()->whereKeyNot($photoId)->value('photos.id')]);
+            AlbumPhotoBatch::forget($this);
         }
     }
 
