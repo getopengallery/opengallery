@@ -29,6 +29,7 @@ use App\Support\AccountApproval;
 use App\Support\AccountNotices;
 use App\Support\ActivityLog;
 use App\Support\AlbumCollaboration;
+use App\Support\AlbumPaths;
 use App\Support\DateFormat;
 use App\Support\HeldRoles;
 use App\Support\Locales;
@@ -252,6 +253,11 @@ class AppServiceProvider extends ServiceProvider
                 ->push('eloquent.saved: '.Album::class, 'eloquent.deleted: '.Album::class, 'eloquent.restored: '.Album::class)
                 ->all(),
             fn () => RequestMemo::instance()->forget(AlbumCollaboration::MEMO),
+        );
+        // Album paths read for a list (AlbumPaths) follow the titles and places of the albums above.
+        Event::listen(
+            ['eloquent.saved: '.Album::class, 'eloquent.deleted: '.Album::class, 'eloquent.restored: '.Album::class, TransactionRolledBack::class],
+            fn () => RequestMemo::instance()->forget(AlbumPaths::MEMO),
         );
         // Who may manage whom (User::canManage()) follows the roles people hold and what each role may do. Spatie's
         // own permission cache is thrown away whenever a role's permissions change, also without our pivot models,

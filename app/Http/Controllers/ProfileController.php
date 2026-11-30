@@ -39,7 +39,7 @@ class ProfileController extends Controller
     {
         $photos = Photo::query()
             ->where('uploader_id', $request->user()->id)
-            ->with(['media', 'albums.parent'])
+            ->with(['media', 'albums'])
             ->oldest()
             ->get();
 

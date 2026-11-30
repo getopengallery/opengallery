@@ -1,13 +1,17 @@
 <?php
 
+use App\Enums\CollaboratorRole;
+use App\Enums\Role;
 use App\Enums\Visibility;
 use App\Models\Album;
+use App\Models\Group;
 use App\Models\Photo;
 use App\Models\Setting;
 use App\Models\Tag;
 use App\Models\User;
 use App\Support\SiteSettings;
 use App\Support\Tagging;
+use Illuminate\Support\Facades\DB;
 
 describe('tag names', function () {
     it('treats case and extra spaces as the same tag and keeps other spellings apart', function () {
@@ -71,6 +75,92 @@ describe('what a viewer sees', function () {
             ->and(Tagging::namesFromParents($hiddenBottom, $viewer))->toBe([])
             ->and(Tagging::namesFromParents($inside, $viewer))->toBe([]);
     });
+
+    it('finds the tags of every album above, whatever happened to the tree', function (Closure $change) {
+        $admin = userWithRole(Role::Admin);
+        $chain = albumChain(8, ['tags_apply_to_sub_albums' => true]);
+        $other = albumChain(3, ['tags_apply_to_sub_albums' => true]);
+        $chain[5]->update(['tags_apply_to_sub_albums' => false]);
+        Album::all()->each(fn (Album $album) => tagged($album, sprintf('tag %04d', $album->id)));
+        $photo = Photo::factory()->create();
+        $photo->albums()->attach([$chain[7]->id, $other[1]->id]);
+        $change($chain, $other);
+
+        $tagsOf = fn (array $own, array $above): array => Album::query()->get()
+            ->filter(fn (Album $album) => in_array($album->id, $own, true) || (in_array($album->id, $above, true) && $album->tags_apply_to_sub_albums))
+            ->map(fn (Album $album) => sprintf('tag %04d', $album->id))->sort()->values()->all();
+
+        foreach (Album::withTrashed()->get() as $album) {
+            expect(Tagging::namesFromParents($album, $admin))->toBe($tagsOf([], climbedIdsAbove($album->id)));
+        }
+
+        // An album read before the tree changed must not bring its old place along.
+        expect(Tagging::namesFromParents($chain[7], $admin))->toBe($tagsOf([], climbedIdsAbove($chain[7]->id)))
+            ->and(Tagging::inheritedNames($photo, $admin))
+            ->toBe($tagsOf([$chain[7]->id, $other[1]->id], [...climbedIdsAbove($chain[7]->id), ...climbedIdsAbove($other[1]->id)]));
+    })->with([
+        'nothing special' => function () {},
+        'an album in the trash with the albums inside it' => fn (array $chain) => $chain[3]->fresh()->delete(),
+        'only albums in the middle in the trash' => fn (array $chain) => DB::table('albums')->whereIn('id', [$chain[3]->id, $chain[6]->id])->update(['deleted_at' => now()]),
+        'a moved album' => fn (array $chain, array $other) => $chain[3]->fresh()->update(['parent_id' => $other[2]->id]),
+        'a move without a new tree path' => fn (array $chain, array $other) => DB::table('albums')->where('id', $chain[3]->id)->update(['parent_id' => $other[2]->id]),
+        'albums without a tree path' => fn () => DB::table('albums')->update(['tree_path' => null]),
+        'some albums without a tree path' => fn (array $chain) => DB::table('albums')->whereIn('id', [$chain[4]->id, $chain[7]->id])->update(['tree_path' => null]),
+        'tree paths that make no sense' => fn () => DB::table('albums')->update(['tree_path' => 'x/0/9999999999999999999999/']),
+        'the tree path of another album' => fn (array $chain, array $other) => DB::table('albums')->whereIn('id', array_column($chain, 'id'))->update(['tree_path' => $other[2]->fresh()->tree_path]),
+        'a top-level album whose tree path names a parent' => fn (array $chain) => DB::table('albums')->where('id', $chain[5]->id)->update(['parent_id' => null]),
+        'a permanently deleted album above' => fn (array $chain) => $chain[3]->fresh()->forceDelete(),
+        'albums inside each other' => fn (array $chain) => DB::table('albums')->where('id', $chain[0]->id)->update(['parent_id' => $chain[2]->id]),
+        'an album inside itself' => fn (array $chain) => DB::table('albums')->where('id', $chain[0]->id)->update(['parent_id' => $chain[0]->id]),
+    ]);
+
+    it('needs the same number of queries however many albums and however deep', function () {
+        $admin = userWithRole(Role::Admin);
+        $admin->can('anything');
+        $count = function (int $levels, int $chains) use ($admin): array {
+            $albums = collect(range(1, $chains))->map(fn () => albumChain($levels, ['tags_apply_to_sub_albums' => true])[$levels - 1]);
+            $photo = Photo::factory()->create();
+            $photo->albums()->attach($albums);
+            Tagging::inheritedNames($photo, $admin);
+
+            return [countQueries(fn () => Tagging::namesFromParents($albums[0], $admin)), countQueries(fn () => Tagging::inheritedNames($photo, $admin))];
+        };
+
+        expect($count(9, 4))->toBe([3, 3])->and($count(2, 1))->toBe([3, 3]);
+    });
+
+    it('hides and shows inherited tags in the same request as access to the album changes', function (Closure $before, Closure $change, array $then) {
+        $viewer = User::factory()->create();
+        $group = Group::factory()->create();
+        $top = tagged(Album::factory()->visibility(Visibility::Restricted)->create(['tags_apply_to_sub_albums' => true]), 'Family');
+        $bottom = Album::factory()->visibility(Visibility::Public)->create(['parent_id' => $top->id]);
+        $photo = Photo::factory()->inAlbum($bottom)->create();
+        $before($top, $viewer, $group);
+        $names = fn (): array => [Tagging::namesFromParents($bottom, $viewer), Tagging::inheritedNames($photo, $viewer)];
+        $now = $then === [] ? ['Family'] : [];
+
+        expect($names())->toBe([$now, $now]);
+        $change($top, $viewer, $group, $bottom);
+        expect($names())->toBe([$then, $then]);
+    })->with([
+        'made visible' => [function () {}, fn (Album $top) => $top->update(['visibility' => Visibility::Public]), ['Family']],
+        'hidden' => [fn (Album $top) => $top->update(['visibility' => Visibility::Public]), fn (Album $top) => $top->update(['visibility' => Visibility::Private]), []],
+        'given a password' => [fn (Album $top) => $top->update(['visibility' => Visibility::Public]), fn (Album $top) => $top->update(['password' => 'secret']), []],
+        'expired' => [fn (Album $top) => $top->update(['visibility' => Visibility::Public]), fn (Album $top) => $top->update(['access_expires_at' => now()->subMinute()]), []],
+        'in the trash' => [fn (Album $top) => $top->update(['visibility' => Visibility::Public]), fn (Album $top) => DB::table('albums')->where('id', $top->id)->update(['deleted_at' => now()]), []],
+        'shared' => [function () {}, fn (Album $top, User $viewer) => $top->sharedUsers()->attach($viewer), ['Family']],
+        'no longer shared' => [fn (Album $top, User $viewer) => $top->sharedUsers()->attach($viewer), fn (Album $top, User $viewer) => $top->sharedUsers()->detach($viewer), []],
+        'shared with a group they join' => [fn (Album $top, User $viewer, Group $group) => $top->sharedGroups()->attach($group), fn (Album $top, User $viewer, Group $group) => $group->users()->attach($viewer), ['Family']],
+        'shared with a group they leave' => [function (Album $top, User $viewer, Group $group) {
+            $top->sharedGroups()->attach($group);
+            $group->users()->attach($viewer);
+        }, fn (Album $top, User $viewer, Group $group) => $group->users()->detach($viewer), []],
+        'a collaborator' => [function () {}, fn (Album $top, User $viewer) => addCollaborator($top, CollaboratorRole::Contributor, $viewer), ['Family']],
+        'owned' => [function () {}, fn (Album $top, User $viewer) => $top->update(['owner_id' => $viewer->id]), ['Family']],
+        'tags no longer passed on' => [fn (Album $top) => $top->update(['visibility' => Visibility::Public]), fn (Album $top) => $top->update(['tags_apply_to_sub_albums' => false]), []],
+        'tag removed' => [fn (Album $top) => $top->update(['visibility' => Visibility::Public]), fn (Album $top) => $top->tags()->detach(), []],
+        'album moved out' => [fn (Album $top) => $top->update(['visibility' => Visibility::Public]), fn (Album $top, User $viewer, Group $group, Album $bottom) => Album::find($bottom->id)->update(['parent_id' => null]), []],
+    ]);
 });
 
 describe('suggestions', function () {

@@ -14,6 +14,7 @@ use App\Models\Pivots\AlbumTag;
 use App\Models\Pivots\AlbumUser;
 use App\Support\ActivityLog;
 use App\Support\AlbumCollaboration;
+use App\Support\AlbumPaths;
 use App\Support\RequestMemo;
 use App\Support\SiteSettings;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -35,6 +36,12 @@ use Illuminate\Support\Str;
 class Album extends Model
 {
     use HasFactory, SoftDeletes;
+
+    /** How many titles path() shows at most, the album's own included. */
+    public const PATH_TITLES = 6;
+
+    /** The list this album was read with, for path(). */
+    protected ?AlbumPaths $paths = null;
 
     /** Same default as the database column, so new instances have it too. */
     protected function casts(): array
@@ -117,6 +124,20 @@ class Album extends Model
         $this->forceFill(['tree_path' => $path])->saveQuietly();
 
         static::withTrashed()->where('parent_id', $this->id)->get()->each(fn (Album $child) => $child->refreshTreePath());
+    }
+
+    /**
+     * The albums a tree path names, from the top level to the album itself.
+     * Only a hint: the parent of an album is the one in `parent_id`.
+     *
+     * @return list<int>
+     */
+    public static function idsInTreePath(?string $treePath): array
+    {
+        return $treePath === null || $treePath === '' ? [] : array_map(
+            fn (string $segment): int => (int) substr($segment, 28),
+            explode('/', rtrim($treePath, '/')),
+        );
     }
 
     /** 0 for top-level albums, 1 for their sub-albums, ... */
@@ -334,15 +355,34 @@ class Album extends Model
     /** "Summer camp 2026 › Day 3" */
     public function path(): string
     {
+        ($this->paths ?? new AlbumPaths([$this]))->connect($this);
+
         $titles = [];
         $album = $this;
 
-        while ($album && count($titles) < 6) {
+        while ($album) {
             array_unshift($titles, $album->title);
-            $album = $album->parent;
+            $album = count($titles) < self::PATH_TITLES ? $album->parent : null;
         }
 
         return implode(' › ', $titles);
+    }
+
+    /** Shows this album's path together with those of other albums (AlbumPaths::share()). */
+    public function sharePaths(AlbumPaths $paths): void
+    {
+        $this->paths = $paths;
+    }
+
+    /**
+     * For lists that show paths: the albums found read the ones above them
+     * together, once the first path is shown.
+     *
+     * @param  Builder<Album>  $query
+     */
+    public function scopeSharingPaths(Builder $query): void
+    {
+        $query->afterQuery(fn (mixed $albums) => AlbumPaths::share($albums));
     }
 
     /** @return BelongsTo<Photo, $this> */

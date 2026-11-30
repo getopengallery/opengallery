@@ -392,6 +392,81 @@ describe('for an administrator', function () {
     });
 });
 
+describe('album paths and inherited tags', function () {
+    it('runs the same number of queries however many albums there are and however deep they are nested', function (Role $role, Closure $work) {
+        $user = actingAsRole($role);
+        $chain = ['owner_id' => $user->id, 'tags_apply_to_sub_albums' => true];
+        $photoIn = fn (array $albums) => tap(Photo::factory()->create(['uploader_id' => $user->id]), fn (Photo $photo) => $photo->albums()->attach(array_column($albums, 'id')));
+        session(['media-layout' => ListPhotos::LIST]);
+        $queries = function (Photo $photo) use ($work): int {
+            // Once before, for what is only worked out the first time.
+            $work($photo);
+
+            return countQueries(fn () => $work($photo));
+        };
+        $few = $queries($photoIn(array_slice(albumChain(3, $chain), 1)));
+
+        $deep = collect(range(1, 4))->map(fn () => $photoIn(array_slice(albumChain(8, $chain), 6)))->last();
+
+        expect($queries($deep))->toBe($few);
+    })->with([Role::Admin, Role::Uploader])->with([
+        'library' => fn () => Livewire::test(ListPhotos::class, ['mediaLayout' => ListPhotos::LIST])->assertOk(),
+        'edit page' => fn (Photo $photo) => Livewire::test(EditPhoto::class, ['record' => $photo->getRouteKey()])->assertOk(),
+        'saving' => fn (Photo $photo) => Livewire::test(EditPhoto::class, ['record' => $photo->getRouteKey()])->call('save')->assertHasNoFormErrors(),
+    ]);
+
+    it('runs the same number of queries on the read-only page however many albums the photo is in and however deep', function () {
+        $chain = ['visibility' => Visibility::Public, 'tags_apply_to_sub_albums' => true];
+        $this->actingAs(uploadOnlyStaff());
+        $queries = function (array $albums): int {
+            $photo = Photo::factory()->create();
+            $photo->albums()->attach(array_column($albums, 'id'));
+            // "Cover of" is not what is counted here.
+            $photo->coverOf()->update(['cover_photo_id' => null]);
+            $work = fn () => Livewire::test(ViewPhoto::class, ['record' => $photo->getRouteKey()])->assertNoRedirect();
+            $work();
+
+            return countQueries($work);
+        };
+        $few = $queries(array_slice(albumChain(3, $chain), 1));
+
+        expect($queries(array_slice([...albumChain(8, $chain), ...albumChain(8, $chain)], 3)))->toBe($few);
+    });
+
+    it('offers albums and names those of a photo with their full paths', function (Role $role) {
+        $user = actingAsRole($role);
+        $chain = albumChain(7, ['owner_id' => $user->id, 'visibility' => Visibility::Public]);
+        $photo = Photo::factory()->create(['uploader_id' => $user->id]);
+        $photo->albums()->attach($chain[6]);
+        $chain[6]->delete();
+        $paths = collect($chain)->mapWithKeys(fn (Album $album) => [$album->id => climbedPath($album)]);
+
+        Livewire::test(EditPhoto::class, ['record' => $photo->getRouteKey()])
+            ->assertFormFieldExists('albums', fn (Select $select): bool => $select->getOptions() === $paths->all()
+                && $select->getOptionLabels() === [$chain[6]->id => $paths->last()]);
+
+        $this->actingAs(uploadOnlyStaff());
+        $chain[6]->fresh()->restore();
+        Livewire::test(ViewPhoto::class, ['record' => $photo->getRouteKey()])->assertSee($paths->last());
+    })->with([Role::Admin, Role::Uploader]);
+
+    it('shows the tags from its albums on both photo pages, also after an album changed or access ended', function () {
+        [$top,, $photo] = albumTree(true);
+        $own = Photo::factory()->create(['uploader_id' => actingAsRole(Role::Uploader)->id]);
+        $own->albums()->attach($photo->albums);
+        $edit = Livewire::test(EditPhoto::class, ['record' => $own->getRouteKey()])->assertSee('From its albums: Family');
+        $view = Livewire::test(ViewPhoto::class, ['record' => $photo->getRouteKey()])->assertNoRedirect()->assertSee('Family');
+
+        $edit->call('save')->assertSee('From its albums: Family');
+        tagged($top, 'Summer');
+        $edit->call('$refresh')->assertSee('From its albums: Family, Summer');
+        $view->call('$refresh')->assertSee('Summer');
+        $top->update(['visibility' => Visibility::Private]);
+        $edit->call('$refresh')->assertDontSee('From its albums');
+        $view->call('$refresh')->assertDontSee('Summer');
+    });
+});
+
 describe('for upload-only staff', function () {
     beforeEach(function () {
         $this->helper = uploadOnlyStaff();

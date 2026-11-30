@@ -94,7 +94,8 @@ class Photo extends Model implements HasMedia
         return $this->belongsToMany(Album::class)
             ->using(AlbumPhoto::class)
             ->withPivot('sort_order')
-            ->withTrashed();
+            ->withTrashed()
+            ->sharingPaths();
     }
 
     /**
