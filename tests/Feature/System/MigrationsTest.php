@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Support\SearchEngines;
 use App\Support\SiteSettings;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Permission as PermissionModel;
 
@@ -57,6 +58,23 @@ it('moves other people\'s photos out of a former site-wide system album when upg
         ->and($bensInbox->cover_photo_id)->toBe($bens->id)
         ->and($bensInbox->tree_path)->not->toBeNull()
         ->and(Album::inbox($ben)->id)->toBe($bensInbox->id);
+});
+
+it('goes on from album columns that an interrupted installation left behind', function () {
+    $migration = require database_path('migrations/2026_11_14_100000_add_access_and_ordering_to_albums_table.php');
+    $index = fn () => collect(Schema::getIndexes('albums'))->firstWhere('name', 'albums_tree_path_index');
+    $album = Album::factory()->create();
+    $path = $album->fresh()->tree_path;
+    DB::table('albums')->update(['tree_path' => null]);
+    Schema::table('albums', fn ($table) => $table->dropIndex('albums_tree_path_index'));
+
+    $migration->up();
+
+    expect($index()['columns'])->toBe(['tree_path'])
+        ->and($album->fresh()->tree_path)->toBe($path);
+
+    $migration->up();
+    expect($index())->not->toBeNull();
 });
 
 it('clears IP addresses and user agents that older versions stored', function () {

@@ -10,16 +10,30 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('albums', function (Blueprint $table) {
-            // How photos are ordered in the album (App\Enums\PhotoOrder).
-            $table->string('photo_order', 20)->default('manual');
-            // Optional password for visitors without direct access (hashed).
-            $table->string('password')->nullable();
-            // After this, only owner, staff and direct shares can open the album.
-            $table->timestamp('access_expires_at')->nullable();
-            // Materialized tree position for listing albums under their parents.
-            $table->string('tree_path', 1024)->nullable()->index();
-        });
+        // On MySQL and MariaDB these columns stay when adding the index fails, as it
+        // did before its length was limited; the upgrade can then go on from there.
+        if (! Schema::hasColumn('albums', 'tree_path')) {
+            Schema::table('albums', function (Blueprint $table) {
+                // How photos are ordered in the album (App\Enums\PhotoOrder).
+                $table->string('photo_order', 20)->default('manual');
+                // Optional password for visitors without direct access (hashed).
+                $table->string('password')->nullable();
+                // After this, only owner, staff and direct shares can open the album.
+                $table->timestamp('access_expires_at')->nullable();
+                // Materialized tree position for listing albums under their parents.
+                $table->string('tree_path', 1024)->nullable();
+            });
+        }
+
+        if (! Schema::hasIndex('albums', 'albums_tree_path_index')) {
+            Schema::table('albums', function (Blueprint $table) {
+                // InnoDB indexes at most 3072 bytes, and the whole column can take
+                // 4096: there, only the beginning of the path (six levels) is indexed.
+                in_array(Schema::getConnection()->getDriverName(), ['mysql', 'mariadb'], true)
+                    ? $table->rawIndex('tree_path(255)', 'albums_tree_path_index')
+                    : $table->index('tree_path');
+            });
+        }
 
         // Backfill tree paths, parents first.
         $albums = DB::table('albums')->get(['id', 'parent_id', 'title', 'sort_order'])->keyBy('id');
