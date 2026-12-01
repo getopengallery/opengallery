@@ -7,12 +7,26 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 ### Added
 
 - Albums and photos can be tagged. Album tags also apply to the photos in the album and, when chosen per album, to its sub-albums. The tag field offers existing and similar tags in a dropdown while typing, and the search on the site finds albums and photos by tag. **Settings → Tags** turns tagging on or off, controls new tags and suggestions, and holds predefined tags.
+- Restricted albums can be shared by e-mail with people who have no account. They get a personal link and confirm it with a 6-digit code. **Settings → Access** turns this on or off and sets how many days guests keep access.
+- Photos can carry a license, which is shown in the photo viewer. **Settings → Licenses** turns licensing on, sets the default for new uploads, and holds the licenses people may choose.
+- Logged-in people can mark photos as favorites and find them on their own page. The photo viewer also has a slideshow and a panel with photo information. Each can be turned off under **Settings → Photos**, where you also choose what is shown below a photo.
+- The media library can edit many photos at once: add and remove tags, set the license, rename by a pattern, change the uploader, remove from all albums and download as one zip. **Select all** selects every photo that matches the filters.
+- More filters in the media library, such as date taken, license, shape, resolution, file type and missing details.
+- Optional image compression under **Settings → Photos**: limit the resolution, lower the quality, or both. It can also compress the photos already stored. The smaller files replace the originals for good.
+- Optional storage limits per user, with a default under **Settings → Storage**. Accounts that existed before are set to unlimited.
+- A statistics page (**System → Statistics**) with visits, downloads, disk space, growth, member activity and who can see what. Photo and zip downloads are now recorded in the activity log at the level **Everything**.
+- Everyone sees on their profile where they are signed in and can sign out one device or all others. Administrators can do the same for the users they may edit.
+- Identity providers can approve new accounts automatically, and group sync by name can remove people from groups the provider no longer lists. Both are off by default.
 
 ### Changed
 
+- Downloads have a site-wide switch, **Albums can allow downloads** under **Settings → Photos**. It is off in new galleries; an update turns it on if an album already allows downloads.
+- Admin lists show their filters as chips above the table, names in lists link to their records, and photos open on one page for viewing and editing.
+- The admin changes pages without a full reload. The dashboard is shorter, and its activity calendar moved to the statistics page.
+- German texts now use the informal "du".
 - The admin menu now lists every settings page directly, in a **Settings** and a **System** group, instead of a separate menu inside Settings. The activity log's settings open with a **Log settings** button on the log.
 - Admin pages are smaller: their styles and scripts are now files that browsers keep, and the choices of a filter are loaded when it is opened. If you work on the code, run `npm run build` for the admin as well.
-- All documentation screenshots were retaken from the current version, the missing ones were added, and the README now shows the OpenGallery logo and new screenshots.
+- All documentation screenshots were retaken from the current version, the missing ones were added, and the README now shows the OpenGallery logo and new screenshots. The screenshots are stored as WebP files.
 - Pages that show photos and files need fewer database queries and less memory. Photos, profile pictures and logos no longer check whether the server caches are outdated for each file, and the lists of users, albums and favorites read what they show together instead of one by one.
 - Adding or removing many photos or tags at once, saving a settings page and downloading a large zip file are faster and use less memory.
 - The media library and the photo picker open faster in large galleries, thanks to a new database index. With tens of thousands of photos on MySQL, searches there that find almost nothing take a little longer.
@@ -20,6 +34,7 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- The site header always offers **Log in**. Before, the menu on phones was empty on the landing page that visitors see while public albums are off.
 - Installing on an empty MySQL database no longer stops with "Specified key was too long". An installation that stopped there can be continued by running the setup again with this version.
 - New admin pages, such as **Settings → Tags**, now appear after an update. Before, the admin could keep its page list from the previous version.
 - An e-mail that was being sent when the server stopped a background run is now sent in the next run. Before, it could wait until another e-mail was due.
