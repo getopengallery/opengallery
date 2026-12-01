@@ -133,3 +133,22 @@ it('gives every existing account unlimited storage when upgrading, but not accou
         ->and($new->fresh()->storage_unlimited)->toBeFalse()
         ->and($new->fresh()->storage_quota_bytes)->toBeNull();
 });
+
+it('indexes photos by upload date, and can be run again after an interrupted upgrade or undone', function () {
+    $migration = require database_path('migrations/2026_11_30_233835_add_created_at_index_to_photos_table.php');
+    $indexes = fn (): int => collect(Schema::getIndexes('photos'))->where('columns', ['created_at', 'deleted_at'])->count();
+
+    expect($indexes())->toBe(1);
+
+    $migration->up();
+    expect($indexes())->toBe(1);
+
+    $migration->down();
+    expect($indexes())->toBe(0);
+
+    $migration->down();
+    expect($indexes())->toBe(0);
+
+    $migration->up();
+    expect($indexes())->toBe(1);
+});
