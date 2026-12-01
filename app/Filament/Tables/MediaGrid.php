@@ -49,7 +49,7 @@ class MediaGrid
                         ->extraAttributes(['class' => 'og-sr-only']),
                 ]),
             ])
-            // The grid markup is Filament's; the admin styles lay it out in justified rows (theme-styles).
+            // The grid markup is Filament's; the admin styles lay it out in justified rows (resources/css/admin.css).
             ->contentGrid(['default' => 2, 'sm' => 3, 'md' => 4, 'lg' => 5])
             ->recordClasses(fn (Photo $record): string => self::ratioClass($record))
             ->paginated([10, 25, 50, 100])

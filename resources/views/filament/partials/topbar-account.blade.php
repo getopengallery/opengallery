@@ -7,7 +7,7 @@
     Replaces Filament's user menu and its three-way theme switcher. The switch
     goes through Filament's "theme-changed" event, which stores the choice
     under the same key the site uses (filament:theme:mode).
-    Styles: .og-topbar-* / .og-account-* in filament.partials.theme-styles.
+    Styles: .og-topbar-* / .og-account-* in resources/css/admin.css.
 --}}
 @php
     $user = filament()->auth()->user();

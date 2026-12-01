@@ -1,7 +1,7 @@
 {{--
     Media grid tile. Clicking the photo selects it (Filament's table selection,
     so bulk actions work as usual); "Open" leads to the photo's details.
-    The checkboxes Filament renders are hidden for these tiles (theme-styles).
+    The checkboxes Filament renders are hidden for these tiles (admin.css).
     Tiles keep the photo's shape (MediaGrid::ratioClass on the record) and,
     like the site's grids, load the first photos straight away and offer
     the small conversion through srcset.
@@ -35,7 +35,7 @@
             x-bind:aria-pressed="isRecordSelected(@js($key)) ? 'true' : 'false'"
             aria-label="{{ __('Select :title', ['title' => $title]) }}">
         @if ($thumb)
-            {{-- Rows aim for at most 180px (theme-styles) and stretch to stay complete (media-grid-script). --}}
+            {{-- Rows aim for at most 180px (admin.css) and stretch to stay complete (js/admin/page.js). --}}
             <img src="{{ $thumb }}" @if ($srcset) srcset="{{ $srcset }}" sizes="(min-width: 1024px) {{ (int) ceil($ratio * 320) }}px, {{ (int) ceil($ratio * 240) }}px" @endif alt="" loading="{{ $image['loading'] }}" fetchpriority="{{ $image['fetchpriority'] }}" decoding="{{ $image['decoding'] }}">
         @else
             <span class="og-pick-empty">{{ __('No preview') }}</span>
@@ -48,7 +48,7 @@
         @endif
 
         <span class="og-pick-mark" aria-hidden="true">
-            <x-filament::icon icon="heroicon-m-check" />
+            <svg class="fi-icon fi-size-md" aria-hidden="true"><use href="#og-icon-check"/></svg>
         </span>
     </button>
 
@@ -58,7 +58,7 @@
            x-on:click.stop
            title="{{ __('Open details') }}"
            aria-label="{{ __('Open details of :title', ['title' => $title]) }}">
-            <x-filament::icon icon="heroicon-o-eye" />
+            <svg class="fi-icon fi-size-md" aria-hidden="true"><use href="#og-icon-eye"/></svg>
         </a>
     @endif
 </div>

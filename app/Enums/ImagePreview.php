@@ -20,7 +20,7 @@ enum ImagePreview: string
     /** A square box with the picture cropped to a circle and some space around it, for profile pictures. */
     case Square = 'square';
 
-    /** CSS classes of the preview area (filament.partials.theme-styles). */
+    /** CSS classes of the preview area (resources/css/admin.css). */
     public function stageClasses(): string
     {
         return match ($this) {

@@ -7,6 +7,7 @@ use App\Filament\Actions\PickMediaAction;
 use App\Filament\Resources\Photos\Pages\Concerns\HasMediaLayout;
 use App\Filament\Resources\Photos\PhotoResource;
 use App\Filament\Resources\Photos\Tables\PhotosTable;
+use App\Filament\Tables\Concerns\LoadsFilterOptions;
 use App\Filament\Trash\TrashActions;
 use App\Models\Album;
 use Filament\Actions\Action;
@@ -19,7 +20,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 class ListPhotos extends ListRecords
 {
-    use HasMediaLayout;
+    use HasMediaLayout, LoadsFilterOptions;
 
     protected static string $resource = PhotoResource::class;
 

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Tables;
 
+use App\Filament\Tables\Concerns\LoadsFilterOptions;
 use App\Filament\Tables\Filters\DateRangeFilter;
 use App\Filament\Tables\Filters\TextFilter;
 use App\Support\DateFormat;
@@ -33,6 +34,9 @@ use WeakMap;
  *
  * Supported filters: SelectFilter (single, multiple, relationship), TernaryFilter,
  * DateRangeFilter, TextFilter and toggle Filters without a form.
+ *
+ * The options of relationship filters are only queried when their chip is
+ * opened, if the table's page uses LoadsFilterOptions.
  *
  * FilterBar::configure($table, primary: ['albums', 'taken'])->filters([...]);
  */
@@ -90,10 +94,35 @@ class FilterBar
             return null;
         }
 
-        return new HtmlString(view('filament.tables.filter-bar', [
-            'chips' => self::chips($table),
-            'resultCount' => self::resultCount($table->getLivewire()),
+        $livewire = $table->getLivewire();
+
+        return new HtmlString(self::withoutIndentation(view('filament.tables.filter-bar', [
+            'chips' => self::chips($table, lazy: in_array(LoadsFilterOptions::class, class_uses_recursive($livewire), true)),
+            'resultCount' => self::resultCount($livewire),
+        ])->render()));
+    }
+
+    /**
+     * The options of one chip, loaded when it is opened (LoadsFilterOptions).
+     * Null unless the name is a relationship filter this table shows.
+     */
+    public static function renderOptions(Table $table, string $name): ?string
+    {
+        $filter = self::uses($table) ? ($table->getFilters()[$name] ?? null) : null;
+
+        if (! $filter instanceof SelectFilter || ! $filter->hasRelationship()) {
+            return null;
+        }
+
+        return self::withoutIndentation(view('filament.tables.filter-options', [
+            'chip' => self::chip($table, $filter, primary: false),
         ])->render());
+    }
+
+    /** The bar repeats its markup per option; its indentation would be a third of it. */
+    private static function withoutIndentation(string $html): string
+    {
+        return (string) preg_replace('/^[ \t]+/m', '', $html);
     }
 
     /** Render hook in place of Filament's "Active filters" row: nothing, the chips already say it. */
@@ -103,17 +132,19 @@ class FilterBar
     }
 
     /**
-     * One entry per visible filter, primary filters first.
+     * One entry per visible filter, primary filters first. With $lazy, chips
+     * of relationship filters have no options, only the labels of the selected
+     * ones in their summary (renderOptions() loads the rest).
      *
-     * @return list<array{name: string, label: string, kind: string, primary: bool, active: bool, summary: ?string, multiple: bool, options: array<string, array{label: string, count: ?int}>, presets: array<string, array{label: string, from: string, until: string}>, limited: bool, searchable: bool, state: array<string, mixed>}>
+     * @return list<array{name: string, label: string, kind: string, primary: bool, active: bool, summary: ?string, multiple: bool, lazy: bool, options: array<string, array{label: string, count: ?int}>, presets: array<string, array{label: string, from: string, until: string}>, limited: bool, searchable: bool, state: array<string, mixed>}>
      */
-    public static function chips(Table $table): array
+    public static function chips(Table $table, bool $lazy = false): array
     {
         $primary = self::$tables[$table] ?? [];
         $chips = [];
 
         foreach ($table->getFilters() as $name => $filter) {
-            $chips[$name] = self::chip($table, $filter, in_array($name, $primary, true));
+            $chips[$name] = self::chip($table, $filter, in_array($name, $primary, true), $lazy);
         }
 
         $ordered = [];
@@ -129,9 +160,9 @@ class FilterBar
     }
 
     /**
-     * @return array{name: string, label: string, kind: string, primary: bool, active: bool, summary: ?string, multiple: bool, options: array<string, array{label: string, count: ?int}>, presets: array<string, array{label: string, from: string, until: string}>, limited: bool, searchable: bool, state: array<string, mixed>}
+     * @return array{name: string, label: string, kind: string, primary: bool, active: bool, summary: ?string, multiple: bool, lazy: bool, options: array<string, array{label: string, count: ?int}>, presets: array<string, array{label: string, from: string, until: string}>, limited: bool, searchable: bool, state: array<string, mixed>}
      */
-    private static function chip(Table $table, BaseFilter $filter, bool $primary): array
+    private static function chip(Table $table, BaseFilter $filter, bool $primary, bool $lazy = false): array
     {
         $state = $filter->getState();
         $chip = [
@@ -142,6 +173,7 @@ class FilterBar
             'active' => false,
             'summary' => null,
             'multiple' => false,
+            'lazy' => false,
             'options' => [],
             'presets' => [],
             'limited' => false,
@@ -180,6 +212,14 @@ class FilterBar
 
         if ($filter instanceof SelectFilter) {
             $chip['multiple'] = $filter->isMultiple();
+
+            if ($lazy && $filter->hasRelationship()) {
+                $chip['lazy'] = true;
+                $chip['searchable'] = true;
+
+                return self::withSelection($chip, $state, self::relationshipLabels($filter, self::selectedValues($state)));
+            }
+
             if ($filter->hasRelationship()) {
                 [$chip['options'], $chip['limited']] = self::relationshipOptions($table, $filter, self::selectedValues($state));
             } else {
@@ -205,12 +245,14 @@ class FilterBar
     /**
      * @param  array<string, mixed>  $chip
      * @param  array<string, mixed>  $state
+     * @param  array<string, array{label: string, count: ?int}>|null  $options  where the labels are, the chip's options by default
      * @return array<string, mixed>
      */
-    private static function withSelection(array $chip, array $state): array
+    private static function withSelection(array $chip, array $state, ?array $options = null): array
     {
+        $options ??= $chip['options'];
         $selected = self::selectedValues($state);
-        $labels = array_values(array_filter(array_map(fn (string $value): ?string => $chip['options'][$value]['label'] ?? null, $selected)));
+        $labels = array_values(array_filter(array_map(fn (string $value): ?string => $options[$value]['label'] ?? null, $selected)));
 
         $chip['active'] = $selected !== [];
         $chip['summary'] = match (count($labels)) {
@@ -253,10 +295,22 @@ class FilterBar
             $counts = array_slice($counts, 0, self::OPTION_LIMIT, preserve_keys: true);
         }
 
-        $related = $filter->getRelationshipQuery();
-        $key = $filter->getQualifiedRelatedKeyNameForRelationship($related);
         $keys = array_values(array_unique([...array_keys($counts), ...$selected]));
 
+        return [self::relationshipLabels($filter, $keys, $allCounts), $limited];
+    }
+
+    /**
+     * Options for these related keys, ordered like the filter's own options,
+     * after its "none" option. Uses the filter's relationship query, so keys
+     * outside its access scope are left out.
+     *
+     * @param  list<int|string>  $keys
+     * @param  array<string, int>  $counts
+     * @return array<string, array{label: string, count: ?int}>
+     */
+    private static function relationshipLabels(SelectFilter $filter, array $keys, array $counts = []): array
+    {
         $options = [];
 
         if ($filter->hasEmptyRelationshipOption()) {
@@ -264,16 +318,17 @@ class FilterBar
         }
 
         if ($keys === []) {
-            return [$options, $limited];
+            return $options;
         }
 
-        $labels = $related->whereIn($key, $keys)->pluck($related->qualifyColumn($filter->getRelationshipTitleAttribute()), $key);
+        $related = $filter->getRelationshipQuery();
+        $key = $filter->getQualifiedRelatedKeyNameForRelationship($related);
 
-        foreach ($labels as $id => $label) {
-            $options[(string) $id] = ['label' => (string) $label, 'count' => $allCounts[(string) $id] ?? 0];
+        foreach ($related->whereIn($key, $keys)->pluck($related->qualifyColumn($filter->getRelationshipTitleAttribute()), $key) as $id => $label) {
+            $options[(string) $id] = ['label' => (string) $label, 'count' => $counts[(string) $id] ?? 0];
         }
 
-        return [$options, $limited];
+        return $options;
     }
 
     /**

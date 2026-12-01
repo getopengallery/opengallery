@@ -2,6 +2,7 @@
 
 use App\Enums\CollaboratorRole;
 use App\Enums\Permission;
+use App\Enums\Role;
 use App\Enums\Visibility;
 use App\Filament\Tables\FilterBar;
 use App\Livewire\MediaPicker;
@@ -162,6 +163,28 @@ describe('for people who may not use it fully', function () {
         $this->actingAs(userWithPermissions('viewer-staff', [Permission::AccessAdmin]));
         Livewire::test(MediaPicker::class, ['key' => 'k', 'uploadTo' => 'inbox'])
             ->assertDontSeeHtml('ogPhotoUploader');
+    });
+
+    it('offers no album or person of the library to a collaborator', function (string $filter) {
+        $album = Album::factory()->create();
+        $this->actingAs(addCollaborator($album, CollaboratorRole::Editor));
+
+        Livewire::test(MediaPicker::class, ['key' => 'k', 'limitToAlbumId' => $album->id])
+            ->call('filterOptions', $filter)
+            ->assertNotFound();
+    })->with(['albums', 'uploader', 'tags']);
+
+    it('counts only photos that may be used when a chip is opened', function () {
+        $helper = userWithRole(Role::Uploader);
+        $this->actingAs($helper);
+        $own = Album::factory()->for($helper, 'owner')->create(['title' => 'Camp']);
+        galleryPhoto($own, $helper, 'One.jpg');
+        // Visible to them, but not theirs to put into another album.
+        galleryPhoto(Album::factory()->visibility(Visibility::Public)->create(['title' => 'Open day']), name: 'Two.jpg');
+
+        $options = Livewire::test(MediaPicker::class, ['key' => 'k', 'uploadTo' => 'inbox'])->instance()->filterOptions('albums');
+
+        expect($options)->toContain('Camp', '<span class="og-filter-option-count">1</span>')->not->toContain('Open day');
     });
 
     it('keeps the picker of a collaborator to this album and their own uploads', function () {

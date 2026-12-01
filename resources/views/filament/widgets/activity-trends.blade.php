@@ -6,7 +6,7 @@
     };
 @endphp
 
-{{-- Figures of the last full week in the library ledger style; the section's padding is removed (theme-styles). --}}
+{{-- Figures of the last full week in the library ledger style; the section's padding is removed (admin.css). --}}
 <x-filament-widgets::widget>
     <x-filament::section class="og-ledger-section" :heading="__('Last week')" :description="$note">
         @if ($more)

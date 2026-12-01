@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Albums\Pages;
 
 use App\Enums\Permission;
 use App\Filament\Resources\Albums\AlbumResource;
+use App\Filament\Tables\Concerns\LoadsFilterOptions;
 use App\Filament\Trash\TrashActions;
 use App\Models\Album;
 use App\Support\ActivityLog;
@@ -14,6 +15,8 @@ use Illuminate\Support\Facades\DB;
 
 class ListAlbums extends ListRecords
 {
+    use LoadsFilterOptions;
+
     protected static string $resource = AlbumResource::class;
 
     protected function getHeaderActions(): array

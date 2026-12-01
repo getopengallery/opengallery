@@ -61,7 +61,7 @@ abstract class PageMediaBlock extends RichContentCustomBlock
             return '<p class="og-block-preview-empty">'.e(__('No photos chosen yet.')).'</p>';
         }
 
-        // Styles: og-block-preview in theme-styles.
+        // Styles: og-block-preview in resources/css/admin.css.
         return '<div class="og-block-preview">'.$photos->map(fn (Photo $p) => ($url = static::url(null, $p, 'thumb'))
             ? '<img src="'.e($url).'" alt="">'
             : '')->implode('').'</div>';

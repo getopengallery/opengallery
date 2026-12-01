@@ -77,10 +77,10 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::STYLES_AFTER, fn () => view('filament.partials.theme-styles'))
             // Installable app: manifest, browser bar colour, service worker (App\Support\WebApp).
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('partials.web-app'))
-            // Chunked photo uploader of the media picker; must be registered before Alpine starts.
-            ->renderHook(PanelsRenderHook::SCRIPTS_BEFORE, fn () => view('filament.partials.photo-uploader-script'))
-            // The ImageUpload field (logos, icons, backgrounds, profile pictures); also before Alpine starts.
-            ->renderHook(PanelsRenderHook::SCRIPTS_BEFORE, fn () => view('filament.partials.image-upload-script'))
+            // Icons the photo tiles share, defined once per page.
+            ->renderHook(PanelsRenderHook::BODY_START, fn () => view('filament.partials.icons'))
+            // The photo uploader of the media picker and the ImageUpload field; must be registered before Alpine starts.
+            ->renderHook(PanelsRenderHook::SCRIPTS_BEFORE, fn () => view('filament.partials.script', ['entry' => 'resources/js/admin/uploads.js']))
             // One search for admin pages, records and the documentation.
             ->globalSearch(AdminSearchProvider::class)
             ->globalSearchKeyBindings(['mod+k'])
@@ -94,10 +94,8 @@ class AdminPanelProvider extends PanelProvider
             // notifications every minute while a page is open; no websockets needed.
             ->databaseNotificationsLivewireComponent(DatabaseNotifications::class)
             ->databaseNotificationsPollingInterval('60s')
-            // Makes search results clickable in Safari (see the partial).
-            ->renderHook(PanelsRenderHook::SCRIPTS_AFTER, fn () => view('filament.partials.global-search-fix'))
-            // Complete rows in every photo grid (see the partial).
-            ->renderHook(PanelsRenderHook::SCRIPTS_AFTER, fn () => view('filament.partials.media-grid-script'))
+            // Clickable search results in Safari and complete rows in every photo grid (see the file).
+            ->renderHook(PanelsRenderHook::SCRIPTS_AFTER, fn () => view('filament.partials.script', ['entry' => 'resources/js/admin/page.js']))
             // Background jobs while System → Background jobs is "AJAX".
             ->renderHook(PanelsRenderHook::SCRIPTS_AFTER, fn () => view('partials.background-jobs'))
             // The installed version, for people who manage the site.

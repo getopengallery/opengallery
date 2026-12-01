@@ -12,7 +12,29 @@
 <div
     class="og-filter-bar"
     wire:key="og-filter-bar"
-    x-data="{ open: null, more: false }"
+    x-data="{
+        open: null,
+        more: false,
+        lazy: @js(collect($chips)->where('lazy', true)->pluck('name')->values()),
+        status: {},
+        opening: 0,
+        async load(name) {
+            if (! this.lazy.includes(name)) return
+            const opening = ++this.opening
+            const list = this.$root.querySelector(`[data-filter-options='${name}']`)
+            list.replaceChildren()
+            this.status[name] = 'loading'
+            try {
+                const html = await $wire.filterOptions(name)
+                if (opening !== this.opening) return
+                list.innerHTML = html
+                this.status[name] = 'ready'
+            } catch {
+                if (opening === this.opening) this.status[name] = 'failed'
+            }
+        },
+    }"
+    x-init="$watch('open', (name) => load(name))"
     x-on:keydown.escape.window="open = null; more = false"
 >
     <div class="og-filter-bar-row" role="toolbar" aria-label="{{ __('Filters') }}">
@@ -104,50 +126,23 @@
                                                 placeholder="{{ __('Search :name', ['name' => $chip['label']]) }}"
                                                 aria-label="{{ __('Search :name', ['name' => $chip['label']]) }}"
                                                 x-model="q"
-                                                x-effect="if (open === @js($chip['name'])) $nextTick(() => $el.focus())"
+                                                x-effect="if (open === {{ \Illuminate\Support\Js::from($chip['name']) }}) $nextTick(() => $el.focus())"
                                             />
                                         </x-filament::input.wrapper>
                                     @endif
 
-                                    <div class="og-filter-options">
-                                        @unless ($chip['multiple'])
-                                            <label class="og-filter-option" x-show="q === ''">
-                                                <input type="radio" name="og-filter-{{ $chip['name'] }}" value="" x-bind:checked="String($wire.get(@js($path.'.value')) ?? '') === ''" x-on:change="$wire.$set(@js($path.'.value'), null)">
-                                                <span class="og-filter-option-label">{{ __('All') }}</span>
-                                            </label>
-                                        @endunless
-
-                                        @forelse ($chip['options'] as $value => $option)
-                                            <label
-                                                class="og-filter-option"
-                                                wire:key="og-filter-{{ $chip['name'] }}-{{ $value }}"
-                                                x-show="q === '' || @js(mb_strtolower($option['label'])).includes(q.toLowerCase())"
-                                            >
-                                                @if ($chip['multiple'])
-                                                    <input type="checkbox" value="{{ $value }}" wire:model.live="{{ $path }}.values">
-                                                @else
-                                                    <input type="radio" name="og-filter-{{ $chip['name'] }}" value="{{ $value }}" x-bind:checked="String($wire.get(@js($path.'.value')) ?? '') === @js((string) $value)" x-on:change="$wire.$set(@js($path.'.value'), @js((string) $value))">
-                                                @endif
-                                                <span class="og-filter-option-label">{{ $option['label'] }}</span>
-                                                @if ($option['count'] !== null)
-                                                    <span class="og-filter-option-count">{{ \Illuminate\Support\Number::format($option['count']) }}</span>
-                                                @endif
-                                            </label>
-                                        @empty
-                                            <p class="og-filter-empty">{{ __('Nothing to choose yet.') }}</p>
-                                        @endforelse
-
-                                        @if ($chip['searchable'] && $chip['options'] !== [])
-                                            <p
-                                                class="og-filter-empty"
-                                                x-show="q !== '' && ! @js(collect($chip['options'])->map(fn (array $option): string => mb_strtolower($option['label']))->values()).some((label) => label.includes(q.toLowerCase()))"
-                                                x-cloak
-                                            >{{ __('No matches.') }}</p>
-                                        @endif
-                                    </div>
-
-                                    @if ($chip['limited'])
-                                        <p class="og-filter-empty">{{ __('Only the :count most used are listed.', ['count' => \App\Filament\Tables\FilterBar::OPTION_LIMIT]) }}</p>
+                                    @if ($chip['lazy'])
+                                        {{--
+                                            Loaded anew each time the chip is opened. Not with x-html: the fields
+                                            inside would make it replace the list on every change they cause.
+                                        --}}
+                                        <div class="og-filter-empty" role="status" x-show="status[@js($chip['name'])] !== 'ready'">
+                                            <p x-show="status[@js($chip['name'])] !== 'failed'">{{ __('Loading choices…') }}</p>
+                                            <p x-show="status[@js($chip['name'])] === 'failed'" x-cloak>{{ __('The choices could not be loaded. Close this and open it again.') }}</p>
+                                        </div>
+                                        <div class="og-filter-lazy" wire:ignore data-filter-options="{{ $chip['name'] }}"></div>
+                                    @else
+                                        @include('filament.tables.filter-options')
                                     @endif
                                     @break
 

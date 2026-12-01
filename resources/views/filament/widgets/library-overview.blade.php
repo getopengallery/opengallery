@@ -1,4 +1,4 @@
-{{-- One line of figures separated by rules; the section's padding is removed so the rules run edge to edge (theme-styles). --}}
+{{-- One line of figures separated by rules; the section's padding is removed so the rules run edge to edge (admin.css). --}}
 <x-filament-widgets::widget>
     <x-filament::section class="og-ledger-section">
         <div class="og-ledger">
