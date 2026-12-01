@@ -1,7 +1,7 @@
 {{--
     ImageUpload: one standalone image. The box keeps its size in every state,
     so nothing moves while an upload starts or ends. Logic: Alpine component
-    "ogImageUpload" (filament.partials.image-upload-script).
+    "ogImageUpload" (resources/js/admin/uploads.js).
 --}}
 @php
     $id = $field->getId();

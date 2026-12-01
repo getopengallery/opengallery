@@ -24,15 +24,18 @@ If a page fails with "Unable to locate file in Vite manifest" or a change does n
 
 ## What is built
 
-`vite.config.js` has three entry points (with `laravel-vite-plugin`):
+`vite.config.js` has six entry points (with `laravel-vite-plugin`):
 
 | Entry | Contents | Used by |
 | --- | --- | --- |
 | `resources/css/app.css` | Tailwind (base, components, utilities), the self-hosted Hanken Grotesk font, the default `--og-*` tokens and the `og-*` component classes | Site |
 | `resources/css/fonts.css` | Hanken Grotesk only | Admin panel (`AdminPanelProvider` loads it through `LocalFontProvider`, so the admin uses the same typeface without a font CDN) |
 | `resources/js/app.js` | Alpine.js with the `ogLightbox` component (`lightbox.js`) and the `appearance` store for light/dark mode (`appearance.js`) | Site |
+| `resources/css/admin.css` | The admin's own `og-*` classes and its changes to Filament's look, as plain CSS (no Tailwind) | Admin panel |
+| `resources/js/admin/uploads.js` | The Alpine components of the photo uploader and the image fields | Admin panel |
+| `resources/js/admin/page.js` | Photo rows and the global search fix | Admin panel |
 
-The admin panel's JavaScript and CSS come from Filament's own published assets, not from this build. The admin's photo uploader is an inline script (`resources/views/filament/partials/photo-uploader-script.blade.php`), so it needs no build step either.
+The rest of the admin panel's JavaScript and CSS comes from Filament's own published assets, not from this build. The two admin scripts are loaded as classic scripts and must not use `import` or `export` (see [Page changes without a reload](../internals/admin-ui.md#page-changes-without-a-reload)). Without `public/build`, the admin fails with the same "Vite manifest not found" error as the site. With a build from before the admin entries existed, every admin page fails with "Unable to locate file in Vite manifest: resources/css/admin.css" while the site still works; run `npm run build`. `npm run dev` serves the admin files as well.
 
 ## Tailwind and tokens
 

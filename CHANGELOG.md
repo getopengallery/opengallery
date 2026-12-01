@@ -11,6 +11,7 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 ### Changed
 
 - The admin menu now lists every settings page directly, in a **Settings** and a **System** group, instead of a separate menu inside Settings. The activity log's settings open with a **Log settings** button on the log.
+- Admin pages are smaller: their styles and scripts are now files that browsers keep, and the choices of a filter are loaded when it is opened. If you work on the code, run `npm run build` for the admin as well.
 - All documentation screenshots were retaken from the current version, the missing ones were added, and the README now shows the OpenGallery logo and new screenshots.
 - Pages that show photos and files need fewer database queries and less memory. Photos, profile pictures and logos no longer check whether the server caches are outdated for each file, and the lists of users, albums and favorites read what they show together instead of one by one.
 - Adding or removing many photos or tags at once, saving a settings page and downloading a large zip file are faster and use less memory.

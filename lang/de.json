@@ -1592,6 +1592,8 @@
     "Search :name": ":name durchsuchen",
     "No matches.": "Keine Treffer.",
     "Nothing to choose yet.": "Noch nichts zur Auswahl.",
+    "Loading choices…": "Auswahl wird geladen …",
+    "The choices could not be loaded. Close this and open it again.": "Die Auswahl konnte nicht geladen werden. Schließe sie und öffne sie erneut.",
     ":label contains": ":label enthält",
     "Show :count result|Show :count results": ":count Ergebnis anzeigen|:count Ergebnisse anzeigen",
     "More filters": "Weitere Filter",

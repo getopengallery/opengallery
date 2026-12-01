@@ -47,6 +47,10 @@ Code that handles a list reads what it needs for the whole list, not for each it
 
 The Statistics page and the dashboard's figures read from `App\Support\Statistics\*` (see [Activity log internals](activity-log.md#statistics-and-the-dashboard)): aggregate queries on `activity_events`, `media` and `users`, each cached for 600 seconds with site-wide keys, so the page costs a handful of queries a few times an hour. File sizes are not read from disk when the page opens; they are stored as media custom properties and filled by a background task ([File sizes](media-library.md#file-sizes)).
 
+## Admin pages
+
+What is the same on every admin page is a cached file, not part of the page: the admin's styles and scripts are built files (see [Frontend build](../contributing/frontend-build.md#what-is-built)), and only the theme's variables are inline. Markup that repeats per photo is kept small: the tile's icons are one `<symbol>` per page, and the filter bar loads the choices of a relationship filter, with its counts, only when its chip is opened ([The filter bar](admin-ui.md#the-filter-bar)). Filament's own row actions are the largest remaining part of a list.
+
 ## Production caches
 
 Live sites (`APP_ENV=production`) keep Laravel's configuration, route and event caches and Filament's component and icon caches built without anyone running a command (`App\Support\ProductionCaches`, run by the global `KeepProductionCachesFresh` middleware on every request except the file routes below):

@@ -18,6 +18,8 @@ use App\Models\Photo;
 use App\Models\User;
 use App\Support\Documentation;
 use Filament\Facades\Filament;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Vite;
 
 beforeEach(function () {
     app()->instance(Documentation::class, new Documentation(base_path('tests/Fixtures/docs')));
@@ -45,7 +47,8 @@ describe('for a super administrator', function () {
         }
 
         // Keeps the search field focused while a result is pressed, so Safari's click reaches the link.
-        $this->get(Filament::getUrl())->assertSee('.fi-global-search-results-ctn a[href]', false);
+        $this->get(Filament::getUrl())->assertSee(Vite::asset('resources/js/admin/page.js'), false);
+        expect(File::get(resource_path('js/admin/page.js')))->toContain('.fi-global-search-results-ctn a[href]');
     });
 
     it('searches more than the title', function () {

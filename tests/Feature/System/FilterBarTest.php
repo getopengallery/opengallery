@@ -2,12 +2,17 @@
 
 use App\Enums\Role;
 use App\Filament\Resources\Photos\Pages\ListPhotos;
+use App\Filament\Resources\Photos\Pages\ListTrashedPhotos;
+use App\Filament\Resources\Photos\PhotoResource;
+use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Filament\Tables\FilterBar;
 use App\Models\Album;
 use App\Models\Photo;
+use App\Models\User;
 use Filament\Forms\Components\TextInput;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
@@ -91,6 +96,81 @@ it('counts only the rows of the table, so photos in the trash do not count', fun
 
     expect(collect(FilterBar::chips($table))->firstWhere('name', 'albums')['options'][(string) $album->id]['count'])->toBe(2);
 });
+
+it('counts and lists the choices of a chip only once it is opened', function () {
+    $album = Album::factory()->create(['title' => 'Sea']);
+    Photo::factory()->count(2)->inAlbum($album)->create();
+    $counted = fn (): int => collect(DB::getQueryLog())->filter(fn (array $query): bool => str_contains($query['query'], 'group by'))->count();
+
+    DB::enableQueryLog();
+    $this->get(PhotoResource::getUrl('index'))
+        ->assertOk()
+        ->assertSee('Loading choices…')
+        ->assertDontSee('tableFilters.albums.values', false);
+    expect($counted())->toBe(0);
+
+    $page = Livewire::test(ListPhotos::class);
+    DB::flushQueryLog();
+    $page->call('filterOptions', 'albums');
+    expect($counted())->toBe(1)
+        ->and($page->effects['returns'][0])->toContain('wire:model.live="tableFilters.albums.values"', '>Sea</span>', '<span class="og-filter-option-count">2</span>');
+});
+
+it('can tell that the choices are loading or could not be loaded, and leaves their place to the browser', function () {
+    $this->get(ListPhotos::getUrl())
+        ->assertSeeHtml('wire:ignore data-filter-options="albums"')
+        ->assertSee('Loading choices…')
+        ->assertSee('The choices could not be loaded. Close this and open it again.')
+        ->assertDontSeeHtml('data-filter-options="orientation"');
+});
+
+it('shows the chosen value on a closed chip and keeps it among the loaded choices', function () {
+    $album = Album::factory()->create(['title' => 'Sea']);
+    $empty = Album::factory()->create(['title' => 'Mountains']);
+    Photo::factory()->inAlbum($album)->create();
+
+    $page = Livewire::test(ListPhotos::class)->filterTable('albums', [$album->id, $empty->id]);
+    $chip = collect(FilterBar::chips($page->instance()->getTable(), lazy: true))->firstWhere('name', 'albums');
+
+    expect($chip['options'])->toBe([])
+        ->and($chip['active'])->toBeTrue()
+        ->and($chip['summary'])->toBe('Sea +1')
+        ->and($page->instance()->filterOptions('albums'))->toContain('>Sea</span>', '>Mountains</span>');
+    $this->get(PhotoResource::getUrl('index', ['filters' => ['albums' => ['values' => [$album->id, $empty->id]]]]))->assertSee('Sea +1');
+
+    // The "none" option has its label too, without a record behind it.
+    $page->resetTableFilters()->filterTable('tags', ['__empty']);
+    expect(collect(FilterBar::chips($page->instance()->getTable(), lazy: true))->firstWhere('name', 'tags')['summary'])
+        ->toBe(collect(FilterBar::chips($page->instance()->getTable()))->firstWhere('name', 'tags')['summary'])
+        ->not->toBeNull();
+});
+
+it('lists the same choices when a chip is opened as it did with the whole page', function (string $page, string $filter) {
+    $album = Album::factory()->create(['title' => 'Sea']);
+    Photo::factory()->inAlbum($album)->create(['uploader_id' => User::factory()->create()->id]);
+    Photo::factory()->inAlbum($album)->create()->delete();
+
+    $component = Livewire::test($page)->instance();
+    $options = collect(FilterBar::chips($component->getTable()))->firstWhere('name', $filter)['options'];
+    preg_match_all('/<span class="og-filter-option-label">(.*?)<\/span>/', $component->filterOptions($filter), $labels);
+
+    expect($options)->not->toBe([])
+        ->and(array_values(array_diff($labels[1], ['All'])))->toBe(array_map(fn (array $option): string => e($option['label']), array_values($options)));
+})->with([
+    'albums of photos' => [ListPhotos::class, 'albums'],
+    'uploaders of photos' => [ListPhotos::class, 'uploader'],
+    'albums of photos in the trash' => [ListTrashedPhotos::class, 'albums'],
+    'roles of people' => [ListUsers::class, 'roles'],
+]);
+
+it('loads no choices for a name that is not a relationship filter of the table', function (string $name) {
+    Livewire::test(ListPhotos::class)->call('filterOptions', $name)->assertNotFound();
+})->with([
+    'no such filter' => 'owner',
+    'a relationship of the photo' => 'media',
+    'a filter without records behind it' => 'orientation',
+    'a filter hidden while licensing is off' => 'license',
+]);
 
 it('refuses a filter it cannot show instead of silently hiding it', function () {
     $table = Livewire::test(ListPhotos::class)->instance()->getTable();

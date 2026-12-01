@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Enums\Permission;
 use App\Filament\Resources\Photos\Tables\PhotoFilters;
 use App\Filament\Resources\Photos\Tables\PhotosTable;
+use App\Filament\Tables\Concerns\LoadsFilterOptions;
 use App\Filament\Tables\FilterBar;
 use App\Filament\Tables\MediaGrid;
 use App\Models\Album;
@@ -40,7 +41,7 @@ use Livewire\Component;
  */
 class MediaPicker extends Component implements HasActions, HasSchemas, HasTable
 {
-    use InteractsWithActions, InteractsWithSchemas, InteractsWithTable;
+    use InteractsWithActions, InteractsWithSchemas, InteractsWithTable, LoadsFilterOptions;
 
     /** Identifies the opener; echoed back in "media-picked". */
     #[Locked]

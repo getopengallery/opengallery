@@ -66,7 +66,7 @@ Filament checks `canView()` before mounting the widget and before every Livewire
 - Scope everything about albums and photos to the viewer: `Album::listableFor()`, `Album::manageableBy()`, `Photo::visibleTo()`, or the owner or uploader for "my …" widgets. Never show album titles, photos or names the viewer could not open elsewhere in the admin.
 - Keep queries in a support class (core: `App\Support\Statistics\*` and `App\Support\Dashboard\*`) and the widget thin. Aggregate in SQL, avoid one query per row, and wrap site-wide totals in `Cache::remember()` with a short time to live. The cache is the file or database store on shared hosting.
 - Set `protected static bool $isLazy = true;` for a widget whose queries are slow, so the rest of the dashboard renders first.
-- Use the `og-*` classes and theme tokens from `resources/views/filament/partials/theme-styles.blade.php` and Filament's components (`x-filament::section`, `x-filament::badge`), never raw colours, and translate every text (see [Admin UI conventions](../internals/admin-ui.md)).
+- Use the `og-*` classes and theme tokens from `resources/css/admin.css` and Filament's components (`x-filament::section`, `x-filament::badge`), never raw colours, and translate every text (see [Admin UI conventions](../internals/admin-ui.md)).
 
 ## Registering a widget from a plugin
 

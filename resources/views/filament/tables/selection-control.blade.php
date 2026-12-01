@@ -2,7 +2,7 @@
     The photo grid's one selection control (MediaGrid::selectionActions):
     "Select all" while nothing is selected, then "3 selected · Select all · ×"
     in one block. Replaces Filament's selection row under the toolbar
-    (hidden in theme-styles), so the count is said once. Runs inside the
+    (hidden in admin.css), so the count is said once. Runs inside the
     table's Alpine component.
 --}}
 @php

@@ -1,6 +1,6 @@
 {{--
     Admin brand mark; mirrors components/application-logo (styles in
-    theme-styles: og-brand). Rendered twice by Filament: $dark = true for the
+    admin.css: og-brand). Rendered twice by Filament: $dark = true for the
     dark-mode variant.
 --}}
 @php

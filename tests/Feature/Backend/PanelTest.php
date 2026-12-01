@@ -34,6 +34,7 @@ use App\Models\User;
 use App\Support\AppVersion;
 use App\Support\SiteSettings;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Vite;
 use Livewire\Livewire;
 use Plugins\IdentityProviders\Filament\Settings as IdentityProviderSettings;
 
@@ -194,7 +195,7 @@ describe('the top bar', function () {
             ->assertOk()
             ->assertSee('--og-primary: 63 90 60;', false)
             ->assertSee('--og-radius: 0px;', false)
-            ->assertSee('--radius-lg: var(--og-radius, 6px);', false)
+            ->assertSee(Vite::asset('resources/css/admin.css'), false)
             ->assertSee("\$dispatch('theme-changed'", false)
             ->assertSee('og-account-trigger', false)
             ->assertSee('Ada Lovelace')
@@ -202,6 +203,8 @@ describe('the top bar', function () {
             ->assertSee(route('filament.admin.auth.logout'), false)
             ->assertDontSee('fi-theme-switcher', false)
             ->assertDontSee('fi-user-menu', false);
+
+        expect(File::get(resource_path('css/admin.css')))->toContain('--radius-lg: var(--og-radius, 6px);');
     });
 
     it('shows the version and the update link only to people who manage settings', function (Role $role, bool $visible) {

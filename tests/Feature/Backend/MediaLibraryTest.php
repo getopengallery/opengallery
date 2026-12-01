@@ -26,6 +26,7 @@ use Filament\Actions\Testing\TestAction;
 use Filament\Forms\Components\Select;
 use Filament\Tables\Enums\FiltersLayout;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
 
@@ -62,7 +63,8 @@ describe('for an administrator', function () {
             ->assertSeeHtml(route('media.show', [$portrait->original(), 'small']).' 200w')
             ->assertSeeHtml('loading="eager" fetchpriority="high"')
             ->assertDontSeeHtml('loading="lazy"');
-        $this->get(PhotoResource::getUrl('index'))->assertOk()->assertSee('window.ogJustifiedRows', false);
+        // The script that completes the rows.
+        $this->get(PhotoResource::getUrl('index'))->assertOk()->assertSee(Vite::asset('resources/js/admin/page.js'), false);
 
         Livewire::test(ListPhotos::class)
             ->call('setLayout', ListPhotos::LIST)
@@ -552,6 +554,12 @@ describe('for upload-only staff', function () {
             (string) $own->id => ['label' => 'Camp', 'count' => 2],
             (string) $public->id => ['label' => 'Open day', 'count' => 1],
         ])->and($albums['limited'])->toBeFalse();
+        expect($page->instance()->filterOptions('albums'))->toContain('Camp', 'Open day')->not->toContain('Secret plans');
+
+        // Neither a filter in the URL nor the search gives away an album they may not list.
+        $this->get(PhotoResource::getUrl('index', ['filters' => ['albums' => ['values' => [$secret->id]]]]))->assertOk()->assertDontSee('Secret plans');
+        $page->filterTable('albums', [$secret->id]);
+        expect($page->instance()->filterOptions('albums'))->not->toContain('Secret plans');
         $page->filterTable('albums', [$own->id])->assertCanSeeTableRecords([$first, $second]);
     });
 

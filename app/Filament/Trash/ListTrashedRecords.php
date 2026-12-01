@@ -2,6 +2,7 @@
 
 namespace App\Filament\Trash;
 
+use App\Filament\Tables\Concerns\LoadsFilterOptions;
 use App\Filament\Tables\EmptyState;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\ListRecords;
@@ -23,6 +24,8 @@ use Illuminate\Database\Eloquent\Builder;
  */
 abstract class ListTrashedRecords extends ListRecords
 {
+    use LoadsFilterOptions;
+
     /** What the trash means for this kind of record, shown under the title. */
     abstract protected function trashExplanation(): string;
 

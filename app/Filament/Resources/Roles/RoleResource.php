@@ -169,7 +169,7 @@ class RoleResource extends Resource
                 ->info()
                 ->columnSpanFull()
                 ->visible(fn (?Role $record) => self::isSuperAdmin($record)),
-            // Two balanced columns on wide screens (masonry, see theme-styles), one below.
+            // Two balanced columns on wide screens (masonry, see resources/css/admin.css), one below.
             Group::make($sections->all())
                 ->extraAttributes(['class' => 'og-perm-columns']),
         ];

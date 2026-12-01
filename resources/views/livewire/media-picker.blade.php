@@ -2,7 +2,7 @@
     {{--
         Drop zone: photos (and whole folders) are uploaded in chunks, a few at a
         time, and come back selected below. The uploader keeps its own state, so
-        Livewire leaves it alone (wire:ignore). Script: filament.partials.photo-uploader-script.
+        Livewire leaves it alone (wire:ignore). Script: resources/js/admin/uploads.js.
     --}}
     @if ($uploader = $this->uploaderConfig())
         <div

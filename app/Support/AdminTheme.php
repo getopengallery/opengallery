@@ -11,7 +11,7 @@ use Filament\Support\Colors\Color;
  * admin follows the same theme settings as the site.
  *
  * Corner radius and the dark-mode primary button are applied in CSS
- * (resources/views/filament/partials/theme-styles.blade.php).
+ * (resources/css/admin.css).
  */
 class AdminTheme
 {

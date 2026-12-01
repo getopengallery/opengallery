@@ -4,12 +4,15 @@ namespace App\Filament\Resources\ActivityEvents\Pages;
 
 use App\Filament\Clusters\Settings\Pages\ActivityLogSettings;
 use App\Filament\Resources\ActivityEvents\ActivityEventResource;
+use App\Filament\Tables\Concerns\LoadsFilterOptions;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\ManageRecords;
 use Filament\Support\Icons\Heroicon;
 
 class ManageActivityEvents extends ManageRecords
 {
+    use LoadsFilterOptions;
+
     protected static string $resource = ActivityEventResource::class;
 
     /** @return array<int, Action> */

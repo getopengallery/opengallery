@@ -10,7 +10,7 @@ use Illuminate\Http\JsonResponse;
 
 /**
  * Receives photos in chunks (sent by the media picker's uploader, see
- * resources/views/filament/partials/photo-uploader-script.blade.php).
+ * resources/js/admin/uploads.js).
  *
  * Each request appends one chunk at `offset` to the unfinished upload
  * `upload` (a UUID chosen by the browser). A chunk at the wrong offset gets
