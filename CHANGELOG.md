@@ -18,6 +18,7 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- Installing on an empty MySQL database no longer stops with "Specified key was too long". An installation that stopped there can be continued by running the setup again with this version.
 - New admin pages, such as **Settings → Tags**, now appear after an update. Before, the admin could keep its page list from the previous version.
 - An e-mail that was being sent when the server stopped a background run is now sent in the next run. Before, it could wait until another e-mail was due.
 - A daily task that the server stopped part-way (for example the check for new versions) no longer starts over at the front of every run. It is tried again after an hour, then after four and twelve hours, and then at its usual time.

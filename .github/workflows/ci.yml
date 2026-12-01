@@ -119,6 +119,17 @@ jobs:
           BACKUP_TEST_PASSWORD: root
         run: php artisan test tests/Feature/System/DatabaseBackupTest.php
 
+      # The other tests use SQLite; this is where a migration meets a real server.
+      - name: Run every migration on a real server
+        env:
+          DB_CONNECTION: ${{ matrix.database.driver }}
+          DB_HOST: 127.0.0.1
+          DB_PORT: '3306'
+          DB_DATABASE: backup_test
+          DB_USERNAME: root
+          DB_PASSWORD: root
+        run: php artisan migrate:fresh --force --no-interaction
+
   style:
     name: Code style
     runs-on: ubuntu-latest

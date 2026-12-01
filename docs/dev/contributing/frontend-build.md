@@ -99,4 +99,4 @@ git push origin v1.2.0
 
 It runs the same tests, builds the zip with `gallery:release` and creates a **draft** GitHub release with the zip, a SHA-256 checksum and generated notes. Prereleases are signed in CI with the `DEV_SIGNING_KEY` secret. Stable releases must be [signed on your own machine](../internals/updates.md#signing-releases) before you publish the draft. Only the final job has write access to the repository.
 
-CI also runs the database backup tests on real MySQL and MariaDB servers.
+CI also runs the database backup tests and then every migration, on an empty database, on real MySQL and MariaDB servers.
