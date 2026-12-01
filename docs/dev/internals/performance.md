@@ -64,6 +64,13 @@ Live sites (`APP_ENV=production`) keep Laravel's configuration, route and event 
 
 Rules: no `env()` outside `config/`, no closures in configuration files, and nothing in a plugin's `register()` or `boot()` that only works without the route cache.
 
+## Photos by upload date
+
+The index on `photos.created_at` + `deleted_at` (migration `add_created_at_index_to_photos_table`) lets the database read the newest photos in order and stop after the page. The media library, the photo picker and the uploads of the last days on the dashboard use it instead of sorting the whole library (measured with MySQL 8.4 and SQLite). On SQLite, lists limited to one person's uploads or to the albums someone may see still start from `photos.uploader_id`.
+
+- The index starts with `created_at` on purpose. `deleted_at` is null for nearly every photo, so an index that starts with it makes MySQL look up almost the whole library row by row. Sorting by title, counting photos for people who are not staff and pages of very large albums got slower with such an index, although the trash got faster.
+- MySQL also walks this index for a list that a filter or search narrows down to a few photos. It then reads most of the library in date order, which is slower than sorting the few matches. Keep that in mind when you add a filter: one that a join or another index answers (album, tag, uploader) is not affected.
+
 ## SQLite
 
 MySQL and MariaDB index every foreign key by themselves; on SQLite the migration `add_foreign_key_indexes_for_sqlite` adds the indexes the gallery looks things up by (`photos.uploader_id`, `albums.parent_id`, `albums.cover_photo_id`, `activity_events.user_id` and `album_id`). It does nothing on other databases.
