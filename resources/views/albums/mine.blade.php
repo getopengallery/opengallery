@@ -28,11 +28,14 @@
             <p role="status" class="rounded-og bg-surface px-4 py-3 text-sm">{{ session('collaboration_status') }}</p>
         @endif
 
-        @if ($favorites)
-            <section aria-labelledby="favorites">
-                <h2 id="favorites" class="sr-only">{{ __('Favorites') }}</h2>
-                <x-block name="album-grid" :albums="[]">
-                    <li><x-block name="favorites-tile" :favorites="$favorites" /></li>
+        {{-- Favorites and "Unsorted uploads" come first, each only while it holds photos. --}}
+        @if ($favorites || $inbox)
+            <section aria-labelledby="pinned">
+                <h2 id="pinned" class="sr-only">{{ collect([$favorites ? __('Favorites') : null, $inbox ? __('Unsorted uploads') : null])->filter()->join(' · ') }}</h2>
+                <x-block name="album-grid" :albums="$inbox ? [$inbox] : []">
+                    @if ($favorites)
+                        <li><x-block name="favorites-tile" :favorites="$favorites" /></li>
+                    @endif
                 </x-block>
             </section>
         @endif

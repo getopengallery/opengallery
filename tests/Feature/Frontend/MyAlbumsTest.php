@@ -144,3 +144,34 @@ describe('the Favorites tile', function () {
             ->assertDontSee(photoThumbUrl($hidden), false);
     });
 });
+
+describe('the Unsorted uploads tile', function () {
+    beforeEach(fn () => Storage::fake('gallery'));
+
+    it('is not shown while the inbox is empty', function () {
+        $uploader = userWithRole(Role::Uploader);
+        $inbox = Album::inbox($uploader);
+
+        $this->actingAs($uploader)->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee(route('albums.show', $inbox))
+            ->assertDontSee('Unsorted uploads');
+    });
+
+    it('is pinned once, with its photo count, and not repeated among the own albums', function () {
+        $uploader = userWithRole(Role::Uploader);
+        $inbox = Album::inbox($uploader);
+        galleryPhoto($inbox, $uploader);
+        $pageImages = Album::pageImages($uploader);
+        $own = Album::factory()->for($uploader, 'owner')->create(['title' => 'Holiday trip']);
+
+        $response = $this->actingAs($uploader)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('href="'.route('albums.show', $inbox).'"', false)
+            ->assertSee('1 photo')
+            ->assertSee('Holiday trip')
+            ->assertSee(route('albums.show', $pageImages), false);
+
+        expect(substr_count($response->getContent(), 'href="'.route('albums.show', $inbox).'"'))->toBe(1);
+    });
+});
