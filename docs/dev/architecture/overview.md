@@ -104,7 +104,7 @@ All disks are private; files are only reachable through the controllers above.
 
 | Disk | Root | Holds |
 | --- | --- | --- |
-| `gallery` (`gallery.media_disk`) | `storage/app/gallery` | Photo originals and their `thumb` and `preview` conversions |
+| `gallery` (`gallery.media_disk`) | `storage/app/gallery` | Photo originals and their `preview`, `thumb` and `small` conversions, in `{year}/{month}/{media id}/` folders (see [Media library](../internals/media-library.md#where-files-are-stored)) |
 | `local` | `storage/app/private` | `branding/` (logo, favicon), `avatars/`, `themes/{slug}/` (theme setting images), `upload-chunks/` (unfinished uploads) |
 
 Runtime state that is not a model lives in the `settings` table, read with `App\Models\Setting::get()` and written with `Setting::put()`. Reads are cached forever (cache key `gallery.settings`) and the cache is cleared on every write. `Setting::get()` returns defaults when the table does not exist yet, so the app boots before the first migration. Keys in use:

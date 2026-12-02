@@ -117,7 +117,7 @@ A cron job that is set up always works, whichever option is chosen.
 
 ## Where photos are stored
 
-Uploaded photos are kept in `storage/app/gallery`, which cannot be reached from the web. Every image is delivered through the gallery, which first checks that the visitor may see it. Logos, profile pictures and theme images are kept in `storage/app/private` the same way.
+Uploaded photos are kept in `storage/app/gallery`, which cannot be reached from the web. Inside it, each photo has its own folder under the year and month it was uploaded, for example `2026/12/135`. Albums are not folders: a photo can be in several albums, and albums exist only in the database. When a photo is deleted, its year and month folders are removed once they are empty. Every image is delivered through the gallery, which first checks that the visitor may see it. Logos, profile pictures and theme images are kept in `storage/app/private` the same way.
 
 A visitor's browser keeps the photos it was shown for a day. After that it asks whether a photo changed, and only a changed photo is sent again; the gallery checks access each time. Photos are never kept in shared caches (for example a proxy in front of your host).
 
@@ -193,13 +193,13 @@ People who manage settings see the installed version at the bottom of the admin 
 
 Super administrators can install a new version under **System → Updates**:
 
-1. Make your own backup of the database and the `storage` folder. The update makes a database backup too, but only for the time it runs.
+1. Make your own backup of the database and the `storage` folder. The update makes a database backup too, but only for the time it runs, and it does not cover photo files.
 2. Click **Install update** and enter your password.
 3. Keep the page open. The release is downloaded, checked and unpacked while the gallery stays online.
 4. Visitors then see a "Back in a moment" page for a few minutes while the database is backed up, the files are replaced and the database is updated.
 5. You return to **System → Updates**, which shows the result.
 
-If any step fails, the previous files and database are put back automatically and the page says what went wrong. Your photos, your server configuration file, your own themes and plugins, and files you added to `public` are never replaced. If you close the page during the update, the gallery restores itself after about 20 minutes, when the next visitor opens it.
+Updating from an earlier version moves your existing photo files into year and month folders during the database step; this can take a little longer with many photos. If any step fails, the previous files and database are put back automatically and the page says what went wrong. Your photos, your server configuration file, your own themes and plugins, and files you added to `public` are never replaced. If you close the page during the update, the gallery restores itself after about 20 minutes, when the next visitor opens it.
 
 The button is not offered when the server cannot update safely, and the page says why. Common reasons are files the web server may not change, too little disk space, or a `public` folder that was moved out of the project. Then upgrade by hand as described below.
 

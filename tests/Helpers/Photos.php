@@ -5,6 +5,7 @@ use App\Enums\Visibility;
 use App\Models\Album;
 use App\Models\Photo;
 use App\Models\User;
+use App\Support\MediaPathGenerator;
 use App\Support\PhotoGridItems;
 use Filament\Forms\Components\Select;
 use Illuminate\Http\UploadedFile;
@@ -12,6 +13,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Livewire\Features\SupportTesting\Testable;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /** A real photo (a generated JPEG with its media files) uploaded by $uploader into $album. */
 function galleryPhoto(Album $album, ?User $uploader = null, string $name = 'Photo.jpg', int $width = 240, int $height = 160): Photo
@@ -153,4 +155,19 @@ function storedOriginal(Photo $photo): string
     $media = $photo->original();
 
     return Storage::disk($media->disk)->get($media->getPathRelativeToRoot());
+}
+
+/** Moves the files of $media back into the folder `{prefix}/{id}/` the media library used before the dated layout; returns that folder. */
+function moveToLegacyFolder(Media $media): string
+{
+    $generator = app(MediaPathGenerator::class);
+    $disk = Storage::disk($media->disk);
+    $dated = $generator->basePath($media);
+    $legacy = $generator->legacyBasePath($media);
+
+    foreach ($disk->allFiles($dated) as $file) {
+        $disk->move($file, $legacy.substr($file, strlen($dated)));
+    }
+
+    return $legacy;
 }

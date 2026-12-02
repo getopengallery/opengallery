@@ -150,6 +150,23 @@ Photos uploaded in an existing album's picker go straight into that album (logge
 
 The picked ids come from the browser. Every consumer must filter them with `Photo::visibleTo(auth()->user())` before using them. Consumers that put photos into an album also need `Photo::reusableBy()`, as `CreateAlbum`, `EditAlbum` (cover) and `PhotosRelationManager::addPickedPhotos()` do. The page blocks keep their ids in the page body, so the page form checks the whole body when saving; see [Photos on pages](../architecture/access-model.md#photos-on-pages).
 
+## Where files are stored
+
+Photo files are laid out by upload date, not by album (albums only exist in the database, and a photo can be in several):
+
+```text
+{prefix}/{year}/{month}/{media id}/{cleaned upload name}
+{prefix}/{year}/{month}/{media id}/conversions/{name}-preview.webp  (also -thumb, -small)
+{prefix}/{year}/{month}/{media id}/responsive-images/
+```
+
+`{prefix}` is `MEDIA_PREFIX` (`media-library.prefix`, empty by default). Year and month come from the media row's `created_at` (`Y/m`, month zero-padded), never from the photo's `taken_at`, which can be edited.
+
+- `App\Support\MediaPathGenerator` (`path_generator` in `config/media-library.php`) builds the folder. The path is recomputed on every read and never stored, so it may only depend on values that never change. Do not add anything editable to it, or the files of existing photos are no longer found.
+- `App\Support\MediaFileRemover` (`file_remover_class`) deletes a photo's files and then removes the year and month folders when they are empty (`MediaFolders::removeEmptyParents()`). Only local disks are touched, and never the prefix.
+- `App\Support\MediaFolders::moveToDatedFolder()` moves a media item's files from the old `{prefix}/{media id}/` folder to the dated one. It skips files that are already moved or missing and never overwrites an existing target, so it is safe to run again. The migration `2026_12_02_160118_move_media_into_year_month_folders` calls it for every existing media item in batches, during the update's migrate step. Rolling the migration back does not move files back.
+- Because the old layout is gone, do not assume `{prefix}/{media id}/` in code or scripts, and check any tooling built on `media-library:clean` against the new layout.
+
 ## Serving photos
 
 Photo files are on the private `gallery` disk and are only served by `MediaController` (`route('media.show', [$media, 'thumb'|'preview'])`, or without a conversion for the original; `?download=1` sends it as a download). Photos on pages use `route('pages.photo', [$page, $photo, $conversion])`. Originals also need `SiteSettings::downloadsEnabled()` for visitors (see [Access model](../architecture/access-model.md#downloads-and-favourites)); `AlbumAccess::canViewPhoto()` is the check for seeing a photo, shared with the favourites. Never use `storage:link` or a public URL. For the site's photo grids, build items with `App\Support\PhotoGridItems::from()` (see [Blocks](../extending/blocks.md#photo-grids)).
