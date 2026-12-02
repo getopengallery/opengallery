@@ -70,7 +70,11 @@ class AlbumController extends Controller
         $user = $request->user();
         $query = fn () => Album::query()->with('coverPhoto.media')->withCount('photos')->latest('updated_at');
 
-        $own = $query()->whereBelongsTo($user, 'owner')->paginate(24, pageName: 'own')->withQueryString();
+        // "Unsorted uploads" is pinned next to Favorites instead, and only while it holds photos.
+        $own = $query()->whereBelongsTo($user, 'owner')
+            ->where(fn ($notInbox) => $notInbox->whereNull('system_album')->orWhere('system_album', '!=', Album::INBOX))
+            ->paginate(24, pageName: 'own')->withQueryString();
+        $inbox = $query()->whereBelongsTo($user, 'owner')->where('system_album', Album::INBOX)->first();
         $shared = $query()
             ->where(fn ($notOwn) => $notOwn->whereNull('owner_id')->orWhere('owner_id', '!=', $user->id))
             ->where(fn ($q) => $q
@@ -86,6 +90,7 @@ class AlbumController extends Controller
             'own' => $own,
             'shared' => $shared,
             'favorites' => $favorites?->total() ? $favorites : null,
+            'inbox' => $inbox?->photos_count ? $inbox : null,
         ]);
     }
 

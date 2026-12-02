@@ -83,6 +83,8 @@ After logging in, people land on **My albums**, or on the page they were trying 
 
 **My albums** shows the albums you own and, under **Shared with you**, albums that were shared with you or one of your groups, and albums you [work on as a collaborator](../content/sharing.md#working-on-an-album-together), with your role. Each part shows 24 albums per page.
 
+Your private [system albums](../content/albums.md#system-albums) are treated differently. "Page images" is listed among your own albums. "Unsorted uploads" is not: it sits in the first row next to the [Favorites](#favorites) tile, and, like Favorites, is only shown while it holds photos, so an empty one is hidden.
+
 People who may create albums and open the admin area also see a **New album** button here, which opens the album form in the admin. The same button appears on the home page while it lists no albums.
 
 People who cannot create albums only see the albums shared with them. Until there are any, the page explains that shared albums will appear there.
