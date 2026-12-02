@@ -24,6 +24,7 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 - Admin lists show their filters as chips above the table, names in lists link to their records, and photos open on one page for viewing and editing.
 - The admin changes pages without a full reload. The dashboard is shorter, and its activity calendar moved to the statistics page.
 - German texts now use the informal "du".
+- Photo files are now stored in folders by the year and month they were uploaded, for example `2026/12/135/` instead of `135/`. Updating moves your existing photos automatically, and the step can be run again safely if it is interrupted. The update's backup covers the database only, so back up the `storage` folder before updating, as always. Empty year and month folders are removed when photos are deleted.
 - The admin menu now lists every settings page directly, in a **Settings** and a **System** group, instead of a separate menu inside Settings. The activity log's settings open with a **Log settings** button on the log.
 - Admin pages are smaller: their styles and scripts are now files that browsers keep, and the choices of a filter are loaded when it is opened. If you work on the code, run `npm run build` for the admin as well.
 - All documentation screenshots were retaken from the current version, the missing ones were added, and the README now shows the OpenGallery logo and new screenshots. The screenshots are stored as WebP files.
