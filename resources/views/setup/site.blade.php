@@ -17,7 +17,7 @@
         </section>
 
         <section>
-            <h2 class="text-title font-semibold">{{ __('Access') }}</h2>
+            <x-section-heading :title="__('Access')" />
             <div class="mt-4 space-y-4">
                 @foreach ([
                     'public_albums' => [__('Show public albums to visitors who are not logged in'), __('When off, albums marked "Public" are only visible after logging in. Share links for unlisted albums keep working.')],
@@ -38,8 +38,9 @@
         </section>
 
         <section>
-            <h2 class="text-title font-semibold">{{ __('E-mail') }}</h2>
-            <p class="mt-1 text-sm text-muted">{{ __('Needed for password resets, invitations and notices. If you do not have the details at hand, keep "Server configuration" and set it up later.') }}</p>
+            <x-section-heading :title="__('E-mail')">
+                {{ __('Needed for password resets, invitations and notices. If you do not have the details at hand, keep "Server configuration" and set it up later.') }}
+            </x-section-heading>
 
             <fieldset class="mt-4">
                 <legend class="sr-only">{{ __('Send e-mail through') }}</legend>
@@ -72,8 +73,8 @@
         </section>
 
         <section>
-            <h2 class="text-title font-semibold">{{ __('Background jobs') }}</h2>
-            <p class="mt-1 text-sm text-muted">{{ __('Regular housekeeping, such as deleting old activity log entries and unfinished uploads.') }}</p>
+            <x-section-heading :title="__('Background jobs')"
+                :text="__('Regular housekeeping, such as deleting old activity log entries and unfinished uploads.')" />
 
             <fieldset class="mt-4">
                 <legend class="sr-only">{{ __('Start background jobs with') }}</legend>
@@ -88,8 +89,8 @@
         </section>
 
         <section x-data="{ checks: @js((bool) old('update_checks', $values['update_checks'])) }">
-            <h2 class="text-title font-semibold">{{ __('Updates') }}</h2>
-            <p class="mt-1 text-sm text-muted">{{ __('Once a day the gallery asks GitHub whether a newer version exists. GitHub sees your server\'s address; nothing about your gallery is sent. Nothing is downloaded or installed automatically.') }}</p>
+            <x-section-heading :title="__('Updates')"
+                :text="__('Once a day the gallery asks GitHub whether a newer version exists. GitHub sees your server\'s address; nothing about your gallery is sent. Nothing is downloaded or installed automatically.')" />
 
             <label class="mt-4 flex gap-3">
                 <input type="hidden" name="update_checks" value="0">

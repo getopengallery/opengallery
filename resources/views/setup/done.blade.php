@@ -10,15 +10,14 @@
 
     @if ($withDemo)
         <section class="mt-10">
-            <h2 class="text-title font-semibold">{{ __('Demo accounts') }}</h2>
-            <p class="mt-1 text-sm text-muted">
+            <x-section-heading :title="__('Demo accounts')">
                 {{ __('Every demo account uses the password ":password", for example mira@example.com (administrator), jonas@example.com (moderator), priya@example.com (uploader) and hana@example.com (user). The album "Product launch" has the password ":album".', ['password' => $demoPassword, 'album' => $albumPassword]) }}
-            </p>
+            </x-section-heading>
         </section>
     @endif
 
     <section class="mt-10">
-        <h2 class="text-title font-semibold">{{ __('Still to do') }}</h2>
+        <x-section-heading :title="__('Still to do')" />
         <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-muted">
             @if ($mailDelivery === \App\Enums\MailDelivery::Server)
                 <li>{{ __('Set up e-mail under Settings → E-mail and send a test e-mail, so password resets and invitations reach people.') }}</li>

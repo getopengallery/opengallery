@@ -4,15 +4,8 @@
 @endphp
 
 <section>
-    <header>
-        <h2 class="text-title font-semibold text-ink">
-            {{ __('Profile information') }}
-        </h2>
-
-        <p class="mt-1 text-sm text-muted">
-            {{ __("Update your account's profile information, email address and language.") }}
-        </p>
-    </header>
+    <x-section-heading :title="__('Profile information')"
+        :text="__('Update your account\'s profile information, email address and language.')" />
 
     <form id="send-verification" method="post" action="{{ route('verification.send') }}">
         @csrf

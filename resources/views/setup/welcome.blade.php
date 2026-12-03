@@ -14,7 +14,7 @@
         </x-field>
 
         <section>
-            <h2 class="text-title font-semibold">{{ __('Server check') }}</h2>
+            <x-section-heading :title="__('Server check')" />
             <ul class="mt-3 divide-y divide-line rounded-og border border-line">
                 @foreach ($checks as $check)
                     <li class="flex items-start gap-3 px-4 py-2.5 text-sm">
