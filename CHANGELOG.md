@@ -32,6 +32,7 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 - All documentation screenshots were retaken from the current version, the missing ones were added, and the README now shows the OpenGallery logo and new screenshots. The screenshots are stored as WebP files.
 - Pages that show photos and files need fewer database queries and less memory. Photos, profile pictures and logos no longer check whether the server caches are outdated for each file, and the lists of users, albums and favorites read what they show together instead of one by one.
 - Adding or removing many photos or tags at once, saving a settings page and downloading a large zip file are faster and use less memory.
+- Chosen photos in forms, for example when creating an album, are shown 50 at a time, with page controls like the other photo grids, and in a smaller size. This keeps the page lighter after adding many photos, especially on phones.
 - The media library and the photo picker open faster in large galleries, thanks to a new database index. With tens of thousands of photos on MySQL, searches there that find almost nothing take a little longer.
 - The work that runs in the background now shares a time budget of 20 seconds for each run started from a page view (60 seconds for the server's cron job), so a run is less likely to be stopped by the web server. Work that did not fit is done first in the next run, and a run no longer waits a few seconds for nothing after sending e-mails or making thumbnails.
 
