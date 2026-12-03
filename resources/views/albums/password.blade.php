@@ -10,11 +10,7 @@
 
     <form method="POST" action="{{ route('albums.unlock', $album) }}" class="mt-8 space-y-5">
         @csrf
-        <div>
-            <x-input-label for="password" :value="__('Password')" />
-            <x-text-input id="password" class="mt-1.5 w-full" type="password" name="password" required autofocus autocomplete="off" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
+        <x-field name="password" type="password" :label="__('Password')" required autofocus autocomplete="off" />
 
         <x-primary-button class="w-full py-2.5">{{ __('Open album') }}</x-primary-button>
     </form>

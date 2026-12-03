@@ -14,11 +14,7 @@
     <form method="POST" action="{{ route('login') }}" class="mt-8 space-y-5">
         @csrf
 
-        <div>
-            <x-input-label for="email" :value="__('E-mail')" />
-            <x-text-input id="email" class="mt-1.5 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+        <x-field name="email" type="email" :label="__('E-mail')" :value="old('email')" required autofocus autocomplete="username" />
 
         <div>
             <div class="flex items-baseline justify-between">

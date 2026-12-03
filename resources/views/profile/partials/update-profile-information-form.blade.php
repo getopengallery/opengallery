@@ -1,3 +1,8 @@
+{{-- In a variable: the text has double quotes, which an attribute cannot hold. --}}
+@php
+    $currentPasswordHint = __('Needed to change your e-mail address. If you only sign in through a provider, first set a password with "Forgot your password?" on the login page.');
+@endphp
+
 <section>
     <header>
         <h2 class="text-title font-semibold text-ink">
@@ -17,22 +22,15 @@
         @csrf
         @method('patch')
 
-        <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" name="name" type="text" class="mt-1 block w-full" :value="old('name', $user->name)" required autofocus autocomplete="name" />
-            <x-input-error class="mt-2" :messages="$errors->get('name')" />
-        </div>
+        <x-field name="name" type="text" :label="__('Name')" :value="old('name', $user->name)" required autofocus autocomplete="name" />
 
         <div x-data="{ email: @js(old('email', $user->email)), saved: @js($user->email) }">
-            <x-input-label for="email" :value="__('E-mail')" />
-            <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email', $user->email)" x-model="email" required autocomplete="username" />
-            <x-input-error class="mt-2" :messages="$errors->get('email')" />
+            <x-field name="email" type="email" :label="__('E-mail')" :value="old('email', $user->email)" x-model="email" required autocomplete="username" />
 
             <div class="mt-4" x-show="email !== saved" x-cloak>
-                <x-input-label for="profile_current_password" :value="__('Current password')" />
-                <x-text-input id="profile_current_password" name="current_password" type="password" class="mt-1 block w-full" x-bind:required="email !== saved" x-bind:disabled="email === saved" autocomplete="current-password" />
-                <p class="mt-1 text-sm text-muted">{{ __('Needed to change your e-mail address. If you only sign in through a provider, first set a password with "Forgot your password?" on the login page.') }}</p>
-                <x-input-error class="mt-2" :messages="$errors->get('current_password')" />
+                <x-field name="current_password" id="profile_current_password" type="password" :label="__('Current password')"
+                    :hint="$currentPasswordHint"
+                    x-bind:required="email !== saved" x-bind:disabled="email === saved" autocomplete="current-password" />
             </div>
 
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
@@ -54,29 +52,17 @@
             @endif
         </div>
 
-        <div>
-            <x-input-label for="locale" :value="__('Language')" />
-            <select id="locale" name="locale" class="og-input mt-1 block w-full">
-                <option value="">{{ __('Site default (:language)', ['language' => \App\Support\Locales::name(\App\Support\Locales::default())]) }}</option>
-                @foreach (\App\Support\Locales::available() as $code => $name)
-                    <option value="{{ $code }}" lang="{{ str_replace('_', '-', $code) }}" @selected(old('locale', $user->locale) === $code)>{{ $name }}</option>
-                @endforeach
-            </select>
-            <x-input-error class="mt-2" :messages="$errors->get('locale')" />
-        </div>
+        <x-field name="locale" :label="__('Language')">
+            <option value="">{{ __('Site default (:language)', ['language' => \App\Support\Locales::name(\App\Support\Locales::default())]) }}</option>
+            @foreach (\App\Support\Locales::available() as $code => $name)
+                <option value="{{ $code }}" lang="{{ str_replace('_', '-', $code) }}" @selected(old('locale', $user->locale) === $code)>{{ $name }}</option>
+            @endforeach
+        </x-field>
 
         <div class="flex items-center gap-4">
             <x-primary-button>{{ __('Save') }}</x-primary-button>
 
-            @if (session('status') === 'profile-updated')
-                <p
-                    x-data="{ show: true }"
-                    x-show="show"
-                    x-transition
-                    x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-muted"
-                >{{ __('Saved.') }}</p>
-            @endif
+            <x-saved-note for="profile-updated" />
         </div>
     </form>
 </section>

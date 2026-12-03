@@ -7,21 +7,13 @@
         @csrf
 
         <section class="space-y-5">
-            <div>
-                <x-input-label for="name" :value="__('Site name')" />
-                <x-text-input id="name" name="name" class="mt-1.5 w-full" :value="old('name', $values['name'])" required />
-                <x-input-error :messages="$errors->get('name')" class="mt-2" />
-            </div>
-            <div>
-                <x-input-label for="locale" :value="__('Default language')" />
-                <select id="locale" name="locale" class="og-input mt-1.5 w-full">
-                    @foreach ($locales as $code => $name)
-                        <option value="{{ $code }}" @selected(old('locale', $values['locale']) === $code)>{{ $name }}</option>
-                    @endforeach
-                </select>
-                <p class="mt-1.5 text-caption text-muted">{{ __('Used for visitors and for everyone who has not chosen a language in their profile. E-mails go out in the recipient\'s language.') }}</p>
-                <x-input-error :messages="$errors->get('locale')" class="mt-2" />
-            </div>
+            <x-field name="name" :label="__('Site name')" :value="old('name', $values['name'])" required />
+            <x-field name="locale" :label="__('Default language')"
+                :hint="__('Used for visitors and for everyone who has not chosen a language in their profile. E-mails go out in the recipient\'s language.')">
+                @foreach ($locales as $code => $name)
+                    <option value="{{ $code }}" @selected(old('locale', $values['locale']) === $code)>{{ $name }}</option>
+                @endforeach
+            </x-field>
         </section>
 
         <section>
@@ -62,43 +54,20 @@
 
             <div class="mt-5 space-y-5" x-show="delivery === 'smtp'">
                 <div class="grid gap-5 sm:grid-cols-[minmax(0,1fr)_7rem]">
-                    <div>
-                        <x-input-label for="mail_host" :value="__('SMTP server')" />
-                        <x-text-input id="mail_host" name="mail_host" class="mt-1.5 w-full" placeholder="smtp.example.org" :value="old('mail_host', $values['mail_host'])" />
-                        <x-input-error :messages="$errors->get('mail_host')" class="mt-2" />
-                    </div>
-                    <div>
-                        <x-input-label for="mail_port" :value="__('Port')" />
-                        <x-text-input id="mail_port" name="mail_port" type="number" min="1" max="65535" class="mt-1.5 w-full" :value="old('mail_port', $values['mail_port'])" />
-                        <x-input-error :messages="$errors->get('mail_port')" class="mt-2" />
-                    </div>
+                    <x-field name="mail_host" :label="__('SMTP server')" placeholder="smtp.example.org" :value="old('mail_host', $values['mail_host'])" />
+                    <x-field name="mail_port" type="number" :label="__('Port')" min="1" max="65535" :value="old('mail_port', $values['mail_port'])" />
                 </div>
-                <div>
-                    <x-input-label for="mail_scheme" :value="__('Encryption')" />
-                    <select id="mail_scheme" name="mail_scheme" class="og-input mt-1.5 w-full">
-                        <option value="smtp" @selected(old('mail_scheme', $values['mail_scheme']) === 'smtp')>{{ __('STARTTLS (usually port 587)') }}</option>
-                        <option value="smtps" @selected(old('mail_scheme', $values['mail_scheme']) === 'smtps')>{{ __('SSL/TLS (usually port 465)') }}</option>
-                    </select>
-                </div>
-                <div>
-                    <x-input-label for="mail_username" :value="__('User name')" />
-                    <x-text-input id="mail_username" name="mail_username" class="mt-1.5 w-full" autocomplete="off" :value="old('mail_username', $values['mail_username'])" />
-                    <x-input-error :messages="$errors->get('mail_username')" class="mt-2" />
-                </div>
-                <div>
-                    <x-input-label for="mail_password" :value="__('Password')" />
-                    <x-text-input id="mail_password" name="mail_password" type="password" class="mt-1.5 w-full" autocomplete="new-password" />
-                    @if ($hasMailPassword)
-                        <p class="mt-1.5 text-caption text-muted">{{ __('Saved. Leave empty to keep it.') }}</p>
-                    @endif
-                    <x-input-error :messages="$errors->get('mail_password')" class="mt-2" />
-                </div>
-                <div>
-                    <x-input-label for="mail_from_address" :value="__('Sender address')" />
-                    <x-text-input id="mail_from_address" name="mail_from_address" type="email" class="mt-1.5 w-full" :value="old('mail_from_address', $values['mail_from_address'])" />
-                    <p class="mt-1.5 text-caption text-muted">{{ __('Leave empty to use the server configuration.') }}</p>
-                    <x-input-error :messages="$errors->get('mail_from_address')" class="mt-2" />
-                </div>
+                <x-field name="mail_scheme" :label="__('Encryption')">
+                    <option value="smtp" @selected(old('mail_scheme', $values['mail_scheme']) === 'smtp')>{{ __('STARTTLS (usually port 587)') }}</option>
+                    <option value="smtps" @selected(old('mail_scheme', $values['mail_scheme']) === 'smtps')>{{ __('SSL/TLS (usually port 465)') }}</option>
+                </x-field>
+                <x-field name="mail_username" :label="__('User name')" autocomplete="off" :value="old('mail_username', $values['mail_username'])" />
+                <x-field name="mail_password" type="password" :label="__('Password')"
+                    :hint="$hasMailPassword ? __('Saved. Leave empty to keep it.') : null"
+                    autocomplete="new-password" />
+                <x-field name="mail_from_address" type="email" :label="__('Sender address')"
+                    :hint="__('Leave empty to use the server configuration.')"
+                    :value="old('mail_from_address', $values['mail_from_address'])" />
             </div>
         </section>
 

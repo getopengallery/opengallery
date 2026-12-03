@@ -57,11 +57,7 @@
                     </form>
                 @endif
 
-                @if (in_array(session('status'), ['avatar-updated', 'avatar-removed'], true))
-                    <p x-data="{ show: true }" x-show="show" x-transition x-init="setTimeout(() => show = false, 2000)" class="text-sm text-muted">
-                        {{ session('status') === 'avatar-updated' ? __('Picture saved.') : __('Picture removed.') }}
-                    </p>
-                @endif
+                <x-saved-note :for="['avatar-updated', 'avatar-removed']">{{ session('status') === 'avatar-updated' ? __('Picture saved.') : __('Picture removed.') }}</x-saved-note>
             </div>
         </div>
 

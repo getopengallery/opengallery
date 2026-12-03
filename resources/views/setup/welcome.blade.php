@@ -6,16 +6,12 @@
     <form method="POST" action="{{ route('setup.start') }}" class="mt-8 space-y-8">
         @csrf
 
-        <div>
-            <x-input-label for="locale" :value="__('Language')" />
-            <select id="locale" name="locale" class="og-input mt-1.5 w-full">
-                @foreach ($locales as $code => $name)
-                    <option value="{{ $code }}" @selected(old('locale', app()->getLocale()) === $code)>{{ $name }}</option>
-                @endforeach
-            </select>
-            <p class="mt-1.5 text-caption text-muted">{{ __('Used by this wizard and preselected as the language of your gallery.') }}</p>
-            <x-input-error :messages="$errors->get('locale')" class="mt-2" />
-        </div>
+        <x-field name="locale" :label="__('Language')"
+            :hint="__('Used by this wizard and preselected as the language of your gallery.')">
+            @foreach ($locales as $code => $name)
+                <option value="{{ $code }}" @selected(old('locale', app()->getLocale()) === $code)>{{ $name }}</option>
+            @endforeach
+        </x-field>
 
         <section>
             <h2 class="text-title font-semibold">{{ __('Server check') }}</h2>

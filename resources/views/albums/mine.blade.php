@@ -24,9 +24,7 @@
     </x-slot>
 
     <div class="og-container space-y-14">
-        @if (session('collaboration_status'))
-            <p role="status" class="rounded-og bg-surface px-4 py-3 text-sm">{{ session('collaboration_status') }}</p>
-        @endif
+        <x-auth-session-status :status="session('collaboration_status')" />
 
         {{-- Favorites and "Unsorted uploads" come first, each only while it holds photos. --}}
         @if ($favorites || $inbox)

@@ -31,32 +31,12 @@
 
         <div class="space-y-5" x-show="connection !== 'sqlite'">
             <div class="grid gap-5 sm:grid-cols-[minmax(0,1fr)_7rem]">
-                <div>
-                    <x-input-label for="host" :value="__('Server')" />
-                    <x-text-input id="host" name="host" class="mt-1.5 w-full" :value="old('host', $values['host'])" />
-                    <x-input-error :messages="$errors->get('host')" class="mt-2" />
-                </div>
-                <div>
-                    <x-input-label for="port" :value="__('Port')" />
-                    <x-text-input id="port" name="port" type="number" min="1" max="65535" class="mt-1.5 w-full" :value="old('port', $values['port'])" />
-                    <x-input-error :messages="$errors->get('port')" class="mt-2" />
-                </div>
+                <x-field name="host" :label="__('Server')" :value="old('host', $values['host'])" />
+                <x-field name="port" type="number" :label="__('Port')" min="1" max="65535" :value="old('port', $values['port'])" />
             </div>
-            <div>
-                <x-input-label for="database" :value="__('Database name')" />
-                <x-text-input id="database" name="database" class="mt-1.5 w-full" :value="old('database', $values['database'])" />
-                <x-input-error :messages="$errors->get('database')" class="mt-2" />
-            </div>
-            <div>
-                <x-input-label for="username" :value="__('User name')" />
-                <x-text-input id="username" name="username" class="mt-1.5 w-full" autocomplete="off" :value="old('username', $values['username'])" />
-                <x-input-error :messages="$errors->get('username')" class="mt-2" />
-            </div>
-            <div>
-                <x-input-label for="password" :value="__('Password')" />
-                <x-text-input id="password" name="password" type="password" class="mt-1.5 w-full" autocomplete="new-password" />
-                <x-input-error :messages="$errors->get('password')" class="mt-2" />
-            </div>
+            <x-field name="database" :label="__('Database name')" :value="old('database', $values['database'])" />
+            <x-field name="username" :label="__('User name')" autocomplete="off" :value="old('username', $values['username'])" />
+            <x-field name="password" type="password" :label="__('Password')" autocomplete="new-password" />
         </div>
 
         <div>
