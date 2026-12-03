@@ -45,7 +45,7 @@
             @csrf
             @method('delete')
 
-            <x-section-heading :title="__('Sign out other devices?')"
+            <x-section-heading id="confirm-sign-out-others-title" :title="__('Sign out other devices?')"
                 :text="__('Every other browser is signed out, including ones that remember you. Enter your password to confirm.')" />
 
             <div class="mt-6">
