@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Enums\MailDelivery;
 use App\Enums\Role;
+use App\Filament\Actions\ActionIcons;
 use App\Filament\Navigation\NavigationGroup;
 use App\Filament\Tables\EmptyState;
 use App\Models\TestMail;
@@ -107,7 +108,7 @@ class TestMailbox extends Page implements HasTable
             ->headerActions([
                 Action::make('clear')
                     ->label(__('Delete all'))
-                    ->icon(Heroicon::OutlinedTrash)
+                    ->icon(ActionIcons::DELETE)
                     ->color('danger')
                     ->requiresConfirmation()
                     ->visible(fn (): bool => TestMail::query()->exists())

@@ -196,7 +196,9 @@ class PhotosTable
     private static function listColumns(bool $trash): array
     {
         return [
-            self::thumbnail()
+            ImageColumn::make('thumbnail')
+                ->label('')
+                ->state(fn (Photo $record) => $record->mediaUrl('thumb'))
                 ->imageHeight(48)
                 ->imageWidth(64)
                 ->extraImgAttributes(['class' => 'og-thumb', 'loading' => 'lazy']),
@@ -269,13 +271,6 @@ class PhotosTable
             $album->trashed() => __(':album (in the trash)', ['album' => $album->path()]),
             default => $album->path(),
         };
-    }
-
-    private static function thumbnail(): ImageColumn
-    {
-        return ImageColumn::make('thumbnail')
-            ->label('')
-            ->state(fn (Photo $record) => $record->mediaUrl('thumb'));
     }
 
     private static function albumSelect(string $label, string $ability): Select

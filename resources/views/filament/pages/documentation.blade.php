@@ -153,12 +153,12 @@
                 <p class="og-docs-nav-heading">{{ __('Contents') }}</p>
                 <button type="button" class="og-docs-nav-close" x-on:click="open = false">
                     <x-filament::icon icon="heroicon-m-x-mark" class="og-docs-bar-icon" />
-                    <span class="sr-only">{{ __('Close') }}</span>
+                    <span class="fi-sr-only">{{ __('Close') }}</span>
                 </button>
             </div>
 
             <div class="og-docs-nav-scroll">
-                <label for="og-docs-filter" class="sr-only">{{ __('Filter pages') }}</label>
+                <label for="og-docs-filter" class="fi-sr-only">{{ __('Filter pages') }}</label>
                 <input
                     id="og-docs-filter"
                     type="search"
@@ -254,7 +254,7 @@
                 <img x-bind:src="zoom.src" x-bind:alt="zoom.alt">
                 <button type="button" class="og-docs-zoom-close" x-on:click.stop="zoom = null">
                     <x-filament::icon icon="heroicon-m-x-mark" class="og-docs-zoom-icon" />
-                    <span class="sr-only">{{ __('Close') }}</span>
+                    <span class="fi-sr-only">{{ __('Close') }}</span>
                 </button>
             </div>
         </template>

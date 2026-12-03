@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Photos\Tables;
 
 use App\Enums\Permission;
 use App\Enums\Role;
+use App\Filament\Actions\ActionIcons;
 use App\Filament\Forms\Components\TagPicker;
 use App\Http\Controllers\PhotoSelectionDownloadController;
 use App\Models\Album;
@@ -82,7 +83,8 @@ class PhotoBulkActions
     {
         return BulkAction::make('removeTags')
             ->label(__('Remove tags'))
-            ->icon(Heroicon::OutlinedMinusCircle)
+            ->icon(ActionIcons::REMOVE)
+            ->color('gray')
             ->visible(fn (): bool => SiteSettings::taggingEnabled())
             ->modalDescription(__('Tags the photos get from their albums stay.'))
             ->schema([
@@ -114,7 +116,7 @@ class PhotoBulkActions
     {
         return BulkAction::make('rename')
             ->label(__('Rename'))
-            ->icon(Heroicon::OutlinedPencilSquare)
+            ->icon(ActionIcons::EDIT)
             ->modalDescription(__('Gives the photos new titles from a pattern. Photos are numbered in the order they were taken. The stored files keep their names.'))
             ->schema([
                 TextInput::make('pattern')

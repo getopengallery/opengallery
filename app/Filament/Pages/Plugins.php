@@ -126,22 +126,12 @@ class Plugins extends Page implements HasTable
             ->tap(fn (Table $table) => EmptyState::apply($table, __('No plugins are installed.'), null, Heroicon::OutlinedPuzzlePiece));
     }
 
-    public function isEnabledByConfig(string $slug): bool
-    {
-        return app(PluginManager::class)->isEnabledByConfig($slug);
-    }
-
     /** URL of the plugin's settings page, if it has one and is loaded. */
     public function settingsUrl(string $slug): ?string
     {
         $page = app(PluginManager::class)->settingsPage($slug);
 
         return $page ? $page::getUrl() : null;
-    }
-
-    public function isEnabled(string $slug): bool
-    {
-        return app(PluginManager::class)->isEnabled($slug);
     }
 
     public function toggle(string $slug): void

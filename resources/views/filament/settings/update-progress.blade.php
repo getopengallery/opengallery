@@ -38,7 +38,6 @@
         },
     }"
     x-init="run()"
-    class="og-update-progress"
 >
     <template x-if="! error">
         <div>

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Clusters\Settings\Pages;
 
+use App\Filament\Actions\ActionIcons;
 use App\Filament\Clusters\Settings\SettingsPage;
 use App\Filament\Navigation\NavigationGroup;
 use App\Filament\Resources\Licenses\LicenseResource;
@@ -51,7 +52,7 @@ class LicenseSettings extends SettingsPage
         return [
             Action::make('editLicenses')
                 ->label(__('Edit licenses'))
-                ->icon(Heroicon::OutlinedPencilSquare)
+                ->icon(ActionIcons::EDIT)
                 ->color('gray')
                 ->url(LicenseResource::getUrl('index')),
         ];
