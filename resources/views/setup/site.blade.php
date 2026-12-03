@@ -35,7 +35,7 @@
                     <label class="flex gap-3">
                         <input type="hidden" name="{{ $field }}" value="0">
                         <input type="checkbox" name="{{ $field }}" value="1" @checked(old($field, $values[$field]))
-                            class="mt-1 rounded-[4px] border-line bg-canvas text-ink focus:ring-0 focus:ring-offset-0">
+                            class="og-checkbox mt-1">
                         <span>
                             <span class="block text-sm font-medium">{{ $label }}</span>
                             <span class="block text-caption text-muted">{{ $help }}</span>
@@ -53,15 +53,8 @@
                 <legend class="sr-only">{{ __('Send e-mail through') }}</legend>
                 <div class="grid gap-2">
                     @foreach ($deliveries as $delivery)
-                        <label class="flex cursor-pointer gap-3 rounded-og border border-line p-3 has-[:checked]:border-ink">
-                            <input type="radio" name="mail_delivery" value="{{ $delivery->value }}" x-model="delivery"
-                                class="mt-1 border-line bg-canvas text-ink focus:ring-0 focus:ring-offset-0"
-                                @checked(old('mail_delivery', $values['mail_delivery']) === $delivery->value)>
-                            <span>
-                                <span class="block text-sm font-medium">{{ $delivery->getLabel() }}</span>
-                                <span class="block text-caption text-muted">{{ $delivery->getDescription() }}</span>
-                            </span>
-                        </label>
+                        <x-choice name="mail_delivery" :value="$delivery->value" x-model="delivery" :label="$delivery->getLabel()"
+                            :description="$delivery->getDescription()" :checked="old('mail_delivery', $values['mail_delivery']) === $delivery->value" />
                     @endforeach
                 </div>
                 <x-input-error :messages="$errors->get('mail_delivery')" class="mt-2" />
@@ -117,15 +110,8 @@
                 <legend class="sr-only">{{ __('Start background jobs with') }}</legend>
                 <div class="grid gap-2">
                     @foreach ($jobModes as $mode)
-                        <label class="flex cursor-pointer gap-3 rounded-og border border-line p-3 has-[:checked]:border-ink">
-                            <input type="radio" name="background_jobs" value="{{ $mode->value }}"
-                                class="mt-1 border-line bg-canvas text-ink focus:ring-0 focus:ring-offset-0"
-                                @checked(old('background_jobs', $values['background_jobs']) === $mode->value)>
-                            <span>
-                                <span class="block text-sm font-medium">{{ $mode->getLabel() }}</span>
-                                <span class="block text-caption text-muted">{{ $mode->getDescription() }}</span>
-                            </span>
-                        </label>
+                        <x-choice name="background_jobs" :value="$mode->value" :label="$mode->getLabel()"
+                            :description="$mode->getDescription()" :checked="old('background_jobs', $values['background_jobs']) === $mode->value" />
                     @endforeach
                 </div>
                 <x-input-error :messages="$errors->get('background_jobs')" class="mt-2" />
@@ -139,7 +125,7 @@
             <label class="mt-4 flex gap-3">
                 <input type="hidden" name="update_checks" value="0">
                 <input type="checkbox" name="update_checks" value="1" x-model="checks" @checked(old('update_checks', $values['update_checks']))
-                    class="mt-1 rounded-[4px] border-line bg-canvas text-ink focus:ring-0 focus:ring-offset-0">
+                    class="og-checkbox mt-1">
                 <span class="block text-sm font-medium">{{ __('Check for new versions') }}</span>
             </label>
             <x-input-error :messages="$errors->get('update_checks')" class="mt-2" />
@@ -148,15 +134,8 @@
                 <legend class="sr-only">{{ __('Update channel') }}</legend>
                 <div class="grid gap-2">
                     @foreach ($updateChannels as $channel)
-                        <label class="flex cursor-pointer gap-3 rounded-og border border-line p-3 has-[:checked]:border-ink">
-                            <input type="radio" name="update_channel" value="{{ $channel->value }}"
-                                class="mt-1 border-line bg-canvas text-ink focus:ring-0 focus:ring-offset-0"
-                                @checked(old('update_channel', $values['update_channel']) === $channel->value)>
-                            <span>
-                                <span class="block text-sm font-medium">{{ $channel->getLabel() }}</span>
-                                <span class="block text-caption text-muted">{{ $channel->getDescription() }}</span>
-                            </span>
-                        </label>
+                        <x-choice name="update_channel" :value="$channel->value" :label="$channel->getLabel()"
+                            :description="$channel->getDescription()" :checked="old('update_channel', $values['update_channel']) === $channel->value" />
                     @endforeach
                 </div>
                 <x-input-error :messages="$errors->get('update_channel')" class="mt-2" />

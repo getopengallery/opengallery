@@ -22,15 +22,8 @@
             <legend class="text-sm font-medium text-ink">{{ __('Database type') }}</legend>
             <div class="mt-2 grid gap-2">
                 @foreach ($drivers as $driver)
-                    <label class="flex cursor-pointer gap-3 rounded-og border border-line p-3 has-[:checked]:border-ink">
-                        <input type="radio" name="connection" value="{{ $driver }}" x-model="connection"
-                            class="mt-1 border-line bg-canvas text-ink focus:ring-0 focus:ring-offset-0"
-                            @checked(old('connection', $values['connection']) === $driver)>
-                        <span>
-                            <span class="block text-sm font-medium">{{ $labels[$driver][0] }}</span>
-                            <span class="block text-caption text-muted">{{ $labels[$driver][1] }}</span>
-                        </span>
-                    </label>
+                    <x-choice name="connection" :value="$driver" x-model="connection" :label="$labels[$driver][0]"
+                        :description="$labels[$driver][1]" :checked="old('connection', $values['connection']) === $driver" />
                 @endforeach
             </div>
             <x-input-error :messages="$errors->get('connection')" class="mt-2" />
