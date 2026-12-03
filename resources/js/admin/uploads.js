@@ -495,6 +495,7 @@
         error: '',
         isDragging: false,
         previewFailed: false,
+        discardWhenDone: false,
         dimensions: '',
 
         init() {
@@ -686,6 +687,7 @@
         start(file) {
             const key = newKey()
 
+            this.discardWhenDone = false
             this.previewFailed = false
             this.dimensions = ''
             this.upload = { key, clientName: file.name, size: file.size, type: file.type, url: URL.createObjectURL(file), progress: 0, isFinishing: false }
@@ -722,6 +724,11 @@
                 this.show({ key: fileKey, clientName, size, type, url, isLocal: true })
                 this.hasChanges = true
                 this.formEvent('form-processing-finished')
+            }
+
+            if (this.discardWhenDone) {
+                this.discardWhenDone = false
+                await this.discard()
             }
         },
 
@@ -771,6 +778,27 @@
             this.show(this.savedFile)
             this.hasChanges = false
             this.error = ''
+        },
+
+        /** Drops a newly chosen file (still uploading or not saved yet) and shows the saved one again. */
+        async discard() {
+            if (this.upload) {
+                if (! this.upload.isFinishing) {
+                    return this.cancel()
+                }
+
+                // Too late to cancel: drop it once it has arrived.
+                this.discardWhenDone = true
+
+                return
+            }
+
+            if (! this.current?.isLocal) {
+                return
+            }
+
+            await this.remove()
+            this.undo()
         },
 
         dragOver() {

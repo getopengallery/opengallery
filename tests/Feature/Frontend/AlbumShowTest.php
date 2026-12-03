@@ -611,6 +611,19 @@ describe('link previews', function () {
         $this->get(photoThumbUrl($photo))->assertOk();
     });
 
+    it('draws the link card again around a newly chosen spot of the cover', function () {
+        $album = Album::factory()->visibility(Visibility::Unlisted)->create();
+        $photo = galleryPhoto($album, width: 1600, height: 1200);
+        $album->update(['cover_photo_id' => $photo->id]);
+        $plain = AlbumPreviewImage::path($album->fresh(), AlbumPreviewImage::LINK);
+
+        $album->update(['cover_focus' => ['photo' => $photo->id, 'x' => 0, 'y' => 0]]);
+        $focused = AlbumPreviewImage::path($album->fresh(), AlbumPreviewImage::LINK);
+
+        expect($focused)->not->toBe($plain);
+        expectPreviewCard($this->get(route('albums.shared.cover', $album->share_token)), AlbumPreviewImage::LINK);
+    });
+
     it('shows an unlisted album at its share link, with a blurred card any link holder can load, kept out of search engines', function () {
         $album = Album::factory()->visibility(Visibility::Unlisted)->create(['title' => 'Our wedding']);
         $photo = galleryPhoto($album, name: 'Harbour.jpg', width: 1600, height: 1200);

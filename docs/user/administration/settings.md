@@ -15,7 +15,7 @@ Each page has its own **Save** button and saves only that page. If you try to le
 
 ## Image fields
 
-Logos, icons, background images and profile pictures in the admin all use the same field. It shows which formats and file size it accepts.
+Logos, icons, background images and profile pictures in the admin all use the same field. For a profile picture, a pop-up lets you move and zoom the new picture inside a round frame. It shows which formats and file size it accepts.
 
 - **Add an image**: drop a file on the field, paste it, or click **browse**. On a phone, tap **Choose an image**.
 - **While it uploads**: the image already appears, dimmed, and a thin line fills up. **Cancel** stops the upload.
@@ -81,9 +81,9 @@ How the site appears in search results (Google, Bing and others) and in the prev
 
 When someone shares the address of an album or a page, the preview shows its title, a short description and a photo:
 
-- **Public albums**: the album's cover photo (or its first photo).
-- **Share links of unlisted albums**: the cover, blurred, with a link symbol in the middle.
-- **Password-protected albums**: the cover, blurred so much that only its colours remain, with a lock symbol. The photo itself is never shown before the password is entered.
+- **Public albums**: the album's cover photo (or its first photo), whole.
+- **Share links of unlisted albums**: the cover, blurred, with a link symbol in the middle. If a focus point was set on the cover (see [The cover](../content/albums.md#the-cover)), the blurred card is cut around it.
+- **Password-protected albums**: the cover (cut around its focus point, if one was set), blurred so much that only its colours remain, with a lock symbol. The photo itself is never shown before the password is entered.
 - **Pages**: the start of the page's text and the first photo placed on it.
 - **Everything else** (start page, albums only members may see): the site name, the **Site description** and the **App icon** (see [App](#app)).
 

@@ -81,6 +81,8 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::BODY_START, fn () => view('filament.partials.icons'))
             // The photo uploader of the media picker and the ImageUpload field; must be registered before Alpine starts.
             ->renderHook(PanelsRenderHook::SCRIPTS_BEFORE, fn () => view('filament.partials.script', ['entry' => 'resources/js/admin/uploads.js']))
+            // The crop and focus point dialogs (profile pictures, album covers), shared with the site.
+            ->renderHook(PanelsRenderHook::SCRIPTS_BEFORE, fn () => view('filament.partials.script', ['entry' => 'resources/js/image-dialogs.js']))
             // One search for admin pages, records and the documentation.
             ->globalSearch(AdminSearchProvider::class)
             ->globalSearchKeyBindings(['mod+k'])

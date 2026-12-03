@@ -40,6 +40,10 @@ class ImageUpload extends FileUpload
 
     protected string|Closure|null $chipFallbackName = null;
 
+    protected ?string $cropField = null;
+
+    protected float $cropRatio = 1;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -68,6 +72,26 @@ class ImageUpload extends FileUpload
         $this->chipFallbackName = $fallbackName;
 
         return $this;
+    }
+
+    /**
+     * Lets people choose the part of a new image to keep, in a frame of
+     * $ratio (width / height). The crop ({x, y, w, h} in percent, as JSON)
+     * goes to $field, a Hidden field of the same form; the save callback
+     * applies it (App\Support\CropArea::from()).
+     */
+    public function cropTo(string $field, float $ratio): static
+    {
+        $this->cropField = $field;
+        $this->cropRatio = $ratio;
+
+        return $this;
+    }
+
+    /** @return array{statePath: string, ratio: float}|null */
+    public function getCrop(): ?array
+    {
+        return $this->cropField ? ['statePath' => $this->resolveRelativeStatePath($this->cropField), 'ratio' => $this->cropRatio] : null;
     }
 
     public function getPreviewStyle(): ImagePreview

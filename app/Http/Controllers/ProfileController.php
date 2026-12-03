@@ -6,6 +6,7 @@ use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\Photo;
 use App\Support\AccountDeletion;
 use App\Support\Avatars;
+use App\Support\CropArea;
 use App\Support\PhotoZip;
 use App\Support\SecurityNotices;
 use App\Support\UserSessions;
@@ -80,9 +81,11 @@ class ProfileController extends Controller
     {
         $validated = $request->validateWithBag('avatar', [
             'avatar' => ['required', 'file', 'image', 'mimetypes:'.implode(',', Avatars::MIME_TYPES), 'max:'.Avatars::MAX_KB],
+            ...CropArea::rules('crop'),
         ]);
 
-        $request->user()->forceFill(['avatar_path' => Avatars::store($validated['avatar']->getRealPath())])->save();
+        $path = Avatars::store($validated['avatar']->getRealPath(), CropArea::from($validated['crop'] ?? null));
+        $request->user()->forceFill(['avatar_path' => $path])->save();
 
         return Redirect::route('profile.edit')->with('status', 'avatar-updated');
     }

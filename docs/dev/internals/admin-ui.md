@@ -188,7 +188,31 @@ ImageUpload::make('icon')
 - **Sample**: `previewChip()` shows an `Icon` next to a text at its real size. `:name` follows the given field of the same form, with the third argument as a fallback.
 - **Files**: the view is `filament.forms.image-upload`, the Alpine component `ogImageUpload` is in `resources/js/admin/uploads.js`, and the `og-iu-*` styles are in `resources/css/admin.css`. Run `npm run build` after changing them.
 - **Saving**: uploads stay temporary until the form saves. `ImageUpload::saveUploadedFiles()` then dispatches the browser event `og-image-upload-saved`, which clears the "Not saved yet" notice. A page that replaces or removes a stored image still deletes the old file itself on save, as `SettingsPage::save()` does.
+- **Crop**: `->cropTo($field, $ratio)` opens the crop dialog for a newly chosen file (see [Image dialogs](#image-dialogs)), and an **Adjust** button reopens it until the form is saved; Cancel before the first Apply makes `discard()` in `ogImageUpload` drop the new file. The save callback reads the crop with `CropArea::from($get($field))` and passes it to `Avatars::store()`.
 - **Filament upgrades**: the component relies on `$wire.upload`, the field's `getUploadedFiles` and `removeUploadedFile` methods and the `form-processing-started` / `form-processing-finished` events. Check them when upgrading.
+
+## Image dialogs
+
+Two shared Blade components open as native `<dialog>` pop-ups (no crop library). Their logic is in `resources/js/image-dialogs.js` (Alpine components `ogCropDialog` and `ogFocusDialog`), their styles in `resources/css/image-dialogs.css`, using theme tokens. Both open on the window event `og-image-dialog` with `{name, src, value}`, where `name` selects the dialog, `src` is an image URL and `value` the current result (or null).
+
+- `<x-crop-dialog name ratio round title on-apply on-cancel>` (`resources/views/components/crop-dialog.blade.php`): the image moves under a frame of a fixed shape (`ratio`, width / height; `round` for a circle). People drag, use the mouse wheel, pinch, the slider, the arrow keys or + and -. Apply calls `on-apply` with `{x, y, w, h}` in percent of the image as shown upright (the browser turns photos upright by their EXIF orientation, and `Avatars::store()` does the same when loading the file); Cancel or Esc calls `on-cancel`. `on-apply` and `on-cancel` are JavaScript expressions.
+- `<x-focus-dialog name on-apply on-cancel>` (`resources/views/components/focus-dialog.blade.php`): shows the whole photo with a marker people click, drag or move with the arrow keys, and previews of the cover as Wide (1.91:1, the link preview), Landscape (3:2, the Default tile), Square and Portrait (4:5); pointing at a preview outlines that cut. **Reset to middle**, Cancel and **Use focus point** close it. `on-apply` gets `{x, y}` in percent.
+- The magic `$ogFocusPosition(focus, imageRatio, boxRatio)` returns the CSS `object-position` for a preview; PHP does the same with `FocusPoint::objectPosition()`.
+- Both components carry `wire:ignore`, so a Livewire re-render does not close an open dialog.
+- Scripts and styles: `app.js` imports `image-dialogs.js` and `app.css` imports `image-dialogs.css` for the site. `admin.css` imports the styles, and the admin loads the script as its own classic script (a Vite entry in `vite.config.js`, added at `PanelsRenderHook::SCRIPTS_BEFORE` in `AdminPanelProvider`), so the components are registered before Alpine starts. Run `npm run build` after changing them.
+
+Profile pictures use the crop dialog. The site's profile page uses the component directly (`profile/partials/update-avatar-form.blade.php`: a round frame titled "Position your picture", an **Adjust** button until the form is saved, Cancel before the first Apply drops the chosen file, and a `crop[x]`, `crop[y]`, `crop[w]`, `crop[h]` field set validated with `CropArea::rules('crop')`). In the admin it comes through two form fields:
+
+```php
+// A newly chosen file; the crop is JSON {x, y, w, h}.
+ImageUpload::make('avatar_path')->cropTo('avatar_crop', 1);
+Hidden::make('avatar_crop')->dehydrated(false);
+```
+
+- The first argument of `cropTo()` names a `Hidden` field of the same form that receives the crop as JSON. Add it yourself.
+- `App\Support\CropArea` is the value object for profile pictures: `from()` (an array or JSON, or null when invalid), `rules($field)` (validation for plain forms) and `inPixels($width, $height)`, and the constant `MIN_SIZE`. It is applied when the file is stored (`Avatars::store()`). An avatar's original is not kept, so changing the crop later means uploading again.
+
+Album covers use the focus dialog through `MediaPickerField::focusPointIn('cover_focus')` (see [Media library](media-library.md#covers)); the value object is `App\Support\FocusPoint` with `from()` (an array or JSON, or null when invalid), `forPhoto($value, $photoId)` (the stored form `{photo, x, y}`), `toArray()`, `isCentre()`, `window($imageRatio, $boxRatio)` (the cut as fractions of the photo, used for link previews) and `objectPosition($imageRatio, $boxRatio)`. The cover's photo stays untouched; only the point is stored with the album.
 
 ## Page changes without a reload
 

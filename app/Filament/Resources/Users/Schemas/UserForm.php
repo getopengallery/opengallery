@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Users\Schemas;
 use App\Enums\ImagePreview;
 use App\Filament\Forms\Components\ImageUpload;
 use App\Support\Avatars;
+use App\Support\CropArea;
 use App\Support\Invitations;
 use App\Support\Locales;
 use App\Support\Mailing;
@@ -12,6 +13,7 @@ use App\Support\SiteSettings;
 use App\Support\StorageQuota;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -81,6 +83,8 @@ class UserForm
                                     ->helperText(__('For the site, the admin and e-mails. People can change it in their profile.')),
                             ]),
                         ])->from('md'),
+                        // The part of a new picture to keep, set by the crop editor of the avatar field.
+                        Hidden::make('avatar_crop')->dehydrated(false),
                     ]),
 
                 Section::make(__('Access'))
@@ -169,14 +173,15 @@ class UserForm
     {
         return ImageUpload::make('avatar_path')
             ->label(__('Picture'))
-            // Any shape is fine: the server crops it to a square.
+            // Any shape is fine: people choose the square part to keep, the server cuts it out.
             ->previewAs(ImagePreview::Square)
+            ->cropTo('avatar_crop', 1)
             ->disk(Avatars::DISK)
             ->directory(Avatars::DIRECTORY)
             ->visibility('private')
             ->acceptedFileTypes(Avatars::MIME_TYPES)
             ->maxSize(Avatars::MAX_KB)
-            ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file) => Avatars::store($file->getRealPath()))
+            ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file, Get $get) => Avatars::store($file->getRealPath(), CropArea::from($get('avatar_crop'))))
             ->grow(false);
     }
 }

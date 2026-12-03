@@ -40,6 +40,7 @@
     "steps": [{ "scroll": ".fi-ta:has(h2.fi-ta-header-heading:text-is('Photos'))" }, { "click": ".fi-ta:has(h2.fi-ta-header-heading:text-is('Photos')) button.og-pick-photo >> nth=1" }, { "wait": 500 }],
     "clip": ".fi-ta:has(h2.fi-ta-header-heading:text-is('Photos'))", "pad": 8, "viewport": [1440, 1200]
   },
+  "albums-cover-focus": { "url": "/admin/albums/{album:Landscapes}/edit", "as": "admin@example.com", "steps": [{ "click": "button:text-is('Set focus point')" }, { "wait": "dialog[open]" }, { "wait": 800 }], "clip": "dialog[open]", "pad": 12, "viewport": [1440, 1000] },
   "sharing-settings": { "url": "/admin/albums/{album:Product launch}/edit", "as": "admin@example.com", "clip": "section.fi-section:has(h2[id*='visibility-sharing'])", "pad": 8 },
   "sharing-collaborators": {
     "url": "/admin/albums/{album:Editorial picks}/edit", "as": "admin@example.com",
@@ -135,5 +136,6 @@
   },
   "sharing-password-prompt": { "url": "/albums/{album:Product launch}", "as": "hana@example.com" },
   "tags-search": { "url": "/?q=hiking", "as": null },
+  "profile-picture-crop": { "url": "/profile", "as": "mira@example.com", "steps": [{ "eval": "async () => { const c = document.createElement('canvas'); c.width = 900; c.height = 600; const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 600); g.addColorStop(0, '#9bb8d3'); g.addColorStop(1, '#e8dcc0'); x.fillStyle = g; x.fillRect(0, 0, 900, 600); x.fillStyle = '#6f8f5e'; x.beginPath(); x.moveTo(0, 450); x.quadraticCurveTo(300, 280, 620, 420); x.lineTo(900, 380); x.lineTo(900, 600); x.lineTo(0, 600); x.fill(); x.fillStyle = '#f6e3a8'; x.beginPath(); x.arc(330, 200, 60, 0, 7); x.fill(); const b = await new Promise(r => c.toBlob(r, 'image/png')); const t = new DataTransfer(); t.items.add(new File([b], 'picture.png', { type: 'image/png' })); const i = document.querySelector('input[name=avatar]'); i.files = t.files; i.dispatchEvent(new Event('change', { bubbles: true })); }" }, { "wait": "dialog[open]" }, { "wait": 800 }], "clip": "dialog[open]", "pad": 12 },
   "profile-page": { "url": "/profile", "as": "mira@example.com", "full_page": true }
 }

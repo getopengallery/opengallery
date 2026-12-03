@@ -81,6 +81,19 @@ describe('changes made in the admin', function () {
         ]);
     });
 
+    it('logs a changed cover focus point as a readable percentage pair', function () {
+        $admin = actingAsRole(attributes: ['name' => 'Ada Admin']);
+        $album = Album::factory()->for($admin, 'owner')->create();
+        $photo = galleryPhoto($album);
+        $album->update(['cover_photo_id' => $photo->id]);
+        afterMergeWindow();
+
+        $album->update(['cover_focus' => ['photo' => $photo->id, 'x' => 80.2, 'y' => 30]]);
+
+        expect(changesBy($admin)->where('type', ActivityType::Updated)->sole()->details())
+            ->toBe(['Cover focus point: empty → 80% / 30%']);
+    });
+
     it('logs creating, editing and deleting a license with readable field names and links to its edit page', function () {
         $admin = actingAsRole(attributes: ['name' => 'Ada Admin']);
 

@@ -10,7 +10,15 @@ Everyone with an account has a profile page on the site. Once you are logged in,
 
 ## Profile picture
 
-Click **Upload picture** (or **Change picture**), choose a JPEG, PNG, WebP or GIF picture of up to 5 MB and click **Save picture**. It is cropped to a square in the middle and shown in the header, in the admin and next to your name in lists. Without a picture, your initials are shown. **Remove** deletes it again.
+Click **Upload picture** (or **Change picture**) and choose a JPEG, PNG, WebP or GIF picture of up to 5 MB. A pop-up, **Position your picture**, shows it in a round frame:
+
+- Drag the picture with the mouse or your finger to move it.
+- Zoom with the **Zoom** slider, the mouse wheel, two fingers, or the **+** and **-** keys. The arrow keys move the picture.
+- Click **Apply** to keep the position. **Cancel** (or the Esc key) before the first **Apply** drops the picture you just chose; a picture you saved earlier stays as it was.
+
+Until you save, **Adjust** next to the button opens the pop-up again. Click **Save picture**. Only the chosen square is kept, at 256 pixels, and the original is not stored; to change the position later, upload the picture again. If you do not touch the frame, the middle of the picture is used. The picture is shown in the header, in the admin and next to your name in lists. Without a picture, your initials are shown. **Remove** deletes it again.
+
+![The pop-up for positioning a profile picture in a round frame](../../assets/profile-picture-crop.webp)
 
 Profile pictures are only shown to people who are logged in.
 

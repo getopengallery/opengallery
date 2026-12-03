@@ -8,6 +8,8 @@
         'small' => $cover->hasGeneratedConversion('small') ? route('media.show', [$cover, 'small']) : null,
         'thumb' => route('media.show', [$cover, 'thumb']),
     ]) : null;
+    // Keeps the cover's focus point in view in the square photo (Album::coverFocusStyle()).
+    $focusStyle = $cover ? $album->coverFocusStyle(1) : null;
 @endphp
 
 <a href="{{ route('albums.show', $album) }}" class="sb-polaroid">
@@ -15,7 +17,7 @@
 
     <span class="sb-polaroid-photo">
         @if ($cover)
-            <img src="{{ route('media.show', [$cover, 'thumb']) }}" @if ($srcset) srcset="{{ $srcset }}" sizes="(min-width: 640px) 11rem, 10rem" @endif alt="" loading="{{ $image['loading'] }}" fetchpriority="{{ $image['fetchpriority'] }}" decoding="{{ $image['decoding'] }}">
+            <img src="{{ route('media.show', [$cover, 'thumb']) }}" @if ($srcset) srcset="{{ $srcset }}" sizes="(min-width: 640px) 11rem, 10rem" @endif alt="" loading="{{ $image['loading'] }}" fetchpriority="{{ $image['fetchpriority'] }}" decoding="{{ $image['decoding'] }}" @if ($focusStyle) style="{{ $focusStyle }}" @endif>
         @else
             <svg viewBox="0 0 24 24" class="sb-polaroid-empty" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
         @endif
