@@ -1,20 +1,16 @@
 {{-- Block: site-header, layout "Centered": logo centred above a row of links. --}}
 @php
     $links = \App\Support\Navigation::links();
-    $modeToggle = \App\Support\Theme::enabled('header_mode_toggle');
 @endphp
 
-<header x-data="{ open: false }" class="og-header border-b border-line">
+<header x-data="{ open: false }" @keydown.escape.window="open = false" class="og-header border-b border-line">
     <div class="og-container relative flex flex-col items-center pt-7 md:pb-2">
         <a href="{{ route('home') }}" class="rounded-og">
             <x-application-logo class="scale-110" />
         </a>
 
         <div class="absolute end-4 top-6 flex items-center gap-1 sm:end-6 lg:end-8">
-            <x-notification-bell />
-            @if ($modeToggle)
-                <x-theme-mode-toggle />
-            @endif
+            @include('blocks.partials.header-tools')
             <div class="hidden md:flex md:items-center">
                 @include('blocks.partials.account')
             </div>
