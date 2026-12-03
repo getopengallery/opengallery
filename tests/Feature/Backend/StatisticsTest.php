@@ -7,6 +7,7 @@ use App\Enums\Role;
 use App\Enums\StatisticsRange;
 use App\Enums\Visibility;
 use App\Filament\Pages\Statistics;
+use App\Filament\Resources\Users\UserResource;
 use App\Models\ActivityEvent;
 use App\Models\Album;
 use App\Models\Photo;
@@ -289,6 +290,17 @@ describe('members and exposure', function () {
             ->assertDontSee('Recent Rita')
             ->assertSee('never logged in')
             ->assertSee('not seen for over 180 days');
+    });
+
+    it('links a member\'s name only for viewers who may edit them', function () {
+        $nina = User::factory()->create(['name' => 'Never Nina', 'last_login_at' => null]);
+        $editUrl = UserResource::getUrl('edit', ['record' => $nina]);
+
+        $this->actingAs(userWithRoleOrPermissions([Permission::AccessAdmin, Permission::ViewStatistics]));
+        Livewire::test(Statistics::class)->assertSee('Never Nina')->assertDontSee($editUrl, false);
+
+        actingAsRole();
+        Livewire::test(Statistics::class)->assertSee($editUrl, false);
     });
 
     it('counts the photos anyone can see, not those behind a password, an expired link or a login', function () {

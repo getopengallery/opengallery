@@ -28,6 +28,49 @@ describe('the profile page', function () {
     it('lets guests log in first', function () {
         $this->get(route('profile.edit'))->assertRedirect(route('login'));
     });
+
+    it('ties a hint and an error to their field, also for the password form\'s own error bag', function () {
+        $user = User::factory()->create();
+        $this->actingAs($user)->from('/profile');
+
+        $this->patch('/profile', ['name' => $user->name, 'email' => 'new@example.com']);
+        $html = $this->get('/profile')->assertOk()->getContent();
+
+        preg_match('/<input[^>]*\sid="profile_current_password"[^>]*>/', $html, $withHint);
+        preg_match('/<input[^>]*\sid="update_password_current_password"[^>]*>/', $html, $otherBag);
+
+        expect($withHint[0])->toContain('aria-describedby="profile_current_password-hint profile_current_password-error"', 'aria-invalid="true"')
+            ->and($otherBag[0])->not->toContain('aria-describedby', 'aria-invalid')
+            ->and($html)->toContain('id="profile_current_password-hint"', 'id="profile_current_password-error"')
+            ->toMatch('/<select(?=[^>]*\sid="locale")(?=[^>]*\sname="locale")[^>]*>\s*<option value="">/');
+
+        $this->put('/password', ['current_password' => 'wrong-password', ...frontendPasswordFields('new-password')]);
+        $html = $this->get('/profile')->assertOk()->getContent();
+
+        preg_match('/<input[^>]*\sid="profile_current_password"[^>]*>/', $html, $withHint);
+        preg_match('/<input[^>]*\sid="update_password_current_password"[^>]*>/', $html, $otherBag);
+
+        expect($otherBag[0])->toContain('aria-describedby="update_password_current_password-error"', 'aria-invalid="true"')
+            ->and($withHint[0])->toContain('aria-describedby="profile_current_password-hint"')->not->toContain('aria-invalid')
+            ->and($html)->toContain('id="update_password_current_password-error"');
+    });
+
+    it('confirms a save beside the button that was used, and only then', function (?string $status, ?string $note) {
+        $response = $this->actingAs(User::factory()->create())
+            ->withSession(['status' => $status])
+            ->get(route('profile.edit'))
+            ->assertOk();
+
+        preg_match_all('/role="status"[^>]*>([^<]*)<\/p>/', $response->getContent(), $notes);
+
+        expect($notes[1])->toBe($note === null ? [] : [$note]);
+    })->with([
+        'nothing saved' => [null, null],
+        'the details' => ['profile-updated', 'Saved.'],
+        'the password' => ['password-updated', 'Saved.'],
+        'a new picture' => ['avatar-updated', 'Picture saved.'],
+        'a removed picture' => ['avatar-removed', 'Picture removed.'],
+    ]);
 });
 
 describe('saving the profile details', function () {
@@ -369,14 +412,21 @@ describe('active sessions', function () {
         // The first request stores this device's session, the second one lists it.
         $this->actingAs($user)->get(route('profile.edit'))->assertOk();
 
-        $this->get(route('profile.edit'))
+        $html = $this->get(route('profile.edit'))
             ->assertOk()
             ->assertSee('Where you\'re signed in')
             ->assertSeeInOrder(['Unknown device', 'This device', 'Firefox on macOS', 'Last active 10 minutes ago', 'Unknown device', 'Last active 1 hour ago'])
             ->assertSee(route('profile.sessions.destroy', 'other-firefox'), false)
             ->assertDontSee(route('profile.sessions.destroy', $currentId), false)
             ->assertDontSee('Chrome on Windows')
-            ->assertDontSee('Opera on Linux');
+            ->assertDontSee('Opera on Linux')
+            ->getContent();
+
+        // Both dialogs are named by their heading.
+        foreach (['confirm-user-deletion-title', 'confirm-sign-out-others-title'] as $titleId) {
+            expect($html)->toMatch('/role="dialog"\s+aria-modal="true"\s+aria-labelledby="'.$titleId.'"/')
+                ->toMatch('/<h2[^>]*\sid="'.$titleId.'"/');
+        }
     });
 
     it('hides the list when sessions are not stored in the database', function (string $driver) {

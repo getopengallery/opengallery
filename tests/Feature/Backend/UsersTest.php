@@ -459,6 +459,21 @@ describe('as an admin', function () {
                 ->and($pageImages->fresh()->owner_id)->toBeNull();
         });
 
+        it('searches new owners without offering who is being deleted, or anyone for a wildcard or a single letter', function () {
+            $leaving = User::factory()->create(['name' => 'Quorin Leaving']);
+            $heir = User::factory()->create(['name' => 'Quorin Staying']);
+            Album::factory()->for($leaving, 'owner')->create();
+
+            $select = Livewire::test(EditUser::class, ['record' => $leaving->id])
+                ->mountAction(DeleteAction::class)
+                ->instance()->getSchema('mountedActionSchema0')->getFlatFields()['new_owner_id'];
+
+            expect($select->getSearchResults('Quorin'))->toBe([$heir->id => 'Quorin Staying'])
+                ->and($select->getSearchResults('Q'))->toBe([])
+                ->and($select->getSearchResults('%'))->toBe([])
+                ->and($select->getSearchResults('%%'))->toBe([]);
+        });
+
         it('refuses someone who is being deleted as the new owner', function () {
             $first = User::factory()->create();
             $second = User::factory()->create();

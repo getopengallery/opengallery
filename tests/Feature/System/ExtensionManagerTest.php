@@ -7,6 +7,7 @@ use App\Extensions\ThemeManager;
 use App\Models\User;
 use App\Support\AdminTheme;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\File;
 
@@ -85,6 +86,19 @@ describe('theme seams', function () {
         expect($html)->toContain('border-line', 'bg-canvas')
             ->not->toContain('gray-');
     });
+
+    it('links only the pages there are, marks the current one and skips long runs', function (int $current, bool $previous, bool $next) {
+        $html = (new LengthAwarePaginator(range(1, 10), 300, 10, $current, ['path' => '/albums']))->links()->toHtml();
+
+        expect(str_contains($html, 'rel="prev"'))->toBe($previous)
+            ->and(str_contains($html, 'rel="next"'))->toBe($next)
+            ->and($html)->toMatch('/aria-current="page"[^>]*>'.$current.'</')
+            ->toContain('>...</span>');
+    })->with([
+        'first page' => [1, false, true],
+        'a middle page' => [15, true, true],
+        'last page' => [30, true, false],
+    ]);
 
     it('uses a pagination variant shipped by the theme', function () {
         $themes = useFixtureThemes('contact-sheet');
