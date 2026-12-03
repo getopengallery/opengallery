@@ -40,6 +40,8 @@ class MediaPickerField extends Field
 
     protected int|Closure|null $limitToAlbumId = null;
 
+    protected ?string $focusField = null;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -123,6 +125,25 @@ class MediaPickerField extends Field
         $this->limitToAlbumId = $albumId;
 
         return $this;
+    }
+
+    /**
+     * Single photo only: after a photo is chosen (and with "Set focus point")
+     * a dialog lets people mark the spot to keep in view when the photo is cut
+     * to another shape. The point goes to $field, a Hidden field of the same
+     * form, as JSON {photo, x, y}; a point set for another photo is ignored.
+     */
+    public function focusPointIn(string $field): static
+    {
+        $this->focusField = $field;
+
+        return $this;
+    }
+
+    /** State path of the focus point's field, or null without one. */
+    public function getFocusStatePath(): ?string
+    {
+        return $this->focusField && ! $this->isMultiple() ? $this->resolveRelativeStatePath($this->focusField) : null;
     }
 
     public function isMultiple(): bool

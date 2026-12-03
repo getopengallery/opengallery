@@ -15,6 +15,7 @@
     $browsePrompt = __('Drop an image or :browse');
     $isWide = $preview === \App\Enums\ImagePreview::Wide;
     $isSquare = $preview === \App\Enums\ImagePreview::Square;
+    $crop = $field->getCrop();
 @endphp
 
 <div
@@ -41,6 +42,17 @@
 
     <div
         @class(['og-iu-frame', 'is-empty' => ! $firstFile, 'is-disabled' => $isDisabled])
+        @if ($crop)
+            {{-- crop: {x, y, w, h} in percent of a new file, chosen in the crop dialog that opens when one is picked. --}}
+            x-data="{
+                crop: $wire.$entangle(@js($crop['statePath'])),
+                cropFor: null,
+                get cropArea() { return typeof this.crop === 'string' ? JSON.parse(this.crop || 'null') : this.crop },
+                get canAdjust() { return Boolean(previewUrl?.startsWith('blob:')) && ! previewFailed },
+                adjust() { this.$dispatch('og-image-dialog', { name: @js($statePath.'.crop'), src: previewUrl, value: this.cropArea }) },
+            }"
+            x-init="$watch('previewUrl', (url) => { if (url?.startsWith('blob:') && url !== cropFor) { cropFor = url; crop = null; adjust() } })"
+        @endif
         x-bind:class="{ 'is-empty': ! hasImage, 'is-dragging': isDragging, 'is-failed': Boolean(error) }"
         x-on:dragover.prevent="dragOver()"
         x-on:dragleave="dragLeave($event)"
@@ -79,6 +91,11 @@
                 x-on:load="measure($event.target)"
                 x-on:error="previewFailed = hasImage"
             />
+            @if ($crop)
+                <span class="og-iu-cropped" x-show="canAdjust && cropArea" x-bind:class="{ 'is-dim': upload }" style="display: none">
+                    <img alt="" x-bind:src="previewUrl" x-bind:style="cropArea ? { width: 10000 / cropArea.w + '%', height: 10000 / cropArea.h + '%', left: -100 * cropArea.x / cropArea.w + '%', top: -100 * cropArea.y / cropArea.h + '%' } : {}" />
+                </span>
+            @endif
             <span class="og-iu-no-preview" x-show="previewFailed" style="display: none">{{ __('No preview') }}</span>
             <span class="og-iu-flag og-iu-stage-flag" x-show="isUnsaved" style="display: none">{{ __('Not saved yet') }}</span>
             @if ($chip)
@@ -111,6 +128,9 @@
             @unless ($isDisabled)
                 <div class="og-iu-actions">
                     <button type="button" class="og-iu-btn" aria-label="{{ __('Cancel upload of :title', ['title' => $title]) }}" x-show="upload" x-bind:disabled="upload?.isFinishing" x-on:click="cancel()" style="display: none">{{ __('Cancel') }}</button>
+                    @if ($crop)
+                        <button type="button" class="og-iu-btn" aria-label="{{ __('Adjust :title', ['title' => $title]) }}" x-show="canAdjust" x-on:click="adjust()" style="display: none">{{ __('Adjust') }}</button>
+                    @endif
                     <button type="button" class="og-iu-btn" aria-label="{{ __('Replace :title', ['title' => $title]) }}" x-show="! upload" x-on:click="$refs.input.click()">{{ __('Replace') }}</button>
                     @if ($config['canRemove'])
                         <button type="button" class="og-iu-btn is-quiet" aria-label="{{ __('Remove :title', ['title' => $title]) }}" x-show="! upload" x-on:click="remove()">{{ __('Remove') }}</button>
@@ -130,6 +150,17 @@
             <span>{{ __('Removed when you save') }}</span>
             <button type="button" class="og-iu-btn" aria-label="{{ __('Undo removing :title', ['title' => $title]) }}" x-on:click="undo()">{{ __('Undo') }}</button>
         </div>
+
+        @if ($crop)
+            {{-- Cancelling before the first Apply drops the new file. --}}
+            <x-crop-dialog
+                :name="$statePath.'.crop'"
+                :ratio="$crop['ratio']"
+                :round="$isSquare"
+                on-apply="(area) => crop = JSON.stringify(area)"
+                on-cancel="() => { if (! cropArea) discard() }"
+            />
+        @endif
     </div>
 
     <p class="og-iu-error" role="alert" x-show="error" style="display: none">

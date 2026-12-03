@@ -624,6 +624,64 @@ describe('the cover', function () {
             ->and($album->photos()->count())->toBe(0);
     });
 
+    it('stores the focus point of the cover, only for the chosen cover', function () {
+        actingAsRole();
+        $album = Album::factory()->create();
+        [$first, $second] = [galleryPhoto($album), galleryPhoto($album)];
+
+        albumPage($album)
+            ->fillForm(['cover_photo_id' => $second->id, 'cover_focus' => json_encode(['photo' => $second->id, 'x' => 80, 'y' => 30.5])])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        expect($album->fresh()->cover_focus)->toBe(['photo' => $second->id, 'x' => 80, 'y' => 30.5])
+            ->and($album->fresh()->coverFocus()->toArray())->toBe(['x' => 80.0, 'y' => 30.5]);
+
+        albumPage($album->fresh())->assertFormSet(['cover_focus' => json_encode($album->fresh()->cover_focus)]);
+
+        albumPage($album)
+            ->fillForm(['cover_focus' => json_encode(['photo' => $first->id, 'x' => 10, 'y' => 10])])
+            ->call('save');
+
+        expect($album->fresh()->cover_focus)->toBeNull();
+    });
+
+    it('drops a focus point that is outside the photo', function (array $point) {
+        actingAsRole();
+        $album = Album::factory()->create();
+        $cover = galleryPhoto($album);
+
+        albumPage($album)
+            ->fillForm(['cover_photo_id' => $cover->id, 'cover_focus' => json_encode(['photo' => $cover->id, ...$point])])
+            ->call('save');
+
+        expect($album->fresh()->cover_focus)->toBeNull()
+            ->and($album->fresh()->cover_photo_id)->toBe($cover->id);
+    })->with([
+        'past the edge' => [['x' => 101, 'y' => 50]],
+        'a negative spot' => [['x' => 50, 'y' => -5]],
+    ]);
+
+    it('lets an Editor set the focus point of the cover, but not an Organizer', function () {
+        $album = Album::factory()->create();
+        $photo = Photo::factory()->inAlbum($album)->create();
+        $album->update(['cover_photo_id' => $photo->id]);
+        $point = json_encode(['photo' => $photo->id, 'x' => 5, 'y' => 95]);
+
+        $this->actingAs(addCollaborator($album, CollaboratorRole::Organizer));
+        albumPage($album->fresh())->fillForm(['cover_focus' => $point])->call('save');
+
+        expect($album->fresh()->cover_focus)->toBeNull();
+
+        $this->actingAs(addCollaborator($album, CollaboratorRole::Editor));
+        albumPage($album->fresh())
+            ->fillForm(['cover_focus' => $point])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        expect($album->fresh()->cover_focus)->toBe(['photo' => $photo->id, 'x' => 5, 'y' => 95]);
+    });
+
     it('offers "Use as cover" to Editors only', function () {
         $album = Album::factory()->create();
         $photo = Photo::factory()->inAlbum($album)->create();
@@ -924,6 +982,21 @@ describe('the create page', function () {
         expect($album->photos()->pluck('photos.id')->all())->toBe([$second->id, $first->id, $uploaded->id, $cover->id])
             ->and($album->cover_photo_id)->toBe($cover->id)
             ->and($uploaded->albums()->pluck('slug')->all())->toBe([$album->slug]); // left "Unsorted uploads"
+    });
+
+    it('creates an album with the focus point of its cover', function () {
+        $admin = actingAsRole();
+        $cover = galleryPhoto(Album::factory()->create(), name: 'Cover.jpg');
+
+        Livewire::test(CreateAlbum::class)
+            ->set('data.title', 'Focused')
+            ->set('data.owner_id', $admin->id)
+            ->set('data.cover_photo_id', $cover->id)
+            ->set('data.cover_focus', json_encode(['photo' => $cover->id, 'x' => 25, 'y' => 0]))
+            ->call('create')
+            ->assertHasNoErrors();
+
+        expect(Album::where('title', 'Focused')->sole()->cover_focus)->toBe(['photo' => $cover->id, 'x' => 25, 'y' => 0]);
     });
 
     it('passes the photo field\'s count and remove label to the browser in the reader\'s language', function () {

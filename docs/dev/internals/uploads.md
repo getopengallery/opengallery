@@ -66,4 +66,4 @@ Unfinished uploads, `.done` markers, lock files and upload folders that have bee
 
 ## Other uploads
 
-Avatars, branding and theme images still use Filament's `FileUpload` with Livewire temporary uploads. They are small, single files. For photos, always use the media picker (see [Media library and photo picker](media-library.md)) and never build a second photo upload path.
+Avatars, branding and theme images still use Filament's `FileUpload` with Livewire temporary uploads (a field can offer a crop dialog with `ImageUpload::cropTo()`, see [Image dialogs](admin-ui.md#image-dialogs)). They are small, single files. For photos, always use the media picker (see [Media library and photo picker](media-library.md)) and never build a second photo upload path.

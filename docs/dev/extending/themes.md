@@ -200,6 +200,23 @@ Pages are built from blocks such as `site-header`, `album-grid` or `photo-grid`.
 
 The list of blocks with their props, how a variant is chosen, the variants of the Default theme and how core adds a new block are described in [Blocks](blocks.md).
 
+### Album covers
+
+Admins can set a focus point on a cover photo, the spot that must stay in view wherever the photo is cut (see [Media library](../internals/media-library.md#covers)). An `album-tile` override that fills a box with the cover (`object-fit: cover`) should apply it with `Album::coverFocusStyle(float $boxRatio)`, where `$boxRatio` is the width divided by the height of the box the image fills:
+
+```blade
+@php($focusStyle = $album->coverPhoto ? $album->coverFocusStyle(3 / 2) : null)
+
+<div class="relative overflow-hidden" style="aspect-ratio: 3 / 2">
+    <img src="{{ $src }}" alt="" class="h-full w-full object-cover" @if ($focusStyle) style="{{ $focusStyle }}" @endif>
+</div>
+```
+
+- The method returns `object-position: X% Y%;`, or null when there is no focus point for the current cover (or it is the middle). Keep `object-fit: cover` as the fallback, as above.
+- Pass the real shape of your tile: the Default theme uses `3 / 2`, the Scrapbook theme's square polaroid uses `1`. The photo's own ratio is read from the cover (`Photo::aspectRatio()`), so the same point works for every shape.
+- The focus point is never cropped out of the file; nothing else is needed on the box.
+- A theme that shows the whole cover (for example a lightbox or a hero) does not call it.
+
 ## Settings
 
 `settings` is a list of sections, each with fields. The admin builds the form from it (`App\Filament\Pages\ThemeSettings`); core never hard-codes theme options.
@@ -319,3 +336,4 @@ Recent changes that affect existing themes:
 - The `album-grid` block now prints its slot (extra leading `<li>` items) before the albums, and the new `favorites-tile` block is the Favorites entry on "My albums". A theme that overrides `album-grid` should print `{{ $slot ?? '' }}` at the start of its list; the Default theme's `large` variant and the Scrapbook theme already do.
 - New classes `og-icon-btn`, `og-checkbox` and `og-safe-area`; core's layouts now set `viewport-fit=cover`. A theme with its own layout should do the same, and header or lightbox icon buttons should be at least 44px on phones (`og-icon-btn`).
 - Core ships `errors/403.blade.php` and `albums/forbidden.blade.php`; themes can replace both.
+- Albums have a focus point on the cover (`albums.cover_focus`). A theme that overrides `album-tile` and shows the cover cut to a box should add `style="{{ $album->coverFocusStyle($boxRatio) }}"` to the image when it is not null; see [Album covers](#album-covers). Without it, the tile keeps showing the middle of the cover.

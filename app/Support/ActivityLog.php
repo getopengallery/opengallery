@@ -667,6 +667,10 @@ class ActivityLog
             return 'Tags apply to sub-albums';
         }
 
+        if ($key === 'cover_focus') {
+            return 'Cover focus point';
+        }
+
         if ($subject instanceof License) {
             $label = match ($key) {
                 'name' => 'Short name',
@@ -720,6 +724,13 @@ class ActivityLog
 
         if ($value === null || $value === '') {
             return null;
+        }
+
+        // {photo, x, y} in percent: shown as "x% / y%".
+        if ($key === 'cover_focus') {
+            $point = FocusPoint::from($value);
+
+            return $point ? round($point->x).'% / '.round($point->y).'%' : null;
         }
 
         if (str_ends_with($key, '_id')) {

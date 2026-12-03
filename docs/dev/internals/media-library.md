@@ -35,6 +35,8 @@ An album's cover (`albums.cover_photo_id`) is kept valid automatically; nothing 
 - `AlbumPhoto::deleted` and `Photo::deleted` (trash): `Album::releaseCover()` replaces the cover with another photo of the album, or null.
 - `Photo::restored`: the photo becomes the cover of its albums that have none.
 
+The focus point of the cover (`albums.cover_focus`, see [Data model](../architecture/data-model.md)) belongs to one photo: `Album::coverFocus()` returns a `FocusPoint` only while its `photo` is the current `cover_photo_id`, so every automatic change of the cover starts again in the middle without anything clearing the column. `Album::coverFocusStyle($boxRatio)` turns it into `object-position: X% Y%;` for a tile (see [Album covers](../extending/themes.md#album-covers)). `AlbumPreviewImage` uses `coverFocus()` too, for the link-preview cards; `og:image` for public albums and the `preview` conversion are not cut.
+
 These changes use `updateQuietly()`, so they never show up in the activity log. Use `updateQuietly()` for any other automatic, non-user change too.
 
 ### System albums
@@ -129,6 +131,8 @@ MediaPickerField::make('photo_ids')
 ```
 
 Besides the action's options it has `chooseLabel()`, `pickerHeading()` and `emptyText()`. State is dehydrated to an `int` or a list of unique `int`s.
+
+For a single photo, `->focusPointIn('cover_focus')` opens the focus dialog (see [Image dialogs](admin-ui.md#image-dialogs)) by itself after a photo is chosen, and the field gets a **Set focus point** button next to **Choose cover** and **Remove**. The point goes, as JSON `{photo, x, y}`, to a `Hidden` field of the same form; `photo` is the id it was set for. The form stores it with `FocusPoint::forPhoto($state, $get('cover_photo_id'))`, which returns null for an invalid point or one set for another photo. The album form's Cover section does this for `cover_focus`. The field renders its `<x-focus-dialog>` outside its keyed element and receives the result through the `og-focus-applied` window event.
 
 ### Uploads in the picker
 

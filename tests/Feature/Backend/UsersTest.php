@@ -244,6 +244,21 @@ describe('as an admin', function () {
                 ->and(json_encode($event->properties))->not->toContain($path);
         });
 
+        it('keeps the part of a new picture the admin chose', function (?string $crop, string $colour) {
+            $user = User::factory()->create();
+
+            Livewire::test(EditUser::class, ['record' => $user->id])
+                ->fillForm(['avatar_path' => UploadedFile::fake()->createWithContent('face.png', redAndBluePng()), 'avatar_crop' => $crop])
+                ->call('save')
+                ->assertHasNoErrors();
+
+            expect(colourInMiddleOf(Storage::disk(Avatars::DISK)->path($user->fresh()->avatar_path)))->toBe($colour);
+        })->with([
+            'right half' => ['{"x":50,"y":0,"w":50,"h":100}', 'blue'],
+            'left half' => ['{"x":0,"y":0,"w":50,"h":100}', 'red'],
+            'an area outside the image falls back to the middle' => ['{"x":60,"y":0,"w":60,"h":100}', 'other'],
+        ]);
+
         it('shows the current picture in the admin form', function () {
             $image = UploadedFile::fake()->image('a.jpg');
             $user = User::factory()->create(['avatar_path' => Avatars::store($image->getRealPath())]);

@@ -10,6 +10,19 @@ use Illuminate\Support\Facades\Storage;
 beforeEach(fn () => Storage::fake('gallery'));
 
 describe('a guest', function () {
+    it('keeps the chosen spot of an album cover in view in its square tile', function () {
+        useScrapbookTheme();
+        $album = scrapbookAlbumWithPhoto();
+        $photo = $album->photos()->first();
+        $album->update(['cover_photo_id' => $photo->id, 'cover_focus' => ['photo' => $photo->id, 'x' => 60, 'y' => 30]]);
+
+        // A 4:3 photo in a square box can only move sideways.
+        $this->get(route('home'))->assertOk()->assertSee('style="object-position: 90% 30%;"', false);
+
+        $album->update(['cover_focus' => null]);
+        $this->get(route('home'))->assertOk()->assertDontSee('object-position', false);
+    });
+
     it('renders albums and photos with its own blocks, stylesheet and tokens', function () {
         useScrapbookTheme();
         $album = scrapbookAlbumWithPhoto();

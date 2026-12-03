@@ -33,6 +33,7 @@ The tables OpenGallery creates, what each column means and how the models relate
 | `allow_downloads` | Whether the album's visitors may download the original files (`AlbumAccess::canDownload()`); false by default and for private albums; only effective while `SiteSettings::downloadsEnabled()` is on |
 | `tags_apply_to_sub_albums` | Whether the albums below this one, at every level, and their photos get its tags; false by default. Worked out when read, never copied (see [Tags](#tags)). |
 | `cover_photo_id` | Chosen cover, or null (the first photo is shown). Set to null when that photo is deleted. |
+| `cover_focus` | JSON (cast to array): the spot of the cover to keep in view, `{photo, x, y}` with x and y in percent of the photo as shown upright, or null for the middle. `photo` is the cover it was set for. `Album::coverFocus()` ignores it when `cover_photo_id` is another photo, so a changed cover starts again in the middle. The photo file is never changed. Written by the album form through `App\Support\FocusPoint::forPhoto()`; `cover_focus` is in `AlbumSettings::EDITOR_FIELDS`, so Editors may change it. |
 | `sort_order` | Position among its siblings |
 | `photo_order` | `App\Enums\PhotoOrder` value; applied in `Album::photos()`. New albums take `SiteSettings::defaultPhotoOrder()`. |
 | `tree_path` | Position in the whole tree, maintained by `Album::refreshTreePath()`; never set by hand. Only a hint for which albums above to read together (`Album::idsInTreePath()`); `parent_id` decides what the parent is |
@@ -119,7 +120,7 @@ Laravel's columns (`name`, `email`, `email_verified_at`, `password`, `remember_t
 
 | Column | Meaning |
 | --- | --- |
-| `avatar_path` | Profile picture on the `local` disk under `avatars/`, written by `App\Support\Avatars::store()`; hidden, so changes are logged without values. The file is deleted when the user is deleted. |
+| `avatar_path` | Profile picture on the `local` disk under `avatars/`, written by `App\Support\Avatars::store($path, ?CropArea)` (only the square chosen in the crop dialog is kept, at `Avatars::SIZE`; the original is not stored); hidden, so changes are logged without values. The file is deleted when the user is deleted. |
 | `locale` | Chosen language, or null for the site default |
 | `awaiting_approval` | True for people who signed up while "New accounts need approval" is on, until someone approves them (`App\Support\AccountApproval`). Not mass assignable. |
 | `last_login_at` | Timestamp, nullable: the last login, written by `User::recordLogin()` on every login whatever the activity level, without model events or a change of `updated_at`; ignored by the activity log. Read by `MemberActivityStats`. |

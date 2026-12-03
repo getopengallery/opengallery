@@ -37,7 +37,7 @@ Click **New album** in the albums list or **New album** on your "My albums" page
 - **Visibility & sharing**: who may see the album. See [Sharing albums](sharing.md).
 - **Photos**: choose the first photos from the library or upload new ones. You can add more later.
 - **Sort photos by**: see [Photo order](#photo-order).
-- **Cover**: the photo shown on the album's tile. Without one, the first photo is used.
+- **Cover**: the photo shown on the album's tile, and the part of it to show (see [The cover](#the-cover)). Without a cover, the first photo is used.
 - **Collaborators**: people and groups who work on the album with you, with their role (see [Working on an album together](sharing.md#working-on-an-album-together)).
 
 ## Adding photos
@@ -85,6 +85,18 @@ Top-level albums are shown on the home page in a fixed order, and albums inside 
 ## The cover
 
 Choose the cover in the **Cover** section with **Choose cover**, or select a photo in the Photos section and click **Use as cover**. If you choose a photo from elsewhere in the library, it is added to this album too, so visitors can see it. When the cover photo is removed or moved to the trash, the album automatically gets a new one.
+
+### Setting the focus point
+
+Themes show the cover in different shapes, so a photo is sometimes cut. The focus point tells every theme which spot must stay in view. After you choose a cover, the pop-up **Set the focus point** opens by itself. Click or drag the marker on the whole photo (or move it with the arrow keys) to the part that matters most, for example a face. The previews on the side show how the cover looks as **Wide** (the link preview, 1.91:1), **Landscape** (the default tile, 3:2), **Square** (for example the Scrapbook theme) and **Portrait** (4:5); point at a preview to outline that cut on the photo. Click **Use focus point** to keep it, **Reset to middle** to centre it again, or **Cancel** to close the pop-up without a change. Save the album to keep the choice.
+
+![The Set the focus point pop-up with the cover and its previews in four shapes](../../assets/albums-cover-focus.webp)
+
+- **Set focus point**, next to **Choose cover** and **Remove**, opens the pop-up again later.
+- The photo itself is never cut. Each theme keeps the point in view in its own shape on the album's tile, and the blurred link preview of unlisted and password-protected albums is cut around it too. The preview of a public album shows the whole photo.
+- The point belongs to that photo. If you choose another cover, in the form, with **Use as cover** or because the cover photo left the album, the cover is centred again.
+- Only people who may change the album's settings can set the point. That includes collaborators with the Editor role.
+- The activity log shows a change as, for example, "Cover focus point: 80% / 30%".
 
 ## Deleting and restoring albums
 

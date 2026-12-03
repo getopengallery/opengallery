@@ -160,6 +160,41 @@ describe('the profile picture', function () {
         expect([$width, $height])->toBe([Avatars::SIZE, Avatars::SIZE]);
     });
 
+    it('keeps the part the person chose, or the middle without a choice', function (?array $crop, string $colour) {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post(route('profile.avatar.update'), array_filter([
+                'avatar' => UploadedFile::fake()->createWithContent('me.png', redAndBluePng()),
+                'crop' => $crop,
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $path = Storage::disk(Avatars::DISK)->path($user->fresh()->avatar_path);
+        expect(getimagesize($path)[0])->toBe(Avatars::SIZE)
+            ->and(colourInMiddleOf($path))->toBe($colour);
+    })->with([
+        'right half' => [['x' => 50, 'y' => 0, 'w' => 50, 'h' => 100], 'blue'],
+        'left half' => [['x' => 0, 'y' => 0, 'w' => 50, 'h' => 100], 'red'],
+        'a square on the right edge' => [['x' => 75, 'y' => 0, 'w' => 25, 'h' => 100], 'blue'],
+    ]);
+
+    it('rejects a chosen area outside the image and stores nothing', function (array $crop) {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post(route('profile.avatar.update'), ['avatar' => UploadedFile::fake()->createWithContent('me.png', redAndBluePng()), 'crop' => $crop])
+            ->assertSessionHasErrorsIn('avatar', 'crop');
+
+        expect($user->fresh()->avatar_path)->toBeNull()
+            ->and(Storage::disk(Avatars::DISK)->allFiles())->toBeEmpty();
+    })->with([
+        'past the right edge' => [['x' => 60, 'y' => 0, 'w' => 60, 'h' => 100]],
+        'too small' => [['x' => 10, 'y' => 10, 'w' => 0.5, 'h' => 50]],
+        'a part missing' => [['x' => 10, 'y' => 10, 'w' => 50]],
+        'not a number' => [['x' => 'left', 'y' => 0, 'w' => 50, 'h' => 50]],
+    ]);
+
     it('rejects files that are not raster images', function () {
         $user = User::factory()->create();
 

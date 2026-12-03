@@ -27,18 +27,26 @@ class Avatars
     public const MAX_KB = 5120;
 
     /**
-     * Crops the image at $sourcePath to a square, re-encodes it and stores it.
+     * Cuts out the chosen part of the image at $sourcePath (or, without
+     * one, the middle), makes it square, re-encodes it and stores it.
      *
      * @return string The stored path on the avatars disk.
      */
-    public static function store(string $sourcePath): string
+    public static function store(string $sourcePath, ?CropArea $crop = null): string
     {
         $path = self::DIRECTORY.'/'.Str::random(40).'.webp';
         $disk = Storage::disk(self::DISK);
         $disk->makeDirectory(self::DIRECTORY);
 
-        Image::useImageDriver(config('media-library.image_driver', 'gd'))
-            ->loadFile($sourcePath)
+        // Loading turns the image upright, as the browser showed it while cropping.
+        $image = Image::useImageDriver(config('media-library.image_driver', 'gd'))->loadFile($sourcePath);
+
+        if ($crop) {
+            ['x' => $x, 'y' => $y, 'width' => $width, 'height' => $height] = $crop->inPixels($image->getWidth(), $image->getHeight());
+            $image->manualCrop($width, $height, $x, $y);
+        }
+
+        $image
             ->fit(Fit::Crop, self::SIZE, self::SIZE)
             ->format('webp')
             ->save($disk->path($path));

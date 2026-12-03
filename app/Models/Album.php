@@ -16,6 +16,7 @@ use App\Models\Pivots\AlbumUser;
 use App\Support\ActivityLog;
 use App\Support\AlbumCollaboration;
 use App\Support\AlbumPaths;
+use App\Support\FocusPoint;
 use App\Support\RequestMemo;
 use App\Support\SiteSettings;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -32,7 +33,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-#[Fillable(['parent_id', 'owner_id', 'title', 'slug', 'description', 'visibility', 'cover_photo_id', 'sort_order', 'photo_order', 'password', 'access_expires_at', 'allow_downloads', 'tags_apply_to_sub_albums'])]
+#[Fillable(['parent_id', 'owner_id', 'title', 'slug', 'description', 'visibility', 'cover_photo_id', 'cover_focus', 'sort_order', 'photo_order', 'password', 'access_expires_at', 'allow_downloads', 'tags_apply_to_sub_albums'])]
 #[Hidden(['password'])]
 class Album extends Model
 {
@@ -54,6 +55,7 @@ class Album extends Model
             'access_expires_at' => 'datetime',
             'allow_downloads' => 'boolean',
             'tags_apply_to_sub_albums' => 'boolean',
+            'cover_focus' => 'array',
         ];
     }
 
@@ -405,6 +407,37 @@ class Album extends Model
     public function coverPhoto(): BelongsTo
     {
         return $this->belongsTo(Photo::class, 'cover_photo_id');
+    }
+
+    /**
+     * The spot of the cover photo to keep in view, or null for the middle. A
+     * focus point set for an earlier cover is ignored.
+     */
+    public function coverFocus(): ?FocusPoint
+    {
+        $focus = $this->cover_focus;
+
+        if (! is_array($focus) || ! $this->cover_photo_id || (int) ($focus['photo'] ?? 0) !== (int) $this->cover_photo_id) {
+            return null;
+        }
+
+        return FocusPoint::from($focus);
+    }
+
+    /**
+     * Inline style for the cover <img> (object-fit: cover) in a box of
+     * $boxRatio (width / height) that keeps the focus point in view, or null
+     * for the middle.
+     */
+    public function coverFocusStyle(float $boxRatio): ?string
+    {
+        $focus = $this->coverFocus();
+
+        if (! $focus || $focus->isCentre() || ! $this->coverPhoto) {
+            return null;
+        }
+
+        return 'object-position: '.$focus->objectPosition($this->coverPhoto->aspectRatio(), $boxRatio).';';
     }
 
     /**

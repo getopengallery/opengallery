@@ -6,12 +6,14 @@
         'small' => $cover->hasGeneratedConversion('small') ? route('media.show', [$cover, 'small']) : null,
         'thumb' => route('media.show', [$cover, 'thumb']),
     ]) : null;
+    // Keeps the cover's focus point in view in this 3:2 box (Album::coverFocusStyle()).
+    $focusStyle = $cover ? $album->coverFocusStyle(3 / 2) : null;
 @endphp
 
 <a href="{{ route('albums.show', $album) }}" class="group block rounded-og">
     <div class="aspect-[3/2] overflow-hidden rounded-og bg-surface">
         @if ($cover)
-            <img src="{{ route('media.show', [$cover, 'thumb']) }}" @if ($srcset) srcset="{{ $srcset }}" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 34vw, 50vw" @endif alt="" loading="{{ $image['loading'] }}" fetchpriority="{{ $image['fetchpriority'] }}" decoding="{{ $image['decoding'] }}" class="h-full w-full object-cover">
+            <img src="{{ route('media.show', [$cover, 'thumb']) }}" @if ($srcset) srcset="{{ $srcset }}" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 34vw, 50vw" @endif alt="" loading="{{ $image['loading'] }}" fetchpriority="{{ $image['fetchpriority'] }}" decoding="{{ $image['decoding'] }}" class="h-full w-full object-cover" @if ($focusStyle) style="{{ $focusStyle }}" @endif>
         @else
             <div class="flex h-full items-center justify-center text-line">
                 <svg viewBox="0 0 24 18" class="w-10" aria-hidden="true"><rect x="5" y="4" width="14" height="10" rx="0.5" fill="currentColor"/></svg>

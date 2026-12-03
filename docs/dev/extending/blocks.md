@@ -95,7 +95,7 @@ Items also carry `srcset`: the `small` (360 px) and `thumb` (720 px) addresses w
 <img src="{{ $item['thumb'] }}" @if ($item['srcset']) srcset="{{ $item['srcset'] }}" sizes="(min-width: 1024px) 17vw, (min-width: 640px) 25vw, 34vw" @endif alt="...">
 ```
 
-`album-tile` builds the same for the cover with `App\Support\Srcset::for($album->coverPhoto, [...])`, and `page-photo` gets a `srcset` prop with `thumb` and `preview`.
+`album-tile` builds the same for the cover with `App\Support\Srcset::for($album->coverPhoto, [...])` (and prints `$album->coverFocusStyle($boxRatio)` as the image's `style`, see [Album covers](themes.md#album-covers)), and `page-photo` gets a `srcset` prop with `thumb` and `preview`.
 
 The loading attributes come from `App\Support\ImageLoading::next()`, which counts the photos of a request in the order they are rendered: the first `ImageLoading::EAGER` (6) load straight away (`eager`), the very first with `fetchpriority="high"` because it is usually the largest element on screen, and the rest load when scrolled to (`lazy`, decoded with `async`). Blocks that show other photos ask for the next attributes themselves, once per image and only for images they actually print: `album-tile` (for a cover) and `page-photo` call `@php($image = \App\Support\ImageLoading::next())`, and `page-gallery` items carry them like grid items. A theme's own block that shows photos should do the same, so the first photos of every page appear without delay.
 

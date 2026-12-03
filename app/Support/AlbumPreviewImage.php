@@ -74,7 +74,9 @@ class AlbumPreviewImage
         }
 
         $disk = Storage::disk(self::DISK);
-        $fingerprint = substr(hash('xxh128', implode('|', [self::VERSION, $media->id, $sourcePath, $source->lastModified($sourcePath), ...array_values(self::colors())])), 0, 16);
+        // The focus point set in the admin (none while the first photo stands in for a cover).
+        $focus = $album->coverFocus();
+        $fingerprint = substr(hash('xxh128', implode('|', [self::VERSION, $media->id, $sourcePath, $source->lastModified($sourcePath), json_encode($focus?->toArray()), ...array_values(self::colors())])), 0, 16);
         $path = self::DIRECTORY."/{$album->id}-{$badge}-{$fingerprint}.jpg";
 
         if ($disk->exists($path)) {
@@ -82,7 +84,7 @@ class AlbumPreviewImage
         }
 
         try {
-            $card = self::render((string) $source->get($sourcePath), $badge);
+            $card = self::render((string) $source->get($sourcePath), $badge, $focus);
         } catch (Throwable $exception) {
             report($exception);
 
@@ -112,7 +114,7 @@ class AlbumPreviewImage
     }
 
     /** The card as JPEG data, or null if GD cannot read the cover. */
-    private static function render(string $imageData, string $badge): ?string
+    private static function render(string $imageData, string $badge, ?FocusPoint $focus = null): ?string
     {
         $cover = @imagecreatefromstring($imageData);
 
@@ -120,7 +122,7 @@ class AlbumPreviewImage
             return null;
         }
 
-        $card = self::blurredCover($cover, self::BLUR_WIDTH[$badge] ?? self::BLUR_WIDTH[self::LOCK]);
+        $card = self::blurredCover($cover, self::BLUR_WIDTH[$badge] ?? self::BLUR_WIDTH[self::LOCK], $focus);
 
         // Darken a little, so the white badge stands out on light photos.
         imagealphablending($card, true);
@@ -139,20 +141,22 @@ class AlbumPreviewImage
         return (string) ob_get_clean();
     }
 
-    /** The cover cut to the card's shape and blurred by shrinking it to $tinyWidth and enlarging it again. */
-    private static function blurredCover(GdImage $cover, int $tinyWidth): GdImage
+    /**
+     * The cover cut to the card's shape (around the focus point, or the
+     * middle) and blurred by shrinking it to $tinyWidth and enlarging it again.
+     */
+    private static function blurredCover(GdImage $cover, int $tinyWidth, ?FocusPoint $focus = null): GdImage
     {
         [$width, $height] = [imagesx($cover), imagesy($cover)];
         $ratio = self::WIDTH / self::HEIGHT;
 
-        // The middle of the cover in the card's shape.
-        [$cropWidth, $cropHeight] = $width / $height > $ratio
-            ? [(int) round($height * $ratio), $height]
-            : [$width, (int) round($width / $ratio)];
+        $area = ($focus ?? FocusPoint::from(['x' => 50, 'y' => 50]))->window($width / $height, $ratio);
+        [$cropX, $cropY] = [(int) round($area['x'] * $width), (int) round($area['y'] * $height)];
+        [$cropWidth, $cropHeight] = [max(1, (int) round($area['w'] * $width)), max(1, (int) round($area['h'] * $height))];
 
         $tinyHeight = max(1, (int) round($tinyWidth / $ratio));
         $tiny = imagecreatetruecolor($tinyWidth, $tinyHeight);
-        imagecopyresampled($tiny, $cover, 0, 0, (int) (($width - $cropWidth) / 2), (int) (($height - $cropHeight) / 2), $tinyWidth, $tinyHeight, $cropWidth, $cropHeight);
+        imagecopyresampled($tiny, $cover, 0, 0, $cropX, $cropY, $tinyWidth, $tinyHeight, $cropWidth, $cropHeight);
 
         // Enlarge in steps, blurring at each, so the card has no visible blocks.
         $step = $tiny;

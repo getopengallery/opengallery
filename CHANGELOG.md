@@ -17,6 +17,8 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 - A statistics page (**System → Statistics**) with visits, downloads, disk space, growth, member activity and who can see what. Photo and zip downloads are now recorded in the activity log at the level **Everything**.
 - Everyone sees on their profile where they are signed in and can sign out one device or all others. Administrators can do the same for the users they may edit.
 - Identity providers can approve new accounts automatically, and group sync by name can remove people from groups the provider no longer lists. Both are off by default.
+- Profile pictures can be moved and zoomed in a round frame before they are saved, on the profile page and in the admin's user form.
+- Album covers have a focus point. After choosing a cover, a pop-up lets you click the part of the photo that matters most, and every theme keeps it in view in its own tile shape. The blurred link preview of unlisted and password-protected albums is cut around it too.
 
 ### Changed
 

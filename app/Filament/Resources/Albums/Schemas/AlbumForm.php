@@ -14,9 +14,11 @@ use App\Models\Album;
 use App\Support\AlbumCollaboration;
 use App\Support\AlbumSettings;
 use App\Support\Dashboard\DashboardLayout;
+use App\Support\FocusPoint;
 use App\Support\Mailing;
 use App\Support\SiteSettings;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -166,7 +168,13 @@ class AlbumForm
                         AlbumCollaboration::pickerAlbumId($record, auth()->user()) !== null => __('Choose a photo from this album or one of your own uploads. Your own upload joins the album.'),
                         default => __('A photo from elsewhere in the library is added to this album too, so visitors can see the cover.'),
                     })
-                    ->disabled(fn (?Album $record) => ! self::editsSettings($record)),
+                    ->disabled(fn (?Album $record) => ! self::editsSettings($record))
+                    ->focusPointIn('cover_focus'),
+                // {photo, x, y}: the spot of the cover to keep in view, only kept for the chosen cover.
+                Hidden::make('cover_focus')
+                    ->disabled(fn (?Album $record) => ! self::editsSettings($record))
+                    ->formatStateUsing(fn (mixed $state): ?string => is_array($state) ? json_encode($state) : null)
+                    ->dehydrateStateUsing(fn (mixed $state, Get $get): ?array => FocusPoint::forPhoto($state, $get('cover_photo_id'))),
             ]);
     }
 

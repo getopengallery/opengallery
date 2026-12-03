@@ -258,3 +258,29 @@ function cameraWebpFile(int $width, int $height): string
 
     return $path;
 }
+
+/** PNG bytes of a $width x $height image whose left half is red and whose right half is blue. */
+function redAndBluePng(int $width = 800, int $height = 400): string
+{
+    $image = imagecreatetruecolor($width, $height);
+    imagefilledrectangle($image, 0, 0, intdiv($width, 2) - 1, $height - 1, 0xFF0000);
+    imagefilledrectangle($image, intdiv($width, 2), 0, $width - 1, $height - 1, 0x0000FF);
+    ob_start();
+    imagepng($image);
+
+    return (string) ob_get_clean();
+}
+
+/** The dominant colour of the stored WebP at $path, read in its middle: "red", "blue" or "other". */
+function colourInMiddleOf(string $path): string
+{
+    $image = imagecreatefromwebp($path);
+    $rgb = imagecolorat($image, intdiv(imagesx($image), 2), intdiv(imagesy($image), 2));
+    [$red, $blue] = [($rgb >> 16) & 0xFF, $rgb & 0xFF];
+
+    return match (true) {
+        $red > 200 && $blue < 60 => 'red',
+        $blue > 200 && $red < 60 => 'blue',
+        default => 'other',
+    };
+}
