@@ -37,7 +37,15 @@ describe('for an administrator', function () {
             ->assertActionDoesNotExist(TestAction::make('selectAll')->table())
             ->selectTableRecords([$a->id])
             ->callAction(TestAction::make('choose')->table()->bulk())
-            ->assertDispatched('media-picked', key: 'cover', items: [['id' => $a->id, 'title' => 'A', 'thumb' => route('media.show', [$a->original(), 'thumb']), 'ratio' => $a->aspectRatio()]]);
+            ->assertDispatched('media-picked', key: 'cover', items: [['id' => $a->id, 'title' => 'A', 'thumb' => route('media.show', [$a->original(), 'thumb']), 'small' => route('media.show', [$a->original(), 'small']), 'ratio' => $a->aspectRatio()]]);
+
+        // A photo from before the small conversion existed.
+        $b->original()->markAsConversionNotGenerated('small');
+
+        Livewire::test(MediaPicker::class, ['key' => 'cover', 'multiple' => false])
+            ->selectTableRecords([$b->id])
+            ->callAction(TestAction::make('choose')->table()->bulk())
+            ->assertDispatched('media-picked', key: 'cover', items: [['id' => $b->id, 'title' => 'B', 'thumb' => route('media.show', [$b->original(), 'thumb']), 'small' => null, 'ratio' => $b->aspectRatio()]]);
     });
 
     it('narrows the pool to an album or leaves its photos out', function () {

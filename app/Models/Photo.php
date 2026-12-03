@@ -213,6 +213,23 @@ class Photo extends Model implements HasMedia
         return $media?->hasGeneratedConversion($conversion) ? route('media.show', [$media, $conversion]) : null;
     }
 
+    /**
+     * What the media picker hands to MediaPickerField about a chosen photo.
+     * `small` is for lists of chosen photos, `thumb` for a single large preview.
+     *
+     * @return array{id: int, title: ?string, thumb: ?string, small: ?string, ratio: float}
+     */
+    public function pickerItem(): array
+    {
+        return [
+            'id' => $this->id,
+            'title' => $this->title,
+            'thumb' => $this->mediaUrl('thumb'),
+            'small' => $this->mediaUrl('small'),
+            'ratio' => $this->aspectRatio(),
+        ];
+    }
+
     /** @return list<string> e.g. ["Summer camp 2026 › Day 3", "Best of 2026"] */
     public function albumPaths(): array
     {

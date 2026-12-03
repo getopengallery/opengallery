@@ -384,14 +384,14 @@ a.og-ledger-item:hover .og-ledger-label { color: inherit; }
 .og-tree-branch { color: rgb(var(--og-muted, 107 107 107)); font-size: 0.8rem; }
 
 /* Media picker field (MediaPickerField) */
-.og-mfield { display: flex; flex-direction: column; gap: 0.75rem; }
+.og-mfield, .og-mfield-body { display: flex; flex-direction: column; gap: 0.75rem; }
 .og-mfield-frame { display: grid; place-items: center; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--radius-lg); background: rgb(var(--og-surface, 243 243 243)); outline: 1px dashed rgb(var(--og-line, 227 227 227)); outline-offset: -1px; }
 .og-mfield-frame img { width: 100%; height: 100%; object-fit: cover; }
 .og-mfield-frame:has(img) { outline: none; }
 .og-mfield-empty { font-size: 0.875rem; color: rgb(var(--og-muted, 107 107 107)); padding: 1rem; text-align: center; }
 .og-mfield.is-multiple .og-mfield-empty { padding: 0; text-align: start; }
 /* Justified like the compact tiles below; resources/js/admin/page.js completes the rows. */
-.og-mfield-grid { --row: 110px; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.og-mfield-grid { --row: 110px; display: flex; flex-wrap: wrap; gap: 0.5rem; scroll-margin-top: 5rem; }
 .og-mfield-grid::after { content: ''; display: var(--og-row-spacer, block); flex: 999 1 0; }
 .og-mfield-thumb { position: relative; flex: var(--r, 1.5) 1 var(--og-basis, calc(var(--r, 1.5) * var(--row))); min-width: 0; aspect-ratio: var(--r, 1.5); border-radius: var(--radius-lg); overflow: hidden; background: rgb(var(--og-surface, 243 243 243)); }
 .og-mfield-thumb img { width: 100%; height: 100%; object-fit: cover; }

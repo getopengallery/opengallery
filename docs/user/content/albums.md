@@ -35,7 +35,7 @@ Click **New album** in the albums list or **New album** on your "My albums" page
 - **Inside album**: choose a parent album, or leave it at "None (top level)". You can choose your own albums; with "Edit every album", any album.
 - **Owner**: the person the album belongs to. Only shown to people with "Edit every album", who can give an album to someone else; everyone else always creates albums as themselves.
 - **Visibility & sharing**: who may see the album. See [Sharing albums](sharing.md).
-- **Photos**: choose the first photos from the library or upload new ones. You can add more later.
+- **Photos**: choose the first photos from the library or upload new ones. You can add more later. The chosen photos are listed here; the cross on a photo removes it. With more than 10, page controls like those of the other photo grids appear below the list: 50 photos per page unless you choose 10, 25 or 100, and where there is little room, such as on a phone, just **Previous**, **Next** and the number per page. All photos stay chosen, whichever page you are on.
 - **Sort photos by**: see [Photo order](#photo-order).
 - **Cover**: the photo shown on the album's tile, and the part of it to show (see [The cover](#the-cover)). Without a cover, the first photo is used.
 - **Collaborators**: people and groups who work on the album with you, with their role (see [Working on an album together](sharing.md#working-on-an-album-together)).
