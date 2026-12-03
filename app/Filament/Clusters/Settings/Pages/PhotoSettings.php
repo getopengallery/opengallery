@@ -14,7 +14,6 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Actions;
@@ -95,14 +94,7 @@ class PhotoSettings extends SettingsPage
 
             Section::make(__('Uploads'))
                 ->schema([
-                    TextInput::make('upload_max_mb')
-                        ->label(__('Largest photo'))
-                        ->integer()
-                        ->minValue(SiteSettings::UPLOAD_MIN_MB)
-                        ->maxValue(SiteSettings::UPLOAD_MAX_MB_LIMIT)
-                        ->suffix('MB')
-                        ->required()
-                        ->maxWidth('xs')
+                    self::numberField('upload_max_mb', __('Largest photo'), SiteSettings::UPLOAD_MIN_MB, SiteSettings::UPLOAD_MAX_MB_LIMIT, 'MB')
                         ->helperText(__('Photos are uploaded in small pieces, so your host\'s upload limit does not apply. Very large images still need enough server memory to make thumbnails.')),
                     CheckboxList::make('upload_types')
                         ->label(__('Accepted file types'))
@@ -127,28 +119,14 @@ class PhotoSettings extends SettingsPage
                         ->helperText(__('Larger photos are scaled down; smaller ones stay as they are.'))
                         ->live()
                         ->visible(fn ($get) => (bool) $get('compression_enabled')),
-                    TextInput::make('compression_max_px')
-                        ->label(__('Longest side'))
-                        ->integer()
-                        ->minValue(SiteSettings::COMPRESSION_MAX_PX_MIN)
-                        ->maxValue(SiteSettings::COMPRESSION_MAX_PX_MAX)
-                        ->suffix(__('px'))
-                        ->required()
-                        ->maxWidth('xs')
+                    self::numberField('compression_max_px', __('Longest side'), SiteSettings::COMPRESSION_MAX_PX_MIN, SiteSettings::COMPRESSION_MAX_PX_MAX, __('px'))
                         ->visible(fn ($get) => $get('compression_enabled') && $get('compression_resize')),
                     Toggle::make('compression_reencode')
                         ->label(__('Lower the quality'))
                         ->helperText(__('JPEG and WebP photos are saved again at this quality. PNG files have no quality setting and are only scaled down.'))
                         ->live()
                         ->visible(fn ($get) => (bool) $get('compression_enabled')),
-                    TextInput::make('compression_quality')
-                        ->label(__('Quality'))
-                        ->integer()
-                        ->minValue(SiteSettings::COMPRESSION_QUALITY_MIN)
-                        ->maxValue(SiteSettings::COMPRESSION_QUALITY_MAX)
-                        ->suffix('%')
-                        ->required()
-                        ->maxWidth('xs')
+                    self::numberField('compression_quality', __('Quality'), SiteSettings::COMPRESSION_QUALITY_MIN, SiteSettings::COMPRESSION_QUALITY_MAX, '%')
                         ->visible(fn ($get) => $get('compression_enabled') && $get('compression_reencode')),
                     Text::make(fn () => $this->existingCompressionText())
                         ->color('gray')
@@ -202,14 +180,7 @@ class PhotoSettings extends SettingsPage
                         ->label(__('Users can play a slideshow'))
                         ->live()
                         ->helperText(__('A play button in the lightbox shows the photos one after another.')),
-                    TextInput::make('slideshow_seconds')
-                        ->label(__('Seconds per photo'))
-                        ->integer()
-                        ->minValue(SiteSettings::SLIDESHOW_SECONDS_MIN)
-                        ->maxValue(SiteSettings::SLIDESHOW_SECONDS_MAX)
-                        ->suffix(__('s'))
-                        ->required()
-                        ->maxWidth('xs')
+                    self::numberField('slideshow_seconds', __('Seconds per photo'), SiteSettings::SLIDESHOW_SECONDS_MIN, SiteSettings::SLIDESHOW_SECONDS_MAX, __('s'))
                         ->visible(fn ($get) => (bool) $get('slideshow_enabled')),
                 ]),
         ];

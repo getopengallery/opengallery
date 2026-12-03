@@ -6,7 +6,6 @@ use App\Filament\Clusters\Settings\SettingsPage;
 use App\Filament\Navigation\NavigationGroup;
 use App\Support\SiteSettings;
 use BackedEnum;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
@@ -53,14 +52,7 @@ class StorageSettings extends SettingsPage
                         ->label(__('Limit storage per user'))
                         ->helperText(__('Each user may only store photos up to a limit; uploads past it are refused. When off, everyone can upload without a limit.'))
                         ->live(),
-                    TextInput::make('default_storage_quota_gb')
-                        ->label(__('Default limit'))
-                        ->integer()
-                        ->minValue(SiteSettings::STORAGE_QUOTA_MIN_GB)
-                        ->maxValue(SiteSettings::STORAGE_QUOTA_MAX_GB)
-                        ->suffix('GB')
-                        ->required()
-                        ->maxWidth('xs')
+                    self::numberField('default_storage_quota_gb', __('Default limit'), SiteSettings::STORAGE_QUOTA_MIN_GB, SiteSettings::STORAGE_QUOTA_MAX_GB, 'GB')
                         ->visible(fn (Get $get): bool => (bool) $get('storage_limits_enabled'))
                         ->helperText(__('Applies to every user without their own limit, so changing it changes theirs too. Users who existed before storage limits were added have unlimited storage; set their limit on their user page.')),
                 ]),

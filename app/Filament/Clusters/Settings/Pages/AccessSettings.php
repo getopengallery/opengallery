@@ -8,7 +8,6 @@ use App\Support\Mailing;
 use App\Support\SiteSettings;
 use BackedEnum;
 use Filament\Forms\Components\Radio;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
@@ -104,14 +103,8 @@ class AccessSettings extends SettingsPage
                             ? __('When off, guests can no longer open albums. They keep their access once it is turned on again.')
                             : __('E-mail is not set up in the site settings, so guests cannot get their link or code.'))
                         ->live(),
-                    TextInput::make('album_guest_days')
-                        ->label(__('Days guests keep access'))
+                    self::numberField('album_guest_days', __('Days guests keep access'), 0, 3650, __('days'))
                         ->helperText(__('Counted from when the guest was added. Until then, their link keeps working and sends a new code when needed. 0 means no limit.'))
-                        ->integer()
-                        ->minValue(0)
-                        ->maxValue(3650)
-                        ->suffix(__('days'))
-                        ->required()
                         ->visible(fn (Get $get) => (bool) $get('album_guests')),
                 ]),
         ];

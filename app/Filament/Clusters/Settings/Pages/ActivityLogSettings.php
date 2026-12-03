@@ -9,7 +9,6 @@ use App\Filament\Resources\ActivityEvents\ActivityEventResource;
 use App\Support\SiteSettings;
 use BackedEnum;
 use Filament\Forms\Components\Radio;
-use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Support\Icons\Heroicon;
 use UnitEnum;
@@ -71,14 +70,7 @@ class ActivityLogSettings extends SettingsPage
                         ->label(__('Record'))
                         ->options(ActivityLevel::class)
                         ->required(),
-                    TextInput::make('activity_retention')
-                        ->label(__('Keep entries for'))
-                        ->integer()
-                        ->minValue(SiteSettings::RETENTION_MIN_DAYS)
-                        ->maxValue(SiteSettings::RETENTION_MAX_DAYS)
-                        ->suffix(__('days'))
-                        ->required()
-                        ->maxWidth('xs')
+                    self::numberField('activity_retention', __('Keep entries for'), SiteSettings::RETENTION_MIN_DAYS, SiteSettings::RETENTION_MAX_DAYS, __('days'))
                         ->helperText(__('Older entries are deleted automatically once a day by the background jobs. The default is 365 days.')),
                 ]),
         ];

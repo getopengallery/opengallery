@@ -9,6 +9,7 @@ use App\Support\AlbumAccess;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
 
 /**
  * Header actions of the photo page. Editors work on EditPhoto; ViewPhoto is
@@ -23,8 +24,13 @@ trait PhotoPageActions
         return __('It is removed from every album it is in. You can restore it from the trash.');
     }
 
+    public function getTitle(): string|Htmlable
+    {
+        return $this->getRecord()->title ?: __('Untitled photo');
+    }
+
     /** @return array<int, Action|ActionGroup> */
-    protected function photoPageActions(): array
+    protected function getHeaderActions(): array
     {
         /** @var Photo $photo */
         $photo = $this->getRecord();
