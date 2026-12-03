@@ -31,7 +31,7 @@ Every attribute is passed to the block's view as a camel-cased variable (`on-hom
 | `auth-shell` | slot | Frame around login, registration and password pages |
 | `album-grid` | `albums`, slot | Album lists. The slot holds extra leading `<li>` items, rendered before the albums ("My albums" uses it for `favorites-tile`); print it with `{{ $slot ?? '' }}` |
 | `album-search` | `query` | Search form above the album list (`GET /?q=`) |
-| `search-photos` | `photos`, `query` | Photos found by tag on the search page; a theme that replaces `albums/index.blade.php` should render it when `$photos` has results |
+| `search-photos` | `photos`, `query` | Photos found by tag on the search page; a theme that replaces `albums/index.blade.php` gets it by including `albums.partials.list` |
 | `album-tile` | `album` | One album in a grid |
 | `favorites-tile` | `favorites` (paginator of the person's favourite photos) | The Favorites entry on "My albums", styled like `album-tile` |
 | `photo-grid` | `photos` | Photos of an album (use `App\Support\PhotoGridItems::from($photos)`) |
@@ -42,7 +42,7 @@ Every attribute is passed to the block's view as a camel-cased variable (`on-hom
 | `page-photo` | `src`, `alt`, `caption`, `wide`, `ratio` | Photo in page content |
 | `page-gallery` | `items`, `layout`, `columns`, `caption`, `wide` | Gallery in page content |
 
-Shared pieces used by the header layouts live in `resources/views/blocks/partials` (`account`, `menu-button`, `menu-panel`, `landing-copy`). They can be overridden like any view. The links themselves come from `App\Support\Navigation::links()`; the admin link is not among them but in the account menu (`account`, `menu-panel`) under Profile, via `Navigation::adminUrl()` (null for people who may not open the admin).
+Shared pieces used by the header layouts live in `resources/views/blocks/partials` (`account`, `header-tools`, `menu-button`, `menu-panel`, `landing-copy`). They can be overridden like any view. The links themselves come from `App\Support\Navigation::links()`; the admin link is not among them but in the account menu (`account`, `menu-panel`) under Profile, via `Navigation::adminUrl()` (null for people who may not open the admin).
 
 ## Variants
 
@@ -67,11 +67,13 @@ An unknown or missing variant therefore falls back to the default layout instead
 | `album-grid` | `large` |
 | `photo-grid` | `square` |
 
-A header layout of your own should keep the shared parts the core layouts use: `<x-notification-bell />` (the notifications bell for logged-in visitors, see [Notifications and e-mails](../internals/emails.md#notifications-in-the-gallery)), `<x-theme-mode-toggle />`, and the partials `blocks.partials.account`, `blocks.partials.menu-button` and `blocks.partials.menu-panel`.
+A header layout of your own should keep the shared parts the core layouts use, the partials `blocks.partials.header-tools`, `blocks.partials.account`, `blocks.partials.menu-button` and `blocks.partials.menu-panel`. `header-tools` is the notifications bell for logged-in visitors (see [Notifications and e-mails](../internals/emails.md#notifications-in-the-gallery)) and, while the theme setting `header_mode_toggle` is on, the light / dark switch.
 
 A theme with a `parent` of `default` can use them all. A theme without that parent only has what it ships itself plus the core fallbacks. The Scrapbook theme has no parent: it replaces `site-header`, `site-footer`, `page-header`, `landing`, `auth-shell`, `album-grid`, `album-tile`, `photo-grid` and `empty-state` with its own `blocks/{name}.blade.php` files and adds one variant, `photo-grid/polaroids`.
 
 The Default theme also overrides one page view: `views/albums/index.blade.php` puts the `landing` block (with `onHome`) above the album list on its first page, controlled by its `landing_on_home` setting (`never`, `guests`, `everyone`). Child themes of `default` inherit it; a theme that ships its own `albums/index.blade.php` replaces it.
+
+Below the header, core's and the Default theme's album list both include `albums.partials.list`: the search result line, the `album-grid` block with its pagination or the empty state, and the `search-photos` block. It uses the view's `$albums`, `$search` and `$photos`. Include it in your own `albums/index.blade.php`, or override `views/albums/partials/list.blade.php` to change only that part.
 
 ## Pagination
 

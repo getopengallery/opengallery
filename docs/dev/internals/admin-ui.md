@@ -33,7 +33,7 @@ Further rules:
 
 - **Trash**: see [The trash](#the-trash) below. Do not use tabs or a `TrashedFilter` for it.
 - **Dates**: use `App\Filament\Tables\Filters\DateRangeFilter` for any date filter. It renders one "From – To" field and an indicator such as "Uploaded since 03.11.2026"; in the filter bar it becomes a chip with the quick picks. Qualify the column when the query joins other tables.
-- **Date format**: every date and time is shown as `DD.MM.YYYY HH:MM` (seconds only where they matter, such as the activity log), in every language. The formats are the constants of `App\Support\DateFormat`. `AppServiceProvider` makes them the defaults of every table, infolist and date picker (pickers use Filament's own calendar, `native(false)`, Monday first), so call `->dateTime()` / `->date()` without a format. In PHP and Blade use `DateFormat::date()`, `dateTime()` or `dateTimeWithSeconds()`; never `isoFormat('LL')`, `diffForHumans()` or `->since()`.
+- **Date format**: every date and time is shown as `DD.MM.YYYY HH:MM` (seconds only where they matter, such as the activity log), in every language. The formats are the constants of `App\Support\DateFormat`. `AppServiceProvider` makes them the defaults of every table, infolist and date picker (pickers use Filament's own calendar, `native(false)`, Monday first), so call `->dateTime()` / `->date()` without a format. In PHP and Blade use `DateFormat::date()`, `dateTime()` or `dateTimeWithSeconds()`; never `isoFormat('LL')`, `diffForHumans()` or `->since()`. The one exception is deliberate and decided by the maintainer: the session lists (the profile's "Where you're signed in" and the **Sessions** tab on a user's page, `SessionsRelationManager`) show relative times such as "2 hours ago" with `diffForHumans()`. Keep them relative.
 - **Users**: filters that choose a person are `searchable()` and never `preload()`, because a site can have thousands of users. Short lists such as roles, groups and albums may preload.
 - **Shared filters**: when two tables show the same records, share the filter definitions instead of copying them. The media library and the picker both use `PhotosTable::albumFilter()` (`multiple: true` in the library, one album in the picker), `uploaderFilter()`, `uploadedFilter()` and `PhotoFilters::all()`.
 - **Layouts**: a table with a list and a grid layout (the media library) keeps the same filters and search in both; only columns, page sizes and record actions change.
@@ -78,17 +78,19 @@ Build admin screens from Filament's components; write custom Blade only where Fi
 
 | Need | Use |
 | --- | --- |
-| A card or panel with a heading (dashboard widgets, the documentation page) | `<x-filament::section>` with `heading`, `description`, the `afterHeader` slot for links or buttons, and the `footer` slot |
+| A card or panel with a heading (dashboard widgets, the documentation page) | `<x-filament::section>` with `heading`, `description`, the `afterHeader` slot for links (`<x-filament::link>`) or buttons, and the `footer` slot |
 | A switch between views (the activity calendar's Members / Guests, the Plugins filter) | `<x-filament::tabs>` with `tabs.item` (`active`, `badge`) |
-| A link that is only an icon | `<x-filament::icon-button tag="a">` with `label` and `tooltip` |
-| A small status label | `<x-filament::badge>` |
+| A button that is only an icon, such as a close button | `<x-filament::icon-button>` with `label`; for a link add `tag="a"` and a `tooltip` |
+| A text or date field in custom Blade | `<x-filament::input>` inside `<x-filament::input.wrapper>` |
+| A list of figures with bars (statistics, dashboard) | `<x-admin.bar-row>` inside `<ol class="og-list">`: `label`, `share` (0 to 1, of the largest), optional `url` for the label, the figure in the slot |
+| A small status label | `<x-filament::badge>`; the badges for an album's problems take their colour from `App\Support\Dashboard\AlbumStats::issueColor()` (gray for "Empty" and "No cover", warning for share link trouble) |
 | A note or warning in a form or modal | the `Callout` schema component (`Callout::make()->warning()`) or `<x-filament::callout>` |
 | An empty page or list without a table | `<x-filament::empty-state>` |
 | An explanation under the title | `getSubheading()` (return an `HtmlString` for markup such as `<code>`) |
 
 Styles:
 
-- Custom CSS lives only in `resources/css/admin.css` (Filament ships precompiled CSS, so these are plain rules; run `npm run build` after a change), with `og-` class names. `resources/views/filament/partials/theme-styles.blade.php` links it after Filament's own stylesheets and keeps only the theme's `--og-*` variables inline, because they change with the active theme. No `<style>` blocks in views and no `style=""` attributes, except for values computed per element, passed as CSS variables (`style="--og-depth: 2"`, `--share`, `--swatch`, grid positions).
+- Custom CSS lives only in `resources/css/admin.css` (Filament ships precompiled CSS, so these are plain rules; run `npm run build` after a change), with `og-` class names; inputs, close and icon buttons, section header links and callouts use the Filament components above rather than own CSS (inline links in text and rows keep `og-link`), and visually hidden text uses Filament's `fi-sr-only`. `resources/views/filament/partials/theme-styles.blade.php` links it after Filament's own stylesheets and keeps only the theme's `--og-*` variables inline, because they change with the active theme. No `<style>` blocks in views and no `style=""` attributes, except for values computed per element, passed as CSS variables (`style="--og-depth: 2"`, `--share`, `--swatch`, grid positions).
 - Colours come from the theme tokens (`rgb(var(--og-muted))`, ...) or Filament's palettes (`var(--gray-700)`, `var(--primary-600)`), which `App\Support\AdminTheme` derives from the theme. In dark mode prefer Filament's palettes: the admin does not load `resources/css/app.css`, so a theme without `variables_dark` keeps light `--og-*` values there. Hex colours only for white or black overlays on photos.
 - Images and editors styled from PHP get a class (`og-thumb`, `og-preview-image`, `og-page-editor`), not inline styles.
 
@@ -148,6 +150,11 @@ Filament passes values into closures **by parameter name**. Use the names Filame
 - Every resource or page sets `$navigationGroup` to a case of `App\Filament\Navigation\NavigationGroup` (`Gallery`, `UsersAndAccess`, `AppearanceAndExtensions`, `Settings`, `System`, `Help`), and `$navigationSort` within it. The enum's labels are translated per request (`NavigationGroup::panelGroups()` gives the panel closures), because the panel is configured before the visitor's language is known. Plugins use the same enum.
 - Static label properties cannot call `__()`. Override `getModelLabel()`, `getPluralModelLabel()`, `getNavigationLabel()`, `getTitle()` and `getSubheading()` instead (see [Languages and translations](../extending/translations.md)).
 - Pages and resources check access in `canAccess()` with a permission from `App\Enums\Permission`. Only albums and photos have policies.
+
+## Settings forms
+
+- A page with one form and a **Save** button uses the trait `App\Filament\Pages\Concerns\HasSaveForm` (`SettingsPage`, `PluginSettingsPage`, `ThemeSettings`). It provides `content()`: the `form` schema with **Save** (also Ctrl/Cmd+S), which calls the page's `save()`. Return more actions from `extraFormActions()` to show them next to it, as `ThemeSettings` does with **View site**.
+- On a settings page, make a whole-number field with `self::numberField($name, $label, $min, $max, $suffix)` (`SettingsPage::numberField()`, the suffix is optional): a required integer within those bounds in a narrow field. It returns the `TextInput`, so add help texts or conditions to it.
 
 ## Selects on a relationship
 
