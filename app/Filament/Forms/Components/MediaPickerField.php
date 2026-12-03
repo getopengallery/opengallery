@@ -15,7 +15,7 @@ use Filament\Forms\Components\Field;
  *   MediaPickerField::make('photo_ids')->multiple()->uploadTo('inbox')
  *
  * Shows the chosen photos (one: large preview with Change / Remove;
- * several: removable thumbnails) and opens the shared picker
+ * several: removable thumbnails, paged in the browser) and opens the shared picker
  * (PickMediaAction → App\Livewire\MediaPicker).
  */
 class MediaPickerField extends Field
@@ -171,7 +171,7 @@ class MediaPickerField extends Field
         return $this->evaluate($this->emptyText) ?? ($this->isMultiple() ? __('No photos chosen yet.') : __('No photo chosen yet.'));
     }
 
-    /** @return list<array{id: int, thumb: ?string, title: ?string}> the chosen photos, in order */
+    /** @return list<array{id: int, title: ?string, thumb: ?string, small: ?string, ratio: float}> the chosen photos, in order */
     public function getItems(): array
     {
         $ids = array_values(array_filter(array_map('intval', (array) $this->getState())));
@@ -182,12 +182,7 @@ class MediaPickerField extends Field
 
         return Photo::with('media')->whereKey($ids)->get()
             ->sortBy(fn (Photo $photo) => array_search($photo->id, $ids, true))
-            ->map(fn (Photo $photo) => [
-                'id' => $photo->id,
-                'title' => $photo->title,
-                'thumb' => $photo->mediaUrl('thumb'),
-                'ratio' => $photo->aspectRatio(),
-            ])
+            ->map(fn (Photo $photo) => $photo->pickerItem())
             ->values()
             ->all();
     }

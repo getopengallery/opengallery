@@ -30,7 +30,7 @@ Published pages are visible even when public albums are turned off for visitors,
 In the editor, insert one of two blocks:
 
 - **Photo**: a single photo. Choose it with **Choose photo**, and optionally add a caption (up to 200 characters) and pick the width: "Same width as the text" (the default) or "Wide".
-- **Gallery**: several photos. Add them with **Add photos**; they appear in the order you add them. Then choose the layout ("Grid" of equal squares, the default, or "Rows", which keeps each photo's shape like in albums), 2, 3 or 4 photos per row (3 by default), a caption and the width ("Wide" by default).
+- **Gallery**: several photos. Add them with **Add photos**; they appear in the order you add them. A long list of chosen photos is split into pages, as on a [new album](albums.md#creating-an-album). Then choose the layout ("Grid" of equal squares, the default, or "Rows", which keeps each photo's shape like in albums), 2, 3 or 4 photos per row (3 by default), a caption and the width ("Wide" by default).
 
 Photos can be picked from the media library or uploaded while you write. Uploaded photos are kept in your private album "Page images". You can only use photos you may see yourself: your own uploads, photos in your albums, in albums shared with you or your groups, and in albums for everyone or all members. People with the permission "See every album" can use every photo. If a page contains a photo you may not use, it cannot be saved until you remove it. Photos someone else placed on the page earlier may stay.
 

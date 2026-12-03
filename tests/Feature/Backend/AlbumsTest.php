@@ -637,7 +637,9 @@ describe('the cover', function () {
         expect($album->fresh()->cover_focus)->toBe(['photo' => $second->id, 'x' => 80, 'y' => 30.5])
             ->and($album->fresh()->coverFocus()->toArray())->toBe(['x' => 80.0, 'y' => 30.5]);
 
-        albumPage($album->fresh())->assertFormSet(['cover_focus' => json_encode($album->fresh()->cover_focus)]);
+        albumPage($album->fresh())
+            ->assertFormSet(['cover_focus' => json_encode($album->fresh()->cover_focus)])
+            ->assertSeeHtml(Js::from([$second->fresh()->pickerItem()])->toHtml());
 
         albumPage($album)
             ->fillForm(['cover_focus' => json_encode(['photo' => $first->id, 'x' => 10, 'y' => 10])])
@@ -974,6 +976,8 @@ describe('the create page', function () {
             ->set('data.title', 'Best of 2026')
             ->set('data.owner_id', $admin->id)
             ->set('data.photo_ids', [$second->id, $first->id, $uploaded->id])
+            // The field is handed the chosen photos, in the order chosen.
+            ->assertSeeHtml(Js::from(array_map(fn (Photo $photo) => $photo->fresh()->pickerItem(), [$second, $first, $uploaded]))->toHtml())
             ->set('data.cover_photo_id', $cover->id)
             ->call('create')
             ->assertHasNoErrors();
@@ -999,13 +1003,14 @@ describe('the create page', function () {
         expect(Album::where('title', 'Focused')->sole()->cover_focus)->toBe(['photo' => $cover->id, 'x' => 25, 'y' => 0]);
     });
 
-    it('passes the photo field\'s count and remove label to the browser in the reader\'s language', function () {
+    it('passes the photo field\'s count, remove label and pager to the browser in the reader\'s language', function () {
         $this->actingAs(userWithRole(Role::SuperAdmin, ['locale' => 'de']));
 
         $this->get(AlbumResource::getUrl('create'))
             ->assertOk()
             ->assertSee(Js::from(':count Fotos')->toHtml(), false)
-            ->assertSee(Js::from(':title entfernen')->toHtml(), false);
+            ->assertSee(Js::from(':title entfernen')->toHtml(), false)
+            ->assertSee(__('filament::components/pagination.fields.records_per_page.label', locale: 'de'));
     });
 
     it('invites people and groups when the album is created', function () {

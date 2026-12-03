@@ -35,7 +35,7 @@ use Livewire\Component;
  * It only selects. Photos dropped on its upload zone are uploaded in chunks
  * (App\Http\Controllers\PhotoUploadController), added to the library and
  * come back selected (addUploaded()). When the person confirms, it dispatches the browser
- * event "media-picked" with {key, items: [{id, thumb, title}]}; whoever
+ * event "media-picked" with {key, items} (items: Photo::pickerItem()); whoever
  * opened it (App\Filament\Actions\PickMediaAction) decides what to do.
  * Open it through PickMediaAction or the MediaPickerField form field.
  */
@@ -219,12 +219,7 @@ class MediaPicker extends Component implements HasActions, HasSchemas, HasTable
 
         $this->dispatch('media-picked',
             key: $this->key,
-            items: array_map(fn (Photo $photo) => [
-                'id' => $photo->id,
-                'title' => $photo->title,
-                'thumb' => $photo->mediaUrl('thumb'),
-                'ratio' => $photo->aspectRatio(),
-            ], $photos),
+            items: array_map(fn (Photo $photo) => $photo->pickerItem(), $photos),
         );
     }
 
