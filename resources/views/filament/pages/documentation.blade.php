@@ -151,23 +151,21 @@
         >
             <div class="og-docs-nav-head">
                 <p class="og-docs-nav-heading">{{ __('Contents') }}</p>
-                <button type="button" class="og-docs-nav-close" x-on:click="open = false">
-                    <x-filament::icon icon="heroicon-m-x-mark" class="og-docs-bar-icon" />
-                    <span class="fi-sr-only">{{ __('Close') }}</span>
-                </button>
+                <x-filament::icon-button icon="heroicon-m-x-mark" color="gray" :label="__('Close')" x-on:click="open = false" />
             </div>
 
             <div class="og-docs-nav-scroll">
                 <label for="og-docs-filter" class="fi-sr-only">{{ __('Filter pages') }}</label>
-                <input
-                    id="og-docs-filter"
-                    type="search"
-                    class="og-docs-filter"
-                    placeholder="{{ __('Filter pages') }}"
-                    autocomplete="off"
-                    x-model="query"
-                    x-on:keydown.escape.stop="query === '' ? (open = false) : (query = '')"
-                >
+                <x-filament::input.wrapper>
+                    <x-filament::input
+                        id="og-docs-filter"
+                        type="text"
+                        placeholder="{{ __('Filter pages') }}"
+                        autocomplete="off"
+                        x-model="query"
+                        x-on:keydown.escape.stop="query === '' ? (open = false) : (query = '')"
+                    />
+                </x-filament::input.wrapper>
 
                 <div x-show="query.trim() !== ''" x-cloak>
                     <ul class="og-docs-results">

@@ -4,10 +4,10 @@ namespace App\Filament\Resources\Users\Schemas;
 
 use App\Models\User;
 use App\Support\AccountDeletion;
+use App\Support\PeopleAndGroups;
 use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\Select;
 use Filament\Schemas\Components\Text;
-use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The confirmation form for deleting users in the admin: when they own albums,
@@ -43,13 +43,7 @@ class UserDeletionForm
                 ->placeholder(__('Nobody: move the albums to the trash'))
                 ->helperText(__('Leave empty to move the albums to the trash. Albums in the trash have no owner until someone gives them one.'))
                 ->searchable()
-                ->getSearchResultsUsing(fn (string $search): array => User::query()
-                    ->whereKeyNot($userIds)
-                    ->where(fn (Builder $query) => $query->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"))
-                    ->orderBy('name')
-                    ->limit(50)
-                    ->pluck('name', 'id')
-                    ->all())
+                ->getSearchResultsUsing(fn (string $search): array => PeopleAndGroups::searchUsers($search, $userIds))
                 // People being deleted get no label, so Filament rejects them as new owners.
                 ->getOptionLabelUsing(fn (mixed $value): ?string => in_array((int) $value, $userIds, true) ? null : User::query()->whereKey($value)->value('name'))
                 ->default(in_array(auth()->id(), $userIds, true) ? null : auth()->id()),

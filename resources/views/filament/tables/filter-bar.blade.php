@@ -164,11 +164,11 @@
                                     <div class="og-filter-dates">
                                         <label class="og-filter-field">
                                             <span>{{ __('From') }}</span>
-                                            <input type="date" class="og-filter-input" wire:model.live="{{ $path }}.from">
+                                            <x-filament::input.wrapper><x-filament::input type="date" wire:model.live="{{ $path }}.from" /></x-filament::input.wrapper>
                                         </label>
                                         <label class="og-filter-field">
                                             <span>{{ __('To') }}</span>
-                                            <input type="date" class="og-filter-input" wire:model.live="{{ $path }}.until">
+                                            <x-filament::input.wrapper><x-filament::input type="date" wire:model.live="{{ $path }}.until" /></x-filament::input.wrapper>
                                         </label>
                                     </div>
                                     @break
@@ -176,12 +176,13 @@
                                 @case('text')
                                     <label class="og-filter-field">
                                         <span>{{ __(':label contains', ['label' => $chip['label']]) }}</span>
-                                        <input
-                                            type="text"
-                                            class="og-filter-input"
-                                            wire:model.live.debounce.400ms="{{ $path }}.value"
-                                            x-effect="if (open === @js($chip['name'])) $nextTick(() => $el.focus())"
-                                        >
+                                        <x-filament::input.wrapper>
+                                            <x-filament::input
+                                                type="text"
+                                                wire:model.live.debounce.400ms="{{ $path }}.value"
+                                                x-effect="if (open === {{ \Illuminate\Support\Js::from($chip['name']) }}) $nextTick(() => $el.focus())"
+                                            />
+                                        </x-filament::input.wrapper>
                                     </label>
                                     @break
                             @endswitch

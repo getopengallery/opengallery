@@ -4,7 +4,7 @@
     <x-filament::section :heading="__('Most viewed albums')" :description="__('Last 30 days')">
         @if ($more)
             <x-slot name="afterHeader">
-                <a href="{{ $more }}" class="og-link">{{ __('Show all') }}</a>
+                <x-filament::link :href="$more">{{ __('Show all') }}</x-filament::link>
             </x-slot>
         @endif
 
