@@ -7,8 +7,6 @@ use App\Enums\StatisticsRange;
 use App\Filament\Navigation\NavigationGroup;
 use App\Filament\Resources\Albums\AlbumResource;
 use App\Filament\Resources\Users\UserResource;
-use App\Models\Album;
-use App\Models\User;
 use App\Support\SiteSettings;
 use App\Support\Statistics\ExposureStats;
 use App\Support\Statistics\LibraryStats;
@@ -102,11 +100,8 @@ class Statistics extends Page
             'leastActive' => MemberActivityStats::leastActive(),
             'inactiveDays' => MemberActivityStats::INACTIVE_DAYS,
             'exposure' => ExposureStats::overview(),
-            'userUrl' => fn (User $user): ?string => UserResource::canAccess() ? UserResource::getUrl('edit', ['record' => $user]) : null,
-            // Albums the viewer may edit open in the admin, the others on the site.
-            'albumUrl' => fn (Album $album): string => $viewer->can('update', $album)
-                ? AlbumResource::getUrl('edit', ['record' => $album])
-                : route('albums.show', $album),
+            'userUrl' => UserResource::editUrlFor(...),
+            'albumUrl' => AlbumResource::openUrlFor(...),
         ];
     }
 }

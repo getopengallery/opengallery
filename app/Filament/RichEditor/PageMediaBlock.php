@@ -7,6 +7,9 @@ use App\Models\Page;
 use App\Models\Photo;
 use App\Support\Srcset;
 use Filament\Forms\Components\RichEditor\RichContentCustomBlock;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Component;
 use Illuminate\Support\Collection;
 
 /**
@@ -17,6 +20,19 @@ use Illuminate\Support\Collection;
  */
 abstract class PageMediaBlock extends RichContentCustomBlock
 {
+    /** @return list<Component> the caption and width fields every photo block has */
+    protected static function captionAndWidthFields(string $defaultWidth): array
+    {
+        return [
+            TextInput::make('caption')->label(__('Caption'))->maxLength(200),
+            Select::make('width')
+                ->label(__('Width'))
+                ->options(['text' => __('Same width as the text'), 'wide' => __('Wide')])
+                ->default($defaultWidth)
+                ->selectablePlaceholder(false),
+        ];
+    }
+
     /**
      * @param  list<int>  $ids
      * @return Collection<int, Photo> photos in the given order (missing / trashed ones dropped)

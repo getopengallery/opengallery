@@ -84,6 +84,30 @@ class AlbumResource extends Resource
         return [__('Visibility') => $record->visibility->getLabel()];
     }
 
+    /** Album path, marked when the album is in the trash. */
+    public static function labelFor(?Album $album): string
+    {
+        return match (true) {
+            $album === null => '',
+            $album->trashed() => __(':album (in the trash)', ['album' => $album->path()]),
+            default => $album->path(),
+        };
+    }
+
+    /** The album's admin page, for people who may open it; null (plain text) otherwise. */
+    public static function editUrlFor(?Album $album): ?string
+    {
+        return $album !== null && static::canEdit($album) ? static::getUrl('edit', ['record' => $album]) : null;
+    }
+
+    /** Albums the viewer may edit open in the admin, the others on the site. */
+    public static function openUrlFor(Album $album): string
+    {
+        return auth()->user()->can('update', $album)
+            ? static::getUrl('edit', ['record' => $album])
+            : route('albums.show', $album);
+    }
+
     public static function form(Schema $schema): Schema
     {
         return AlbumForm::configure($schema);

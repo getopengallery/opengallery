@@ -378,7 +378,7 @@ class PhotoBulkActions
      * @param  Collection<int, Photo>  $photos
      * @return Collection<int, Photo>
      */
-    private static function editable(Collection $photos): Collection
+    public static function editable(Collection $photos): Collection
     {
         $user = auth()->user();
 
@@ -386,7 +386,7 @@ class PhotoBulkActions
     }
 
     /** One message for the action: what was done, extra notes, and how many photos were left out. */
-    private static function notify(string $title, int $refused, ?string $note = null, ?string $leftOut = null): void
+    public static function notify(string $title, int $refused, ?string $note = null, ?string $leftOut = null): void
     {
         $body = array_filter([
             $note,

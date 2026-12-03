@@ -5,8 +5,6 @@ namespace App\Filament\RichEditor;
 use App\Filament\Forms\Components\MediaPickerField;
 use App\Models\Page;
 use Filament\Actions\Action;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 
@@ -40,12 +38,7 @@ class PhotoBlock extends PageMediaBlock
                     ->confirmLabel(__('Use this photo'))
                     ->pickerHeading(__('Choose a photo'))
                     ->uploadTo('page-images'),
-                TextInput::make('caption')->label(__('Caption'))->maxLength(200),
-                Select::make('width')
-                    ->label(__('Width'))
-                    ->options(['text' => __('Same width as the text'), 'wide' => __('Wide')])
-                    ->default('text')
-                    ->selectablePlaceholder(false),
+                ...static::captionAndWidthFields('text'),
             ]);
     }
 

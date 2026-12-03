@@ -6,7 +6,6 @@ use App\Enums\Permission;
 use App\Enums\StatisticsRange;
 use App\Filament\Pages\Statistics;
 use App\Filament\Resources\Albums\AlbumResource;
-use App\Models\Album;
 use App\Support\Statistics\VisitStats;
 
 /**
@@ -40,10 +39,7 @@ class PopularAlbums extends DashboardWidget
         return [
             'rows' => VisitStats::topAlbums(StatisticsRange::Month, $viewer, 5),
             'more' => Statistics::canAccess() ? Statistics::getUrl() : null,
-            // Albums the viewer may edit open in the admin, the others on the site.
-            'url' => fn (Album $album): string => $viewer->can('update', $album)
-                ? AlbumResource::getUrl('edit', ['record' => $album])
-                : route('albums.show', $album),
+            'url' => AlbumResource::openUrlFor(...),
         ];
     }
 }
