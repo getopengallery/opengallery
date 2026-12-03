@@ -193,7 +193,7 @@ class AlbumsTable
         $depth = $tree ? $album->depth() : 0;
         $branch = $depth > 0 ? '<span class="og-tree-branch" aria-hidden="true">└</span>' : '';
 
-        $counts = $tree ? '<span class="og-tree-meta">'.e(self::counts($album)).'</span>' : '';
+        $counts = $tree ? '<span class="og-muted">'.e(self::counts($album)).'</span>' : '';
 
         return new HtmlString(
             '<span class="og-tree" style="--og-depth: '.$depth.'">'

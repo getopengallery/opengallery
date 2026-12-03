@@ -21,7 +21,7 @@
                  x-tooltip="{ content: @js($member->name), theme: $store.theme }">
         @endif
     @empty
-        <span class="og-member-empty">{{ __($column->getEmptyText()) }}</span>
+        <span class="og-muted">{{ __($column->getEmptyText()) }}</span>
     @endforelse
 
     @if ($remaining > 0)

@@ -13,13 +13,9 @@
         @else
             <ol class="og-list">
                 @foreach ($rows as $row)
-                    <li class="og-bar-row">
-                        <span class="og-bar-label">
-                            <a href="{{ $url($row->album) }}" class="og-link">{{ $row->album->title }}</a>
-                            <span class="og-bar" style="--share: {{ round($row->views / $max * 100) }}%" aria-hidden="true"></span>
-                        </span>
-                        <span class="og-num">{{ trans_choice(':count view|:count views', $row->views) }}</span>
-                    </li>
+                    <x-admin.bar-row :url="$url($row->album)" :label="$row->album->title" :share="$row->views / $max">
+                        {{ trans_choice(':count view|:count views', $row->views) }}
+                    </x-admin.bar-row>
                 @endforeach
             </ol>
         @endif

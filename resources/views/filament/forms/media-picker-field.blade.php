@@ -73,7 +73,7 @@
         @endif
 
         @unless ($isDisabled())
-            <div class="og-mfield-actions">
+            <div class="og-actions">
                 {{ $getAction('pick') }}
 
                 @if ($canSetFocus)
