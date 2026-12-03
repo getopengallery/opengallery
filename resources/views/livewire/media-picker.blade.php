@@ -17,7 +17,7 @@
             <input
                 type="file"
                 x-ref="input"
-                class="og-sr-only"
+                class="fi-sr-only"
                 tabindex="-1"
                 accept="{{ collect($uploader['extensions'])->map(fn ($ext) => '.'.$ext)->implode(',') }}"
                 @if ($uploader['multiple']) multiple @endif

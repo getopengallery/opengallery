@@ -6,7 +6,6 @@ use App\Filament\Resources\Photos\Pages\Concerns\PhotoPageActions;
 use App\Filament\Resources\Photos\PhotoResource;
 use App\Models\Photo;
 use Filament\Resources\Pages\ViewRecord;
-use Illuminate\Contracts\Support\Htmlable;
 
 /**
  * Read-only photo page, for photos in the trash and for people who may not
@@ -29,15 +28,5 @@ class ViewPhoto extends ViewRecord
         if (PhotoResource::opensForEditing($photo)) {
             $this->redirect(PhotoResource::getUrl('edit', ['record' => $photo]));
         }
-    }
-
-    public function getTitle(): string|Htmlable
-    {
-        return $this->getRecord()->title ?: __('Untitled photo');
-    }
-
-    protected function getHeaderActions(): array
-    {
-        return $this->photoPageActions();
     }
 }

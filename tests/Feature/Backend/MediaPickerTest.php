@@ -170,7 +170,8 @@ describe('for people who may not use it fully', function () {
 
         $this->actingAs(userWithPermissions('viewer-staff', [Permission::AccessAdmin]));
         Livewire::test(MediaPicker::class, ['key' => 'k', 'uploadTo' => 'inbox'])
-            ->assertDontSeeHtml('ogPhotoUploader');
+            ->assertDontSeeHtml('ogPhotoUploader')
+            ->assertSee('No photos yet');
     });
 
     it('offers no album or person of the library to a collaborator', function (string $filter) {

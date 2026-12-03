@@ -5,13 +5,9 @@ namespace App\Filament\Pages;
 use App\Enums\Permission;
 use App\Extensions\PluginManager;
 use App\Extensions\PluginSettings;
-use Filament\Actions\Action;
+use App\Filament\Pages\Concerns\HasSaveForm;
 use Filament\Pages\Page;
 use Filament\Panel;
-use Filament\Schemas\Components\Actions;
-use Filament\Schemas\Components\EmbeddedSchema;
-use Filament\Schemas\Components\Form;
-use Filament\Schemas\Schema;
 use Illuminate\Contracts\Support\Htmlable;
 
 /**
@@ -25,6 +21,8 @@ use Illuminate\Contracts\Support\Htmlable;
  */
 abstract class PluginSettingsPage extends Page
 {
+    use HasSaveForm;
+
     /** The plugin's slug (its folder name in /plugins). */
     protected static string $plugin;
 
@@ -55,20 +53,6 @@ abstract class PluginSettingsPage extends Page
     public function getBreadcrumbs(): array
     {
         return [Plugins::getUrl() => __('Plugins'), __('Settings')];
-    }
-
-    public function content(Schema $schema): Schema
-    {
-        return $schema->components([
-            Form::make([EmbeddedSchema::make('form')])
-                ->id('form')
-                ->livewireSubmitHandler('save')
-                ->footer([
-                    Actions::make([
-                        Action::make('save')->label(__('Save'))->submit('save')->keyBindings(['mod+s']),
-                    ]),
-                ]),
-        ]);
     }
 
     protected static function settings(string $key, mixed $default = null): mixed

@@ -8,7 +8,6 @@ use App\Models\Photo;
 use App\Support\ImageLoading;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\ToggleButtons;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Utilities\Get;
@@ -62,14 +61,7 @@ class GalleryBlock extends PageMediaBlock
                         ->selectablePlaceholder(false)
                         ->visible(fn (Get $get) => $get('layout') !== 'justified'),
                 ]),
-                Grid::make(2)->schema([
-                    TextInput::make('caption')->label(__('Caption'))->maxLength(200),
-                    Select::make('width')
-                        ->label(__('Width'))
-                        ->options(['text' => __('Same width as the text'), 'wide' => __('Wide')])
-                        ->default('wide')
-                        ->selectablePlaceholder(false),
-                ]),
+                Grid::make(2)->schema(static::captionAndWidthFields('wide')),
             ]);
     }
 
@@ -93,7 +85,7 @@ class GalleryBlock extends PageMediaBlock
             ->map(fn (Photo $photo) => [
                 'thumb' => static::url($page, $photo, 'thumb'),
                 'srcset' => static::srcset($page, $photo, ['small', 'thumb']),
-                'ratio' => $photo->width && $photo->height ? round($photo->width / $photo->height, 4) : 1.5,
+                'ratio' => $photo->aspectRatio(),
                 ...ImageLoading::next(),
                 'lightbox' => ['src' => static::url($page, $photo, 'preview'), 'title' => $photo->title],
             ])

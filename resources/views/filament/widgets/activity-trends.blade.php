@@ -11,7 +11,7 @@
     <x-filament::section class="og-ledger-section" :heading="__('Last week')" :description="$note">
         @if ($more)
             <x-slot name="afterHeader">
-                <a href="{{ $more }}" class="og-link">{{ __('All statistics') }}</a>
+                <x-filament::link :href="$more">{{ __('All statistics') }}</x-filament::link>
             </x-slot>
         @endif
 

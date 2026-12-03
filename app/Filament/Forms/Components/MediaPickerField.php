@@ -3,6 +3,7 @@
 namespace App\Filament\Forms\Components;
 
 use App\Filament\Actions\PickMediaAction;
+use App\Filament\Forms\Components\Concerns\ConfiguresPhotoPicker;
 use App\Models\Photo;
 use Closure;
 use Filament\Forms\Components\Field;
@@ -20,25 +21,17 @@ use Filament\Forms\Components\Field;
  */
 class MediaPickerField extends Field
 {
+    use ConfiguresPhotoPicker;
+
     protected string $view = 'filament.forms.media-picker-field';
 
     protected bool|Closure $isMultiple = false;
 
     protected string|Closure|null $chooseLabel = null;
 
-    protected string|Closure|null $confirmLabel = null;
-
     protected string|Closure|null $pickerHeading = null;
 
     protected string|Closure|null $emptyText = null;
-
-    protected int|Closure|null $scopeAlbumId = null;
-
-    protected string|Closure|null $scope = null;
-
-    protected string|Closure|null $uploadTo = null;
-
-    protected int|Closure|null $limitToAlbumId = null;
 
     protected ?string $focusField = null;
 
@@ -67,23 +60,9 @@ class MediaPickerField extends Field
         ]);
     }
 
-    public function multiple(bool|Closure $condition = true): static
-    {
-        $this->isMultiple = $condition;
-
-        return $this;
-    }
-
     public function chooseLabel(string|Closure|null $label): static
     {
         $this->chooseLabel = $label;
-
-        return $this;
-    }
-
-    public function confirmLabel(string|Closure|null $label): static
-    {
-        $this->confirmLabel = $label;
 
         return $this;
     }
@@ -98,31 +77,6 @@ class MediaPickerField extends Field
     public function emptyText(string|Closure|null $text): static
     {
         $this->emptyText = $text;
-
-        return $this;
-    }
-
-    /** @param 'only'|'exclude' $mode */
-    public function scopeAlbum(int|Closure|null $albumId, string|Closure $mode = 'only'): static
-    {
-        $this->scopeAlbumId = $albumId;
-        $this->scope = $mode;
-
-        return $this;
-    }
-
-    /** "album:{id}", "inbox" or "page-images"; null disables uploading in the picker. */
-    public function uploadTo(string|Closure|null $target): static
-    {
-        $this->uploadTo = $target;
-
-        return $this;
-    }
-
-    /** Only this album's photos and the person's own uploads (AlbumCollaboration::pickerAlbumId()). */
-    public function limitToAlbum(int|Closure|null $albumId): static
-    {
-        $this->limitToAlbumId = $albumId;
 
         return $this;
     }

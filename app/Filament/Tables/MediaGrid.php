@@ -46,7 +46,7 @@ class MediaGrid
                     // The title is shown on the tile itself; still searchable.
                     TextColumn::make('title')
                         ->searchable()
-                        ->extraAttributes(['class' => 'og-sr-only']),
+                        ->extraAttributes(['class' => 'fi-sr-only']),
                 ]),
             ])
             // The grid markup is Filament's; the admin styles lay it out in justified rows (resources/css/admin.css).

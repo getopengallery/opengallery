@@ -81,7 +81,7 @@
         init() {
             // A failed grid update is tried again here; no error dialog over the running upload.
             this.stopErrorDialogs = ['addUploaded', 'showUploaded'].map((name) =>
-                this.$wire?.$intercept?.(name, ({ onError }) => onError(({ preventDefault }) => preventDefault())),
+                this.$wire.$intercept?.(name, ({ onError }) => onError(({ preventDefault }) => preventDefault())),
             )
 
             this.onUnload = (event) => {
@@ -344,13 +344,6 @@
 
         /** Hands finished photos to the picker, at most every few seconds. */
         async flush(now = false) {
-            // On the site there is no picker to hand photos to.
-            if (!this.$wire) {
-                this.pendingIds = []
-
-                return
-            }
-
             if (this.flushing || !this.pendingIds.length) {
                 return
             }
@@ -405,7 +398,7 @@
             }
             await this.flush(true)
 
-            if (!this.$wire || !this.finished) {
+            if (!this.finished) {
                 return
             }
 

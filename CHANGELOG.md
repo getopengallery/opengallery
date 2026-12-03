@@ -35,6 +35,9 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 - Chosen photos in forms, for example when creating an album, are shown 50 at a time, with page controls like the other photo grids, and in a smaller size. This keeps the page lighter after adding many photos, especially on phones.
 - The media library and the photo picker open faster in large galleries, thanks to a new database index. With tens of thousands of photos on MySQL, searches there that find almost nothing take a little longer.
 - The work that runs in the background now shares a time budget of 20 seconds for each run started from a page view (60 seconds for the server's cron job), so a run is less likely to be stopped by the web server. Work that did not fit is done first in the next run, and a run no longer waits a few seconds for nothing after sending e-mails or making thumbnails.
+- The pages for a forgotten password, a new password, confirming your password and verifying your e-mail address use the same layout as the login page.
+- The admin and the public pages share more of their buttons, fields and headings. On phones, the links to the previous and next page are buttons, and **No cover** is a gray label on the dashboard.
+- When you delete a user and look for a new owner for their albums, type at least two characters. Up to 20 people are listed.
 
 ### Fixed
 
@@ -43,6 +46,7 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 - New admin pages, such as **Settings → Tags**, now appear after an update. Before, the admin could keep its page list from the previous version.
 - An e-mail that was being sent when the server stopped a background run is now sent in the next run. Before, it could wait until another e-mail was due.
 - A daily task that the server stopped part-way (for example the check for new versions) no longer starts over at the front of every run. It is tried again after an hour, then after four and twelve hours, and then at its usual time.
+- Escape closes the menus in the site header. Screen readers are told whether the account menu is open, what the dialogs on the profile page are called, and which hint or error belongs to a field.
 
 ### Security
 

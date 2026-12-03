@@ -14,7 +14,7 @@
                         </span>
                         <span class="og-badges">
                             @foreach (\App\Support\Dashboard\AlbumStats::issues($album) as $issue)
-                                <x-filament::badge :color="$issue === 'Empty' || $issue === 'No cover' ? 'gray' : 'warning'" size="sm">{{ __($issue) }}</x-filament::badge>
+                                <x-filament::badge :color="\App\Support\Dashboard\AlbumStats::issueColor($issue)" size="sm">{{ __($issue) }}</x-filament::badge>
                             @endforeach
                         </span>
                     </li>

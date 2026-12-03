@@ -1,8 +1,6 @@
 <section>
-    <header>
-        <h2 class="text-title font-semibold text-ink">{{ __('Profile picture') }}</h2>
-        <p class="mt-1 text-sm text-muted">{{ __('Shown next to your name. JPG, PNG, WebP or GIF, up to :size MB. After choosing it, you can move and zoom it to fit the circle.', ['size' => \App\Support\Avatars::MAX_KB / 1024]) }}</p>
-    </header>
+    <x-section-heading :title="__('Profile picture')"
+        :text="__('Shown next to your name. JPG, PNG, WebP or GIF, up to :size MB. After choosing it, you can move and zoom it to fit the circle.', ['size' => \App\Support\Avatars::MAX_KB / 1024])" />
 
     {{-- crop: the chosen square in percent of the picture (App\Support\CropArea), set in the crop dialog and sent with the file. --}}
     <div class="mt-6" x-data="{
@@ -57,11 +55,7 @@
                     </form>
                 @endif
 
-                @if (in_array(session('status'), ['avatar-updated', 'avatar-removed'], true))
-                    <p x-data="{ show: true }" x-show="show" x-transition x-init="setTimeout(() => show = false, 2000)" class="text-sm text-muted">
-                        {{ session('status') === 'avatar-updated' ? __('Picture saved.') : __('Picture removed.') }}
-                    </p>
-                @endif
+                <x-saved-note :for="['avatar-updated', 'avatar-removed']">{{ session('status') === 'avatar-updated' ? __('Picture saved.') : __('Picture removed.') }}</x-saved-note>
             </div>
         </div>
 

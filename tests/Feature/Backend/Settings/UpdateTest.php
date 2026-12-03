@@ -144,6 +144,13 @@ describe('as a super admin', function () {
         expect(UpdateInstaller::isRunning())->toBeFalse();
     });
 
+    it('shows the progress of an update being prepared as a named progress bar', function () {
+        File::ensureDirectoryExists("{$this->root}/updates");
+        File::put("{$this->root}/updates/state.json", json_encode(['phase' => UpdateInstaller::PHASE_DOWNLOADING, 'version' => '1.1.0']));
+
+        Livewire::test(UpdateSettings::class)->assertSeeHtml('role="progressbar" aria-label="Update progress"');
+    });
+
     it('shows how the last update ended', function (string $status, string $text) {
         File::put("{$this->root}/update-result.json", json_encode([
             'status' => $status, 'version' => '1.1.0', 'from' => '1.0.0', 'at' => now()->getTimestamp(), 'detail' => null,

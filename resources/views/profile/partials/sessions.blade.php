@@ -1,9 +1,7 @@
 {{-- The browsers where this account is signed in (App\Support\UserSessions). --}}
 <section>
-    <header>
-        <h2 class="text-title font-semibold text-ink">{{ __('Where you\'re signed in') }}</h2>
-        <p class="mt-1 text-sm text-muted">{{ __('If you do not recognise a device, sign it out and choose a new password.') }}</p>
-    </header>
+    <x-section-heading :title="__('Where you\'re signed in')"
+        :text="__('If you do not recognise a device, sign it out and choose a new password.')" />
 
     @if (session('status') === 'session-signed-out')
         <p class="mt-4 text-sm text-muted" role="status">{{ __('Device signed out.') }}</p>
@@ -47,11 +45,8 @@
             @csrf
             @method('delete')
 
-            <h2 class="text-title font-semibold text-ink">{{ __('Sign out other devices?') }}</h2>
-
-            <p class="mt-1 text-sm text-muted">
-                {{ __('Every other browser is signed out, including ones that remember you. Enter your password to confirm.') }}
-            </p>
+            <x-section-heading id="confirm-sign-out-others-title" :title="__('Sign out other devices?')"
+                :text="__('Every other browser is signed out, including ones that remember you. Enter your password to confirm.')" />
 
             <div class="mt-6">
                 <x-input-label for="sign_out_others_password" value="{{ __('Password') }}" class="sr-only" />

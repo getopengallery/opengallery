@@ -107,7 +107,7 @@ A page declares:
 
 - `FIELDS`: form field => setting key and English name. The name is used in the activity log and by the admin search, so typing a field's name finds its page.
 - `FILE_FIELDS`, `INTEGER_FIELDS` and `SECRET_FIELDS` for fields that need that handling when saved.
-- `formValues()` and `formSections()`: the stored values and the form.
+- `formValues()` and `formSections()`: the stored values and the form (number fields and the Save button: [Settings forms](../internals/admin-ui.md#settings-forms)).
 - Optional hooks: `prepareValue()`, `fileReplaced()`, `afterFieldsStored()` and `afterSettingsApplied()`.
 
 `save()` only touches the page's own fields. `/admin/settings` redirects to the first page. Every page warns before leaving with unsaved changes. Link to a topic with its class, for example `EmailSettings::getUrl()`; `SettingsPage::menuPath()` gives its translated menu path, such as "System → Updates".

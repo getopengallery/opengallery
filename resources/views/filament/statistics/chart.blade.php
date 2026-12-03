@@ -44,7 +44,7 @@
         </p>
     @endif
 
-    <table class="og-sr-only">
+    <table class="fi-sr-only">
         <caption>{{ $label }}</caption>
         <thead><tr><th scope="col">{{ __('Period') }}</th>@foreach ($parts as [$key, $class, $partLabel])<th scope="col">{{ $partLabel }}</th>@endforeach</tr></thead>
         <tbody>

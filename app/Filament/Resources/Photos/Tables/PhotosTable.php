@@ -196,7 +196,9 @@ class PhotosTable
     private static function listColumns(bool $trash): array
     {
         return [
-            self::thumbnail()
+            ImageColumn::make('thumbnail')
+                ->label('')
+                ->state(fn (Photo $record) => $record->mediaUrl('thumb'))
                 ->imageHeight(48)
                 ->imageWidth(64)
                 ->extraImgAttributes(['class' => 'og-thumb', 'loading' => 'lazy']),
@@ -212,11 +214,9 @@ class PhotosTable
                 // Album ids: each line is worded and linked on its own (formatStateUsing / url).
                 ->state(fn (Photo $record) => $record->albums->modelKeys() ?: null)
                 // Albums in the trash are marked: a photo only in such albums is hidden on the site.
-                ->formatStateUsing(fn (Photo $record, mixed $state): string => Str::limit(self::albumLabel($record->albums->find($state)), self::TEXT_LIMIT))
-                ->tooltip(fn (Photo $record, mixed $state): ?string => self::tooltipIfCut(self::albumLabel($record->albums->find($state))))
-                ->url(fn (Photo $record, mixed $state): ?string => ($album = $record->albums->find($state)) && AlbumResource::canEdit($album)
-                    ? AlbumResource::getUrl('edit', ['record' => $album])
-                    : null)
+                ->formatStateUsing(fn (Photo $record, mixed $state): string => Str::limit(AlbumResource::labelFor($record->albums->find($state)), self::TEXT_LIMIT))
+                ->tooltip(fn (Photo $record, mixed $state): ?string => self::tooltipIfCut(AlbumResource::labelFor($record->albums->find($state))))
+                ->url(fn (Photo $record, mixed $state): ?string => AlbumResource::editUrlFor($record->albums->find($state)))
                 // One badge per album, like every list cell; one under the other, since paths are long.
                 ->badge()
                 ->color(fn (Photo $record, mixed $state): string => $record->albums->find($state)?->trashed() ? 'gray' : 'primary')
@@ -261,23 +261,6 @@ class PhotosTable
         return $text !== null && mb_strlen($text) > self::TEXT_LIMIT ? $text : null;
     }
 
-    /** Album path, marked when the album is in the trash. */
-    private static function albumLabel(?Album $album): string
-    {
-        return match (true) {
-            $album === null => '',
-            $album->trashed() => __(':album (in the trash)', ['album' => $album->path()]),
-            default => $album->path(),
-        };
-    }
-
-    private static function thumbnail(): ImageColumn
-    {
-        return ImageColumn::make('thumbnail')
-            ->label('')
-            ->state(fn (Photo $record) => $record->mediaUrl('thumb'));
-    }
-
     private static function albumSelect(string $label, string $ability): Select
     {
         return Select::make('album_id')
@@ -287,7 +270,6 @@ class PhotosTable
             ->required();
     }
 
-    /** @param Collection<int, Photo> $photos */
     /**
      * Gives the selected photos the license; photos the user may not edit
      * are left out. Logged once for the batch ("changed 12 photos").
@@ -299,19 +281,17 @@ class PhotosTable
         $user = auth()->user();
         abort_unless(Licensing::allows($user, $licenseId), 403);
 
-        $editable = $photos->filter(fn (Photo $photo): bool => $user->can('update', $photo));
+        $editable = PhotoBulkActions::editable($photos);
         $editable->each(function (Photo $photo) use ($licenseId): void {
             if ($photo->update(['license_id' => $licenseId]) && $photo->wasChanged('license_id')) {
                 ActivityLog::changedInBulk($photo);
             }
         });
-        $refused = $photos->count() - $editable->count();
 
-        Notification::make()
-            ->title(trans_choice('License set for :count photo|License set for :count photos', $editable->count()))
-            ->body($refused > 0 ? trans_choice(':count photo was left out because you cannot edit it.|:count photos were left out because you cannot edit them.', $refused) : null)
-            ->{$refused > 0 ? 'warning' : 'success'}()
-            ->send();
+        PhotoBulkActions::notify(
+            trans_choice('License set for :count photo|License set for :count photos', $editable->count()),
+            $photos->count() - $editable->count(),
+        );
     }
 
     private static function addToAlbum(Collection $photos, int $albumId): void
@@ -330,11 +310,11 @@ class PhotosTable
         $album->addPhotos($added->modelKeys());
         ActivityLog::photosAdded($album, $added->count());
 
-        Notification::make()
-            ->title(trans_choice(':count photo added to :album|:count photos added to :album', $added->count(), ['album' => $album->title]))
-            ->body($refused > 0 ? trans_choice(':count photo was left out because someone else uploaded it.|:count photos were left out because someone else uploaded them.', $refused) : null)
-            ->{$refused > 0 ? 'warning' : 'success'}()
-            ->send();
+        PhotoBulkActions::notify(
+            trans_choice(':count photo added to :album|:count photos added to :album', $added->count(), ['album' => $album->title]),
+            $refused,
+            leftOut: trans_choice(':count photo was left out because someone else uploaded it.|:count photos were left out because someone else uploaded them.', $refused),
+        );
     }
 
     /**
@@ -384,11 +364,11 @@ class PhotosTable
      */
     public static function notifyRemoved(Album $album, array $result): void
     {
-        Notification::make()
-            ->title(trans_choice(':count photo removed from :album|:count photos removed from :album', $result['removed'], ['album' => $album->title]))
-            ->body($result['kept'] > 0 ? trans_choice(':count photo is only in this album and was kept. Move it to the trash to remove it.|:count photos are only in this album and were kept. Move them to the trash to remove them.', $result['kept']) : null)
-            ->{$result['kept'] > 0 ? 'warning' : 'success'}()
-            ->send();
+        PhotoBulkActions::notify(
+            trans_choice(':count photo removed from :album|:count photos removed from :album', $result['removed'], ['album' => $album->title]),
+            $result['kept'],
+            leftOut: trans_choice(':count photo is only in this album and was kept. Move it to the trash to remove it.|:count photos are only in this album and were kept. Move them to the trash to remove them.', $result['kept']),
+        );
     }
 
     /**

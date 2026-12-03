@@ -5,10 +5,9 @@
 --}}
 @php
     $links = \App\Support\Navigation::links();
-    $modeToggle = \App\Support\Theme::enabled('header_mode_toggle');
 @endphp
 
-<header x-data="{ open: false }" class="og-header border-b border-line">
+<header x-data="{ open: false }" @keydown.escape.window="open = false" class="og-header border-b border-line">
     <div class="og-container flex h-16 items-center justify-between gap-6">
         <a href="{{ route('home') }}" class="rounded-og">
             <x-application-logo />
@@ -27,20 +26,13 @@
                 <span class="mx-2 h-5 w-px bg-line" aria-hidden="true"></span>
             @endif
 
-            <x-notification-bell />
-
-            @if ($modeToggle)
-                <x-theme-mode-toggle />
-            @endif
+            @include('blocks.partials.header-tools')
 
             @include('blocks.partials.account')
         </nav>
 
         <div class="flex items-center gap-1 md:hidden">
-            <x-notification-bell />
-            @if ($modeToggle)
-                <x-theme-mode-toggle />
-            @endif
+            @include('blocks.partials.header-tools')
             @include('blocks.partials.menu-button')
         </div>
     </div>

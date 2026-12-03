@@ -15,7 +15,7 @@
                             class="og-todo-icon is-{{ $problem['severity'] }}"
                         />
                         <span class="og-todo-text">
-                            <strong><span class="og-sr-only">{{ $info['severity'] }}: </span>{{ $info['title'] }}</strong>
+                            <strong><span class="fi-sr-only">{{ $info['severity'] }}: </span>{{ $info['title'] }}</strong>
                             <span class="og-muted">{{ $info['text'] }}</span>
                             <a href="{{ $info['url'] }}" class="og-link">{{ $info['link'] }}</a>
                         </span>

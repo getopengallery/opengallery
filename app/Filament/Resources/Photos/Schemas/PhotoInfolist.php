@@ -46,8 +46,8 @@ class PhotoInfolist
                                     ->label(fn (Photo $record) => $record->albums->count() === 1 ? __('Album') : __('Albums'))
                                     // Album ids: each line is worded and linked on its own (formatStateUsing / url).
                                     ->state(fn (Photo $record) => $record->albums->modelKeys() ?: null)
-                                    ->formatStateUsing(fn (Photo $record, mixed $state): string => self::albumLabel($record->albums->find($state)))
-                                    ->url(fn (Photo $record, mixed $state): ?string => self::albumUrl($record->albums->find($state)))
+                                    ->formatStateUsing(fn (Photo $record, mixed $state): string => AlbumResource::labelFor($record->albums->find($state)))
+                                    ->url(fn (Photo $record, mixed $state): ?string => AlbumResource::editUrlFor($record->albums->find($state)))
                                     ->listWithLineBreaks()
                                     ->bulleted(fn (Photo $record) => $record->albums->count() > 1)
                                     ->placeholder(__('In no album')),
@@ -118,7 +118,7 @@ class PhotoInfolist
             ->label(__('Cover of'))
             ->state(fn (Photo $record) => $record->coverOf->modelKeys() ?: null)
             ->formatStateUsing(fn (Photo $record, mixed $state): string => (string) $record->coverOf->find($state)?->title)
-            ->url(fn (Photo $record, mixed $state): ?string => self::albumUrl($record->coverOf->find($state)))
+            ->url(fn (Photo $record, mixed $state): ?string => AlbumResource::editUrlFor($record->coverOf->find($state)))
             ->badge()
             ->placeholder(__('Not used as a cover'));
     }
@@ -171,21 +171,5 @@ class PhotoInfolist
     public static function hasCameraData(Photo $record): bool
     {
         return array_intersect_key((array) $record->exif, PhotoExif::LABELS) !== [];
-    }
-
-    /** Album path, marked when the album is in the trash. */
-    private static function albumLabel(?Album $album): string
-    {
-        return match (true) {
-            $album === null => '',
-            $album->trashed() => __(':album (in the trash)', ['album' => $album->path()]),
-            default => $album->path(),
-        };
-    }
-
-    /** The album's admin page, for people who may open it. */
-    private static function albumUrl(?Album $album): ?string
-    {
-        return $album && AlbumResource::canEdit($album) ? AlbumResource::getUrl('edit', ['record' => $album]) : null;
     }
 }

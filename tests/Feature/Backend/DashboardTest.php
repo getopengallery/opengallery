@@ -34,6 +34,7 @@ use App\Models\Role as RoleModel;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\Dashboard\ActivityStats;
+use App\Support\Dashboard\AlbumStats;
 use App\Support\Dashboard\DashboardLayout;
 use App\Support\Dashboard\SiteHealth as SiteHealthChecks;
 use App\Support\SiteSettings;
@@ -173,6 +174,9 @@ describe('only what the viewer may see', function () {
     });
 
     it('shows a moderator albums needing attention, but uploaders only their own', function () {
+        // A missing cover or photo is a hint (gray), not a warning.
+        expect([AlbumStats::issueColor('No cover'), AlbumStats::issueColor('Link expires soon')])->toBe(['gray', 'warning']);
+
         $owner = userWithRoleOrPermissions(Role::Uploader);
         Album::factory()->for($owner, 'owner')->create(['title' => 'Still empty']);
         $expiring = Album::factory()->for($owner, 'owner')->create(['title' => 'Expiring soon', 'visibility' => Visibility::Registered, 'access_expires_at' => now()->addDays(3)]);
@@ -288,7 +292,8 @@ describe('members, pages and site health', function () {
             ['email' => 'old@example.com', 'token' => 'b', 'created_at' => now()->subDays(30)],
         ]);
         $manager = userWithRoleOrPermissions([Permission::AccessAdmin, Permission::ManageUsers]);
-        $admin = userWithRoleOrPermissions(Role::Admin);
+        // A fixed name: one with an apostrophe would be escaped in the HTML.
+        $admin = userWithRole(Role::Admin, ['name' => 'Ada Admin']);
 
         $this->actingAs($manager);
         $html = Livewire::test(MembersOverview::class)

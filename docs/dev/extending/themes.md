@@ -194,6 +194,32 @@ Album, password and page views pass search engine and link preview details to th
 
 Prefer overriding a block (see [Blocks](blocks.md)) to overriding a whole page view: blocks are smaller and keep working when core pages change.
 
+### Shared components
+
+Core's pages use these Blade components. Use them in your own views, so forms and notes look and read like the rest of the site; like any view, they can be replaced under `views/components/`.
+
+| Component | What it renders |
+| --- | --- |
+| `<x-field name label>` | A label, input, hint and error tied together for screen readers. Optional `hint`, `id` (default: the name) and `bag` (the error bag to read, default `default`). Other attributes such as `type` or `required` go to the input; with a slot, the `<option>` elements, it renders a select |
+| `<x-choice name value label description>` | A radio shown as a card; optional `checked`. Other attributes such as `x-model` go to the radio |
+| `<x-section-heading title>` | The heading of a section, with an optional line below it (`text` or the slot). Other attributes go to the heading |
+| `<x-saved-note for>` | A note beside a Save button that fades after two seconds, shown when the session status is `for` (a string or a list). The slot replaces the text "Saved." |
+| `<x-notice title heading>` | A whole page that only tells visitors something (the slot) and links back to the gallery, in the guest layout |
+
+```blade
+<x-field name="email" type="email" :label="__('E-mail')" :value="old('email')" required />
+
+<x-field name="locale" :label="__('Language')">
+    <option value="en">English</option>
+    <option value="de">Deutsch</option>
+</x-field>
+```
+
+Two more components expect something from the view that uses them:
+
+- `<x-dropdown>`: a trigger of your own, for example in an account menu, should tell screen readers whether the menu is open, with `<button type="button" aria-expanded="false" :aria-expanded="open">`.
+- `<x-modal name="...">`: the dialog is named by the element with the id `{name}-title` in its slot, so give its heading that id.
+
 ## Blocks
 
 Pages are built from blocks such as `site-header`, `album-grid` or `photo-grid`. A theme changes a block by shipping its own `views/blocks/{name}.blade.php`, or adds layouts (variants) as `views/blocks/{name}/{variant}.blade.php` and picks one in `theme.json` (`blocks`) or with a settings field (`"block": "{name}"`).
@@ -330,10 +356,11 @@ Recent changes that affect existing themes:
 - A child theme's `settings` are now merged over the parent's instead of replacing them. A child that copied its parent's whole form keeps working, but can be shortened to its differences.
 - The Default theme's Slate, Harbour and Plum palettes were removed. Sites that chose one fall back to Black and white.
 - New tokens `--og-danger` and `--og-on-danger`, and the header tokens `--og-header-*`. Custom header layouts should add the `og-header` class to their `<header>` element.
-- The album list (`albums/index.blade.php`) now also receives `$search` (the current search, or an empty string) and shows the `album-search` block. A theme that replaces this view should render the block and the search result line; see core's view.
+- The album list (`albums/index.blade.php`) now also receives `$search` (the current search, or an empty string) and shows the `album-search` block. A theme that replaces this view should render the block and include `albums.partials.list`, which prints the search result line; see core's view.
 - The lightbox items carry more keys (`id`, `description`, `taken`, `download`, `favorite`, `info`, `license`, `footer`, `position`, `total`, `page`, `previousPage`, `nextPage`, `previousItems`, `nextItems`). Layouts that pass `$items->pluck('lightbox')` to `ogLightbox()` get them without changes. `license` is `{name, title, url}` or null (only filled while licensing and the photo information are on, see `App\Support\Licensing::displayFor()`); a theme that replaces the `lightbox` block should print it in its "i" panel, as core's `resources/views/blocks/lightbox.blade.php` does, and count it when deciding whether the "i" button shows. `footer` is what shows below the photo (`null` or `{text, note, license}`, chosen in Settings → Photos); a theme that replaces the `lightbox` block should render `current.footer` there instead of `description` and `taken`, which stay for the "i" panel.
 - Text props of `<x-block>` are no longer escaped twice. A block that printed one with `{!! !!}` to undo the double escaping must use `{{ }}` now.
 - The `album-grid` block now prints its slot (extra leading `<li>` items) before the albums, and the new `favorites-tile` block is the Favorites entry on "My albums". A theme that overrides `album-grid` should print `{{ $slot ?? '' }}` at the start of its list; the Default theme's `large` variant and the Scrapbook theme already do.
 - New classes `og-icon-btn`, `og-checkbox` and `og-safe-area`; core's layouts now set `viewport-fit=cover`. A theme with its own layout should do the same, and header or lightbox icon buttons should be at least 44px on phones (`og-icon-btn`).
 - Core ships `errors/403.blade.php` and `albums/forbidden.blade.php`; themes can replace both.
+- New partials `albums/partials/list` and `blocks/partials/header-tools` (see [Blocks](blocks.md)) and [shared components](#shared-components). Views that copied the older markup can include the partials instead; a theme with its own `x-dropdown` trigger or `x-modal` content should add the attributes described there.
 - Albums have a focus point on the cover (`albums.cover_focus`). A theme that overrides `album-tile` and shows the cover cut to a box should add `style="{{ $album->coverFocusStyle($boxRatio) }}"` to the image when it is not null; see [Album covers](#album-covers). Without it, the tile keeps showing the middle of the cover.

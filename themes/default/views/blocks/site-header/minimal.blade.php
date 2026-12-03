@@ -6,10 +6,7 @@
         </a>
 
         <div class="flex items-center gap-1">
-            <x-notification-bell />
-            @if (\App\Support\Theme::enabled('header_mode_toggle'))
-                <x-theme-mode-toggle />
-            @endif
+            @include('blocks.partials.header-tools')
             @include('blocks.partials.menu-button')
         </div>
     </div>

@@ -5,12 +5,11 @@
 --}}
 @php
     $links = \App\Support\Navigation::links();
-    $modeToggle = \App\Support\Theme::enabled('header_mode_toggle');
     $ticker = \App\Support\Theme::enabled('ticker');
     $tickerText = \App\Support\Theme::option('ticker_text', __('theme-scrapbook::site.ticker'));
 @endphp
 
-<header x-data="{ open: false }" class="og-header sb-header">
+<header x-data="{ open: false }" @keydown.escape.window="open = false" class="og-header sb-header">
     <div class="sb-bunting" aria-hidden="true">
         @for ($flag = 0; $flag < 80; $flag++)
             <span></span>
@@ -27,20 +26,13 @@
                 <a href="{{ $link['href'] }}" class="sb-nav-link" @if ($link['active']) aria-current="page" @endif>{{ $link['label'] }}</a>
             @endforeach
 
-            <x-notification-bell />
-
-            @if ($modeToggle)
-                <x-theme-mode-toggle />
-            @endif
+            @include('blocks.partials.header-tools')
 
             @include('blocks.partials.account')
         </nav>
 
         <div class="flex items-center gap-1 md:hidden">
-            <x-notification-bell />
-            @if ($modeToggle)
-                <x-theme-mode-toggle />
-            @endif
+            @include('blocks.partials.header-tools')
             @include('blocks.partials.menu-button')
         </div>
     </div>

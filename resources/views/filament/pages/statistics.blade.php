@@ -65,15 +65,9 @@
             @else
                 <ol class="og-list">
                     @foreach ($topAlbums as $row)
-                        <li class="og-bar-row">
-                            <span class="og-bar-label">
-                                <a href="{{ $albumUrl($row->album) }}" class="og-link">{{ $row->album->title }}</a>
-                                <span class="og-bar" style="--share: {{ round($row->views / $maxViews * 100) }}%" aria-hidden="true"></span>
-                            </span>
-                            <span class="og-num">
-                                {{ trans_choice(':count view|:count views', $row->views) }}@if ($row->downloads), {{ trans_choice(':count zip download|:count zip downloads', $row->downloads) }}@endif
-                            </span>
-                        </li>
+                        <x-admin.bar-row :url="$albumUrl($row->album)" :label="$row->album->title" :share="$row->views / $maxViews">
+                            {{ trans_choice(':count view|:count views', $row->views) }}@if ($row->downloads), {{ trans_choice(':count zip download|:count zip downloads', $row->downloads) }}@endif
+                        </x-admin.bar-row>
                     @endforeach
                 </ol>
             @endif
@@ -100,13 +94,9 @@
             @else
                 <ol class="og-list">
                     @foreach ($topDownloads as $row)
-                        <li class="og-bar-row">
-                            <span class="og-bar-label">
-                                <a href="{{ \App\Filament\Resources\Photos\PhotoResource::detailUrl($row->photo) }}" class="og-link">{{ $row->photo->title }}</a>
-                                <span class="og-bar" style="--share: {{ round($row->downloads / $maxDownloads * 100) }}%" aria-hidden="true"></span>
-                            </span>
-                            <span class="og-num">{{ trans_choice(':count download|:count downloads', $row->downloads) }}</span>
-                        </li>
+                        <x-admin.bar-row :url="\App\Filament\Resources\Photos\PhotoResource::detailUrl($row->photo)" :label="$row->photo->title" :share="$row->downloads / $maxDownloads">
+                            {{ trans_choice(':count download|:count downloads', $row->downloads) }}
+                        </x-admin.bar-row>
                     @endforeach
                 </ol>
             @endif
@@ -136,13 +126,9 @@
             <h3 class="og-subheading">{{ __('Largest albums') }}</h3>
             <ol class="og-list">
                 @forelse ($storageByAlbum as $row)
-                    <li class="og-bar-row">
-                        <span class="og-bar-label">
-                            <span>{{ $row['title'] }}</span>
-                            <span class="og-bar" style="--share: {{ round($row['bytes'] / $maxAlbumBytes * 100) }}%" aria-hidden="true"></span>
-                        </span>
-                        <span class="og-num">{{ $bytes($row['bytes']) }} · {{ trans_choice(':count photo|:count photos', $row['photos']) }}</span>
-                    </li>
+                    <x-admin.bar-row :label="$row['title']" :share="$row['bytes'] / $maxAlbumBytes">
+                        {{ $bytes($row['bytes']) }} · {{ trans_choice(':count photo|:count photos', $row['photos']) }}
+                    </x-admin.bar-row>
                 @empty
                     <li class="og-muted">{{ __('No photos yet.') }}</li>
                 @endforelse
@@ -152,13 +138,9 @@
             <h3 class="og-subheading">{{ __('By uploader') }}</h3>
             <ol class="og-list">
                 @forelse ($storageByUploader as $row)
-                    <li class="og-bar-row">
-                        <span class="og-bar-label">
-                            <span>{{ $row['name'] ?? __('Deleted accounts') }}</span>
-                            <span class="og-bar" style="--share: {{ round($row['bytes'] / $maxUploaderBytes * 100) }}%" aria-hidden="true"></span>
-                        </span>
-                        <span class="og-num">{{ $bytes($row['bytes']) }} · {{ trans_choice(':count photo|:count photos', $row['photos']) }}</span>
-                    </li>
+                    <x-admin.bar-row :label="$row['name'] ?? __('Deleted accounts')" :share="$row['bytes'] / $maxUploaderBytes">
+                        {{ $bytes($row['bytes']) }} · {{ trans_choice(':count photo|:count photos', $row['photos']) }}
+                    </x-admin.bar-row>
                 @empty
                     <li class="og-muted">{{ __('No photos yet.') }}</li>
                 @endforelse
@@ -233,13 +215,9 @@
             <h3 class="og-subheading">{{ __('Albums by visibility') }}</h3>
             <ol class="og-list">
                 @foreach (\App\Enums\Visibility::cases() as $visibility)
-                    <li class="og-bar-row">
-                        <span class="og-bar-label">
-                            <span>{{ $visibility->getLabel() }}</span>
-                            <span class="og-bar" style="--share: {{ round(($exposure['byVisibility'][$visibility->value] ?? 0) / max(1, $exposure['albums']) * 100) }}%" aria-hidden="true"></span>
-                        </span>
-                        <span class="og-num">{{ $figure($exposure['byVisibility'][$visibility->value] ?? 0) }}</span>
-                    </li>
+                    <x-admin.bar-row :label="$visibility->getLabel()" :share="($exposure['byVisibility'][$visibility->value] ?? 0) / max(1, $exposure['albums'])">
+                        {{ $figure($exposure['byVisibility'][$visibility->value] ?? 0) }}
+                    </x-admin.bar-row>
                 @endforeach
             </ol>
         </x-filament::section>

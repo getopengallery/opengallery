@@ -108,13 +108,7 @@ class EmailSettings extends SettingsPage
                         ->required()
                         ->maxLength(255)
                         ->visible($smtp = fn (Get $get) => $this->isSmtp($get('mail_delivery'))),
-                    TextInput::make('mail_port')
-                        ->label(__('Port'))
-                        ->integer()
-                        ->minValue(1)
-                        ->maxValue(65535)
-                        ->required()
-                        ->maxWidth('xs')
+                    self::numberField('mail_port', __('Port'), 1, 65535)
                         ->visible($smtp),
                     Select::make('mail_scheme')
                         ->label(__('Encryption'))
@@ -140,13 +134,7 @@ class EmailSettings extends SettingsPage
                         ->helperText(fn () => SiteSettings::hasMailPassword() ? __('Saved. Leave empty to keep it.') : null)
                         ->dehydrated(fn (?string $state) => filled($state))
                         ->visible($smtp),
-                    TextInput::make('mail_hourly_limit')
-                        ->label(__('E-mails per hour'))
-                        ->integer()
-                        ->minValue(1)
-                        ->maxValue(SiteSettings::MAIL_HOURLY_MAX)
-                        ->required()
-                        ->maxWidth('xs')
+                    self::numberField('mail_hourly_limit', __('E-mails per hour'), 1, SiteSettings::MAIL_HOURLY_MAX)
                         ->hint(fn (): ?string => ($waiting = MailQueue::waiting()) > 0
                             ? trans_choice(':count e-mail is waiting|:count e-mails are waiting', $waiting)
                             : null)

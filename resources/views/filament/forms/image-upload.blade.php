@@ -32,7 +32,7 @@
     <input
         x-ref="input"
         type="file"
-        class="og-sr-only"
+        class="fi-sr-only"
         tabindex="-1"
         accept="{{ implode(',', $config['accepted']) }}"
         aria-labelledby="{{ $id }}-label"

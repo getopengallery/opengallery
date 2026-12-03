@@ -1,16 +1,10 @@
 <section class="space-y-6">
-    <header>
-        <h2 class="text-title font-semibold text-ink">
-            {{ __('Delete account') }}
-        </h2>
-
-        <p class="mt-1 text-sm text-muted">
-            {{ __('Deleting your account is permanent. Your albums and their photos are deleted with it. To keep your albums, ask an administrator to give them to someone else first.') }}
-            @if (($uploadedPhotos ?? 0) > 0)
-                {{ __('To keep a copy of your photos, use "Download my photos" above.') }}
-            @endif
-        </p>
-    </header>
+    <x-section-heading :title="__('Delete account')">
+        {{ __('Deleting your account is permanent. Your albums and their photos are deleted with it. To keep your albums, ask an administrator to give them to someone else first.') }}
+        @if (($uploadedPhotos ?? 0) > 0)
+            {{ __('To keep a copy of your photos, use "Download my photos" above.') }}
+        @endif
+    </x-section-heading>
 
     <x-danger-button
         x-data=""
@@ -22,13 +16,8 @@
             @csrf
             @method('delete')
 
-            <h2 class="text-title font-semibold text-ink">
-                {{ __('Are you sure you want to delete your account?') }}
-            </h2>
-
-            <p class="mt-1 text-sm text-muted">
-                {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
-            </p>
+            <x-section-heading id="confirm-user-deletion-title" :title="__('Are you sure you want to delete your account?')"
+                :text="__('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.')" />
 
             @if ($ownedAlbums->isNotEmpty())
                 <div class="mt-4 rounded-og border border-danger/40 p-4 text-sm text-ink">

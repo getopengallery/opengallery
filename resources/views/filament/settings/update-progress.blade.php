@@ -38,12 +38,12 @@
         },
     }"
     x-init="run()"
-    class="og-update-progress"
 >
     <template x-if="! error">
         <div>
             <p class="og-muted" role="status" x-text="labels[phase] + ' (' + percent + ' %)'"></p>
-            <div class="og-update-bar"><span :style="{ width: percent + '%' }"></span></div>
+            <div class="og-uploader-bar og-update-bar" role="progressbar" aria-label="{{ __('Update progress') }}"
+                aria-valuemin="0" aria-valuemax="100" :aria-valuenow="percent"><span :style="{ width: percent + '%' }"></span></div>
             <p class="og-note">{{ __('The gallery stays online during this step. Keep this page open.') }}</p>
         </div>
     </template>

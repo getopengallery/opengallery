@@ -6,10 +6,8 @@
 
 @if ($options->isNotEmpty() || $linked->isNotEmpty())
     <section>
-        <header>
-            <h2 class="text-title font-semibold text-ink">{{ __('Linked accounts') }}</h2>
-            <p class="mt-1 text-sm text-muted">{{ __('Sign in with any of these in addition to your password.') }}</p>
-        </header>
+        <x-section-heading :title="__('Linked accounts')"
+            :text="__('Sign in with any of these in addition to your password.')" />
 
         <x-input-error :messages="$errors->get('sign_in')" class="mt-4" />
 

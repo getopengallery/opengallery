@@ -21,7 +21,9 @@ describe('the account menu in the header', function () {
         // Desktop account menu and mobile menu: Profile, then Admin, then Log out.
         expect(substr_count($html, '>Admin</a>'))->toBe(2)
             ->and(strpos($html, '>Profile</a>'))->toBeLessThan(strpos($html, '>Admin</a>'))
-            ->and(strpos($html, '>Admin</a>'))->toBeLessThan(strpos($html, 'Log out'));
+            ->and(strpos($html, '>Admin</a>'))->toBeLessThan(strpos($html, 'Log out'))
+            // The button of the account menu tells whether it is open.
+            ->and($html)->toContain('<button type="button" aria-expanded="false" :aria-expanded="open"');
     });
 
     it('offers the admin only to members who may open it, also through a role on an album', function () {
@@ -104,6 +106,16 @@ describe('the site name and look', function () {
 
         themeOptions(['header_layout' => 'does-not-exist']);
         expect($themes->blockView('site-header'))->toBe('blocks.site-header');
+    });
+});
+
+describe('the light and dark switch', function () {
+    it('is in the header unless the theme option turns it off', function () {
+        $this->get(route('home'))->assertSee('Switch between light and dark mode');
+
+        themeOptions(['header_mode_toggle' => false]);
+
+        $this->get(route('home'))->assertOk()->assertDontSee('Switch between light and dark mode');
     });
 });
 

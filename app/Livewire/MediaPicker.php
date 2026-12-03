@@ -6,6 +6,7 @@ use App\Enums\Permission;
 use App\Filament\Resources\Photos\Tables\PhotoFilters;
 use App\Filament\Resources\Photos\Tables\PhotosTable;
 use App\Filament\Tables\Concerns\LoadsFilterOptions;
+use App\Filament\Tables\EmptyState;
 use App\Filament\Tables\FilterBar;
 use App\Filament\Tables\MediaGrid;
 use App\Models\Album;
@@ -189,8 +190,7 @@ class MediaPicker extends Component implements HasActions, HasSchemas, HasTable
                     ->deselectRecordsAfterCompletion(),
             ])
             ->maxSelectableRecords($this->multiple ? null : 1)
-            ->emptyStateHeading(__('No photos match'))
-            ->emptyStateDescription(__('Change the filters, or upload new photos.'));
+            ->tap(fn (Table $table) => EmptyState::apply($table, __('No photos yet'), null, Heroicon::OutlinedPhoto));
     }
 
     /** @return Builder<Photo> what this person can choose from here */

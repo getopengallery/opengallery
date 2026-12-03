@@ -2,6 +2,7 @@
 
 namespace App\Filament\Actions;
 
+use App\Filament\Forms\Components\Concerns\ConfiguresPhotoPicker;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Support\Enums\Width;
@@ -25,21 +26,13 @@ use Filament\Support\Icons\Heroicon;
  */
 class PickMediaAction extends Action
 {
+    use ConfiguresPhotoPicker;
+
     protected string|Closure|null $pickerKey = null;
 
     protected bool|Closure $isMultiple = true;
 
-    protected string|Closure|null $confirmLabel = null;
-
-    protected int|Closure|null $scopeAlbumId = null;
-
-    protected string|Closure|null $scope = null;
-
-    protected string|Closure|null $uploadTo = null;
-
     protected string|Closure|null $onPicked = null;
-
-    protected int|Closure|null $limitToAlbumId = null;
 
     protected function setUp(): void
     {
@@ -72,48 +65,9 @@ class PickMediaAction extends Action
         return $this;
     }
 
-    public function multiple(bool|Closure $condition = true): static
-    {
-        $this->isMultiple = $condition;
-
-        return $this;
-    }
-
-    public function confirmLabel(string|Closure $label): static
-    {
-        $this->confirmLabel = $label;
-
-        return $this;
-    }
-
     public function getConfirmLabel(): string
     {
         return (string) ($this->evaluate($this->confirmLabel) ?? __('Use selected photos'));
-    }
-
-    /** @param 'only'|'exclude' $mode */
-    public function scopeAlbum(int|Closure|null $albumId, string|Closure $mode = 'only'): static
-    {
-        $this->scopeAlbumId = $albumId;
-        $this->scope = $mode;
-
-        return $this;
-    }
-
-    /** "album:{id}", "inbox" or "page-images"; null disables uploading. */
-    public function uploadTo(string|Closure|null $target): static
-    {
-        $this->uploadTo = $target;
-
-        return $this;
-    }
-
-    /** Only this album's photos and the person's own uploads (AlbumCollaboration::pickerAlbumId()). */
-    public function limitToAlbum(int|Closure|null $albumId): static
-    {
-        $this->limitToAlbumId = $albumId;
-
-        return $this;
     }
 
     /** JavaScript run on the page with `ids` and `items` when photos are chosen. */

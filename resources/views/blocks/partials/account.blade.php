@@ -2,7 +2,7 @@
 @auth
     <x-dropdown align="right" width="48">
         <x-slot name="trigger">
-            <button class="inline-flex items-center gap-2 rounded-og py-1.5 pe-1 ps-1.5 text-sm font-medium text-ink hover:bg-surface">
+            <button type="button" aria-expanded="false" :aria-expanded="open" class="inline-flex items-center gap-2 rounded-og py-1.5 pe-1 ps-1.5 text-sm font-medium text-ink hover:bg-surface">
                 <x-avatar :user="Auth::user()" size="sm" />
                 {{ Auth::user()->name }}
                 <svg class="h-4 w-4 text-muted" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">

@@ -10,7 +10,7 @@
         @if ($entries->total() > \App\Support\AlbumCollaborators::PER_PAGE || filled($page->collaboratorSearch))
             <x-filament::input.wrapper prefix-icon="heroicon-m-magnifying-glass">
                 <x-filament::input
-                    type="search"
+                    type="text"
                     wire:model.live.debounce.300ms="collaboratorSearch"
                     x-on:keydown.enter.prevent
                     :placeholder="__('Search')"

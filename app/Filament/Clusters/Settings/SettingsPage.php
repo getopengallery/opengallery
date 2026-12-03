@@ -6,19 +6,17 @@ use App\Enums\ImagePreview;
 use App\Enums\Permission;
 use App\Filament\Forms\Components\ImageUpload;
 use App\Filament\Navigation\NavigationGroup;
+use App\Filament\Pages\Concerns\HasSaveForm;
 use App\Models\Setting;
 use App\Support\ActivityLog;
 use App\Support\SiteSettings;
 use BackedEnum;
-use Filament\Actions\Action;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Concerns\HasUnsavedDataChangesAlert;
 use Filament\Pages\Page;
-use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Component;
-use Filament\Schemas\Components\EmbeddedSchema;
-use Filament\Schemas\Components\Form;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Storage;
 
@@ -29,6 +27,7 @@ use Illuminate\Support\Facades\Storage;
  */
 abstract class SettingsPage extends Page
 {
+    use HasSaveForm;
     use HasUnsavedDataChangesAlert;
 
     /**
@@ -120,20 +119,6 @@ abstract class SettingsPage extends Page
             ->components($this->formSections());
     }
 
-    public function content(Schema $schema): Schema
-    {
-        return $schema->components([
-            Form::make([EmbeddedSchema::make('form')])
-                ->id('form')
-                ->livewireSubmitHandler('save')
-                ->footer([
-                    Actions::make([
-                        Action::make('save')->label(__('Save'))->submit('save')->keyBindings(['mod+s']),
-                    ]),
-                ]),
-        ]);
-    }
-
     public function save(): void
     {
         abort_unless(static::canAccess(), 403);
@@ -223,6 +208,19 @@ abstract class SettingsPage extends Page
     protected function afterFieldsStored(array $data): void {}
 
     protected function afterSettingsApplied(): void {}
+
+    /** A required whole number within bounds, in a narrow field. */
+    protected static function numberField(string $name, string $label, int $min, int $max, ?string $suffix = null): TextInput
+    {
+        return TextInput::make($name)
+            ->label($label)
+            ->integer()
+            ->minValue($min)
+            ->maxValue($max)
+            ->suffix($suffix)
+            ->required()
+            ->maxWidth('xs');
+    }
 
     protected static function brandingImage(string $field, string $label): ImageUpload
     {

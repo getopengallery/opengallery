@@ -6,6 +6,7 @@ use App\Enums\Permission;
 use App\Extensions\Manifest;
 use App\Extensions\ThemeManager;
 use App\Filament\Forms\Components\ImageUpload;
+use App\Filament\Pages\Concerns\HasSaveForm;
 use App\Models\Page as ContentPage;
 use App\Support\ActivityLog;
 use Filament\Actions\Action;
@@ -19,10 +20,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\ToggleButtons;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Component;
-use Filament\Schemas\Components\EmbeddedSchema;
-use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
@@ -48,6 +46,8 @@ use Livewire\Attributes\Url;
  */
 class ThemeSettings extends Page
 {
+    use HasSaveForm;
+
     protected static ?string $slug = 'themes/settings';
 
     protected static bool $shouldRegisterNavigation = false;
@@ -106,19 +106,10 @@ class ThemeSettings extends Page
                 $sections));
     }
 
-    public function content(Schema $schema): Schema
+    /** @return list<Action> */
+    protected function extraFormActions(): array
     {
-        return $schema->components([
-            Form::make([EmbeddedSchema::make('form')])
-                ->id('form')
-                ->livewireSubmitHandler('save')
-                ->footer([
-                    Actions::make([
-                        Action::make('save')->label(__('Save'))->submit('save')->keyBindings(['mod+s']),
-                        Action::make('view')->label(__('View site'))->color('gray')->url(route('home'))->openUrlInNewTab(),
-                    ]),
-                ]),
-        ]);
+        return [Action::make('view')->label(__('View site'))->color('gray')->url(route('home'))->openUrlInNewTab()];
     }
 
     public function save(): void

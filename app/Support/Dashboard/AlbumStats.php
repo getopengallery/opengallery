@@ -90,6 +90,12 @@ class AlbumStats
         ]));
     }
 
+    /** Badge colour of one of issues(): something missing is gray, link trouble a warning. */
+    public static function issueColor(string $issue): string
+    {
+        return in_array($issue, ['Empty', 'No cover'], true) ? 'gray' : 'warning';
+    }
+
     /**
      * $user's latest uploads that are not in the trash, and how many they uploaded in the last 7 days.
      *

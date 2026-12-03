@@ -1,5 +1,3 @@
-@php($issueColor = fn (string $issue): string => $issue === 'Empty' ? 'gray' : 'warning')
-
 <x-filament-widgets::widget>
     <x-filament::section :heading="__('Your albums')">
         @unless ($albums->isEmpty())
@@ -22,10 +20,12 @@
         @endif
 
         @if ($inbox)
-            <p class="og-callout">
-                {{ trans_choice(':count photo waits in “Unsorted uploads”.|:count photos wait in “Unsorted uploads”.', $inbox['photos']) }}
-                <x-filament::link :href="$inboxUrl">{{ __('Sort them into albums') }}</x-filament::link>
-            </p>
+            <x-filament::callout icon="heroicon-o-inbox-arrow-down" color="gray" class="og-callout">
+                <x-slot name="description">
+                    {{ trans_choice(':count photo waits in “Unsorted uploads”.|:count photos wait in “Unsorted uploads”.', $inbox['photos']) }}
+                    <x-filament::link :href="$inboxUrl">{{ __('Sort them into albums') }}</x-filament::link>
+                </x-slot>
+            </x-filament::callout>
         @endif
 
         @if ($albums->isEmpty())
@@ -40,7 +40,7 @@
                             <a href="{{ \App\Filament\Resources\Albums\AlbumResource::getUrl('edit', ['record' => $album]) }}" class="og-link">{{ $album->title }}</a>
                             @foreach (\App\Support\Dashboard\AlbumStats::issues($album) as $issue)
                                 @unless ($issue === 'Empty')
-                                    <x-filament::badge :color="$issueColor($issue)" size="sm">{{ __($issue) }}</x-filament::badge>
+                                    <x-filament::badge :color="\App\Support\Dashboard\AlbumStats::issueColor($issue)" size="sm">{{ __($issue) }}</x-filament::badge>
                                 @endunless
                             @endforeach
                         </span>
