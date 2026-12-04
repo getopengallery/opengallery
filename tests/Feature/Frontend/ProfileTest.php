@@ -55,6 +55,25 @@ describe('the profile page', function () {
             ->and($html)->toContain('id="update_password_current_password-error"');
     });
 
+    it('labels the password of a confirmation dialog and ties its error to it', function (string $route, string $field, string $id) {
+        // The sign-out dialog only exists with database sessions; the same browser keeps the flashed error.
+        useDatabaseSessions();
+        fromBrowser();
+        $this->actingAs(User::factory()->create())->from('/profile')->delete(route($route), [$field => 'wrong-password']);
+
+        $html = $this->get('/profile')->assertOk()->getContent();
+
+        preg_match('/<label[^>]*\sfor="'.$id.'"[^>]*>\s*Password/', $html, $label);
+        preg_match('/<input[^>]*\sid="'.$id.'"[^>]*>/', $html, $input);
+
+        expect($label[0] ?? null)->not->toBeNull()->not->toContain('sr-only')
+            ->and($input[0])->toContain('name="'.$field.'"', 'aria-describedby="'.$id.'-error"', 'aria-invalid="true"')
+            ->and($html)->toContain('id="'.$id.'-error"');
+    })->with([
+        'deleting the account' => ['profile.destroy', 'password', 'password'],
+        'signing out other devices' => ['profile.sessions.destroy-others', 'current_password', 'sign_out_others_password'],
+    ]);
+
     it('confirms a save beside the button that was used, and only then', function (?string $status, ?string $note) {
         $response = $this->actingAs(User::factory()->create())
             ->withSession(['status' => $status])

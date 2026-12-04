@@ -81,7 +81,8 @@ describe('a signed-in person', function () {
 
         $this->actingAs($user)->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('href="'.route('favorites.index').'"', false)
+            // The theme's own pinned-tile block, not core's.
+            ->assertSee('href="'.route('favorites.index').'" class="sb-polaroid"', false)
             ->assertSee('1 photo');
     });
 });

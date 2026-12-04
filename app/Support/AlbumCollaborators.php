@@ -18,6 +18,9 @@ class AlbumCollaborators
     /** Entries per page in the album's Collaborators card. */
     public const PER_PAGE = 8;
 
+    /** Name of the card's paginator on the album edit page. */
+    public const PAGE_NAME = 'collaboratorPage';
+
     /**
      * One page of everyone who works on this album, also through its parents,
      * by name. Items have `key`, `type`, `name`, `role` (their highest on the
@@ -39,7 +42,7 @@ class AlbumCollaborators
             ->orderBy('name')
             ->orderBy('type')
             ->orderBy('id')
-            ->paginate(self::PER_PAGE, page: $page);
+            ->paginate(self::PER_PAGE, pageName: self::PAGE_NAME, page: $page);
 
         $entries->through(fn (object $row): object => (object) [
             'key' => PeopleAndGroups::key($row->type, (int) $row->id),

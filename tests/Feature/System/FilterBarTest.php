@@ -117,13 +117,19 @@ it('counts and lists the choices of a chip only once it is opened', function () 
 });
 
 it('can tell that the choices are loading or could not be loaded, and leaves their place to the browser', function () {
-    $this->get(ListPhotos::getUrl())
+    $html = $this->get(ListPhotos::getUrl())
         ->assertSeeHtml('wire:ignore data-filter-options="albums"')
         ->assertSee('Loading choices…')
         ->assertSee('The choices could not be loaded. Close this and open it again.')
         // On phones the "More filters" popover covers the page, so it closes with its own button.
         ->assertSeeHtml('x-on:click="more = false">Done</button>')
-        ->assertDontSeeHtml('data-filter-options="orientation"');
+        ->assertDontSeeHtml('data-filter-options="orientation"')
+        ->getContent();
+
+    // It is a dialog of buttons with a close button in its header, not a menu.
+    expect($html)->toMatch('/class="og-filter-popover og-filter-more-menu"\s+role="dialog"/')
+        ->toMatch('/<button(?=[^>]*og-filter-close)(?=[^>]*x-on:click="more = false")[^>]*>/')
+        ->not->toMatch('/<button[^>]*class="og-filter-option"[^>]*role="menuitem/');
 });
 
 it('shows the chosen value on a closed chip and keeps it among the loaded choices', function () {
