@@ -140,7 +140,7 @@ The default of 0.60 lies above every different-person value and misses the weake
 - "Images of you" loads every photo of the linked people on each request, including the tile on My albums.
 - Verified only in headless Chromium; Firefox and Safari have not been tested.
 - The Unnamed / People switch, the tile buttons and tile selection have server-side tests and static screenshots in headless Chromium, not a click-through against a running app.
-- Tests have run on SQLite and, before the Faces page redesign, on MySQL 8.4. Not tested on MariaDB.
+- Tests have run on SQLite, and the plugin's tests on MySQL 8.4. Not tested on MariaDB.
 - The browser scanner (`worker.js` and the Faces page script) has no automated test. The PHP side is covered by `plugins/face-tagging/tests` (see [Testing](../contributing/testing.md#plugin-tests)).
 
 ## Rollback
