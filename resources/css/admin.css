@@ -481,7 +481,7 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
 .og-member-stack img { object-fit: cover; }
 .og-member-stack > a { display: inline-flex; border-radius: 9999px; position: relative; transition: transform 0.1s; }
 .og-member-stack > a:hover, .og-member-stack > a:focus-visible { transform: translateY(-2px); z-index: 1; }
-.og-member-stack > a:focus-visible { outline: 2px solid rgb(var(--og-primary, 37 99 235)); outline-offset: 2px; }
+.og-member-stack > a:focus-visible { outline: 2px solid rgb(var(--og-primary, 26 26 26)); outline-offset: 2px; }
 .og-member-more { display: inline-grid; place-items: center; min-width: 1.875rem; width: auto; padding-inline: 0.375rem; font-size: 0.6875rem; font-weight: 600; background: rgb(var(--og-surface, 243 243 243)); color: rgb(var(--og-ink, 26 26 26)); }
 
 /* ---- Role form: permission groups in balanced columns ---------------- */
@@ -627,7 +627,7 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
 [x-cloak] { display: none !important; }
 /* The modal grows with its content otherwise: long file names would make it wider than a phone screen. */
 .fi-modal-window:has(.og-picker) { min-width: 0; }
-.og-uploader { margin-bottom: 1rem; padding: 1.25rem 1.5rem; border-radius: var(--radius-lg); background: rgb(var(--og-surface, 243 243 243)); border: 1.5px dashed rgb(var(--og-line, 210 210 210)); font-size: 0.9375rem; color: rgb(var(--og-muted, 107 107 107)); transition: border-color 0.15s, background-color 0.15s; }
+.og-uploader { margin-bottom: 1rem; padding: 1.25rem 1.5rem; border-radius: var(--radius-lg); background: rgb(var(--og-surface, 243 243 243)); border: 1.5px dashed rgb(var(--og-line, 227 227 227)); font-size: 0.9375rem; color: rgb(var(--og-muted, 107 107 107)); transition: border-color 0.15s, background-color 0.15s; }
 .dark .og-uploader { background: color-mix(in oklab, var(--gray-800) 40%, transparent); border-color: var(--gray-700); }
 .og-uploader.is-dragging { border-color: rgb(var(--og-primary, 26 26 26)); }
 /* Waiting and uploading share one cell, so the box and the grid below it do not move when an upload starts or ends. */

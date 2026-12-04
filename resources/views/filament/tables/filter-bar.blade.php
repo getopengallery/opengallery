@@ -217,11 +217,11 @@
 
                 <div class="og-filter-backdrop" x-show="more" x-cloak x-on:click="more = false"></div>
 
-                <div class="og-filter-popover og-filter-more-menu" role="menu" x-show="more" x-cloak x-on:click.outside="more = false">
+                <div class="og-filter-popover og-filter-more-menu" x-show="more" x-cloak x-on:click.outside="more = false">
                     <div class="og-filter-popover-header">
                         <span class="og-filter-popover-title">{{ __('More filters') }}</span>
                     </div>
-                    <div class="og-filter-options">
+                    <div class="og-filter-options" role="menu">
                         @foreach ($chips as $chip)
                             @continue($chip['primary'])
                             <button
@@ -240,6 +240,9 @@
                                 @endif
                             </button>
                         @endforeach
+                    </div>
+                    <div class="og-filter-popover-footer">
+                        <button type="button" class="og-filter-done" x-on:click="more = false">{{ __('Done') }}</button>
                     </div>
                 </div>
             </div>
