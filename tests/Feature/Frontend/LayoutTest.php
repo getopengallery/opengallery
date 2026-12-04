@@ -82,7 +82,7 @@ describe('the site name and look', function () {
 
         themeOptions(['palette' => 'exp', 'header_sticky' => true]);
         expect(app(ThemeManager::class)->cssVariables())->toContain('--og-primary: 255 92 53;', '--og-radius: 14px;', '--og-font-sans: ui-serif, Georgia, serif;')
-            ->toContain('--og-header-canvas: 255 92 53;', '--og-header-ink: 255 255 255;'); // the orange header from the logo
+            ->toContain('--og-header-canvas: 255 92 53;', '--og-header-ink: 34 21 18;'); // dark text on the orange header from the logo
         $this->get(route('home'))->assertSee('class="og-header', false)->assertSee('sticky top-0', false);
 
         themeOptions(['palette' => 'exp', 'radius' => '0px', 'font' => "'Hanken Grotesk Variable'"]);
