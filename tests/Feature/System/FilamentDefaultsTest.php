@@ -86,6 +86,21 @@ it('colours the admin from the theme settings', function (?array $options, strin
     ];
 });
 
+it('gives the admin the danger colour of the active theme', function (string $theme, array $options, string $danger) {
+    $themes = app(ThemeManager::class);
+    $themes->activate($theme);
+    $themes->saveOptions($theme, $options);
+
+    expect(AdminTheme::danger()[600])->toBe(expectedShade($danger));
+
+    $this->get(AlbumResource::getUrl())->assertOk()->assertSee('--danger-600:'.expectedShade($danger), false);
+})->with([
+    'the default theme' => ['default', [], '#DC2626'],
+    'another theme' => ['scrapbook', [], '#C62828'],
+    // Bundled themes offer no danger field; a theme listing it among its colour tokens saves it like this.
+    'a custom colour' => ['default', ['custom_colors' => true, 'colors' => ['light' => ['danger' => '#7A1F5C']]], '#7A1F5C'],
+]);
+
 describe('the trash count', function () {
     it('is counted once per request, however often the list asks', function () {
         Album::factory()->create()->delete();

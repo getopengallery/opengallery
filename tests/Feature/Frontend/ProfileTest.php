@@ -22,7 +22,9 @@ describe('the profile page', function () {
         $this->actingAs($user)->get(route('profile.edit'))
             ->assertOk()
             ->assertSee('Summer camp')
-            ->assertSee('Delete my albums and photos with my account');
+            ->assertSee('Delete my albums and photos with my account')
+            // The picture's crop dialog takes the theme's button styles.
+            ->assertSee(['class="og-dlg-btn og-btn-secondary"', 'class="og-dlg-btn og-btn-primary is-primary"'], false);
     });
 
     it('lets guests log in first', function () {
