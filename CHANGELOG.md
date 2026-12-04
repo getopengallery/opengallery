@@ -40,6 +40,12 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 - The pages for a forgotten password, a new password, confirming your password and verifying your e-mail address use the same layout as the login page.
 - The admin and the public pages share more of their buttons, fields and headings. On phones, the links to the previous and next page are buttons, and **No cover** is a gray label on the dashboard.
 - When you delete a user and look for a new owner for their albums, type at least two characters. Up to 20 people are listed.
+- The orange areas of the **Experimental** palette now carry dark text, and the **Circus** palette's header links are lighter, so both are easier to read.
+- The actions for selected photos in an album are gathered in one **Actions** menu. In the list under **Faces**, each person keeps **Rename** and has the other actions in a **…** menu.
+- Dialogs, filter sheets on phones and the pop-ups for pictures and covers have a close button.
+- On phones, the site menu shows who is signed in, and **Create account** is its main button for visitors.
+- The theme's danger colour now also colours delete buttons and error messages in the admin, and the crop and focus point dialogs on the site use the theme's button styles.
+- **For theme authors:** several views that themes can replace have changed, among them the header and tile blocks, overlays, the image dialogs and the pagination texts. If you maintain a theme, read **Upgrading themes** in the developer documentation.
 
 ### Fixed
 
@@ -49,6 +55,8 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 - An e-mail that was being sent when the server stopped a background run is now sent in the next run. Before, it could wait until another e-mail was due.
 - A daily task that the server stopped part-way (for example the check for new versions) no longer starts over at the front of every run. It is tried again after an hour, then after four and twelve hours, and then at its usual time.
 - Escape closes the menus in the site header. Screen readers are told whether the account menu is open, what the dialogs on the profile page are called, and which hint or error belongs to a field.
+- Keyboard focus now stays inside filter sheets and the photo viewer, and returns to where it was when a dialog closes.
+- The summary below paged lists is translated as one sentence, so it reads correctly in every language.
 
 ### Security
 
