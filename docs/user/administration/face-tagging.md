@@ -71,7 +71,7 @@ The **Faces** page looks much like the [media library](../content/photos.md). It
 
 Faces are shown as square tiles, 50 per page at first. Click a face to open its photo in the admin; this only works for photos you may view. Each unnamed face has two buttons, which appear when you point at the tile or reach it with the keyboard and are always shown on touch screens:
 
-- **Name** (the person with a plus, top right): pick **A person you already have**, or type a name under **Or a new person**. A name needs at least one letter or number and can have up to 50 characters. Unnamed faces that look similar enough are added to the same person, and so are matching faces on photos looked at later.
+- **Name** (the person with a plus, top right): choose who it is in the **Person** field. Opening it lists the people you already have; type to narrow the list, or choose **Create person** with the name you typed in the last row. That row is only offered for a name with at least one letter or number and at most 50 characters. Unnamed faces that look similar enough are added to the same person, and so are matching faces on photos looked at later.
 - **Ignore** (the crossed-out eye, top left): for things that are no face, or people you do not want to sort. After you confirm, the face is hidden for good and its face descriptor deleted.
 
 Unnamed faces cannot be selected; you name or ignore them one at a time.
@@ -84,7 +84,7 @@ Switch to **People** for the list of people: a face, the name, the number of fac
 
 On a person's page, click faces to select them (**Select all** selects the faces on all pages that match the search); the eye on a tile (**Open details**) opens the photo. Then choose from the **Actions** menu:
 
-- **Move**: move them to another person. To split a person, select the wrong faces, choose **Move** and enter a name under **Or a new person**.
+- **Move**: move them to another person. The **Person** field works as under [Naming faces](#naming-faces), without the current person. To split a person, select the wrong faces, choose **Move**, type a name and choose **Create person**.
 - **Not this person**: the faces become unnamed and are not assigned automatically again. You can still name them yourself.
 - **Ignore**: hides the faces for good and deletes their face descriptors, as for unnamed faces.
 
@@ -100,7 +100,7 @@ For the person as a whole, use the buttons at the top of their page. In the list
 
 A person's name becomes a [tag](../content/tags.md) on their photos, so the search on the site finds them. A photo is tagged only if the person doing the naming (or looking for faces) may edit it. Face tagging only removes tags it added itself.
 
-Two people with the same name stay separate: their tags are "Anna" and "Anna (2)". A new person is always created when you type a name under **Or a new person**, even if the name exists.
+Two people with the same name stay separate: their tags are "Anna" and "Anna (2)". **Create person** is offered even if a person of that name exists, and always makes a new one; to add faces to the existing person, choose them from the list instead.
 
 Tags are shared by the whole site, also with separate libraries:
 
