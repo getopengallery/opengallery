@@ -121,6 +121,8 @@ it('can tell that the choices are loading or could not be loaded, and leaves the
         ->assertSeeHtml('wire:ignore data-filter-options="albums"')
         ->assertSee('Loading choices…')
         ->assertSee('The choices could not be loaded. Close this and open it again.')
+        // On phones the "More filters" popover covers the page, so it closes with its own button.
+        ->assertSeeHtml('x-on:click="more = false">Done</button>')
         ->assertDontSeeHtml('data-filter-options="orientation"');
 });
 
