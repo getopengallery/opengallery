@@ -25,10 +25,38 @@ class FaceTagging
     public const GLOBAL = 'global';
 
     /** Cosine similarity in percent from which two faces count as the same person. */
-    public const DEFAULT_MATCH = 55;
+    public const DEFAULT_MATCH = 60;
 
     /** Detector confidence in percent below which something is not taken for a face. */
     public const DEFAULT_CONFIDENCE = 50;
+
+    /** What the scanning browser loads, as address => file below resources/. */
+    public const ASSETS = [
+        'worker.js' => 'js/worker.js',
+        'human.esm.js' => 'human/human.esm.js',
+        'models/blazeface.json' => 'human/models/blazeface.json',
+        'models/blazeface.bin' => 'human/models/blazeface.bin',
+        'models/facemesh.json' => 'human/models/facemesh.json',
+        'models/facemesh.bin' => 'human/models/facemesh.bin',
+        'models/faceres.json' => 'human/models/faceres.json',
+        'models/faceres.bin' => 'human/models/faceres.bin',
+    ];
+
+    /** The bundled @vladmandic/human release (resources/human/). */
+    public const LIBRARY_VERSION = '3.3.6';
+
+    public static function assetPath(string $file): string
+    {
+        return dirname(__DIR__).'/resources/'.self::ASSETS[$file];
+    }
+
+    public static function assetUrl(string $file): string
+    {
+        // Changes with the library and with the worker, so browsers never keep an old one.
+        $version = self::LIBRARY_VERSION.'-'.filemtime(self::assetPath('worker.js'));
+
+        return route('face-tagging.asset', [$version, $file]);
+    }
 
     public static function setting(string $key, mixed $default = null): mixed
     {
