@@ -16,6 +16,7 @@ use App\Models\Photo;
 use App\Support\ActivityLog;
 use App\Support\AlbumCollaboration;
 use Filament\Actions\BulkAction;
+use Filament\Actions\BulkActionGroup;
 use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Support\Components\Attributes\Unexposed;
@@ -156,41 +157,47 @@ class PhotosRelationManager extends RelationManager
                     ->limitToAlbum(AlbumCollaboration::pickerAlbumId($album, $user))
                     ->onPicked('$wire.call("addPickedPhotos", ids)'),
             ])
+            // All bulk actions in one "Actions" menu, then the selection control, like the media library.
             ->toolbarActions(! $editable ? [] : [
+                BulkActionGroup::make([
+                    BulkAction::make('useAsCover')
+                        ->label(__('Use as cover'))
+                        ->icon(Heroicon::OutlinedStar)
+                        ->color('gray')
+                        ->visible(fn () => $this->arrangesPhotos($album))
+                        ->action(function (Collection $records) use ($album) {
+                            abort_unless($this->arrangesPhotos($album), 403);
+
+                            if ($records->count() !== 1) {
+                                Notification::make()->title(__('Select exactly one photo to use as the cover.'))->warning()->send();
+
+                                return;
+                            }
+
+                            $album->update(['cover_photo_id' => $records->first()->id]);
+                            $this->dispatch('album-cover-updated');
+                            Notification::make()->title(__('Cover changed'))->success()->send();
+                        })
+                        ->deselectRecordsAfterCompletion(),
+                    ActionIcons::remove(BulkAction::make('removeFromAlbum'))
+                        ->label(__('Remove from album'))
+                        ->visible(fn () => auth()->user()->can('update', $album) || auth()->user()->can('removePhotos', $album))
+                        ->requiresConfirmation()
+                        ->modalDescription(fn () => AlbumCollaboration::worksThroughRole($album, auth()->user())
+                            ? __('Photos stay in their other albums. A photo in no other album moves to the "Unsorted uploads" of the person who uploaded it.')
+                            : __('The photos stay in the media library and in their other albums.'))
+                        ->action(fn (Collection $records) => $this->removeFromAlbum($album, $records))
+                        ->deselectRecordsAfterCompletion(),
+                    TrashActions::moveToTrashBulk()
+                        ->modalDescription(__('The photos are removed from every album they are in. You can restore them from the trash in Media.'))
+                        ->authorizeIndividualRecords('delete')
+                        // A role takes photos out of this album, never out of every album.
+                        ->visible(fn () => auth()->user()->can('update', $album)),
+                ])
+                    ->label(__('Actions'))
+                    ->icon(Heroicon::OutlinedEllipsisVertical)
+                    ->button(),
                 ...MediaGrid::selectionActions(),
-                BulkAction::make('useAsCover')
-                    ->label(__('Use as cover'))
-                    ->icon(Heroicon::OutlinedStar)
-                    ->color('gray')
-                    ->visible(fn () => $this->arrangesPhotos($album))
-                    ->action(function (Collection $records) use ($album) {
-                        abort_unless($this->arrangesPhotos($album), 403);
-
-                        if ($records->count() !== 1) {
-                            Notification::make()->title(__('Select exactly one photo to use as the cover.'))->warning()->send();
-
-                            return;
-                        }
-
-                        $album->update(['cover_photo_id' => $records->first()->id]);
-                        $this->dispatch('album-cover-updated');
-                        Notification::make()->title(__('Cover changed'))->success()->send();
-                    })
-                    ->deselectRecordsAfterCompletion(),
-                ActionIcons::remove(BulkAction::make('removeFromAlbum'))
-                    ->label(__('Remove from album'))
-                    ->visible(fn () => auth()->user()->can('update', $album) || auth()->user()->can('removePhotos', $album))
-                    ->requiresConfirmation()
-                    ->modalDescription(fn () => AlbumCollaboration::worksThroughRole($album, auth()->user())
-                        ? __('Photos stay in their other albums. A photo in no other album moves to the "Unsorted uploads" of the person who uploaded it.')
-                        : __('The photos stay in the media library and in their other albums.'))
-                    ->action(fn (Collection $records) => $this->removeFromAlbum($album, $records))
-                    ->deselectRecordsAfterCompletion(),
-                TrashActions::moveToTrashBulk()
-                    ->modalDescription(__('The photos are removed from every album they are in. You can restore them from the trash in Media.'))
-                    ->authorizeIndividualRecords('delete')
-                    // A role takes photos out of this album, never out of every album.
-                    ->visible(fn () => auth()->user()->can('update', $album)),
             ])
             ->tap(fn (Table $table) => EmptyState::apply(
                 $table,
