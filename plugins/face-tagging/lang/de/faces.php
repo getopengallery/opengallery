@@ -27,6 +27,7 @@ return [
     'person_placeholder' => 'Person suchen oder anlegen',
     'person_help' => 'Eine neue Person mit einem schon vergebenen Namen wird wie "Anna (2)" getaggt.',
     'create_person' => 'Person ":name" anlegen',
+    'create_another_person' => 'Weitere Person ":name" anlegen',
     'no_person_options' => 'Tippe einen Namen, um eine Person anzulegen.',
     'named' => 'Name gespeichert',
     'remove_from_person' => 'Nicht diese Person',

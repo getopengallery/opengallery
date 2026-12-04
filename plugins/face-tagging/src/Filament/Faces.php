@@ -402,9 +402,23 @@ class Faces extends Page implements HasTable
     {
         $name = self::newName($choice);
 
-        return $name === null
-            ? $this->people($this->person)->find((int) $choice)?->label
-            : __('face-tagging::faces.create_person', ['name' => $name]);
+        if ($name === null) {
+            return $this->people($this->person)->find((int) $choice)?->label;
+        }
+
+        return __($this->isNameTaken($name) ? 'face-tagging::faces.create_another_person' : 'face-tagging::faces.create_person', ['name' => $name]);
+    }
+
+    /** Whether someone in this library is already called that, or tagged that. */
+    private function isNameTaken(string $name): bool
+    {
+        $key = Tag::normalize($name);
+
+        // LIKE only narrows: its wildcards can match more than the name itself.
+        return FaceTagging::personasFor($this->user())
+            ->where(fn (Builder $people) => $people->where('label_key', $key)->orWhereLike('name', $name))
+            ->get(['name', 'label_key'])
+            ->contains(fn (Persona $person): bool => $person->label_key === $key || Tag::normalize($person->name) === $key);
     }
 
     /** The name in a "Create" choice, or null when the choice is an existing person. */

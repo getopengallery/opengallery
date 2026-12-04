@@ -105,7 +105,7 @@ describe('with a library per account', function () {
             ->and($theirs->fresh()->persona_id)->toBeNull();
     });
 
-    it('neither offers nor accepts a person of another library to name faces with', function () {
+    it('neither offers, hints at nor accepts a person of another library to name faces with', function () {
         $face = faceTaggingFace(faceTaggingPhoto($this->me));
         $theirs = faceTaggingPersona($this->other, 'Theo');
 

@@ -128,12 +128,31 @@ describe('the unnamed faces', function () {
         $select = $page->instance()->getSchema('mountedActionSchema0')->getComponent(fn ($component) => $component instanceof Select);
 
         expect($select->getOptions())->toBe([$anna->id => 'Anna', $ben->id => 'Ben', $joanna->id => 'Joanna'])
-            ->and($select->getSearchResults('  Anna '))->toBe([$anna->id => 'Anna', $joanna->id => 'Joanna', ...$create('Anna')])
+            ->and($select->getSearchResults('  Anna '))->toBe([$anna->id => 'Anna', $joanna->id => 'Joanna', 'new:Anna' => __('face-tagging::faces.create_another_person', ['name' => 'Anna'])])
             ->and($select->getSearchResults('Cleo'))->toBe($create('Cleo'))
             ->and($select->getSearchResults(str_repeat('a', 50)))->toBe($create(str_repeat('a', 50)))
             ->and($select->getSearchResults(str_repeat('a', 51)))->toBe([])
             ->and($select->getSearchResults('!!!'))->toBe([]);
     });
+
+    it('offers another person only when someone is already called or tagged what was typed', function (string $typed, string $label) {
+        faceTaggingPersona($this->user, 'Anna');
+        faceTaggingPersona($this->user, 'Bo (2)')->update(['name' => 'Bo']);
+        $face = faceTaggingFace(faceTaggingPhoto($this->user));
+
+        $page = Livewire::test(Faces::class)->mountAction(TestAction::make('nameFace')->arguments(['face' => $face->id]));
+        $select = $page->instance()->getSchema('mountedActionSchema0')->getComponent(fn ($component) => $component instanceof Select);
+
+        expect($select->getSearchResults($typed)["new:{$typed}"])->toBe(__("face-tagging::faces.{$label}", ['name' => $typed]));
+    })->with([
+        'a name there is' => ['Anna', 'create_another_person'],
+        'a name in another case' => ['aNNA', 'create_another_person'],
+        'a name tagged differently' => ['BO', 'create_another_person'],
+        'a tag label' => ['bo (2)', 'create_another_person'],
+        'part of a name' => ['Ann', 'create_person'],
+        'a name only _ would match' => ['A_na', 'create_person'],
+        'a name only % would match' => ['A%a', 'create_person'],
+    ]);
 
     it('creates a second person when the name typed is taken', function () {
         $anna = faceTaggingPersona($this->user);
@@ -332,7 +351,7 @@ describe('people', function () {
         $select = $page->instance()->getSchema('mountedActionSchema0')->getComponent(fn ($component) => $component instanceof Select);
 
         expect($select->getOptions())->toBe([$ben->id => 'Ben'])
-            ->and($select->getSearchResults('Anna'))->toBe(['new:Anna' => __('face-tagging::faces.create_person', ['name' => 'Anna'])]);
+            ->and($select->getSearchResults('Anna'))->toBe(['new:Anna' => __('face-tagging::faces.create_another_person', ['name' => 'Anna'])]);
 
         $page->fillForm(['persona' => $anna->id])->callMountedAction()->assertHasFormErrors(['persona']);
 

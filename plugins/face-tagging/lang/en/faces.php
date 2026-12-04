@@ -27,6 +27,7 @@ return [
     'person_placeholder' => 'Search or add a person',
     'person_help' => 'A new person with a name that is already taken is tagged like "Anna (2)".',
     'create_person' => 'Create person ":name"',
+    'create_another_person' => 'Create another person ":name"',
     'no_person_options' => 'Type a name to create a person.',
     'named' => 'Name saved',
     'remove_from_person' => 'Not this person',
