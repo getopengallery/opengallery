@@ -65,15 +65,16 @@ Photos are looked at only while the **Faces** page is open in the browser of a p
 
 ## Naming faces
 
-The **Faces** page looks and works like the [media library](../content/photos.md). It opens on the unnamed faces. The **Unnamed** / **People** switch at the right end of the toolbar, with the number of each, changes between faces and people (on a phone it shows only icons and numbers). Switching does not reload the page, so looking for faces goes on; the search and the selection are cleared.
+The **Faces** page looks much like the [media library](../content/photos.md). It opens on the unnamed faces. The **Unnamed** / **People** switch at the right end of the toolbar, with the number of each, changes between faces and people (on a phone it shows only icons and numbers). Switching does not reload the page, so looking for faces goes on; the search is cleared.
 
-![The Faces page with unnamed faces as square tiles and the Unnamed and People switch in the toolbar](../../assets/face-tagging-unnamed.webp) <!-- TODO: screenshot of the Faces page showing unnamed faces (use no real people's faces) -->
+![The Faces page with unnamed faces as square tiles, the Ignore and Name buttons in the top corners of a tile, and the Unnamed and People switch](../../assets/face-tagging-unnamed.webp) <!-- TODO: screenshot of the Faces page showing unnamed faces with one tile hovered (use no real people's faces) -->
 
-Faces are shown as square tiles, 50 per page at first. Click a tile to select it. The eye on a tile (**Open details**) opens the photo. **Select all** works as in the media library and selects the faces on all pages that match the search.
+Faces are shown as square tiles, 50 per page at first. Click a face to open its photo in the admin; this only works for photos you may view. Each unnamed face has two buttons, which appear when you point at the tile or reach it with the keyboard and are always shown on touch screens:
 
-To name one or several faces, select them, open the **Actions** menu and choose **Name**. Then pick **A person you already have**, or type a name under **Or a new person**. A name needs at least one letter or number and can have up to 50 characters. Unnamed faces that look similar enough are added to the same person, and so are matching faces on photos looked at later.
+- **Name** (the person with a plus, top right): pick **A person you already have**, or type a name under **Or a new person**. A name needs at least one letter or number and can have up to 50 characters. Unnamed faces that look similar enough are added to the same person, and so are matching faces on photos looked at later.
+- **Ignore** (the crossed-out eye, top left): for things that are no face, or people you do not want to sort. After you confirm, the face is hidden for good and its face descriptor deleted.
 
-**Ignore**, also in **Actions**, is for things that are no face, or people you do not want to sort. The faces are hidden for good and their face descriptors deleted.
+Unnamed faces cannot be selected; you name or ignore them one at a time.
 
 ## People
 
@@ -81,11 +82,11 @@ Switch to **People** for the list of people: a face, the name, the number of fac
 
 ![A person's page with their faces as tiles and the buttons Rename, Merge, Link account, Add missing tags and Delete person](../../assets/face-tagging-person.webp) <!-- TODO: screenshot of a person's page (use no real people's faces) -->
 
-On a person's page you can select faces and choose from the **Actions** menu:
+On a person's page, click faces to select them (**Select all** selects the faces on all pages that match the search); the eye on a tile (**Open details**) opens the photo. Then choose from the **Actions** menu:
 
 - **Move**: move them to another person. To split a person, select the wrong faces, choose **Move** and enter a name under **Or a new person**.
 - **Not this person**: the faces become unnamed and are not assigned automatically again. You can still name them yourself.
-- **Ignore**: as above.
+- **Ignore**: hides the faces for good and deletes their face descriptors, as for unnamed faces.
 
 For the person as a whole, use the buttons at the top of their page. In the list of people the same actions, except **Rename**, are icons in each row.
 
