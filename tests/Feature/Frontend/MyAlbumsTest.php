@@ -3,11 +3,13 @@
 use App\Enums\CollaboratorRole;
 use App\Enums\Role;
 use App\Enums\Visibility;
+use App\Extensions\PinnedTiles;
 use App\Filament\Resources\Albums\AlbumResource;
 use App\Models\Album;
 use App\Models\Photo;
 use App\Models\User;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Storage;
 
 describe('a person without albums of their own', function () {
@@ -173,5 +175,35 @@ describe('the Unsorted uploads tile', function () {
             ->assertSee(route('albums.show', $pageImages), false);
 
         expect(substr_count($response->getContent(), 'href="'.route('albums.show', $inbox).'"'))->toBe(1);
+    });
+});
+
+describe('tiles pinned by plugins', function () {
+    it('shows a tile next to Favorites and names it in the heading of the section', function () {
+        frontendPinTile('Pinned by a plugin');
+
+        $this->actingAs(userWithRole(Role::User))->get(route('dashboard'))
+            ->assertOk()
+            ->assertSeeInOrder(['<h2 id="pinned" class="sr-only">Pinned by a plugin</h2>', '<a href="#pinned-tile">Pinned by a plugin</a>'], false);
+    });
+
+    it('pins nothing for someone the plugin has no tile for', function () {
+        app(PinnedTiles::class)->add(fn () => null);
+
+        $this->actingAs(userWithRole(Role::User))->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee('aria-labelledby="pinned"', false);
+    });
+
+    it('reports a tile that fails and leaves it out without breaking the page', function () {
+        Exceptions::fake();
+        app(PinnedTiles::class)->add(fn () => throw new RuntimeException('Tile broke'));
+        frontendPinTile('Still here');
+
+        $this->actingAs(userWithRole(Role::User))->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('<a href="#pinned-tile">Still here</a>', false);
+
+        Exceptions::assertReported(fn (RuntimeException $e) => $e->getMessage() === 'Tile broke');
     });
 });

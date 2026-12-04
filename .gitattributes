@@ -20,6 +20,7 @@
 /SECURITY.md export-ignore
 /boost.json export-ignore
 /phpunit.xml export-ignore
+/plugins/*/tests export-ignore
 /tests export-ignore
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore

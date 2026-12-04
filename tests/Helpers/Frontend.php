@@ -2,9 +2,11 @@
 
 use App\Enums\Role;
 use App\Enums\Visibility;
+use App\Extensions\PinnedTiles;
 use App\Models\Album;
 use App\Models\Group;
 use App\Models\User;
+use Illuminate\Support\Facades\View;
 
 /**
  * A password and its confirmation, as the forms post them.
@@ -58,4 +60,12 @@ function frontendAlbumViewer(string $kind, Album $album): ?User
             $album->sharedGroups()->attach($group);
         }),
     };
+}
+
+/** Pins a tile reading $text on "My albums", as a plugin would. */
+function frontendPinTile(string $text): void
+{
+    View::addNamespace('pinned-test', base_path('tests/Fixtures/views'));
+
+    app(PinnedTiles::class)->add(fn () => ['label' => $text, 'view' => 'pinned-test::pinned-tile', 'data' => ['text' => $text]]);
 }

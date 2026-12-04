@@ -1,0 +1,11 @@
+{
+    "name": "face-tagging::plugin.name",
+    "version": "1.0.0",
+    "description": "face-tagging::plugin.description",
+    "author": "OpenGallery",
+    "autoload": {
+        "Plugins\\FaceTagging\\": "src/"
+    },
+    "provider": "Plugins\\FaceTagging\\FaceTaggingServiceProvider",
+    "settings": "Plugins\\FaceTagging\\Filament\\Settings"
+}

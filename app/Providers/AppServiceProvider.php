@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Enums\Role;
 use App\Extensions\DashboardWidgets;
 use App\Extensions\LoginOptions;
+use App\Extensions\PinnedTiles;
 use App\Extensions\PluginManager;
 use App\Extensions\ThemeManager;
 use App\Extensions\TranslationLoader;
@@ -104,6 +105,7 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->singleton(LoginOptions::class);
         $this->app->singleton(DashboardWidgets::class);
+        $this->app->singleton(PinnedTiles::class);
 
         // Starts empty for every request, queued job and test (see RequestMemo).
         $this->app->scoped(RequestMemo::class);

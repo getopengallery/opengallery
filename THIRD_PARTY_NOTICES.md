@@ -6,6 +6,10 @@ OpenGallery is licensed under the GNU Affero General Public License, version 3 o
 
 Release archives contain the PHP packages listed in `composer.lock` in the `vendor` folder. Each package keeps its own licence file there. They use the MIT, BSD-3-Clause and Apache-2.0 licences. The `nette` packages are offered under a choice of BSD-3-Clause, GPL-2.0 or GPL-3.0, and OpenGallery uses them under BSD-3-Clause.
 
+## Face tagging plugin
+
+`plugins/face-tagging/resources/human` contains the library and three model files from the npm package `@vladmandic/human` 3.3.6, © Vladimir Mandic, under the MIT License (full text in the `LICENSE` file in that folder). The library file includes TensorFlow.js, © Google LLC, under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
 ## Bundled frontend code
 
 The built files in `public/build` contain the following code.

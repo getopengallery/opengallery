@@ -97,6 +97,12 @@ Once you have liked a photo with the heart in the photo viewer, a **Favorites** 
 
 Liking a photo gives you no extra rights to it: you cannot edit or download it because it is a favorite. Favorites are not an album and cannot be shared.
 
+### Images of you
+
+With the [Face tagging](../administration/face-tagging.md) plugin, your account can be linked to a person on the photos. An **Images of you** tile then appears next to Favorites on **My albums**, as soon as there is a photo of you that you may see. It shows those photos, newest first. Only you see this album, and it gives you no access to anything you could not already see.
+
+![The Images of you tile next to Favorites on My albums](../../assets/face-tagging-images-of-you.webp) <!-- TODO: screenshot of the Images of you tile (use no real people's faces) -->
+
 ## Installing the site as an app
 
 Unless an administrator has turned it off (see [Site settings](../administration/settings.md#app)), the site can be installed like an app. It then opens from the home screen or the app list in its own window, without the browser's address bar.

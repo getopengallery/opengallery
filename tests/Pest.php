@@ -31,3 +31,17 @@ pest()->extend(TestCase::class)
 foreach (glob(__DIR__.'/Helpers/*.php') as $helper) {
     require_once $helper;
 }
+
+/*
+|--------------------------------------------------------------------------
+| Plugin tests
+|--------------------------------------------------------------------------
+|
+| A plugin may keep its tests in plugins/{slug}/tests. Its own Pest.php there
+| binds the test case and loads the plugin's helpers.
+|
+*/
+
+foreach (glob(__DIR__.'/../plugins/*/tests/Pest.php') as $pluginTests) {
+    require_once $pluginTests;
+}

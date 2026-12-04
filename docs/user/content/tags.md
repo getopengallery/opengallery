@@ -21,6 +21,8 @@ Click into the field to open a list of existing tags, scroll through it and clic
 
 A tag can have up to 50 characters and needs at least one letter or number. An album or photo can have up to 30 tags.
 
+With the [Face tagging](../administration/face-tagging.md) plugin, naming a person on a photo also adds their name as a tag.
+
 ## Tagging many photos at once
 
 In the media library, select photos and choose **Add tags** or **Remove tags** (see [Working with several photos](photos.md#working-with-several-photos)). Both are only shown while tagging is on, and only change photos you may edit; you are told how many were left out.

@@ -26,14 +26,17 @@
     <div class="og-container space-y-14">
         <x-auth-session-status :status="session('collaboration_status')" />
 
-        {{-- Favorites and "Unsorted uploads" come first, each only while it holds photos. --}}
-        @if ($favorites || $inbox)
+        {{-- Favorites, plugins' tiles (PinnedTiles) and "Unsorted uploads" come first, each only while it holds photos. --}}
+        @if ($favorites || $inbox || $tiles)
             <section aria-labelledby="pinned">
-                <h2 id="pinned" class="sr-only">{{ collect([$favorites ? __('Favorites') : null, $inbox ? __('Unsorted uploads') : null])->filter()->join(' · ') }}</h2>
+                <h2 id="pinned" class="sr-only">{{ collect([$favorites ? __('Favorites') : null, ...array_column($tiles, 'label'), $inbox ? __('Unsorted uploads') : null])->filter()->join(' · ') }}</h2>
                 <x-block name="album-grid" :albums="$inbox ? [$inbox] : []">
                     @if ($favorites)
                         <li><x-block name="favorites-tile" :favorites="$favorites" /></li>
                     @endif
+                    @foreach ($tiles as $tile)
+                        <li>@include($tile['view'], $tile['data'])</li>
+                    @endforeach
                 </x-block>
             </section>
         @endif

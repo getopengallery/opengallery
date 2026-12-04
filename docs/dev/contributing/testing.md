@@ -25,7 +25,7 @@ vendor/bin/pint --dirty
 
 ## Layout
 
-Every test is a Pest feature test under `tests/Feature`, bound to `Tests\TestCase` with `RefreshDatabase`. The folders say what a test is about:
+Every test is a Pest feature test. Core's tests are under `tests/Feature`, bound to `Tests\TestCase` with `RefreshDatabase`; a plugin may [keep its own](#plugin-tests). The folders say what a test is about:
 
 | Folder | Holds | Examples |
 | --- | --- | --- |
@@ -39,10 +39,23 @@ Every test is a Pest feature test under `tests/Feature`, bound to `Tests\TestCas
 - Tests that render the same page as the same person are one test that renders once and asserts everything. Use datasets only when the setup really differs (another role, another setting).
 - Test files define no named functions or constants. Pest loads test files as global scripts, so a duplicate name is a fatal error. Anything shared goes into a helper file (see [Helpers](#helpers)). Closures and `describe()` blocks are fine.
 
+### Plugin tests
+
+A plugin may keep its tests in `plugins/{slug}/tests`:
+
+- The `Feature` suite in `phpunit.xml` includes `plugins/*/tests`, and `tests/Pest.php` loads every `plugins/*/tests/Pest.php`.
+- That `Pest.php` binds the plugin's test case with `->in(__DIR__)` and requires its helpers.
+- The test case switches the plugin on through `GALLERY_PLUGINS` before the application is created, and restores it afterwards. A plugin with its own tables also creates them before each test, as `plugins/face-tagging/tests` does.
+- Release archives leave these folders out (`.gitattributes`).
+
+```bash
+php artisan test --compact plugins/face-tagging/tests
+```
+
 ## Setup
 
-- **Pest 5** with the Laravel plugin. There is no unit test suite. `phpunit.xml` has two suites: `Feature` (the default; it leaves out the `Performance` folders) and `Performance` (see [Performance measurements](#performance-measurements)).
-- **`tests/Pest.php`** binds every feature test to `Tests\TestCase` with `RefreshDatabase` and loads every file in `tests/Helpers`.
+- **Pest 5** with the Laravel plugin. There is no unit test suite. `phpunit.xml` has two suites: `Feature` (the default; it includes `plugins/*/tests` and leaves out the `Performance` folders) and `Performance` (see [Performance measurements](#performance-measurements)).
+- **`tests/Pest.php`** binds every test under `tests/Feature` to `Tests\TestCase` with `RefreshDatabase`, loads every file in `tests/Helpers` and then each plugin's `tests/Pest.php`.
 - **`phpunit.xml`** sets the test environment: SQLite in memory, array cache, session and mail, synchronous queue, fast password hashing (`BCRYPT_ROUNDS=4`), `GALLERY_PLUGINS=identity-providers`, so the identity-providers plugin is loaded in every test, and `GALLERY_INSTALLED=true`, so requests are not sent to the [setup wizard](../internals/setup-wizard.md). `Tests\TestCase` keeps the installation marker files of each test in a temporary folder.
 
 ## Performance measurements
