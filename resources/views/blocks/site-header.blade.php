@@ -7,7 +7,7 @@
     $links = \App\Support\Navigation::links();
 @endphp
 
-<header x-data="{ open: false }" @keydown.escape.window="open = false" class="og-header border-b border-line">
+<x-header-frame class="border-b border-line">
     <div class="og-container flex h-16 items-center justify-between gap-6">
         <a href="{{ route('home') }}" class="rounded-og">
             <x-application-logo />
@@ -40,4 +40,4 @@
     <div class="md:hidden">
         @include('blocks.partials.menu-panel')
     </div>
-</header>
+</x-header-frame>
