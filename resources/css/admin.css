@@ -179,7 +179,7 @@
     box-shadow: -1px -1px 0 rgb(var(--og-line));
 }
 a.og-ledger-item:hover .og-ledger-label { color: inherit; }
-.og-ledger-value { font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.og-ledger-value { font-size: 2rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .og-ledger-label { font-size: 0.875rem; color: rgb(var(--og-muted)); }
 .og-ledger-change { font-size: 0.8125rem; color: rgb(var(--og-muted)); }
 
@@ -397,7 +397,7 @@ a.og-ledger-item:hover .og-ledger-label { color: inherit; }
 .og-tree { display: flex; flex-direction: column; gap: 0.125rem; padding-inline-start: calc(var(--og-depth, 0) * 1.5rem); }
 .og-tree-title { display: inline-flex; align-items: center; gap: 0.4rem; }
 .og-tree-branch + span { font-weight: 400; }
-.og-tree-branch { color: rgb(var(--og-muted)); font-size: 0.8rem; }
+.og-tree-branch { color: rgb(var(--og-muted)); font-size: 0.8125rem; }
 
 /* Media picker field (MediaPickerField) */
 .og-mfield, .og-mfield-body { display: flex; flex-direction: column; gap: 0.75rem; }
@@ -648,7 +648,7 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
 [x-cloak] { display: none !important; }
 /* The modal grows with its content otherwise: long file names would make it wider than a phone screen. */
 .fi-modal-window:has(.og-picker) { min-width: 0; }
-.og-uploader { margin-bottom: 1rem; padding: 1.25rem 1.5rem; border-radius: var(--radius-lg); background: rgb(var(--og-surface)); border: 1.5px dashed rgb(var(--og-line)); font-size: 0.9375rem; color: rgb(var(--og-muted)); transition: border-color 0.15s, background-color 0.15s; }
+.og-uploader { margin-bottom: 1rem; padding: 1.25rem 1.5rem; border-radius: var(--radius-lg); background: rgb(var(--og-surface)); border: 1.5px dashed rgb(var(--og-line)); font-size: 0.875rem; color: rgb(var(--og-muted)); transition: border-color 0.15s, background-color 0.15s; }
 .dark .og-uploader { background: color-mix(in oklab, var(--gray-800) 40%, transparent); border-color: var(--gray-700); }
 .og-uploader.is-dragging { border-color: rgb(var(--og-primary)); }
 /* Waiting and uploading share one cell, so the box and the grid below it do not move when an upload starts or ends. */
@@ -697,7 +697,7 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
 
 /* Contents: a drawer below wide screens */
 .og-docs-backdrop { position: fixed; inset: 0; z-index: 40; background: rgb(var(--og-scrim)); }
-.og-docs-nav { position: fixed; z-index: 50; display: flex; flex-direction: column; background: var(--og-docs-paper); font-size: 0.9375rem; visibility: hidden; transition: transform 0.25s ease, visibility 0s linear 0.25s; }
+.og-docs-nav { position: fixed; z-index: 50; display: flex; flex-direction: column; background: var(--og-docs-paper); font-size: 0.875rem; visibility: hidden; transition: transform 0.25s ease, visibility 0s linear 0.25s; }
 .og-docs-nav.is-open { visibility: visible; transform: none; transition: transform 0.25s ease; }
 @media (max-width: 39.99rem) {
     .og-docs-nav { inset-inline: 0; bottom: 0; max-height: 85dvh; border-radius: calc(var(--radius-lg) * 2) calc(var(--radius-lg) * 2) 0 0; transform: translateY(100%); }
@@ -784,8 +784,8 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
 .og-docs-body { font-size: 1rem; line-height: 1.7; overflow-wrap: break-word; color: rgb(var(--og-ink)); }
 .og-docs-body > :first-child, .og-docs-body > h1:first-child + * { margin-top: 0; }
 .og-docs-body h1 { font-size: 1.5rem; font-weight: 600; margin: 0 0 1rem; }
-.og-docs-body h2 { font-size: 1.3125rem; font-weight: 600; line-height: 1.35; margin: 2.25rem 0 0.75rem; padding-top: 1.5rem; border-top: 1px solid rgb(var(--og-line)); }
-.og-docs-body h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.4; margin: 1.75rem 0 0.5rem; }
+.og-docs-body h2 { font-size: 1.25rem; font-weight: 600; line-height: 1.35; margin: 2.25rem 0 0.75rem; padding-top: 1.5rem; border-top: 1px solid rgb(var(--og-line)); }
+.og-docs-body h3 { font-size: 1rem; font-weight: 600; line-height: 1.4; margin: 1.75rem 0 0.5rem; }
 .og-docs-body h4 { font-weight: 600; margin: 1.25rem 0 0.5rem; }
 .og-docs-body p, .og-docs-body ul, .og-docs-body ol, .og-docs-body pre, .og-docs-body table, .og-docs-body blockquote { margin: 0 0 1rem; }
 .og-docs-body ul { list-style: disc; padding-inline-start: 1.5rem; }
