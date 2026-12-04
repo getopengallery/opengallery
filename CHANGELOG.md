@@ -19,6 +19,8 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 - Identity providers can approve new accounts automatically, and group sync by name can remove people from groups the provider no longer lists. Both are off by default.
 - Profile pictures can be moved and zoomed in a round frame before they are saved, on the profile page and in the admin's user form.
 - Album covers have a focus point. After choosing a cover, a pop-up lets you click the part of the photo that matters most, and every theme keeps it in view in its own tile shape. The blurred link preview of unlisted and password-protected albums is cut around it too.
+- A **Face tagging** plugin, off until you enable it under **Plugins**. Faces are found in your own browser, not on the server. Name a face under **Faces** to tag its photos; similar faces join the same person, and people can be renamed, merged, split and linked to an account, which then gets an **Images of you** album. **Settings → Face tagging** sets who may use it, whether each user or the whole gallery shares one set of people, and how strict matching is. It stores biometric data, so check the privacy notes before enabling it.
+- Plugins can pin their own tile next to Favorites on **My albums**.
 
 ### Changed
 

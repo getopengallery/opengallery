@@ -6,10 +6,11 @@ order: 10
 
 A plugin is a folder in `/plugins/{slug}` with a manifest and a Laravel service provider. It is loaded only while it is turned on, hooks into core through events, routes, views and a few extension points, and never requires an edit to core. Administrators install it by uploading it as a zip file or copying the folder, and switch it on under Appearance & extensions → Plugins.
 
-Two plugins ship with OpenGallery and serve as references:
+Three plugins ship with OpenGallery and serve as references:
 
 - `plugins/example`: a small plugin to copy: a service provider that listens to two events, adds an admin page through `Panel::configureUsing()` and ships its own views and texts.
 - `plugins/identity-providers`: a complete plugin with routes, a settings page, encrypted secrets, translations and a login extension point.
+- `plugins/face-tagging`: a plugin with its own database tables, a browser web worker, served assets and its own tests (see [Face tagging plugin](face-tagging.md)).
 
 ## Folder layout
 
@@ -169,7 +170,7 @@ class Settings extends PluginSettingsPage
 
 The base class provides:
 
-- the address `/admin/plugins/{slug}/settings`, reached through the gear icon in the plugin's row of the plugins list; no navigation entry;
+- the address `/admin/plugins/{slug}/settings`, reached through the gear icon in the plugin's row of the plugins list; no navigation entry unless the page sets `$shouldRegisterNavigation = true` and a navigation group, as face tagging does;
 - access only for people with `manage plugins`, and only while the plugin is on (`canAccess()`);
 - the title (the plugin's name), breadcrumbs and a **Save** button (also Ctrl/Cmd+S) that calls `save()` (override `extraFormActions()` to add buttons next to it, see [Settings forms](../internals/admin-ui.md#settings-forms));
 - `settings($key, $default)` and `putSettings($key, $value)`, which read and write the plugin's settings.
@@ -214,6 +215,23 @@ Rules core enforces or relies on:
 - A plugin must never sign someone into an existing account by matching the e-mail address, unless that provider is explicitly configured to and confirms the address is verified.
 - New accounts created by a plugin should fire Laravel's `Registered` event, so core gives them the `user` role, and respect `config('gallery.registration_enabled')` unless the plugin is configured otherwise. To let a new account skip the site's approval, call `App\Support\AccountApproval::trust($user)` on the same `User` instance before firing the event, and only behind an explicit setting.
 
+## Pinned tiles on My albums
+
+`App\Extensions\PinnedTiles` lets a plugin put a tile next to Favorites on "My albums", before "Unsorted uploads". Register a resolver in `boot()`:
+
+```php
+app(PinnedTiles::class)->add(fn (User $user): ?array => [
+    'label' => __('watermark::tile.title'),   // read out in the section's heading
+    'view' => 'watermark::tile',              // rendered inside its own <li>
+    'data' => ['count' => 3],                 // passed to the view
+]);
+```
+
+- Return `null` when this person gets no tile.
+- The resolver runs on every load of "My albums", so keep it cheap.
+- A resolver that throws is reported and left out; the page still loads.
+- The view is responsible for access: show only what this user may see.
+
 ## Translations
 
 Put the plugin's texts in `lang/{locale}/{group}.php` and use them as `__('{slug}::group.key')`; `PluginManager` registers the namespace, so do not call `loadTranslationsFrom()`. Plugins never add keys to core's `lang/*.json`. Details: [Languages and translations](translations.md#writing-plugins).
@@ -224,4 +242,6 @@ When a plugin needs something core does not offer yet, add a general hook to cor
 
 ## Testing
 
-Plugin behaviour is tested from core's test suite: `phpunit.xml` sets `GALLERY_PLUGINS=identity-providers`, and its tests are in `tests/Feature/System/Plugins`. A plugin that is not in `GALLERY_PLUGINS` is not loaded in tests.
+A plugin may keep its own Pest tests in `plugins/{slug}/tests`, with a `Pest.php` there that binds the test case and loads the plugin's helpers (see [Plugin tests](../contributing/testing.md#plugin-tests)). The tests of the identity-providers and example plugins are in core's `tests/Feature/System/Plugins`.
+
+A plugin that is not in `GALLERY_PLUGINS` is not loaded in tests. `phpunit.xml` sets `GALLERY_PLUGINS=identity-providers`; tests of any other plugin switch it on themselves.

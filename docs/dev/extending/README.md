@@ -11,3 +11,4 @@ How to change and extend OpenGallery without editing its core code. Plugins add 
 - [Writing themes](themes.md): `theme.json`, tokens, palettes, view overrides, settings, child themes and wording.
 - [Blocks](blocks.md): the blocks pages are built from, their props, how variants are chosen and adding a block.
 - [Languages and translations](translations.md): who owns which text, choosing the language, and adding a language.
+- [Face tagging plugin](face-tagging.md): how the bundled face tagging plugin works: data flow, database, access, model files and measurements.

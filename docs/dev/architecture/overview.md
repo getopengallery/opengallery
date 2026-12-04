@@ -22,7 +22,7 @@ OpenGallery is a Laravel 13 application with a Filament 5 admin panel. Visitors 
 | `app/Policies` | `AlbumPolicy`, `PhotoPolicy` (see [Access model](access-model.md)) |
 | `app/Support` | Services without a better home: `SiteSettings`, `AlbumAccess`, `AlbumSearch`, `ActivityLog`, `PhotoUploads`, `Theme`, `Locales`, `Documentation`, `Statistics\*` (queries behind the Statistics page and the dashboard figures), `Dashboard\*` (queries and layout of the dashboard widgets), `MediaSizes`, `Avatars`, `AdminTheme`, `Navigation`, and the e-mail helpers `Mailing`, `Invitations`, `ShareNotices`, `AccountNotices` |
 | `app/Notifications` | Notices in the gallery and e-mails, such as `UserInvited`, `AlbumShared`, `AccountCreated`, and the queued mail channel (see [Notifications and e-mails](../internals/emails.md)) |
-| `app/Extensions` | Theme and plugin loading: `ThemeManager`, `PluginManager`, `Manifest`, `PluginSettings`, `LoginOptions`, `DashboardWidgets`, `TranslationLoader` |
+| `app/Extensions` | Theme and plugin loading: `ThemeManager`, `PluginManager`, `Manifest`, `PluginSettings`, `LoginOptions`, `DashboardWidgets`, `PinnedTiles`, `TranslationLoader` |
 | `app/Filament` | The admin: resources, pages, widgets, relation managers, the media picker action and form field, rich editor blocks, the global search provider |
 | `app/Livewire/MediaPicker.php` | The one photo picker used everywhere in the admin |
 | `app/Http/Controllers` | Site pages, auth (Laravel Breeze), and the controllers that serve private files |
@@ -36,7 +36,7 @@ OpenGallery is a Laravel 13 application with a Filament 5 admin panel. Visitors 
 
 `AppServiceProvider::register()` runs first:
 
-1. Binds `ThemeManager` (themes folder and fallback theme from `config/gallery.php`), `PluginManager` and `LoginOptions` as singletons.
+1. Binds `ThemeManager` (themes folder and fallback theme from `config/gallery.php`), `PluginManager`, `LoginOptions`, `DashboardWidgets` and `PinnedTiles` as singletons.
 2. Replaces the translation loader with `App\Extensions\TranslationLoader`, so a theme's `lang` folder overrides texts instead of being a normal lookup path.
 3. Calls `PluginManager::register()`, which autoloads and registers every enabled plugin's service provider. Plugins are therefore registered before the admin panel is configured and can add to it. A plugin's `register()` must not use the database; its `boot()` may.
 

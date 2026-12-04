@@ -25,6 +25,7 @@ Moving between admin pages is quick: only the page changes, without reloading th
 | **Gallery → Albums** | [Albums](../content/albums.md) | Everyone in the admin (only their own albums without "See every album", "Edit every album" or "Delete every album") |
 | **Gallery → Media** | [Photos and the media library](../content/photos.md) | Everyone in the admin; it lists the photos you may see |
 | **Gallery → Pages** | [Pages](../content/pages.md) | "Edit pages" |
+| **Gallery → Faces** | [Face tagging](../administration/face-tagging.md), while that plugin is on | [Who may use face tagging](../administration/face-tagging.md#access) |
 | **Users & access → Users** | [Accounts](../administration/users-and-permissions.md#users) | "Manage users" |
 | **Users & access → Groups** | [Groups](../administration/users-and-permissions.md#groups) | "Manage groups" |
 | **Users & access → Roles** | [Roles and permissions](../administration/users-and-permissions.md#roles) | "Manage roles" |
@@ -37,7 +38,7 @@ Moving between admin pages is quick: only the page changes, without reloading th
 | **System → Test mailbox** | [The test mailbox](../administration/settings.md#the-test-mailbox): e-mails kept instead of sent; only listed while the test mailbox is on or still holds e-mails | Super administrators only |
 | **Help → Documentation** | This documentation | Everyone with "Open the admin area" |
 
-Click a group's name to fold it away. Plugin settings have no entry of their own; open them by clicking the plugin's row in the plugins list.
+Click a group's name to fold it away. Most plugin settings have no entry of their own; open them by clicking the plugin's row in the plugins list. [Face tagging](../administration/face-tagging.md) also has one, **Settings → Face tagging**.
 
 ## Your menu, notifications, light and dark mode
 

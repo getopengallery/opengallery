@@ -30,9 +30,10 @@ Instead of uploading, you (or your host) can also copy the plugin folder into th
 
 ## Included plugins
 
-OpenGallery ships with two plugins:
+OpenGallery ships with three plugins:
 
 - **Identity providers**: sign-in with external accounts, described below.
+- **Face tagging**: finds the faces on photos, groups them by person and tags the photos with their names. It is off until you turn it on; see [Face tagging](face-tagging.md).
 - **Example Plugin**: a starting point for developers who write their own plugins. While on, it adds an "Example plugin" page under **Appearance & extensions** for people who may manage plugins; visitors notice nothing. You can leave it off.
 
 ## Single sign-on
