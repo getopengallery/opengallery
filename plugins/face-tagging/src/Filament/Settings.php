@@ -104,12 +104,14 @@ class Settings extends PluginSettingsPage
                             ->label(__('face-tagging::settings.match'))
                             ->range(minValue: 30, maxValue: 95)
                             ->step(1)
+                            ->decimalPlaces(0)
                             ->tooltips()
                             ->helperText(__('face-tagging::settings.match_help', ['default' => FaceTagging::DEFAULT_MATCH])),
                         Slider::make('confidence')
                             ->label(__('face-tagging::settings.confidence'))
                             ->range(minValue: 20, maxValue: 95)
                             ->step(1)
+                            ->decimalPlaces(0)
                             ->tooltips()
                             ->helperText(__('face-tagging::settings.confidence_help', ['default' => FaceTagging::DEFAULT_CONFIDENCE])),
                     ]),
