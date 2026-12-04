@@ -142,7 +142,7 @@ class Faces extends Page implements HasTable
     {
         $person = $this->person !== null && FaceTagging::isSetUp() ? $this->selectedPerson() : null;
 
-        return $person === null ? [] : array_map(fn (Action $action): Action => $action->record($person), $this->personActions());
+        return $person === null ? [] : array_map(fn (Action $action): Action => $action->record($person), [$this->renameAction(), ...$this->personActions()]);
     }
 
     public function table(Table $table): Table
@@ -294,20 +294,24 @@ class Faces extends Page implements HasTable
         $this->done(__('face-tagging::faces.named'));
     }
 
-    /** @return list<Action> what can be done with a person, in the list and on their page */
+    private function renameAction(): Action
+    {
+        return Action::make('rename')
+            ->label(__('face-tagging::faces.rename'))
+            ->icon(ActionIcons::EDIT)
+            ->iconButton()
+            ->fillForm(fn (Persona $record): array => ['name' => $record->name])
+            ->schema([TextInput::make('name')->label(__('face-tagging::faces.name'))->required()->maxLength(50)->rule(self::nameRule())])
+            ->action(function (Persona $record, array $data): void {
+                FaceLibrary::rename($this->user(), $record, $data['name']);
+                $this->done(__('face-tagging::faces.renamed'));
+            });
+    }
+
+    /** @return list<Action> what can be done with a person, in the list and on their page (renaming only there: a row has no edit icon) */
     private function personActions(): array
     {
         return [
-            Action::make('rename')
-                ->label(__('face-tagging::faces.rename'))
-                ->icon(ActionIcons::EDIT)
-                ->iconButton()
-                ->fillForm(fn (Persona $record): array => ['name' => $record->name])
-                ->schema([TextInput::make('name')->label(__('face-tagging::faces.name'))->required()->maxLength(50)->rule(self::nameRule())])
-                ->action(function (Persona $record, array $data): void {
-                    FaceLibrary::rename($this->user(), $record, $data['name']);
-                    $this->done(__('face-tagging::faces.renamed'));
-                }),
             Action::make('merge')
                 ->label(__('face-tagging::faces.merge'))
                 ->icon(Heroicon::OutlinedArrowsPointingIn)
