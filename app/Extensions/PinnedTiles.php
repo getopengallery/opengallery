@@ -15,6 +15,9 @@ use Closure;
  *       'data' => ['photos' => $photos],
  *   ]);
  *
+ * The view usually renders the themeable block
+ * <x-block name="pinned-tile" :href="..." :title="..." :count="..." :photo="..." icon="..." />.
+ *
  * A resolver returns null when this person gets no tile. It runs on every load
  * of "My albums", so it must stay cheap. One that throws is reported and left
  * out, never breaking the page.
