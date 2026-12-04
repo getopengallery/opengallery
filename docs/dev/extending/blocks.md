@@ -33,7 +33,8 @@ Every attribute is passed to the block's view as a camel-cased variable (`on-hom
 | `album-search` | `query` | Search form above the album list (`GET /?q=`) |
 | `search-photos` | `photos`, `query` | Photos found by tag on the search page; a theme that replaces `albums/index.blade.php` gets it by including `albums.partials.list` |
 | `album-tile` | `album` | One album in a grid |
-| `favorites-tile` | `favorites` (paginator of the person's favourite photos) | The Favorites entry on "My albums", styled like `album-tile` |
+| `favorites-tile` | `favorites` (paginator of the person's favourite photos) | The Favorites entry on "My albums", drawn by `pinned-tile` |
+| `pinned-tile` | `href`, `title`, `count`, `photo` (a `Photo` shown as the cover, or null), `icon` (the path of a filled 20×20 icon shown before the title) | An entry among the albums on "My albums" that is no album: Favorites and [plugin tiles](plugins.md#pinned-tiles-on-my-albums) |
 | `photo-grid` | `photos` | Photos of an album (use `App\Support\PhotoGridItems::from($photos)`) |
 | `lightbox` | none | Full-screen photo viewer, inside an `ogLightbox` Alpine scope |
 | `empty-state` | `message`, slot | Empty lists |
@@ -69,7 +70,7 @@ An unknown or missing variant therefore falls back to the default layout instead
 
 A header layout of your own should keep the shared parts the core layouts use, the partials `blocks.partials.header-tools`, `blocks.partials.account`, `blocks.partials.menu-button` and `blocks.partials.menu-panel`. `header-tools` is the notifications bell for logged-in visitors (see [Notifications and e-mails](../internals/emails.md#notifications-in-the-gallery)) and, while the theme setting `header_mode_toggle` is on, the light / dark switch.
 
-A theme with a `parent` of `default` can use them all. A theme without that parent only has what it ships itself plus the core fallbacks. The Scrapbook theme has no parent: it replaces `site-header`, `site-footer`, `page-header`, `landing`, `auth-shell`, `album-grid`, `album-tile`, `photo-grid` and `empty-state` with its own `blocks/{name}.blade.php` files and adds one variant, `photo-grid/polaroids`.
+A theme with a `parent` of `default` can use them all. A theme without that parent only has what it ships itself plus the core fallbacks. The Scrapbook theme has no parent: it replaces `site-header`, `site-footer`, `page-header`, `landing`, `auth-shell`, `album-grid`, `album-tile`, `pinned-tile`, `photo-grid` and `empty-state` with its own `blocks/{name}.blade.php` files and adds one variant, `photo-grid/polaroids`.
 
 The Default theme also overrides one page view: `views/albums/index.blade.php` puts the `landing` block (with `onHome`) above the album list on its first page, controlled by its `landing_on_home` setting (`never`, `guests`, `everyone`). Child themes of `default` inherit it; a theme that ships its own `albums/index.blade.php` replaces it.
 
@@ -99,7 +100,7 @@ Items also carry `srcset`: the `small` (360 px) and `thumb` (720 px) addresses w
 
 `album-tile` builds the same for the cover with `App\Support\Srcset::for($album->coverPhoto, [...])` (and prints `$album->coverFocusStyle($boxRatio)` as the image's `style`, see [Album covers](themes.md#album-covers)), and `page-photo` gets a `srcset` prop with `thumb` and `preview`.
 
-The loading attributes come from `App\Support\ImageLoading::next()`, which counts the photos of a request in the order they are rendered: the first `ImageLoading::EAGER` (6) load straight away (`eager`), the very first with `fetchpriority="high"` because it is usually the largest element on screen, and the rest load when scrolled to (`lazy`, decoded with `async`). Blocks that show other photos ask for the next attributes themselves, once per image and only for images they actually print: `album-tile` (for a cover) and `page-photo` call `@php($image = \App\Support\ImageLoading::next())`, and `page-gallery` items carry them like grid items. A theme's own block that shows photos should do the same, so the first photos of every page appear without delay.
+The loading attributes come from `App\Support\ImageLoading::next()`, which counts the photos of a request in the order they are rendered: the first `ImageLoading::EAGER` (6) load straight away (`eager`), the very first with `fetchpriority="high"` because it is usually the largest element on screen, and the rest load when scrolled to (`lazy`, decoded with `async`). Blocks that show other photos ask for the next attributes themselves, once per image and only for images they actually print: `album-tile` and `pinned-tile` (for a cover) and `page-photo` call `@php($image = \App\Support\ImageLoading::next())`, and `page-gallery` items carry them like grid items. A theme's own block that shows photos should do the same, so the first photos of every page appear without delay.
 
 ## Adding a block to core
 

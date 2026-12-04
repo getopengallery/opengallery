@@ -208,6 +208,7 @@ Core's pages use these Blade components. Use them in your own views, so forms an
 | `<x-saved-note for>` | A note beside a Save button that fades after two seconds, shown when the session status is `for` (a string or a list). The slot replaces the text "Saved." |
 | `<x-notice title heading>` | A whole page that only tells visitors something (the slot) and links back to the gallery, in the guest layout |
 | `<x-back-link href>` | A chevron and the name of the page above (the slot), for the top of a page header |
+| `<x-callout>` | A box that warns before something risky or destructive (the slot). Attributes such as `class` or `x-show` go to the box |
 
 ```blade
 <x-field name="email" type="email" :label="__('E-mail')" :value="old('email')" required />
@@ -374,6 +375,7 @@ The theme's own texts (its settings form, words in its own views) belong in `lan
 
 Recent changes that affect existing themes:
 
+- The new `pinned-tile` block draws the Favorites entry and plugin tiles on "My albums" (see [Blocks](blocks.md#the-blocks)). A theme that only overrides `favorites-tile` keeps working; override `pinned-tile` to restyle Favorites and plugin entries together, as the Scrapbook theme does.
 - A theme that replaces the `lightbox` block needs `x-ref="viewer"` on its dialog root, so Tab stays inside the viewer. `x-modal`, `x-crop-dialog` and `x-focus-dialog` now have a close button; a theme that replaces one of these components should add it (see [Overlays and actions](#overlays-and-actions)).
 - The pagination summary is one translatable sentence, `Showing :first to :last of :total results` (or `Showing :count of :total results`); core no longer translates `Showing`, `to`, `of` and `results` on their own. A theme that overrides the `pagination` block should use the sentences.
 - Multilingual support: the Default theme's sections now have keys (`colours`, `header`, `footer`, `albums`, `landing`, `auth`, `custom_css`) and its labels are translation keys. A child theme that matched a Default section by its English `label` must use the `key` instead.

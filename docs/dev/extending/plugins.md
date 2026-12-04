@@ -223,7 +223,7 @@ Rules core enforces or relies on:
 app(PinnedTiles::class)->add(fn (User $user): ?array => [
     'label' => __('watermark::tile.title'),   // read out in the section's heading
     'view' => 'watermark::tile',              // rendered inside its own <li>
-    'data' => ['count' => 3],                 // passed to the view
+    'data' => ['count' => 3, 'cover' => null], // passed to the view
 ]);
 ```
 
@@ -231,6 +231,15 @@ app(PinnedTiles::class)->add(fn (User $user): ?array => [
 - The resolver runs on every load of "My albums", so keep it cheap.
 - A resolver that throws is reported and left out; the page still loads.
 - The view is responsible for access: show only what this user may see.
+
+The view should usually render the [`pinned-tile` block](blocks.md#the-blocks), so the tile looks like Favorites in every theme:
+
+```blade
+<x-block name="pinned-tile" :href="route('watermark.index')" :title="__('watermark::tile.title')" :count="$count" :photo="$cover"
+    icon="M4 4h12v12H4z" />
+```
+
+`photo` is a `Photo` shown as the cover, or null for an empty cover. `icon` is the path of a filled 20×20 icon shown before the title.
 
 ## Translations
 
