@@ -7,6 +7,7 @@ use App\Models\Photo;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Plugins\FaceTagging\Embedding;
 use Plugins\FaceTagging\FaceTagging;
@@ -37,7 +38,7 @@ class ScanController extends Controller
             'error' => ['nullable', 'string', 'max:500'],
             'width' => ['required_without:error', 'integer', 'between:1,10000'],
             'height' => ['required_without:error', 'integer', 'between:1,10000'],
-            'faces' => ['exclude_with:error', 'present', 'array', 'max:'.Scanner::MAX_FACES],
+            'faces' => [Rule::excludeIf($request->filled('error')), 'present', 'array', 'max:'.Scanner::MAX_FACES],
             'faces.*.box' => ['required', 'array', 'size:4'],
             'faces.*.box.*' => ['required', 'numeric', 'between:-10000,20000'],
             'faces.*.score' => ['required', 'numeric', 'between:0,1'],
@@ -55,10 +56,10 @@ class ScanController extends Controller
         foreach ($data['faces'] as $index => $face) {
             // The box may reach past the edges; keep the part on the image.
             [$x, $y, $width, $height] = array_map(floatval(...), array_values($face['box']));
-            $left = (int) max(0, min($data['width'] - 1, $x));
-            $top = (int) max(0, min($data['height'] - 1, $y));
-            $width = (int) min($data['width'] - $left, $x + $width - $left);
-            $height = (int) min($data['height'] - $top, $y + $height - $top);
+            $left = (int) max(0, $x);
+            $top = (int) max(0, $y);
+            $width = (int) (min($data['width'], $x + $width) - $left);
+            $height = (int) (min($data['height'], $y + $height) - $top);
             $embedding = Embedding::normalize($face['embedding'])
                 ?? throw ValidationException::withMessages(["faces.{$index}.embedding" => __('validation.string', ['attribute' => 'embedding'])]);
 

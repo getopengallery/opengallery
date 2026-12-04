@@ -142,7 +142,7 @@ class Faces extends Page implements HasTable
     {
         $person = $this->person !== null && FaceTagging::isSetUp() ? $this->selectedPerson() : null;
 
-        return $person === null ? [] : array_map(fn (Action $action): Action => $action->record($person), [$this->renameAction(), ...$this->personActions()]);
+        return $person === null ? [] : array_map(fn (Action $action): Action => $action->record($person), [$this->makeRename(), ...$this->personActions()]);
     }
 
     public function table(Table $table): Table
@@ -170,7 +170,7 @@ class Faces extends Page implements HasTable
             ->defaultPaginationPageOption(24)
             ->recordAction('name')
             ->recordActions([
-                $this->nameAction(Action::make('name'))
+                $this->withNameForm(Action::make('name'))
                     ->iconButton()
                     ->fillForm([])
                     ->action(function (Face $record, array $data): void {
@@ -184,7 +184,7 @@ class Faces extends Page implements HasTable
                     ->url(fn (Face $record): string => PhotoResource::detailUrl($record->photo)),
             ])
             ->toolbarActions([
-                $this->nameAction(BulkAction::make('nameSelected'))
+                $this->withNameForm(BulkAction::make('nameSelected'))
                     ->button()
                     ->deselectRecordsAfterCompletion()
                     ->action(function (Collection $records, array $data): void {
@@ -255,7 +255,7 @@ class Faces extends Page implements HasTable
     }
 
     /** The form that names faces: an existing person, or a new one. Used for naming, moving and splitting. */
-    private function nameAction(Action $action): Action
+    private function withNameForm(Action $action): Action
     {
         $named = $this->person !== null;
 
@@ -294,7 +294,8 @@ class Faces extends Page implements HasTable
         $this->done(__('face-tagging::faces.named'));
     }
 
-    private function renameAction(): Action
+    /** Not called renameAction(): Filament would try to mount that by name once the person is gone. */
+    private function makeRename(): Action
     {
         return Action::make('rename')
             ->label(__('face-tagging::faces.rename'))

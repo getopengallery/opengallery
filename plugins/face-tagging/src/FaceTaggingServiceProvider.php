@@ -6,8 +6,10 @@ use App\Extensions\PinnedTiles;
 use App\Models\Photo;
 use App\Models\User;
 use Filament\Panel;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Plugins\FaceTagging\Filament\Faces;
+use Plugins\FaceTagging\Models\Face;
 use Plugins\FaceTagging\Models\Persona;
 
 class FaceTaggingServiceProvider extends ServiceProvider
@@ -39,6 +41,11 @@ class FaceTaggingServiceProvider extends ServiceProvider
         User::deleting(function (User $user): void {
             if (FaceTagging::isSetUp() && ! FaceTagging::isGlobal()) {
                 Persona::query()->where('owner_id', $user->id)->get()->each(FaceLibrary::purge(...));
+
+                // Their photos lose the uploader, so nobody could reach the unnamed faces on them any more.
+                $photos = Photo::withTrashed()->where('uploader_id', $user->id)->select('id');
+                Face::query()->whereNull('persona_id')->whereIn('photo_id', $photos)->delete();
+                DB::table('face_tagging_scans')->whereIn('photo_id', $photos)->delete();
             }
         });
     }
