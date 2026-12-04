@@ -29,17 +29,14 @@
 
             <div>
                 <p class="text-sm leading-5 text-muted">
-                    {!! __('Showing') !!}
+                    @php
+                        $number = fn (int $value): string => '<span class="font-medium text-ink">'.$value.'</span>';
+                    @endphp
                     @if ($paginator->firstItem())
-                        <span class="font-medium text-ink">{{ $paginator->firstItem() }}</span>
-                        {!! __('to') !!}
-                        <span class="font-medium text-ink">{{ $paginator->lastItem() }}</span>
+                        {!! __('Showing :first to :last of :total results', ['first' => $number($paginator->firstItem()), 'last' => $number($paginator->lastItem()), 'total' => $number($paginator->total())]) !!}
                     @else
-                        {{ $paginator->count() }}
+                        {!! __('Showing :count of :total results', ['count' => $paginator->count(), 'total' => $number($paginator->total())]) !!}
                     @endif
-                    {!! __('of') !!}
-                    <span class="font-medium text-ink">{{ $paginator->total() }}</span>
-                    {!! __('results') !!}
                 </p>
             </div>
 
