@@ -4,8 +4,9 @@ namespace Plugins\FaceTagging\Filament;
 
 use App\Filament\Actions\ActionIcons;
 use App\Filament\Navigation\NavigationGroup;
-use App\Filament\Resources\Photos\PhotoResource;
+use App\Filament\Resources\Users\UserResource;
 use App\Filament\Tables\EmptyState;
+use App\Filament\Tables\MediaGrid;
 use App\Models\User;
 use App\Support\PeopleAndGroups;
 use App\Support\SiteSettings;
@@ -14,6 +15,7 @@ use BackedEnum;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
+use Filament\Actions\BulkActionGroup;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -27,12 +29,12 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Url;
 use Plugins\FaceTagging\FaceLibrary;
 use Plugins\FaceTagging\FaceTagging;
-use Plugins\FaceTagging\Models\Face;
 use Plugins\FaceTagging\Models\Persona;
 use Plugins\FaceTagging\Scanner;
 use UnitEnum;
@@ -122,8 +124,6 @@ class Faces extends Page implements HasTable
 
         return [
             'ready' => true,
-            'unnamedCount' => FaceTagging::facesFor($user)->whereNull('persona_id')->count(),
-            'peopleCount' => FaceTagging::personasFor($user)->count(),
             'waiting' => Scanner::pending($user)->count(),
             'scanner' => [
                 'workerUrl' => FaceTagging::assetUrl('worker.js'),
@@ -142,7 +142,48 @@ class Faces extends Page implements HasTable
     {
         $person = $this->person !== null && FaceTagging::isSetUp() ? $this->selectedPerson() : null;
 
-        return $person === null ? [] : array_map(fn (Action $action): Action => $action->record($person), [$this->makeRename(), ...$this->personActions()]);
+        if ($person === null) {
+            return [];
+        }
+
+        // Labelled buttons, like the other pages of one record; icons only suit table rows.
+        return array_map(
+            fn (Action $action): Action => $action->record($person)->button()->color($action->getName() === 'delete' ? 'danger' : 'gray'),
+            [$this->makeRename(), ...$this->personActions()],
+        );
+    }
+
+    /** The Unnamed / People switch, put at the end of the table toolbar by the service provider. */
+    public function tabSwitch(): ?View
+    {
+        if ($this->person !== null) {
+            return null;
+        }
+
+        $user = $this->user();
+
+        return view('face-tagging::tab-switch', [
+            'current' => $this->tab,
+            'tabs' => [
+                'unnamed' => [__('face-tagging::faces.unnamed'), 'heroicon-o-question-mark-circle', FaceTagging::facesFor($user)->whereNull('persona_id')->count()],
+                'people' => [__('face-tagging::faces.people'), 'heroicon-o-user-group', FaceTagging::personasFor($user)->count()],
+            ],
+        ]);
+    }
+
+    /** Switches in place, so a running scan is not restarted by a page load. */
+    public function setTab(string $tab): void
+    {
+        $this->tab = $tab === 'people' ? 'people' : 'unnamed';
+
+        // Two different tables: carry no selection, search or sorting over.
+        $this->deselectAllTableRecords();
+        $this->tableSearch = '';
+        $this->tableSort = null;
+        $this->table = $this->table($this->makeTable());
+        $this->tableRecordsPerPage = $this->getTable()->getDefaultPaginationPageOption();
+        $this->resetPage();
+        $this->flushCachedTableRecords();
     }
 
     public function table(Table $table): Table
@@ -150,69 +191,33 @@ class Faces extends Page implements HasTable
         return $this->tab === 'people' && $this->person === null ? $this->peopleTable($table) : $this->faceTable($table);
     }
 
+    /** Faces look and behave like the media library's grid: click to select, then one "Actions" menu. */
     private function faceTable(Table $table): Table
     {
         $named = $this->person !== null;
 
-        return $table
+        return MediaGrid::configure($table)
             ->query(fn (): Builder => FaceTagging::facesFor($this->user())
                 ->with(['photo.media', 'persona'])
                 ->when($named, fn (Builder $faces) => $faces->where('persona_id', $this->person), fn (Builder $faces) => $faces->whereNull('persona_id')))
             ->defaultSort('id', 'desc')
             ->columns([
                 Stack::make([
-                    ViewColumn::make('face')->view('face-tagging::face'),
-                    TextColumn::make('photo.title')->placeholder(__('Untitled'))->limit(30)->color('gray')->size('xs'),
-                ])->space(1),
+                    ViewColumn::make('face')->view('face-tagging::face-tile'),
+                    // The tile shows the title itself; this keeps it searchable.
+                    TextColumn::make('photo.title')
+                        ->searchable()
+                        ->extraAttributes(['class' => 'fi-sr-only']),
+                ]),
             ])
-            ->contentGrid(['default' => 2, 'sm' => 3, 'md' => 4, 'xl' => 6])
-            ->paginated([24, 48, 96])
-            ->defaultPaginationPageOption(24)
-            ->recordAction('name')
-            ->recordActions([
-                $this->withNameForm(Action::make('name'))
-                    ->iconButton()
-                    ->fillForm([])
-                    ->action(function (Face $record, array $data): void {
-                        $this->name([$record->id], $data);
-                    }),
-                Action::make('viewPhoto')
-                    ->label(__('face-tagging::faces.view_photo'))
-                    ->icon(Heroicon::OutlinedPhoto)
-                    ->iconButton()
-                    ->visible(fn (Face $record): bool => $this->user()->can('view', $record->photo))
-                    ->url(fn (Face $record): string => PhotoResource::detailUrl($record->photo)),
-            ])
+            // Faces are cut out square.
+            ->recordClasses('og-r-'.MediaGrid::RATIO_STEPS)
             ->toolbarActions([
-                $this->withNameForm(BulkAction::make('nameSelected'))
-                    ->button()
-                    ->deselectRecordsAfterCompletion()
-                    ->action(function (Collection $records, array $data): void {
-                        $this->name($records->modelKeys(), $data);
-                    }),
-                ActionIcons::remove(BulkAction::make('remove'))
-                    ->label(__('face-tagging::faces.remove_from_person'))
-                    ->button()
-                    ->visible($named)
-                    ->requiresConfirmation()
-                    ->modalDescription(__('face-tagging::faces.remove_description'))
-                    ->deselectRecordsAfterCompletion()
-                    ->action(function (Collection $records): void {
-                        FaceLibrary::unassign($this->user(), $records->modelKeys());
-                        $this->done(__('face-tagging::faces.removed'));
-                    }),
-                BulkAction::make('dismiss')
-                    ->label(__('face-tagging::faces.not_a_face'))
-                    ->icon(Heroicon::OutlinedEyeSlash)
-                    ->color('gray')
-                    ->button()
-                    ->requiresConfirmation()
-                    ->modalDescription(__('face-tagging::faces.not_a_face_description'))
-                    ->deselectRecordsAfterCompletion()
-                    ->action(function (Collection $records): void {
-                        FaceLibrary::dismiss($this->user(), $records->modelKeys());
-                        $this->done(__('face-tagging::faces.dismissed'));
-                    }),
+                BulkActionGroup::make($this->faceActions())
+                    ->label(__('Actions'))
+                    ->icon(Heroicon::OutlinedEllipsisVertical)
+                    ->button(),
+                ...MediaGrid::selectionActions(acrossPages: true),
             ])
             ->tap(fn (Table $table) => EmptyState::apply(
                 $table,
@@ -220,6 +225,39 @@ class Faces extends Page implements HasTable
                 $named ? null : __('face-tagging::faces.no_unnamed_description'),
                 Heroicon::OutlinedFaceSmile,
             ));
+    }
+
+    /** @return list<BulkAction> what can be done with the selected faces */
+    private function faceActions(): array
+    {
+        return [
+            $this->withNameForm(BulkAction::make('nameSelected'))
+                ->deselectRecordsAfterCompletion()
+                ->action(function (Collection $records, array $data): void {
+                    $this->name($records->modelKeys(), $data);
+                }),
+            ActionIcons::remove(BulkAction::make('remove'))
+                ->label(__('face-tagging::faces.remove_from_person'))
+                ->visible($this->person !== null)
+                ->requiresConfirmation()
+                ->modalDescription(__('face-tagging::faces.remove_description'))
+                ->deselectRecordsAfterCompletion()
+                ->action(function (Collection $records): void {
+                    FaceLibrary::unassign($this->user(), $records->modelKeys());
+                    $this->done(__('face-tagging::faces.removed'));
+                }),
+            BulkAction::make('dismiss')
+                ->label(__('face-tagging::faces.not_a_face'))
+                ->icon(Heroicon::OutlinedEyeSlash)
+                ->color('gray')
+                ->requiresConfirmation()
+                ->modalDescription(__('face-tagging::faces.not_a_face_description'))
+                ->deselectRecordsAfterCompletion()
+                ->action(function (Collection $records): void {
+                    FaceLibrary::dismiss($this->user(), $records->modelKeys());
+                    $this->done(__('face-tagging::faces.dismissed'));
+                }),
+        ];
     }
 
     private function peopleTable(Table $table): Table
@@ -235,15 +273,20 @@ class Faces extends Page implements HasTable
             })
             ->defaultSort('label')
             ->columns([
-                ViewColumn::make('portrait')->label(__('face-tagging::faces.face'))->view('face-tagging::portrait'),
+                ViewColumn::make('portrait')->label('')->view('face-tagging::portrait')->width('1%'),
                 TextColumn::make('name')
                     ->label(__('face-tagging::faces.name'))
                     ->description(fn (Persona $record): ?string => $record->label === $record->name ? null : __('face-tagging::faces.tag', ['tag' => $record->label]))
                     ->searchable(['name', 'label'])
                     ->sortable(),
                 TextColumn::make('faces_count')->label(__('face-tagging::faces.faces'))->sortable(),
-                TextColumn::make('linkedUser.name')->label(__('face-tagging::faces.account'))->placeholder('—'),
+                TextColumn::make('linkedUser.name')
+                    ->label(__('face-tagging::faces.account'))
+                    ->placeholder('—')
+                    ->url(fn (Persona $record): ?string => UserResource::editUrlFor($record->linkedUser)),
             ])
+            ->paginated([10, 25, 50, 100])
+            ->defaultPaginationPageOption(25)
             ->recordUrl(fn (Persona $record): string => static::getUrl(['person' => $record->id]))
             ->recordActions($this->personActions())
             ->tap(fn (Table $table) => EmptyState::apply(
@@ -251,6 +294,10 @@ class Faces extends Page implements HasTable
                 __('face-tagging::faces.no_people'),
                 __('face-tagging::faces.no_people_description'),
                 Heroicon::OutlinedUserGroup,
+                [Action::make('showUnnamed')
+                    ->label(__('face-tagging::faces.name_a_face'))
+                    ->icon(Heroicon::OutlinedUserPlus)
+                    ->url(static::getUrl())],
             ));
     }
 

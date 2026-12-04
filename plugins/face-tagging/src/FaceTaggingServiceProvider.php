@@ -6,8 +6,11 @@ use App\Extensions\PinnedTiles;
 use App\Models\Photo;
 use App\Models\User;
 use Filament\Panel;
+use Filament\Support\Facades\FilamentView;
+use Filament\Tables\View\TablesRenderHook;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
 use Plugins\FaceTagging\Filament\Faces;
 use Plugins\FaceTagging\Models\Face;
 use Plugins\FaceTagging\Models\Persona;
@@ -26,6 +29,8 @@ class FaceTaggingServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(FaceTagging::migrationsPath());
         $this->loadViewsFrom(__DIR__.'/../resources/views', FaceTagging::SLUG);
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
+
+        FilamentView::registerRenderHook(TablesRenderHook::TOOLBAR_END, fn () => ExtendBlade::currentRendering()?->tabSwitch(), scopes: Faces::class);
 
         app(PinnedTiles::class)->add(function (User $user): ?array {
             $ids = ImagesOfYou::ids($user);
