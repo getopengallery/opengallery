@@ -5,6 +5,7 @@ return [
     'people' => 'People',
     'unnamed' => 'Unnamed',
     'subheading' => 'Select faces and choose "Name" under "Actions" to tag their photos. Similar faces are added to the same person.',
+    'people_subheading' => 'Open a person to see their faces.',
     'tagging_off' => 'Tags are turned off, so names are saved here but photos are not tagged.',
     'custom_tags_off' => 'Only predefined tags may be added, so a photo is tagged only when the name is one of them.',
     'not_set_up_heading' => 'Face tagging is not set up yet',

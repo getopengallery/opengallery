@@ -5,6 +5,7 @@ return [
     'people' => 'Personen',
     'unnamed' => 'Unbenannt',
     'subheading' => 'Wähle Gesichter aus und dann unter "Aktionen" "Benennen", um ihre Fotos zu taggen. Ähnliche Gesichter kommen zur selben Person.',
+    'people_subheading' => 'Öffne eine Person, um ihre Gesichter zu sehen.',
     'tagging_off' => 'Tags sind ausgeschaltet, daher werden Namen nur hier gespeichert und Fotos nicht getaggt.',
     'custom_tags_off' => 'Es dürfen nur vordefinierte Tags vergeben werden, daher wird ein Foto nur getaggt, wenn der Name dazugehört.',
     'not_set_up_heading' => 'Gesichter taggen ist noch nicht eingerichtet',

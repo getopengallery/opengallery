@@ -153,6 +153,7 @@ describe('the unnamed faces', function () {
 
         expect($face->fresh()->persona->name)->toBe('Anna')
             ->and(Tagging::namesOf($photo))->toBe([]);
+        Livewire::test(Faces::class, ['tab' => 'people'])->assertSee(__("face-tagging::faces.{$reason}"));
     })->with([
         'tagging off' => [SiteSettings::TAGGING, 'tagging_off'],
         'custom tags off' => [SiteSettings::TAGS_ALLOW_CUSTOM, 'custom_tags_off'],
@@ -169,13 +170,15 @@ describe('the Unnamed / People switch', function () {
         $page = Livewire::test(Faces::class, ['tab' => 'nonsense'])
             ->assertSet('tab', 'unnamed')
             ->assertSeeHtml('setTab(')
+            ->assertSee(__('face-tagging::faces.subheading'))
             ->searchTable('Lake')
             ->selectTableRecords([$face->id])
             ->call('setTab', 'people')
             ->assertSet('tab', 'people')
             ->assertSet('tableSearch', '')
             ->assertSet('tableRecordsPerPage', 25)
-            ->assertDispatched('deselectAllTableRecords');
+            ->assertDispatched('deselectAllTableRecords')
+            ->assertSee(__('face-tagging::faces.people_subheading'));
 
         expect($page->instance()->getTableRecords()->sole()->is($anna))->toBeTrue();
 
@@ -191,7 +194,10 @@ describe('the Unnamed / People switch', function () {
 
         $anna->delete();
 
-        $page->call('setTab', 'people')->assertActionHasUrl(TestAction::make('showUnnamed')->table(), Faces::getUrl());
+        // The empty list's button switches in place too, instead of loading a page.
+        $page->call('setTab', 'people')
+            ->assertActionVisible(TestAction::make('showUnnamed')->table())
+            ->assertSeeHtml('$wire.setTab(');
     });
 });
 

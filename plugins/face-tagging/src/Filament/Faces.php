@@ -102,7 +102,7 @@ class Faces extends Page implements HasTable
         return match (true) {
             ! SiteSettings::taggingEnabled() => __('face-tagging::faces.tagging_off'),
             ! SiteSettings::allowsCustomTags() => __('face-tagging::faces.custom_tags_off'),
-            default => __('face-tagging::faces.subheading'),
+            default => __('face-tagging::faces.'.($this->tab === 'people' ? 'people_subheading' : 'subheading')),
         };
     }
 
@@ -165,7 +165,7 @@ class Faces extends Page implements HasTable
         return view('face-tagging::tab-switch', [
             'current' => $this->tab,
             'tabs' => [
-                'unnamed' => [__('face-tagging::faces.unnamed'), 'heroicon-o-question-mark-circle', FaceTagging::facesFor($user)->whereNull('persona_id')->count()],
+                'unnamed' => [__('face-tagging::faces.unnamed'), 'heroicon-o-face-smile', FaceTagging::facesFor($user)->whereNull('persona_id')->count()],
                 'people' => [__('face-tagging::faces.people'), 'heroicon-o-user-group', FaceTagging::personasFor($user)->count()],
             ],
         ]);
@@ -297,7 +297,8 @@ class Faces extends Page implements HasTable
                 [Action::make('showUnnamed')
                     ->label(__('face-tagging::faces.name_a_face'))
                     ->icon(Heroicon::OutlinedUserPlus)
-                    ->url(static::getUrl())],
+                    // In place like the switch, so a running scan carries on.
+                    ->alpineClickHandler("\$wire.setTab('unnamed')")],
             ));
     }
 
