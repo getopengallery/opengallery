@@ -97,7 +97,7 @@ describe('the unnamed faces', function () {
         $face = faceTaggingFace($photo);
 
         Livewire::test(Faces::class)
-            ->callAction(TestAction::make('nameFace')->arguments(['face' => $face->id]), data: ['name' => 'Anna'])
+            ->callAction(TestAction::make('nameFace')->arguments(['face' => $face->id]), data: ['persona' => 'new:Anna'])
             ->assertHasNoFormErrors()
             ->assertNotified(__('face-tagging::faces.named'))
             ->assertCanNotSeeTableRecords([$face]);
@@ -118,15 +118,54 @@ describe('the unnamed faces', function () {
             ->and(Persona::query()->count())->toBe(1);
     });
 
-    it('asks for a usable name when no person is chosen', function (string $name) {
+    it('offers matching people, then creating what was typed, even when the name is taken', function () {
+        [$anna, $joanna] = [faceTaggingPersona($this->user, 'Anna'), faceTaggingPersona($this->user, 'Joanna')];
+        $ben = faceTaggingPersona($this->user, 'Ben');
+        $face = faceTaggingFace(faceTaggingPhoto($this->user));
+        $create = fn (string $name): array => ["new:{$name}" => __('face-tagging::faces.create_person', ['name' => $name])];
+
+        $page = Livewire::test(Faces::class)->mountAction(TestAction::make('nameFace')->arguments(['face' => $face->id]));
+        $select = $page->instance()->getSchema('mountedActionSchema0')->getComponent(fn ($component) => $component instanceof Select);
+
+        expect($select->getOptions())->toBe([$anna->id => 'Anna', $ben->id => 'Ben', $joanna->id => 'Joanna'])
+            ->and($select->getSearchResults('  Anna '))->toBe([$anna->id => 'Anna', $joanna->id => 'Joanna', ...$create('Anna')])
+            ->and($select->getSearchResults('Cleo'))->toBe($create('Cleo'))
+            ->and($select->getSearchResults(str_repeat('a', 50)))->toBe($create(str_repeat('a', 50)))
+            ->and($select->getSearchResults(str_repeat('a', 51)))->toBe([])
+            ->and($select->getSearchResults('!!!'))->toBe([]);
+    });
+
+    it('creates a second person when the name typed is taken', function () {
+        $anna = faceTaggingPersona($this->user);
+        $photo = faceTaggingPhoto($this->user);
+        $face = faceTaggingFace($photo);
+
+        Livewire::test(Faces::class)
+            ->callAction(TestAction::make('nameFace')->arguments(['face' => $face->id]), data: ['persona' => 'new:Anna'])
+            ->assertHasNoFormErrors();
+
+        expect($face->fresh()->persona->only(['name', 'label']))->toBe(['name' => 'Anna', 'label' => 'Anna (2)'])
+            ->and($face->fresh()->persona_id)->not->toBe($anna->id)
+            ->and(Tagging::namesOf($photo))->toBe(['Anna (2)']);
+    });
+
+    it('asks for a person or a usable new name', function (string $choice) {
         $face = faceTaggingFace(faceTaggingPhoto($this->user));
 
         Livewire::test(Faces::class)
-            ->callAction(TestAction::make('nameFace')->arguments(['face' => $face->id]), data: ['name' => $name])
-            ->assertHasFormErrors(['name']);
+            ->callAction(TestAction::make('nameFace')->arguments(['face' => $face->id]), data: ['persona' => $choice])
+            ->assertHasFormErrors(['persona']);
 
         $this->assertDatabaseCount('face_tagging_personas', 0);
-    })->with(['nothing' => '', 'only punctuation' => '!!!', 'longer than a tag' => str_repeat('a', 51)]);
+        expect($face->fresh()->persona_id)->toBeNull()
+            ->and(faceTaggingChanges())->toBe([]);
+    })->with([
+        'nothing' => '',
+        'an empty new name' => 'new:',
+        'only punctuation' => 'new:!!!',
+        'longer than a tag' => 'new:'.str_repeat('a', 51),
+        'a person who does not exist' => '999999',
+    ]);
 
     it('ignores a face only after asking', function () {
         $face = faceTaggingFace(faceTaggingPhoto($this->user), descriptor: faceTaggingDescriptor());
@@ -147,7 +186,7 @@ describe('the unnamed faces', function () {
     it('does nothing from a tile once the face is no longer unnamed', function (string $action, Closure $decide) {
         $face = faceTaggingFace(faceTaggingPhoto($this->user), descriptor: faceTaggingDescriptor());
         $tile = TestAction::make($action)->arguments(['face' => $face->id]);
-        $stale = Livewire::test(Faces::class)->mountAction($tile)->set('mountedActions.0.data.name', 'Eve');
+        $stale = Livewire::test(Faces::class)->mountAction($tile)->set('mountedActions.0.data.persona', 'new:Eve');
 
         // Decided elsewhere while the pop-up was open.
         $decide($this->user, $face);
@@ -171,7 +210,7 @@ describe('the unnamed faces', function () {
 
         Livewire::test(Faces::class)
             ->assertSee(__("face-tagging::faces.{$reason}"))
-            ->callAction(TestAction::make('nameFace')->arguments(['face' => $face->id]), data: ['name' => 'Anna'])
+            ->callAction(TestAction::make('nameFace')->arguments(['face' => $face->id]), data: ['persona' => 'new:Anna'])
             ->assertHasNoFormErrors()
             ->assertNotified(__('face-tagging::faces.named'));
 
@@ -281,6 +320,29 @@ describe('people', function () {
 
         expect($moved->fresh()->persona_id)->toBe($ben->id)
             ->and($ignored->fresh()->dismissed)->toBeTrue();
+    });
+
+    it('splits selected faces off as a new person, never offering the person whose page is open', function () {
+        [$anna, $ben] = [faceTaggingPersona($this->user, 'Anna'), faceTaggingPersona($this->user, 'Ben')];
+        $face = faceTaggingFace(faceTaggingPhoto($this->user), $anna);
+
+        $page = Livewire::test(Faces::class, ['person' => $anna->id])
+            ->selectTableRecords([$face->id])
+            ->mountAction(TestAction::make('nameSelected')->table()->bulk());
+        $select = $page->instance()->getSchema('mountedActionSchema0')->getComponent(fn ($component) => $component instanceof Select);
+
+        expect($select->getOptions())->toBe([$ben->id => 'Ben'])
+            ->and($select->getSearchResults('Anna'))->toBe(['new:Anna' => __('face-tagging::faces.create_person', ['name' => 'Anna'])]);
+
+        $page->fillForm(['persona' => $anna->id])->callMountedAction()->assertHasFormErrors(['persona']);
+
+        expect($face->fresh()->persona_id)->toBe($anna->id);
+
+        $page->fillForm(['persona' => 'new:Anna'])->callMountedAction()
+            ->assertHasNoFormErrors()
+            ->assertCanNotSeeTableRecords([$face]);
+
+        expect($face->fresh()->persona->label)->toBe('Anna (2)');
     });
 
     it('removes selected faces from the person whose page is open', function () {

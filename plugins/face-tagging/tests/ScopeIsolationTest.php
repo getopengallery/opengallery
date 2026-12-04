@@ -6,6 +6,7 @@ use App\Models\Photo;
 use App\Support\AccountDeletion;
 use App\Support\Tagging;
 use Filament\Actions\Testing\TestAction;
+use Filament\Forms\Components\Select;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Plugins\FaceTagging\FaceLibrary;
@@ -98,21 +99,27 @@ describe('with a library per account', function () {
 
         Livewire::test(Faces::class, ['person' => $anna->id])
             ->selectTableRecords([$mine->id, $theirs->id])
-            ->callAction(TestAction::make('nameSelected')->table()->bulk(), data: ['name' => 'Mia']);
+            ->callAction(TestAction::make('nameSelected')->table()->bulk(), data: ['persona' => 'new:Mia']);
 
         expect($mine->fresh()->persona->name)->toBe('Mia')
             ->and($theirs->fresh()->persona_id)->toBeNull();
     });
 
-    it('does not accept a person of another library as the one to name faces with', function () {
+    it('neither offers nor accepts a person of another library to name faces with', function () {
         $face = faceTaggingFace(faceTaggingPhoto($this->me));
         $theirs = faceTaggingPersona($this->other, 'Theo');
 
-        Livewire::test(Faces::class)
-            ->callAction(TestAction::make('nameFace')->arguments(['face' => $face->id]), data: ['persona' => $theirs->id])
-            ->assertHasFormErrors(['persona']);
+        $page = Livewire::test(Faces::class)->mountAction(TestAction::make('nameFace')->arguments(['face' => $face->id]));
+        $select = $page->instance()->getSchema('mountedActionSchema0')->getComponent(fn ($component) => $component instanceof Select);
 
-        expect($face->fresh()->persona_id)->toBeNull();
+        expect($select->getOptions())->toBe([])
+            ->and($select->getSearchResults('Theo'))->toBe(['new:Theo' => __('face-tagging::faces.create_person', ['name' => 'Theo'])]);
+
+        $page->fillForm(['persona' => $theirs->id])->callMountedAction()->assertHasFormErrors(['persona']);
+
+        expect($face->fresh()->persona_id)->toBeNull()
+            ->and(Persona::query()->pluck('id')->all())->toBe([$theirs->id])
+            ->and(faceTaggingChanges())->toBe([]);
     });
 
     it('does not accept a person of another library to merge into', function () {

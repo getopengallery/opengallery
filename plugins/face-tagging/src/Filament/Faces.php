@@ -7,6 +7,7 @@ use App\Filament\Navigation\NavigationGroup;
 use App\Filament\Resources\Users\UserResource;
 use App\Filament\Tables\EmptyState;
 use App\Filament\Tables\MediaGrid;
+use App\Models\Tag;
 use App\Models\User;
 use App\Support\PeopleAndGroups;
 use App\Support\SiteSettings;
@@ -20,7 +21,6 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\Layout\Stack;
 use Filament\Tables\Columns\TextColumn;
@@ -48,6 +48,9 @@ use UnitEnum;
 class Faces extends Page implements HasTable
 {
     use InteractsWithTable;
+
+    /** Starts the value of the person field's "Create" row; an existing person's value is their ID. */
+    private const NEW_PERSON = 'new:';
 
     protected string $view = 'face-tagging::faces';
 
@@ -345,7 +348,7 @@ class Faces extends Page implements HasTable
             ));
     }
 
-    /** The form that names faces: an existing person, or a new one. Used for naming, moving and splitting. */
+    /** The form that names faces. Used for naming, moving and splitting. */
     private function withNameForm(Action $action): Action
     {
         $named = $this->person !== null;
@@ -355,31 +358,73 @@ class Faces extends Page implements HasTable
             ->icon(Heroicon::OutlinedUserPlus)
             ->modalDescription($named ? __('face-tagging::faces.move_description') : __('face-tagging::faces.name_description'))
             ->schema([
+                // One field like the tag field: pick a person, or create the one typed.
                 Select::make('persona')
-                    ->label(__('face-tagging::faces.existing_person'))
+                    ->label(__('face-tagging::faces.person'))
+                    ->placeholder(__('face-tagging::faces.person_placeholder'))
+                    ->helperText(__('face-tagging::faces.person_help'))
+                    ->noOptionsMessage(__('face-tagging::faces.no_person_options'))
                     ->options(fn (): array => $this->peopleOptions($this->person))
                     ->searchable()
-                    ->live(),
-                TextInput::make('name')
-                    ->label(__('face-tagging::faces.new_person'))
-                    ->helperText(__('face-tagging::faces.new_person_help'))
-                    ->maxLength(50)
-                    ->hidden(fn (Get $get): bool => filled($get('persona')))
-                    ->requiredWithout('persona')
-                    ->rule(self::nameRule()),
+                    ->searchDebounce(300)
+                    ->getSearchResultsUsing(fn (string $search): array => $this->personChoices($search))
+                    ->getOptionLabelUsing(fn (int|string $value): ?string => $this->personChoiceLabel($value))
+                    ->required()
+                    ->rule(self::newPersonRule()),
             ]);
     }
 
     /**
+     * Matching people, then "Create" for what was typed. That row stays when the
+     * name is taken: two people can both be called Anna.
+     *
+     * @return array<int|string, string>
+     */
+    private function personChoices(string $search): array
+    {
+        $name = Tag::clean($search);
+        // Fewer than the 50 rows the field shows, so "Create" is never cut off.
+        $choices = $this->people($this->person)
+            ->where(fn (Builder $people) => $people->whereLike('label', "%{$name}%")->orWhereLike('name', "%{$name}%"))
+            ->limit(20)
+            ->pluck('label', 'id')
+            ->all();
+
+        if (Tagging::nameProblem($name) === null) {
+            $choices[self::NEW_PERSON.$name] = $this->personChoiceLabel(self::NEW_PERSON.$name);
+        }
+
+        return $choices;
+    }
+
+    /** Null for a person who is not a choice here, which fails the field's validation. */
+    private function personChoiceLabel(int|string $choice): ?string
+    {
+        $name = self::newName($choice);
+
+        return $name === null
+            ? $this->people($this->person)->find((int) $choice)?->label
+            : __('face-tagging::faces.create_person', ['name' => $name]);
+    }
+
+    /** The name in a "Create" choice, or null when the choice is an existing person. */
+    private static function newName(int|string $choice): ?string
+    {
+        return str_starts_with((string) $choice, self::NEW_PERSON) ? substr((string) $choice, strlen(self::NEW_PERSON)) : null;
+    }
+
+    /**
      * @param  array<int, int>  $faceIds
-     * @param  array{persona?: int|string|null, name?: string|null}  $data
+     * @param  array{persona: int|string}  $data
      */
     private function name(array $faceIds, array $data): void
     {
-        if (filled($data['persona'] ?? null)) {
+        $name = self::newName($data['persona']);
+
+        if ($name === null) {
             FaceLibrary::assign($this->user(), $faceIds, $this->findPerson($data['persona']));
         } else {
-            FaceLibrary::createPersona($this->user(), $faceIds, $data['name']);
+            FaceLibrary::createPersona($this->user(), $faceIds, $name);
         }
 
         $this->done(__('face-tagging::faces.named'));
@@ -469,7 +514,13 @@ class Faces extends Page implements HasTable
     /** @return array<int, string> tag names (unique, unlike names) by person id */
     private function peopleOptions(?int $except): array
     {
-        return FaceTagging::personasFor($this->user())->when($except, fn (Builder $people) => $people->whereKeyNot($except))->orderBy('label')->pluck('label', 'id')->all();
+        return $this->people($except)->pluck('label', 'id')->all();
+    }
+
+    /** @return Builder<Persona> */
+    private function people(?int $except): Builder
+    {
+        return FaceTagging::personasFor($this->user())->when($except, fn (Builder $people) => $people->whereKeyNot($except))->orderBy('label');
     }
 
     private function selectedPerson(): ?Persona
@@ -480,6 +531,17 @@ class Faces extends Page implements HasTable
     private function findPerson(int|string $id): Persona
     {
         return FaceTagging::personasFor($this->user())->findOrFail($id);
+    }
+
+    private static function newPersonRule(): Closure
+    {
+        return fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
+            $name = self::newName((string) $value);
+
+            if ($name !== null && ($problem = Tagging::nameProblem($name)) !== null) {
+                $fail($problem);
+            }
+        };
     }
 
     private static function nameRule(): Closure
