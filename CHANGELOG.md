@@ -55,7 +55,7 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 - An e-mail that was being sent when the server stopped a background run is now sent in the next run. Before, it could wait until another e-mail was due.
 - A daily task that the server stopped part-way (for example the check for new versions) no longer starts over at the front of every run. It is tried again after an hour, then after four and twelve hours, and then at its usual time.
 - Escape closes the menus in the site header. Screen readers are told whether the account menu is open, what the dialogs on the profile page are called, and which hint or error belongs to a field.
-- Keyboard focus now stays inside filter sheets and the photo viewer, and returns to where it was when a dialog closes.
+- Keyboard focus now stays inside filter sheets on phones and the photo viewer. Closing a pop-up on the site, such as those on the profile page, returns the focus to what opened it.
 - The summary below paged lists is translated as one sentence, so it reads correctly in every language.
 
 ### Security
