@@ -88,7 +88,7 @@ On a person's page, click faces to select them (**Select all** selects the faces
 - **Not this person**: the faces become unnamed and are not assigned automatically again. You can still name them yourself.
 - **Ignore**: hides the faces for good and deletes their face descriptors, as for unnamed faces.
 
-For the person as a whole, use the buttons at the top of their page. In the list of people the same actions, except **Rename**, are icons in each row.
+For the person as a whole, use the buttons at the top of their page. In the list of people the same actions, except **Rename**, are in the **…** menu of each row.
 
 - **Rename**: changes the name and the tag.
 - **Merge**: all faces and tags move to the person you choose, and this one is deleted.

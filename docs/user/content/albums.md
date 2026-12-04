@@ -59,7 +59,7 @@ Photos you upload in the picker of a new album (before it is created) or when ch
 
 ## Managing the photos of an album
 
-In the **Photos** section, click photos to select them, or use **Select all**, which then turns into "N selected · Select all · ×"; the cross clears the selection. The button in the corner of each photo opens it in the media library. A **Cover** badge marks the album's cover. With photos selected you can:
+In the **Photos** section, click photos to select them, or use **Select all**, which then turns into "N selected · Select all · ×"; the cross clears the selection. The button in the corner of each photo opens it in the media library. A **Cover** badge marks the album's cover. With photos selected, open the **Actions** menu, left of **Select all**, and choose:
 
 - **Use as cover**: select exactly one photo to make it the album cover.
 - **Remove from album**: the photos stay in the media library and in their other albums. A photo that is only in this album is kept; move it to the trash instead if you want it gone.
@@ -84,7 +84,7 @@ Top-level albums are shown on the home page in a fixed order, and albums inside 
 
 ## The cover
 
-Choose the cover in the **Cover** section with **Choose cover**, or select a photo in the Photos section and click **Use as cover**. If you choose a photo from elsewhere in the library, it is added to this album too, so visitors can see it. When the cover photo is removed or moved to the trash, the album automatically gets a new one.
+Choose the cover in the **Cover** section with **Choose cover**, or select a photo in the Photos section and choose **Use as cover** from the **Actions** menu. If you choose a photo from elsewhere in the library, it is added to this album too, so visitors can see it. When the cover photo is removed or moved to the trash, the album automatically gets a new one.
 
 ### Setting the focus point
 

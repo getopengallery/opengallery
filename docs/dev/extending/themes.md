@@ -96,13 +96,13 @@ The header has its own set of tokens. By default each one follows the page token
 
 Every header layout puts the `og-header` class on its `<header>` element. Inside it, the page tokens are replaced by the header tokens (and primary buttons use `header-ink` on `header-canvas`), so a header layout keeps using the normal classes (`text-ink`, `hover:bg-surface`, `og-btn-primary`) and still follows a coloured header. Give your own header layouts the same class.
 
-Set all five together, because a coloured background usually needs light text. The Default theme's Experimental palette uses the logo orange:
+Set all five together, because a coloured background usually needs text colours of its own. The Default theme's Experimental palette uses the logo orange with dark text:
 
 ```json
 "--og-header-canvas": "#FF5C35",
 "--og-header-surface": "#FF7A57",
-"--og-header-ink": "#FFFFFF",
-"--og-header-muted": "#FFE1D7",
+"--og-header-ink": "#221512",
+"--og-header-muted": "#3D1A10",
 "--og-header-line": "#FF7A57"
 ```
 
@@ -167,11 +167,13 @@ A palette is a named set of tokens. When an administrator picks it in a `palette
     "neutral": { "label": "Black and white" },
     "exp": {
         "label": "Experimental",
-        "variables": { "--og-primary": "#FF5C35", "--og-radius": "14px", "--og-font-sans": "ui-serif, Georgia, serif" },
-        "variables_dark": { "--og-primary": "#FF7A5A" }
+        "variables": { "--og-primary": "#FF5C35", "--og-on-primary": "#221512", "--og-radius": "14px", "--og-font-sans": "ui-serif, Georgia, serif" },
+        "variables_dark": { "--og-primary": "#FF7A5A", "--og-on-primary": "#181210" }
     }
 }
 ```
+
+The palettes of the bundled themes keep a text contrast of at least 4.5:1 (WCAG AA) in light and dark mode, for text and muted text on the page and the header, and for text on primary and danger. `tests/Feature/System/ThemePaletteContrastTest.php` checks this; hold your own palettes to the same ratio.
 
 Fields bound to a CSS variable (`css_variable`) are applied after the palette, so an administrator's explicit choice wins. Give such a field an empty option (`"": "From the palette"`) as its default to let the palette decide until the administrator picks something.
 
@@ -349,6 +351,7 @@ The theme's own texts (its settings form, words in its own views) belong in `lan
 
 Recent changes that affect existing themes:
 
+- The pagination summary is one translatable sentence, `Showing :first to :last of :total results` (or `Showing :count of :total results`); core no longer translates `Showing`, `to`, `of` and `results` on their own. A theme that overrides the `pagination` block should use the sentences.
 - Multilingual support: the Default theme's sections now have keys (`colours`, `header`, `footer`, `albums`, `landing`, `auth`, `custom_css`) and its labels are translation keys. A child theme that matched a Default section by its English `label` must use the `key` instead.
 - A theme's `lang/{locale}/{group}.php` files are now its own namespaced texts (`theme-{slug}::group.key`); they no longer override core's group files such as `validation.php`. Core wording is still changed with `lang/{locale}.json`.
 
