@@ -61,13 +61,13 @@
                 "--og-muted": "#7A625A",
                 "--og-line": "#F0DED6",
                 "--og-primary": "#FF5C35",
-                "--og-on-primary": "#FFFFFF",
+                "--og-on-primary": "#221512",
                 "--og-radius": "14px",
                 "--og-font-sans": "ui-serif, Georgia, serif",
                 "--og-header-canvas": "#FF5C35",
                 "--og-header-surface": "#FF7A57",
-                "--og-header-ink": "#FFFFFF",
-                "--og-header-muted": "#FFE1D7",
+                "--og-header-ink": "#221512",
+                "--og-header-muted": "#3D1A10",
                 "--og-header-line": "#FF7A57"
             },
             "variables_dark": {
