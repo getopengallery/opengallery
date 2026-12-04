@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Extensions\PinnedTiles;
 use App\Models\Album;
 use App\Models\Photo;
 use App\Support\ActivityLog;
@@ -91,6 +92,7 @@ class AlbumController extends Controller
             'shared' => $shared,
             'favorites' => $favorites?->total() ? $favorites : null,
             'inbox' => $inbox?->photos_count ? $inbox : null,
+            'tiles' => app(PinnedTiles::class)->for($user),
         ]);
     }
 
