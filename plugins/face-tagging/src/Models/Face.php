@@ -17,7 +17,7 @@ class Face extends Model
 
     protected function casts(): array
     {
-        return ['locked' => 'boolean', 'dismissed' => 'boolean', 'score' => 'float'];
+        return ['confirmed' => 'boolean', 'locked' => 'boolean', 'dismissed' => 'boolean', 'score' => 'float'];
     }
 
     /** @return BelongsTo<Photo, $this> */

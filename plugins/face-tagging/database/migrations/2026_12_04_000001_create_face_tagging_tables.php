@@ -39,6 +39,8 @@ return new class extends Migration
             $table->float('score');
             // Base64 of the normalised descriptor (Plugins\FaceTagging\Embedding); null once dismissed.
             $table->text('embedding')->nullable();
+            // Someone put it into its persona; only such faces are compared against, so wrong matches do not spread.
+            $table->boolean('confirmed')->default(false);
             // A person took it out of a persona: never assigned automatically again.
             $table->boolean('locked')->default(false);
             $table->boolean('dismissed')->default(false);
