@@ -57,4 +57,7 @@ return [
     'scan_failed' => 'Die Gesichtserkennung wurde beendet (:error). Lade die Seite neu, falls das wieder passiert.',
     'pause' => 'Anhalten',
     'resume' => 'Fortsetzen',
+    'images_of_you' => 'Bilder von dir',
+    'images_of_you_help' => 'Fotos, auf denen du erkannt wurdest. Nur du siehst dieses Album, und nur mit Fotos, die du ohnehin öffnen darfst.',
+    'images_of_you_empty' => 'Noch keine Fotos von dir, die du öffnen darfst.',
 ];

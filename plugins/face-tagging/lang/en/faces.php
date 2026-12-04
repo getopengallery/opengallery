@@ -57,4 +57,7 @@ return [
     'scan_failed' => 'Face detection stopped (:error). Reload the page if it keeps happening.',
     'pause' => 'Pause',
     'resume' => 'Continue',
+    'images_of_you' => 'Images of you',
+    'images_of_you_help' => 'Photos in which you were recognised. Only you see this album, and only with photos you may open anyway.',
+    'images_of_you_empty' => 'No photos of you that you may open yet.',
 ];

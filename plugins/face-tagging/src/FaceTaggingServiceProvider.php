@@ -2,6 +2,8 @@
 
 namespace Plugins\FaceTagging;
 
+use App\Extensions\PinnedTiles;
+use App\Models\Photo;
 use App\Models\User;
 use Filament\Panel;
 use Illuminate\Support\ServiceProvider;
@@ -22,6 +24,16 @@ class FaceTaggingServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(FaceTagging::migrationsPath());
         $this->loadViewsFrom(__DIR__.'/../resources/views', FaceTagging::SLUG);
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
+
+        app(PinnedTiles::class)->add(function (User $user): ?array {
+            $ids = ImagesOfYou::ids($user);
+
+            return $ids === [] ? null : [
+                'label' => __('face-tagging::faces.images_of_you'),
+                'view' => 'face-tagging::tile',
+                'data' => ['count' => count($ids), 'cover' => Photo::query()->with('media')->findOrFail($ids[0])],
+            ];
+        });
 
         // A library of one's own goes with the account; shared people stay.
         User::deleting(function (User $user): void {
