@@ -49,7 +49,7 @@ return [
     'no_unnamed_description' => 'New photos are looked at while this page is open.',
     'no_people' => 'No people yet',
     'no_people_description' => 'Name a face under "Unnamed" to add the first person.',
-    'scan_loading' => 'Loading face detection (about 12 MB the first time)…',
+    'scan_loading' => 'Loading face detection (about 11 MB the first time)…',
     'scan_progress' => 'Looking for faces. Photos left: :count',
     'scan_slow' => 'This browser has no graphics acceleration, so it takes longer.',
     'scan_paused' => 'Paused. Photos left: :count',

@@ -49,7 +49,7 @@ return [
     'no_unnamed_description' => 'Neue Fotos werden durchsucht, während diese Seite geöffnet ist.',
     'no_people' => 'Noch keine Personen',
     'no_people_description' => 'Benenne ein Gesicht unter "Unbenannt", um die erste Person anzulegen.',
-    'scan_loading' => 'Gesichtserkennung wird geladen (beim ersten Mal etwa 12 MB)…',
+    'scan_loading' => 'Gesichtserkennung wird geladen (beim ersten Mal etwa 11 MB)…',
     'scan_progress' => 'Suche Gesichter. Verbleibende Fotos: :count',
     'scan_slow' => 'Dieser Browser hat keine Grafikbeschleunigung, daher dauert es länger.',
     'scan_paused' => 'Angehalten. Verbleibende Fotos: :count',

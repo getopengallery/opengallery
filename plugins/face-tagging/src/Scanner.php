@@ -2,6 +2,8 @@
 
 namespace Plugins\FaceTagging;
 
+use App\Enums\Permission;
+use App\Models\Album;
 use App\Models\Photo;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,10 +27,29 @@ class Scanner
     public static function pending(User $user): Builder
     {
         return FaceTagging::photosFor($user)
+            ->when(FaceTagging::isGlobal(), fn (Builder $photos) => self::onlyLoadable($photos, $user))
             ->whereNotIn('photos.id', DB::table('face_tagging_scans')->select('photo_id'))
             ->whereHas('media', fn (Builder $media) => $media
                 ->where('collection_name', Photo::COLLECTION)
                 ->where('generated_conversions->preview', true));
+    }
+
+    /**
+     * The shared library reaches further than the files do (albums behind a
+     * password or in the trash). Such a photo waits for someone who can load it,
+     * instead of being noted as failed for everyone.
+     *
+     * @param  Builder<Photo>  $photos
+     */
+    private static function onlyLoadable(Builder $photos, User $user): void
+    {
+        $albums = Album::query()
+            ->when(! $user->can(Permission::ViewAnyAlbum->value), fn (Builder $open) => $open->listableFor($user, false)->whereNull('password'))
+            ->select('albums.id');
+
+        $photos->where(fn (Builder $loadable) => $loadable
+            ->where('photos.uploader_id', $user->id)
+            ->orWhereIn('photos.id', DB::table('album_photo')->select('photo_id')->whereIn('album_id', $albums)));
     }
 
     /**

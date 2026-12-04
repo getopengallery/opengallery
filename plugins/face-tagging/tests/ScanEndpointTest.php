@@ -75,6 +75,40 @@ describe('the waiting list', function () {
             ->assertJsonPath('photos.0.url', $waiting->first()->mediaUrl('preview'));
     });
 
+    it('hands out from the shared library only photos this browser can load, so no other is noted as failed for everyone', function () {
+        faceTaggingSettings(['scope' => FaceTagging::GLOBAL]);
+        [$other, $me, $admin] = [userWithRole(Role::Uploader), faceTaggingUploader(), userWithRole(Role::Admin)];
+        $album = fn (array $attributes = []) => Album::factory()->visibility(Visibility::Public)->for($other, 'owner')->create($attributes);
+        [$open, $locked, $trashed] = [$album(), $album(['password' => 'secret']), $album()];
+        $mine = galleryPhoto($locked, $me);
+        $mineTrashed = galleryPhoto($trashed, $me);
+        $inOpen = galleryPhoto($open, $other);
+        $inLocked = galleryPhoto($locked, $other);
+        $inBoth = galleryPhoto($locked, $other);
+        $open->addPhotos([$inBoth->id]);
+        $inTrashed = galleryPhoto($trashed, $other);
+        $trashed->delete();
+
+        $waiting = $this->actingAs($me)->getJson(route('face-tagging.scan.index'))
+            ->assertJsonPath('photos.*.id', [$mine->id, $mineTrashed->id, $inOpen->id, $inBoth->id]);
+
+        foreach ($waiting->json('photos.*.url') as $url) {
+            $this->get($url)->assertOk();
+        }
+
+        $this->get($inLocked->mediaUrl('preview'))->assertNotFound();
+        $this->get($inTrashed->mediaUrl('preview'))->assertNotFound();
+
+        // Whoever may view any album gets what the others could not load, but nothing that is only in the trash.
+        $this->actingAs($admin)->getJson(route('face-tagging.scan.index'))
+            ->assertJsonPath('photos.*.id', [$mine->id, $inOpen->id, $inLocked->id, $inBoth->id]);
+
+        faceTaggingSettings(['scope' => FaceTagging::PER_USER]);
+
+        $this->actingAs($me)->getJson(route('face-tagging.scan.index'))
+            ->assertJsonPath('photos.*.id', [$mine->id, $mineTrashed->id]);
+    });
+
     it('does not slow an upload down: nothing is scanned yet and the photo is waiting', function () {
         actingAsRole(Role::Admin);
 
