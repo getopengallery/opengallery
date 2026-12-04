@@ -151,6 +151,10 @@
 .og-account-menu .fi-dropdown-list-item:not(.fi-disabled):not([disabled]):hover,
 .og-account-menu .fi-dropdown-list-item:not(.fi-disabled):not([disabled]):focus-visible { background: rgb(var(--og-surface)); }
 
+/* Crop and focus dialogs: the admin's primary button (the site uses its og-btn-* classes, image-dialogs.css). */
+.og-dlg-btn.is-primary { background: rgb(var(--og-primary)); color: rgb(var(--og-on-primary)); }
+.og-dlg-btn.is-primary:hover { background: rgb(var(--og-primary) / 0.85); }
+
 /* Images and editors set from PHP (PhotosTable, PhotoForm, PhotoInfolist, PageForm, PageMediaBlock) */
 .og-thumb { object-fit: cover; border-radius: var(--radius-md); }
 .og-preview-image { width: 100%; border-radius: var(--radius-lg); }

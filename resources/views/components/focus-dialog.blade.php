@@ -78,8 +78,8 @@
 
             <footer class="og-dlg-foot">
                 <button type="button" class="og-dlg-btn is-quiet" x-on:click="reset()">{{ __('Reset to middle') }}</button>
-                <button type="button" class="og-dlg-btn" x-on:click="cancel()">{{ __('Cancel') }}</button>
-                <button type="button" class="og-dlg-btn is-primary" x-on:click="apply()">{{ __('Use focus point') }}</button>
+                <button type="button" class="og-dlg-btn og-btn-secondary" x-on:click="cancel()">{{ __('Cancel') }}</button>
+                <button type="button" class="og-dlg-btn og-btn-primary is-primary" x-on:click="apply()">{{ __('Use focus point') }}</button>
             </footer>
 
             <button type="button" class="og-dlg-icon og-dlg-close" aria-label="{{ __('Close') }}" x-on:click="cancel()">

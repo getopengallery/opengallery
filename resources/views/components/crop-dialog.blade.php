@@ -75,8 +75,8 @@
             </div>
 
             <footer class="og-dlg-foot">
-                <button type="button" class="og-dlg-btn" x-on:click="cancel()">{{ __('Cancel') }}</button>
-                <button type="button" class="og-dlg-btn is-primary" x-on:click="apply()" x-bind:disabled="! ready">{{ __('Apply') }}</button>
+                <button type="button" class="og-dlg-btn og-btn-secondary" x-on:click="cancel()">{{ __('Cancel') }}</button>
+                <button type="button" class="og-dlg-btn og-btn-primary is-primary" x-on:click="apply()" x-bind:disabled="! ready">{{ __('Apply') }}</button>
             </footer>
 
             <button type="button" class="og-dlg-icon og-dlg-close" aria-label="{{ __('Close') }}" x-on:click="cancel()">

@@ -34,6 +34,8 @@
 .og-dlg-head h2 { margin: 0; padding-inline-end: 2.5rem; font-size: 1.125rem; font-weight: 600; line-height: 1.4; }
 .og-dlg-head p { margin: 0.25rem 0 0; max-width: 60ch; font-size: 0.875rem; line-height: 1.5; color: rgb(var(--og-muted)); }
 
+/* On the site the footer buttons also carry og-btn-primary / -secondary, which win
+   over .og-dlg-btn, so themes restyle them. The admin's primary look is in admin.css. */
 .og-dlg-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem; }
 .og-dlg-btn {
     display: inline-flex;
@@ -52,8 +54,6 @@
     transition: background-color 0.12s ease, color 0.12s ease;
 }
 .og-dlg-btn:hover { background: rgb(var(--og-line)); }
-.og-dlg-btn.is-primary { background: rgb(var(--og-primary)); color: rgb(var(--og-on-primary)); }
-.og-dlg-btn.is-primary:hover { background: rgb(var(--og-primary) / 0.85); }
 .og-dlg-btn.is-quiet { margin-inline-end: auto; padding: 0 0.5rem; background: none; color: rgb(var(--og-muted)); font-weight: 500; }
 .og-dlg-btn.is-quiet:hover { color: rgb(var(--og-ink)); }
 /* Narrow screens: the quiet action gets its own line, the main pair stays together. */
