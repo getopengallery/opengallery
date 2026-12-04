@@ -79,15 +79,28 @@ describe('with a library per account', function () {
         'applying tags' => [fn ($me, $mine, $myFace, $theirs) => FaceLibrary::applyTags($me, $theirs)],
     ]);
 
-    it('touches only the own faces when a selection is tampered with', function () {
-        $mine = faceTaggingFace(faceTaggingPhoto($this->me));
-        $theirs = faceTaggingFace(faceTaggingPhoto($this->other));
+    it('does nothing when a tile action is asked for a face of another library', function (string $action) {
+        $theirs = faceTaggingFace(faceTaggingPhoto($this->other, Visibility::Public), descriptor: faceTaggingDescriptor());
 
         Livewire::test(Faces::class)
+            ->assertActionHidden(TestAction::make($action)->arguments(['face' => $theirs->id]))
+            ->call('mountAction', $action, ['face' => $theirs->id])
+            ->assertOk()
+            ->assertSet('mountedActions', []);
+
+        expect($theirs->fresh()->only(['persona_id', 'dismissed']))->toBe(['persona_id' => null, 'dismissed' => false]);
+    })->with(['nameFace', 'ignoreFace']);
+
+    it('touches only the own faces when a selection is tampered with', function () {
+        $anna = faceTaggingPersona($this->me);
+        $mine = faceTaggingFace(faceTaggingPhoto($this->me), $anna);
+        $theirs = faceTaggingFace(faceTaggingPhoto($this->other));
+
+        Livewire::test(Faces::class, ['person' => $anna->id])
             ->selectTableRecords([$mine->id, $theirs->id])
             ->callAction(TestAction::make('nameSelected')->table()->bulk(), data: ['name' => 'Mia']);
 
-        expect($mine->fresh()->persona_id)->not->toBeNull()
+        expect($mine->fresh()->persona->name)->toBe('Mia')
             ->and($theirs->fresh()->persona_id)->toBeNull();
     });
 
@@ -96,8 +109,7 @@ describe('with a library per account', function () {
         $theirs = faceTaggingPersona($this->other, 'Theo');
 
         Livewire::test(Faces::class)
-            ->selectTableRecords([$face->id])
-            ->callAction(TestAction::make('nameSelected')->table()->bulk(), data: ['persona' => $theirs->id])
+            ->callAction(TestAction::make('nameFace')->arguments(['face' => $face->id]), data: ['persona' => $theirs->id])
             ->assertHasFormErrors(['persona']);
 
         expect($face->fresh()->persona_id)->toBeNull();
@@ -162,6 +174,18 @@ describe('with one shared library', function () {
         expect(fn () => FaceLibrary::createPersona($this->me, [$hidden->id], 'Eve'))->toThrow(HttpException::class)
             ->and($hidden->fresh()->persona_id)->toBeNull();
     });
+
+    it('does nothing when a tile action is asked for a face on a photo the person may not see', function (string $action) {
+        $hidden = faceTaggingFace(faceTaggingPhoto($this->owner), descriptor: faceTaggingDescriptor());
+
+        Livewire::test(Faces::class)
+            ->assertActionHidden(TestAction::make($action)->arguments(['face' => $hidden->id]))
+            ->call('mountAction', $action, ['face' => $hidden->id])
+            ->assertOk()
+            ->assertSet('mountedActions', []);
+
+        expect($hidden->fresh()->only(['persona_id', 'dismissed']))->toBe(['persona_id' => null, 'dismissed' => false]);
+    })->with(['nameFace', 'ignoreFace']);
 
     it('tags only the photos the person naming may edit', function () {
         [$mine, $theirs] = [faceTaggingPhoto($this->me), faceTaggingPhoto($this->owner, Visibility::Public)];

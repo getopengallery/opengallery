@@ -35,6 +35,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Url;
 use Plugins\FaceTagging\FaceLibrary;
 use Plugins\FaceTagging\FaceTagging;
+use Plugins\FaceTagging\Models\Face;
 use Plugins\FaceTagging\Models\Persona;
 use Plugins\FaceTagging\Scanner;
 use UnitEnum;
@@ -191,7 +192,11 @@ class Faces extends Page implements HasTable
         return $this->tab === 'people' && $this->person === null ? $this->peopleTable($table) : $this->faceTable($table);
     }
 
-    /** Faces look and behave like the media library's grid: click to select, then one "Actions" menu. */
+    /**
+     * Faces look like the media library's grid. Unnamed ones are handled one by
+     * one with the buttons on their tile; a person's are selected, then moved,
+     * removed or ignored through one "Actions" menu.
+     */
     private function faceTable(Table $table): Table
     {
         $named = $this->person !== null;
@@ -203,7 +208,7 @@ class Faces extends Page implements HasTable
             ->defaultSort('id', 'desc')
             ->columns([
                 Stack::make([
-                    ViewColumn::make('face')->view('face-tagging::face-tile'),
+                    ViewColumn::make('face')->view('face-tagging::face-tile')->viewData(['selectable' => $named]),
                     // The tile shows the title itself; this keeps it searchable.
                     TextColumn::make('photo.title')
                         ->searchable()
@@ -212,13 +217,14 @@ class Faces extends Page implements HasTable
             ])
             // Faces are cut out square.
             ->recordClasses('og-r-'.MediaGrid::RATIO_STEPS)
-            ->toolbarActions([
+            // Without bulk actions Filament offers no selection.
+            ->toolbarActions($named ? [
                 BulkActionGroup::make($this->faceActions())
                     ->label(__('Actions'))
                     ->icon(Heroicon::OutlinedEllipsisVertical)
                     ->button(),
                 ...MediaGrid::selectionActions(acrossPages: true),
-            ])
+            ] : [])
             ->tap(fn (Table $table) => EmptyState::apply(
                 $table,
                 $named ? __('face-tagging::faces.no_faces') : __('face-tagging::faces.no_unnamed'),
@@ -227,7 +233,7 @@ class Faces extends Page implements HasTable
             ));
     }
 
-    /** @return list<BulkAction> what can be done with the selected faces */
+    /** @return list<BulkAction> what can be done with the selected faces on a person's page */
     private function faceActions(): array
     {
         return [
@@ -238,7 +244,6 @@ class Faces extends Page implements HasTable
                 }),
             ActionIcons::remove(BulkAction::make('remove'))
                 ->label(__('face-tagging::faces.remove_from_person'))
-                ->visible($this->person !== null)
                 ->requiresConfirmation()
                 ->modalDescription(__('face-tagging::faces.remove_description'))
                 ->deselectRecordsAfterCompletion()
@@ -246,18 +251,56 @@ class Faces extends Page implements HasTable
                     FaceLibrary::unassign($this->user(), $records->modelKeys());
                     $this->done(__('face-tagging::faces.removed'));
                 }),
-            BulkAction::make('dismiss')
-                ->label(__('face-tagging::faces.not_a_face'))
-                ->icon(Heroicon::OutlinedEyeSlash)
-                ->color('gray')
-                ->requiresConfirmation()
-                ->modalDescription(__('face-tagging::faces.not_a_face_description'))
+            $this->asIgnore(BulkAction::make('dismiss'))
                 ->deselectRecordsAfterCompletion()
                 ->action(function (Collection $records): void {
-                    FaceLibrary::dismiss($this->user(), $records->modelKeys());
-                    $this->done(__('face-tagging::faces.dismissed'));
+                    $this->ignore($records->modelKeys());
                 }),
         ];
+    }
+
+    /** "Name" on an unnamed face's tile. */
+    public function nameFaceAction(): Action
+    {
+        return $this->withNameForm($this->forUnnamedFace(Action::make('nameFace')))
+            ->action(function (Face $record, array $data): void {
+                $this->name([$record->id], $data);
+            });
+    }
+
+    /** "Ignore" on an unnamed face's tile. */
+    public function ignoreFaceAction(): Action
+    {
+        return $this->asIgnore($this->forUnnamedFace(Action::make('ignoreFace')))
+            ->action(function (Face $record): void {
+                $this->ignore([$record->id]);
+            });
+    }
+
+    /** The unnamed face in the "face" argument. Nothing happens once it is named or ignored, or if it is not in this library. */
+    private function forUnnamedFace(Action $action): Action
+    {
+        return $action
+            ->record(fn (array $arguments): ?Face => FaceTagging::facesFor($this->user())->whereNull('persona_id')->find((int) ($arguments['face'] ?? 0)))
+            ->visible(fn (?Face $record): bool => $record !== null);
+    }
+
+    /** Asks first: the face descriptors are deleted. */
+    private function asIgnore(Action $action): Action
+    {
+        return $action
+            ->label(__('face-tagging::faces.not_a_face'))
+            ->icon(Heroicon::OutlinedEyeSlash)
+            ->color('gray')
+            ->requiresConfirmation()
+            ->modalDescription(__('face-tagging::faces.not_a_face_description'));
+    }
+
+    /** @param  array<int, int>  $faceIds */
+    private function ignore(array $faceIds): void
+    {
+        FaceLibrary::dismiss($this->user(), $faceIds);
+        $this->done(__('face-tagging::faces.dismissed'));
     }
 
     private function peopleTable(Table $table): Table

@@ -5,10 +5,14 @@
         .og-face-crop img { position: absolute; max-width: none; }
         .og-pick.is-selected .og-face-crop { transform: scale(0.88); border-radius: var(--radius-md); }
         .og-pick.is-selected .og-pick-photo .og-face-crop img { transform: none; border-radius: 0; }
+        span.og-pick-photo { cursor: default; }
+        button.og-pick-open { cursor: pointer; }
+        .og-pick-open.og-face-ignore { right: auto; left: 0.5rem; }
         .og-face-portrait { position: relative; display: block; width: 3rem; height: 3rem; overflow: hidden; border-radius: var(--radius-md); }
         .og-scan { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
         .og-scan p { flex: 1 1 12rem; }
         .og-scan .og-uploader-bar { flex-basis: 100%; }
+        .fi-ta-header-toolbar > .fi-ta-actions:not(:has(*)) { display: none; }
         .fi-ta-header-toolbar > :nth-child(2) { flex: 1 1 14rem; max-width: 30rem; margin-inline-start: 0; }
         .fi-ta-header-toolbar .fi-ta-search-field { flex: 1; }
         @media (max-width: 639px) {

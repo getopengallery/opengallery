@@ -11,6 +11,7 @@ use App\Support\Tagging;
 use Filament\Actions\Testing\TestAction;
 use Filament\Forms\Components\Select;
 use Livewire\Livewire;
+use Plugins\FaceTagging\FaceLibrary;
 use Plugins\FaceTagging\FaceTagging;
 use Plugins\FaceTagging\Filament\Faces;
 use Plugins\FaceTagging\Models\Persona;
@@ -81,9 +82,11 @@ describe('the unnamed faces', function () {
             ->assertCanSeeTableRecords([$unnamed])
             ->assertCanNotSeeTableRecords([$named, $ignored, $trashed])
             ->assertViewHas('waiting', 0)
-            ->assertActionVisible(TestAction::make('nameSelected')->table()->bulk())
-            ->assertActionVisible(TestAction::make('dismiss')->table()->bulk())
-            ->assertActionHidden(TestAction::make('remove')->table()->bulk());
+            ->assertSeeHtml("mountAction('nameFace', { face: {$unnamed->id} })")
+            ->assertSeeHtml("mountAction('ignoreFace', { face: {$unnamed->id} })")
+            // Handled one by one: nothing to select, no bulk actions.
+            ->assertActionDoesNotExist(TestAction::make('nameSelected')->table()->bulk())
+            ->assertActionDoesNotExist(TestAction::make('dismiss')->table()->bulk());
 
         // Unnamed faces, people.
         expect(array_column($page->instance()->tabSwitch()->getData()['tabs'], 2))->toBe([1, 1]);
@@ -94,25 +97,24 @@ describe('the unnamed faces', function () {
         $face = faceTaggingFace($photo);
 
         Livewire::test(Faces::class)
-            ->selectTableRecords([$face->id])
-            ->callAction(TestAction::make('nameSelected')->table()->bulk(), data: ['name' => 'Anna'])
+            ->callAction(TestAction::make('nameFace')->arguments(['face' => $face->id]), data: ['name' => 'Anna'])
             ->assertHasNoFormErrors()
-            ->assertNotified(__('face-tagging::faces.named'));
+            ->assertNotified(__('face-tagging::faces.named'))
+            ->assertCanNotSeeTableRecords([$face]);
 
         expect($face->fresh()->persona->label)->toBe('Anna')
             ->and(Tagging::namesOf($photo))->toBe(['Anna']);
     });
 
-    it('adds the selected faces to a person there already is', function () {
+    it('adds a face to a person there already is', function () {
         $anna = faceTaggingPersona($this->user);
-        $faces = [faceTaggingFace(faceTaggingPhoto($this->user)), faceTaggingFace(faceTaggingPhoto($this->user))];
+        $face = faceTaggingFace(faceTaggingPhoto($this->user));
 
         Livewire::test(Faces::class)
-            ->selectTableRecords([$faces[0]->id, $faces[1]->id])
-            ->callAction(TestAction::make('nameSelected')->table()->bulk(), data: ['persona' => $anna->id])
+            ->callAction(TestAction::make('nameFace')->arguments(['face' => $face->id]), data: ['persona' => $anna->id])
             ->assertHasNoFormErrors();
 
-        expect($anna->faces()->count())->toBe(2)
+        expect($face->fresh()->persona_id)->toBe($anna->id)
             ->and(Persona::query()->count())->toBe(1);
     });
 
@@ -120,24 +122,47 @@ describe('the unnamed faces', function () {
         $face = faceTaggingFace(faceTaggingPhoto($this->user));
 
         Livewire::test(Faces::class)
-            ->selectTableRecords([$face->id])
-            ->callAction(TestAction::make('nameSelected')->table()->bulk(), data: ['name' => $name])
+            ->callAction(TestAction::make('nameFace')->arguments(['face' => $face->id]), data: ['name' => $name])
             ->assertHasFormErrors(['name']);
 
         $this->assertDatabaseCount('face_tagging_personas', 0);
     })->with(['nothing' => '', 'only punctuation' => '!!!', 'longer than a tag' => str_repeat('a', 51)]);
 
-    it('ignores the selected faces', function () {
+    it('ignores a face only after asking', function () {
         $face = faceTaggingFace(faceTaggingPhoto($this->user), descriptor: faceTaggingDescriptor());
 
-        Livewire::test(Faces::class)
-            ->selectTableRecords([$face->id])
-            ->callAction(TestAction::make('dismiss')->table()->bulk())
+        $page = Livewire::test(Faces::class)
+            ->mountAction(TestAction::make('ignoreFace')->arguments(['face' => $face->id]))
+            ->assertActionMounted(TestAction::make('ignoreFace')->arguments(['face' => $face->id]));
+
+        expect($face->fresh()->dismissed)->toBeFalse();
+
+        $page->callMountedAction()
             ->assertNotified(__('face-tagging::faces.dismissed'))
             ->assertCanNotSeeTableRecords([$face]);
 
         expect($face->fresh()->only(['dismissed', 'embedding']))->toBe(['dismissed' => true, 'embedding' => null]);
     });
+
+    it('does nothing from a tile once the face is no longer unnamed', function (string $action, Closure $decide) {
+        $face = faceTaggingFace(faceTaggingPhoto($this->user), descriptor: faceTaggingDescriptor());
+        $tile = TestAction::make($action)->arguments(['face' => $face->id]);
+        $stale = Livewire::test(Faces::class)->mountAction($tile)->set('mountedActions.0.data.name', 'Eve');
+
+        // Decided elsewhere while the pop-up was open.
+        $decide($this->user, $face);
+        $decided = $face->fresh()->only(['persona_id', 'dismissed']);
+        $changes = faceTaggingChanges();
+
+        $stale->call('callMountedAction')->assertOk();
+
+        expect($face->fresh()->only(['persona_id', 'dismissed']))->toBe($decided)
+            ->and(faceTaggingChanges())->toBe($changes);
+        Livewire::test(Faces::class)->assertActionHidden($tile);
+    })->with(['naming' => 'nameFace', 'ignoring' => 'ignoreFace'])->with([
+        'a face named meanwhile' => [fn ($user, $face) => FaceLibrary::createPersona($user, [$face->id], 'Anna')],
+        'a face ignored meanwhile' => [fn ($user, $face) => FaceLibrary::dismiss($user, [$face->id])],
+    ]);
 
     it('still names a face while the photo cannot be tagged, and says why', function (string $setting, string $reason) {
         Setting::put($setting, false);
@@ -146,8 +171,7 @@ describe('the unnamed faces', function () {
 
         Livewire::test(Faces::class)
             ->assertSee(__("face-tagging::faces.{$reason}"))
-            ->selectTableRecords([$face->id])
-            ->callAction(TestAction::make('nameSelected')->table()->bulk(), data: ['name' => 'Anna'])
+            ->callAction(TestAction::make('nameFace')->arguments(['face' => $face->id]), data: ['name' => 'Anna'])
             ->assertHasNoFormErrors()
             ->assertNotified(__('face-tagging::faces.named'));
 
@@ -172,12 +196,10 @@ describe('the Unnamed / People switch', function () {
             ->assertSeeHtml('setTab(')
             ->assertSee(__('face-tagging::faces.subheading'))
             ->searchTable('Lake')
-            ->selectTableRecords([$face->id])
             ->call('setTab', 'people')
             ->assertSet('tab', 'people')
             ->assertSet('tableSearch', '')
             ->assertSet('tableRecordsPerPage', 25)
-            ->assertDispatched('deselectAllTableRecords')
             ->assertSee(__('face-tagging::faces.people_subheading'));
 
         expect($page->instance()->getTableRecords()->sole()->is($anna))->toBeTrue();
@@ -242,6 +264,23 @@ describe('people', function () {
         $anna->delete();
 
         $page->call('mountAction', 'rename')->assertOk()->assertSet('mountedActions', []);
+    });
+
+    it('moves and ignores the selected faces on a person\'s page', function () {
+        [$anna, $ben] = [faceTaggingPersona($this->user, 'Anna'), faceTaggingPersona($this->user, 'Ben')];
+        [$moved, $ignored] = [faceTaggingFace(faceTaggingPhoto($this->user), $anna), faceTaggingFace(faceTaggingPhoto($this->user), $anna)];
+
+        Livewire::test(Faces::class, ['person' => $anna->id])
+            ->selectTableRecords([$moved->id])
+            ->callAction(TestAction::make('nameSelected')->table()->bulk(), data: ['persona' => $ben->id])
+            ->assertHasNoFormErrors()
+            ->selectTableRecords([$ignored->id])
+            ->callAction(TestAction::make('dismiss')->table()->bulk())
+            ->assertNotified(__('face-tagging::faces.dismissed'))
+            ->assertCanNotSeeTableRecords([$moved, $ignored]);
+
+        expect($moved->fresh()->persona_id)->toBe($ben->id)
+            ->and($ignored->fresh()->dismissed)->toBeTrue();
     });
 
     it('removes selected faces from the person whose page is open', function () {
