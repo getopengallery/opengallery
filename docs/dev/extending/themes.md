@@ -64,7 +64,7 @@ Everything except `theme.json` is optional. Administrators install a theme by co
 
 ## Tokens
 
-Tokens are CSS variables named `--og-*`. Colours are written as hex in `theme.json` and turned into RGB channels, so Tailwind opacity modifiers work. Defaults live in `resources/css/app.css` and in the Default theme.
+Tokens are CSS variables named `--og-*`. Colours are written as hex in `theme.json` and turned into RGB channels, so Tailwind opacity modifiers work. Defaults live in `resources/css/app.css` and in the Default theme; those of the [overlay and shadow tokens](#overlays-and-shadows) in `resources/css/tokens.css`.
 
 | Variable | Tailwind | Used for |
 | --- | --- | --- |
@@ -111,6 +111,25 @@ Set them in `variables` only to use the same header in light and dark mode, or i
 In views, use these tokens and the `og-*` component classes (`og-container`, `og-btn-primary`, `og-btn-secondary`, `og-btn-danger`, `og-input`, `og-link`, `og-prose`, `og-avatar`, `og-icon-btn`, `og-checkbox`, `og-safe-area`). `og-icon-btn` is a square icon-only button (44px on phones, 36px from `sm` up; colours come from the classes you add). `og-checkbox` styles a checkbox. `og-safe-area` pads a full-screen overlay by the device's safe-area insets, so it stays clear of the notch and the home bar; core's layouts set `viewport-fit=cover` for this, so a theme that replaces a layout keeps that in its viewport meta tag. Use `100dvh` rather than `100vh` for full-screen covers, so they do not overflow under a mobile browser's address bar. Never use raw Tailwind colours such as `gray-*` or `red-*`, and never hard-code hex colours.
 
 Values must be hex colours or plain CSS values (letters, digits, spaces, commas, quotes, `%`, `.`, `/`, `(`, `)`, `-`). Anything else is dropped.
+
+### Overlays and shadows
+
+The site and the admin share these tokens. Their defaults are in `resources/css/tokens.css`:
+
+| Variable | Tailwind (site) | Default | Used for |
+| --- | --- | --- | --- |
+| `--og-scrim` | `bg-scrim` | `0 0 0 / 0.5` | Behind dialogs, sheets and drawers |
+| `--og-scrim-strong` | none | `0 0 0 / 0.85` | Behind an enlarged image in the admin documentation |
+| `--og-shadow-pop` | `shadow-og-pop` | `0 8px 24px rgb(0 0 0 / 0.12)`, in dark mode `0.4` | Menus and popovers |
+| `--og-shadow-dialog` | `shadow-og-dialog` | `0 24px 64px -12px rgb(0 0 0 / 0.35)` | Dialogs and cards over a photo |
+
+A theme can set them in `variables`, `variables_dark` or a palette, which reaches the site and the admin; its stylesheets and custom CSS reach the site only.
+
+- A scrim is written as channels with alpha, `R G B / alpha`, such as `"20 10 30 / 0.6"`. A hex colour turns into channels without alpha and gives an opaque backdrop. `bg-scrim` takes no opacity modifier.
+- A shadow is a whole `box-shadow` value. Write its colour as `rgb(...)`: a value with a `#` inside is dropped.
+- `--og-shadow-pop` set in `variables` also replaces the darker default in dark mode, so give it a value in `variables_dark` too.
+
+There is also the radius `rounded-og-sm` for menu items, checkboxes and thumbnails: half of `--og-radius`, at most 4px.
 
 ### Theme tokens
 
@@ -246,6 +265,14 @@ Actions follow a few rules:
 - Ask for confirmation when data is lost or other people are affected, as the admin does for the same action.
 - A page below another one shows the way back at the top of its header with `<x-back-link :href="...">` and the name of the page above as its slot.
 
+## Stacking, spacing and photo overlays
+
+On the site, a sticky header sits at `z-40`; dialogs, the photo viewer and dropdown menus at `z-50`.
+
+Core's views space things by role: `mt-14` / `space-y-14` between the parts of a page, `mt-8` before a section, `mt-4` or `mt-6` between blocks. Buttons are `px-4 py-2` (`og-btn`); full-width form buttons add `py-2.5`, and the landing page's buttons use `px-5 py-2.5`.
+
+White on photos uses a few opacity steps. In the photo viewer, longer text is `text-white/85` and secondary text `text-white/70` or `text-white/50`; the second landing button on a photo is `bg-white/10 ring-white/50 hover:bg-white/25`.
+
 ## Blocks
 
 Pages are built from blocks such as `site-header`, `album-grid` or `photo-grid`. A theme changes a block by shipping its own `views/blocks/{name}.blade.php`, or adds layouts (variants) as `views/blocks/{name}/{variant}.blade.php` and picks one in `theme.json` (`blocks`) or with a settings field (`"block": "{name}"`).
@@ -375,6 +402,7 @@ The theme's own texts (its settings form, words in its own views) belong in `lan
 
 Recent changes that affect existing themes:
 
+- Core's overlays use the [overlay and shadow tokens](#overlays-and-shadows), `rounded-og-sm` and new white opacity steps. A theme that replaces `components/modal`, `components/dropdown`, `components/dropdown-link`, the `photo-grid`, `page-gallery` or `lightbox` block, `blocks/partials/landing-copy` or the Default theme's `auth-shell/cover` should copy the change. Until then it does not follow the tokens, and old classes that core no longer uses (such as `bg-black/50`, `shadow-xl` or `rounded-[4px]`) are missing from the shipped CSS.
 - The new `pinned-tile` block draws the Favorites entry and plugin tiles on "My albums" (see [Blocks](blocks.md#the-blocks)). A theme that only overrides `favorites-tile` keeps working; override `pinned-tile` to restyle Favorites and plugin entries together, as the Scrapbook theme does.
 - A theme that replaces the `lightbox` block needs `x-ref="viewer"` on its dialog root, so Tab stays inside the viewer. `x-modal`, `x-crop-dialog` and `x-focus-dialog` now have a close button; a theme that replaces one of these components should add it (see [Overlays and actions](#overlays-and-actions)).
 - The pagination summary is one translatable sentence, `Showing :first to :last of :total results` (or `Showing :count of :total results`); core no longer translates `Showing`, `to`, `of` and `results` on their own. A theme that overrides the `pagination` block should use the sentences.
