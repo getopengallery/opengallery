@@ -15,7 +15,7 @@
         .fi-ta-header-toolbar > .fi-ta-actions:not(:has(*)) { display: none; }
         .fi-ta-header-toolbar > :nth-child(2) { flex: 1 1 14rem; max-width: 30rem; margin-inline-start: 0; }
         .fi-ta-header-toolbar .fi-ta-search-field { flex: 1; }
-        @media (max-width: 639px) {
+        @media (max-width: 39.99rem) {
             .fi-ta-header-toolbar { row-gap: 0.75rem; }
             .fi-ta-header-toolbar > :nth-child(2) { order: 1; flex-basis: 100%; max-width: none; }
         }

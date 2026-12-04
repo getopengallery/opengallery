@@ -20,7 +20,7 @@
         opening: 0,
         /** Below 640px a popover is a bottom sheet, which holds the focus and locks the page. */
         isSheet() {
-            return window.matchMedia('(max-width: 639px)').matches
+            return window.matchMedia('(max-width: 39.99rem)').matches
         },
         /** Escape closes the popover and goes back to the chip that opened it, or to More filters if that chip is hidden again. */
         escape() {
