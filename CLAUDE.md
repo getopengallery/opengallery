@@ -35,7 +35,7 @@ Self-hosted photo gallery (Laravel 13, Filament 5, Spatie Permission + Media Lib
 - Admin: Filament in `app/Filament` (settings pages in `Clusters/Settings`, media library in `Resources/Photos`). Site settings: `App\Support\SiteSettings`.
 - Extensions: `App\Extensions\{PluginManager,ThemeManager}`, `/themes/{slug}`, `/plugins/{slug}`. Blocks: `resources/views/blocks`.
 - Logging: `App\Support\ActivityLog`, `App\Observers\ActivityObserver`, pivots in `App\Models\Pivots`.
-- Tests: Pest in `tests/Feature/{Frontend,Backend,System}`, one file per view (`Frontend/AlbumShowTest`, `Backend/Settings/EmailTest`); behaviour without a view goes in `System`. Shared helpers live in `tests/Helpers` (test files define no named functions). Docs: `docs/user/` (admins, no code) and `docs/dev/` (developers).
+- Tests: Pest in `tests/Feature/{Frontend,Backend,System}`, one file per view (`Frontend/AlbumShowTest`, `Backend/Settings/EmailTest`); behaviour without a view goes in `System`. Shared helpers live in `tests/Helpers` (test files define no named functions). A plugin may instead keep its own tests in `plugins/{slug}/tests` (with a `Pest.php` there). Docs: `docs/user/` (admins, no code) and `docs/dev/` (developers).
 
 ## Area rules
 
