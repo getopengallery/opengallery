@@ -14,13 +14,18 @@ use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Slider;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Text;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Plugins\FaceTagging\FaceTagging;
+use Plugins\FaceTagging\PersonaTags;
+use Plugins\FaceTagging\Scanner;
 use UnitEnum;
 
 /** Admin → Settings → Face tagging: who may use it, how libraries are kept apart, how strict matching is. */
@@ -109,6 +114,12 @@ class Settings extends PluginSettingsPage
                             ->helperText(__('face-tagging::settings.confidence_help', ['default' => FaceTagging::DEFAULT_CONFIDENCE])),
                     ]),
 
+                Section::make(__('face-tagging::settings.history'))
+                    ->description(__('face-tagging::settings.history_description'))
+                    ->visible(fn (): bool => FaceTagging::isSetUp())
+                    ->collapsed()
+                    ->schema(fn (): array => self::history()),
+
                 Section::make(__('face-tagging::settings.privacy'))
                     ->schema([
                         Text::make(__('face-tagging::settings.privacy_biometric')),
@@ -116,6 +127,29 @@ class Settings extends PluginSettingsPage
                         Text::make(__('face-tagging::settings.privacy_names')),
                     ]),
             ]);
+    }
+
+    /** @return list<Text> the last changes that moved faces, tags or account links, newest first */
+    private static function history(): array
+    {
+        if (! FaceTagging::isSetUp()) {
+            return [];
+        }
+
+        $changes = DB::table('face_tagging_audit')
+            ->leftJoin('users', 'users.id', '=', 'face_tagging_audit.actor_id')
+            ->orderByDesc('face_tagging_audit.id')
+            ->limit(20)
+            ->get(['face_tagging_audit.action', 'face_tagging_audit.details', 'face_tagging_audit.created_at', 'users.name']);
+
+        if ($changes->isEmpty()) {
+            return [Text::make(__('face-tagging::settings.history_empty'))];
+        }
+
+        return $changes->map(fn (object $change): Text => Text::make(
+            Carbon::parse($change->created_at)->isoFormat('lll').' · '.($change->name ?? __('face-tagging::settings.history_deleted_account'))
+            .' · '.__("face-tagging::settings.action_{$change->action}").' · '.$change->details
+        ))->all();
     }
 
     public function save(): void
@@ -152,6 +186,18 @@ class Settings extends PluginSettingsPage
 
                     Notification::make()->title(__('face-tagging::settings.set_up_done'))->success()->send();
                 }),
+            Action::make('rescan')
+                ->label(__('face-tagging::settings.rescan'))
+                ->icon(Heroicon::OutlinedArrowPath)
+                ->color('gray')
+                ->visible(fn (): bool => FaceTagging::isSetUp())
+                ->requiresConfirmation()
+                ->modalDescription(__('face-tagging::settings.rescan_description'))
+                ->action(function (): void {
+                    Scanner::rescanAll();
+
+                    Notification::make()->title(__('face-tagging::settings.rescan_done'))->success()->send();
+                }),
             Action::make('removeData')
                 ->label(__('face-tagging::settings.remove_data'))
                 ->icon(Heroicon::OutlinedTrash)
@@ -159,7 +205,14 @@ class Settings extends PluginSettingsPage
                 ->visible(fn (): bool => FaceTagging::isSetUp())
                 ->requiresConfirmation()
                 ->modalDescription(__('face-tagging::settings.remove_data_description'))
-                ->action(function (): void {
+                ->schema([
+                    Toggle::make('remove_tags')->label(__('face-tagging::settings.remove_tags')),
+                ])
+                ->action(function (array $data): void {
+                    if ($data['remove_tags'] ?? false) {
+                        PersonaTags::remove();
+                    }
+
                     FaceTagging::removeData();
                     ActivityLog::settingsChanged([['face-tagging::plugin.name']]);
 
