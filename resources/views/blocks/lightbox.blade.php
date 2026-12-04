@@ -3,7 +3,7 @@
     Settings → Photos decides about the slideshow and the "i" panel (configure()); the heart and
     download button appear for items that carry `favorite` / `download`.
 --}}
-<div x-show="index !== null" x-cloak
+<div x-ref="viewer" x-show="index !== null" x-cloak
      x-init="configure(@js(['slideshow' => \App\Support\SiteSettings::slideshowEnabled(), 'seconds' => \App\Support\SiteSettings::slideshowSeconds(), 'info' => \App\Support\SiteSettings::photoInfoEnabled()]))"
      x-transition.opacity.duration.150ms
      @keydown.window="onKey($event)"

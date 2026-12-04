@@ -18,6 +18,18 @@
         lazy: @js(collect($chips)->where('lazy', true)->pluck('name')->values()),
         status: {},
         opening: 0,
+        /** Below 640px a popover is a bottom sheet, which holds the focus and locks the page. */
+        isSheet() {
+            return window.matchMedia('(max-width: 639px)').matches
+        },
+        /** Escape closes the popover and goes back to the chip that opened it, or to More filters if that chip is hidden again. */
+        escape() {
+            if (this.open === null && ! this.more) return
+            const trigger = this.$root.querySelector(`.og-filter-chip[aria-expanded='true']`)
+            this.open = null
+            this.more = false
+            this.$nextTick(() => (trigger?.offsetParent ? trigger : this.$root.querySelector('.og-filter-chip.is-ghost'))?.focus())
+        },
         async load(name) {
             if (! this.lazy.includes(name)) return
             const opening = ++this.opening
@@ -35,7 +47,7 @@
         },
     }"
     x-init="$watch('open', (name) => load(name))"
-    x-on:keydown.escape.window="open = null; more = false"
+    x-on:keydown.escape.window="escape()"
 >
     <div class="og-filter-bar-row" role="toolbar" aria-label="{{ __('Filters') }}">
         @foreach ($chips as $chip)
@@ -97,6 +109,8 @@
                         class="og-filter-popover"
                         role="dialog"
                         aria-label="{{ $chip['label'] }}"
+                        x-bind:aria-modal="open === @js($chip['name']) && isSheet() ? 'true' : null"
+                        x-trap.noscroll="open === @js($chip['name']) && isSheet()"
                         x-show="open === @js($chip['name'])"
                         x-cloak
                         x-on:click.outside="if (open === @js($chip['name']) && ! $event.target.closest('.og-filter-more-menu')) open = null"
@@ -107,6 +121,7 @@
                             @if ($chip['active'])
                                 <button type="button" class="og-filter-link" wire:click="removeTableFilter(@js($chip['name']))">{{ __('Clear') }}</button>
                             @endif
+                            <x-filament::icon-button icon="heroicon-m-x-mark" color="gray" class="og-filter-close" :label="__('Close')" x-on:click="open = null" />
                         </div>
 
                         <div class="og-filter-popover-body">
@@ -207,7 +222,7 @@
                 <button
                     type="button"
                     class="og-filter-chip is-ghost"
-                    aria-haspopup="menu"
+                    aria-haspopup="dialog"
                     x-bind:aria-expanded="more"
                     x-on:click="open = null; more = ! more"
                 >
@@ -217,16 +232,25 @@
 
                 <div class="og-filter-backdrop" x-show="more" x-cloak x-on:click="more = false"></div>
 
-                <div class="og-filter-popover og-filter-more-menu" x-show="more" x-cloak x-on:click.outside="more = false">
+                <div
+                    class="og-filter-popover og-filter-more-menu"
+                    role="dialog"
+                    aria-label="{{ __('More filters') }}"
+                    x-bind:aria-modal="more && isSheet() ? 'true' : null"
+                    x-trap.noscroll="more && isSheet()"
+                    x-show="more"
+                    x-cloak
+                    x-on:click.outside="more = false"
+                >
                     <div class="og-filter-popover-header">
                         <span class="og-filter-popover-title">{{ __('More filters') }}</span>
+                        <x-filament::icon-button icon="heroicon-m-x-mark" color="gray" class="og-filter-close" :label="__('Close')" x-on:click="more = false" />
                     </div>
-                    <div class="og-filter-options" role="menu">
+                    <div class="og-filter-options">
                         @foreach ($chips as $chip)
                             @continue($chip['primary'])
                             <button
                                 type="button"
-                                role="menuitem"
                                 class="og-filter-option"
                                 @if ($chip['kind'] === 'toggle')
                                     x-on:click.stop="more = false; $wire.$set(@js('tableFilters.'.$chip['name'].'.isActive'), {{ $chip['active'] ? 'false' : 'true' }})"

@@ -16,7 +16,7 @@
             @csrf
             @method('delete')
 
-            <x-section-heading id="confirm-user-deletion-title" :title="__('Are you sure you want to delete your account?')"
+            <x-section-heading id="confirm-user-deletion-title" class="pe-10" :title="__('Are you sure you want to delete your account?')"
                 :text="__('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.')" />
 
             @if ($ownedAlbums->isNotEmpty())

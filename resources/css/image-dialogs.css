@@ -29,9 +29,9 @@
 @keyframes og-dlg-in { from { opacity: 0; transform: translateY(0.5rem) scale(0.98); } }
 @keyframes og-dlg-fade { from { opacity: 0; } }
 
-.og-dlg-body { display: grid; gap: 1.25rem; padding: 1.5rem; }
+.og-dlg-body { position: relative; display: grid; gap: 1.25rem; padding: 1.5rem; }
 @media (max-width: 30rem) { .og-dlg-body { gap: 1rem; padding: 1.125rem; } }
-.og-dlg-head h2 { margin: 0; font-size: 1.125rem; font-weight: 600; line-height: 1.4; }
+.og-dlg-head h2 { margin: 0; padding-inline-end: 2.5rem; font-size: 1.125rem; font-weight: 600; line-height: 1.4; }
 .og-dlg-head p { margin: 0.25rem 0 0; max-width: 60ch; font-size: 0.875rem; line-height: 1.5; color: rgb(var(--og-muted, 107 107 107)); }
 
 .og-dlg-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem; }
@@ -78,6 +78,7 @@
 .og-dlg-icon:hover:not(:disabled) { background: rgb(var(--og-surface, 243 243 243)); color: rgb(var(--og-ink, 26 26 26)); }
 .og-dlg-icon:disabled { opacity: 0.35; cursor: default; }
 .og-dlg-icon svg { width: 1.25rem; height: 1.25rem; }
+.og-dlg-close { position: absolute; top: 0.75rem; inset-inline-end: 0.75rem; }
 
 .og-dlg-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 

@@ -273,8 +273,20 @@ export default (items) => {
             if (!this.swiped) this.step(1);
         },
 
+        /** Keep Tab inside the viewer (it is aria-modal). */
+        keepFocus(event) {
+            const focusable = [...(this.$refs.viewer?.querySelectorAll('a[href], button') ?? [])].filter((element) => element.getClientRects().length);
+            if (!focusable.length) return;
+
+            const at = focusable.indexOf(document.activeElement);
+            const next = at < 0 ? (event.shiftKey ? -1 : 0) : at + (event.shiftKey ? -1 : 1);
+            event.preventDefault();
+            focusable.at(next % focusable.length).focus();
+        },
+
         onKey(event) {
             if (this.index === null) return;
+            if (event.key === 'Tab') this.keepFocus(event);
             if (event.key === 'Escape') {
                 if (this.infoOpen) this.infoOpen = false;
                 else this.close();
