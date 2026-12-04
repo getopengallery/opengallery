@@ -74,7 +74,7 @@ Every list in the admin (albums, media, pages, users, groups, roles, the activit
 - Date filters (such as **Taken**, **Uploaded** or **When**) offer quick picks: **Last 7 days**, **Last 30 days**, this year and last year. Or fill in **From**, **To** or both.
 - Filters you need less often are under **+ More filters**. Once you set one, it gets its own chip.
 - A list of related items (all your albums or people) shows only the 100 most used ones, with a note saying so. The search field in the window looks only through the entries listed there (those 100 and the ones you picked), so a very rarely used item may not be found; narrow the list down with other filters or the main search instead. The ones you picked always stay in the list.
-- On a phone the chips scroll sideways, and a filter opens as a sheet from the bottom of the screen with a **Show N results** button to close it. The **+ More filters** sheet has a **Done** button instead.
+- On a phone the chips scroll sideways, and a filter opens as a sheet from the bottom of the screen. Close it with the cross, with the **Show N results** button or by tapping outside it. The **+ More filters** sheet has a **Done** button instead of **Show N results**.
 - Lists with a trash (albums and media) show only what is not in the trash. While the trash holds something, a trash can button (**Trash**) with the number of items appears at the top; it opens the trash, which offers **Restore** and **Delete permanently** (and **View** for photos).
 - **Move to trash** can be undone from the trash. **Delete** (for pages, users, groups and roles, which have no trash) and **Delete permanently** cannot; their confirmation says so.
 

@@ -207,6 +207,7 @@ Core's pages use these Blade components. Use them in your own views, so forms an
 | `<x-section-heading title>` | The heading of a section, with an optional line below it (`text` or the slot). Other attributes go to the heading |
 | `<x-saved-note for>` | A note beside a Save button that fades after two seconds, shown when the session status is `for` (a string or a list). The slot replaces the text "Saved." |
 | `<x-notice title heading>` | A whole page that only tells visitors something (the slot) and links back to the gallery, in the guest layout |
+| `<x-back-link href>` | A chevron and the name of the page above (the slot), for the top of a page header |
 
 ```blade
 <x-field name="email" type="email" :label="__('E-mail')" :value="old('email')" required />
@@ -220,7 +221,29 @@ Core's pages use these Blade components. Use them in your own views, so forms an
 Two more components expect something from the view that uses them:
 
 - `<x-dropdown>`: a trigger of your own, for example in an account menu, should tell screen readers whether the menu is open, with `<button type="button" aria-expanded="false" :aria-expanded="open">`.
-- `<x-modal name="...">`: the dialog is named by the element with the id `{name}-title` in its slot, so give its heading that id.
+- `<x-modal name="...">`: the dialog is named by the element with the id `{name}-title` in its slot, so give its heading that id. It draws its own close button in the top end corner, so keep the heading clear of it (core uses `class="pe-10"` on `x-section-heading`).
+
+### Overlays and actions
+
+Keep this behaviour when you override or add to these parts of the site:
+
+| Overlay | Closes with | Focus |
+| --- | --- | --- |
+| `<x-modal>` (confirmations) | Close button, Escape, a click outside | Tab stays inside; add the `focusable` attribute so the focus moves to the first control on opening. On closing it returns to what opened the dialog |
+| `<x-crop-dialog>`, `<x-focus-dialog>` | Close button, Cancel, Escape; not a click outside, because a drag may end there | Kept inside by the browser (see [Image dialogs](../internals/admin-ui.md#image-dialogs)) |
+| Photo viewer (`lightbox` block) | Close button, Escape (an open "i" panel closes first) | Starts on the close button, Tab stays inside, closing returns to the clicked photo |
+| `<x-dropdown>` (account menu) | Escape, a click outside or in the menu | Escape returns it to the trigger if it was in the menu |
+| Phone menu of the header | The menu button, Escape | Not moved or trapped |
+
+`<x-modal>` and the photo viewer are modal dialogs (`role="dialog"`, `aria-modal="true"`); give modal overlays of your own the same, a visible close button and Escape.
+
+A replaced `lightbox` block needs `x-ref="viewer"` on its dialog root, otherwise Tab leaves the viewer (only its visible links and buttons are cycled). Keep `x-ref="close"` on the close button and `@keydown.window="onKey($event)"` on the root as well.
+
+Actions follow a few rules:
+
+- In a dialog footer, Cancel comes before the confirm button, both at the end; a reset action sits at the start. Use `<x-danger-button>` to confirm only when something is lost.
+- Ask for confirmation when data is lost or other people are affected, as the admin does for the same action.
+- A page below another one shows the way back at the top of its header with `<x-back-link :href="...">` and the name of the page above as its slot.
 
 ## Blocks
 
@@ -351,6 +374,7 @@ The theme's own texts (its settings form, words in its own views) belong in `lan
 
 Recent changes that affect existing themes:
 
+- A theme that replaces the `lightbox` block needs `x-ref="viewer"` on its dialog root, so Tab stays inside the viewer. `x-modal`, `x-crop-dialog` and `x-focus-dialog` now have a close button; a theme that replaces one of these components should add it (see [Overlays and actions](#overlays-and-actions)).
 - The pagination summary is one translatable sentence, `Showing :first to :last of :total results` (or `Showing :count of :total results`); core no longer translates `Showing`, `to`, `of` and `results` on their own. A theme that overrides the `pagination` block should use the sentences.
 - Multilingual support: the Default theme's sections now have keys (`colours`, `header`, `footer`, `albums`, `landing`, `auth`, `custom_css`) and its labels are translation keys. A child theme that matched a Default section by its English `label` must use the `key` instead.
 - A theme's `lang/{locale}/{group}.php` files are now its own namespaced texts (`theme-{slug}::group.key`); they no longer override core's group files such as `validation.php`. Core wording is still changed with `lang/{locale}.json`.

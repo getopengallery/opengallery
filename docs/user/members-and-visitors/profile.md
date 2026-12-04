@@ -14,7 +14,7 @@ Click **Upload picture** (or **Change picture**) and choose a JPEG, PNG, WebP or
 
 - Drag the picture with the mouse or your finger to move it.
 - Zoom with the **Zoom** slider, the mouse wheel, two fingers, or the **+** and **-** keys. The arrow keys move the picture.
-- Click **Apply** to keep the position. **Cancel** (or the Esc key) before the first **Apply** drops the picture you just chose; a picture you saved earlier stays as it was.
+- Click **Apply** to keep the position. **Cancel** (or the cross in the corner, or the Esc key) before the first **Apply** drops the picture you just chose; a picture you saved earlier stays as it was.
 
 Until you save, **Adjust** next to the button opens the pop-up again. Click **Save picture**. Only the chosen square is kept, at 256 pixels, and the original is not stored; to change the position later, upload the picture again. If you do not touch the frame, the middle of the picture is used. The picture is shown in the header, in the admin and next to your name in lists. Without a picture, your initials are shown. **Remove** deletes it again.
 
@@ -58,7 +58,7 @@ If you uploaded photos, **Download my photos** downloads all of them (not those 
 
 **Delete account** removes your account permanently. You need to enter your password to confirm.
 
-If you own albums, the dialog lists them and your account is only deleted once you tick **Delete my albums and photos with my account**. Otherwise click **Cancel**: nothing is deleted. To keep your albums, ask an administrator to give them to someone else before you delete your account.
+If you own albums, the dialog lists them and your account is only deleted once you tick **Delete my albums and photos with my account**. Otherwise click **Cancel** or the cross in the corner: nothing is deleted. To keep your albums, ask an administrator to give them to someone else before you delete your account.
 
 When you confirm, the following is deleted permanently, without going to the trash:
 
