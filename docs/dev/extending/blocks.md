@@ -68,7 +68,7 @@ An unknown or missing variant therefore falls back to the default layout instead
 | `album-grid` | `large` |
 | `photo-grid` | `square` |
 
-A header layout of your own should keep the shared parts the core layouts use, the partials `blocks.partials.header-tools`, `blocks.partials.account`, `blocks.partials.menu-button` and `blocks.partials.menu-panel`. `header-tools` is the notifications bell for logged-in visitors (see [Notifications and e-mails](../internals/emails.md#notifications-in-the-gallery)) and, while the theme setting `header_mode_toggle` is on, the light / dark switch.
+A header layout of your own should keep the shared parts the core layouts use: the frame [`<x-header-frame>`](themes.md#shared-components) (the `<header>` with its colour scope and the phone menu's state) and the partials `blocks.partials.header-tools`, `blocks.partials.account`, `blocks.partials.menu-button` and `blocks.partials.menu-panel`. `header-tools` is the notifications bell for logged-in visitors (see [Notifications and e-mails](../internals/emails.md#notifications-in-the-gallery)) and, while the theme setting `header_mode_toggle` is on, the light / dark switch.
 
 A theme with a `parent` of `default` can use them all. A theme without that parent only has what it ships itself plus the core fallbacks. The Scrapbook theme has no parent: it replaces `site-header`, `site-footer`, `page-header`, `landing`, `auth-shell`, `album-grid`, `album-tile`, `pinned-tile`, `photo-grid` and `empty-state` with its own `blocks/{name}.blade.php` files and adds one variant, `photo-grid/polaroids`.
 
@@ -98,9 +98,9 @@ Items also carry `srcset`: the `small` (360 px) and `thumb` (720 px) addresses w
 <img src="{{ $item['thumb'] }}" @if ($item['srcset']) srcset="{{ $item['srcset'] }}" sizes="(min-width: 1024px) 17vw, (min-width: 640px) 25vw, 34vw" @endif alt="...">
 ```
 
-`album-tile` builds the same for the cover with `App\Support\Srcset::for($album->coverPhoto, [...])` (and prints `$album->coverFocusStyle($boxRatio)` as the image's `style`, see [Album covers](themes.md#album-covers)), and `page-photo` gets a `srcset` prop with `thumb` and `preview`.
+`album-tile` and `pinned-tile` draw their cover with [`<x-cover-image>`](themes.md#shared-components), which builds the same (`App\Support\Srcset`); `album-tile` also passes the cover's focus point (see [Album covers](themes.md#album-covers)). `page-photo` gets a `srcset` prop with `thumb` and `preview`.
 
-The loading attributes come from `App\Support\ImageLoading::next()`, which counts the photos of a request in the order they are rendered: the first `ImageLoading::EAGER` (6) load straight away (`eager`), the very first with `fetchpriority="high"` because it is usually the largest element on screen, and the rest load when scrolled to (`lazy`, decoded with `async`). Blocks that show other photos ask for the next attributes themselves, once per image and only for images they actually print: `album-tile` and `pinned-tile` (for a cover) and `page-photo` call `@php($image = \App\Support\ImageLoading::next())`, and `page-gallery` items carry them like grid items. A theme's own block that shows photos should do the same, so the first photos of every page appear without delay.
+The loading attributes come from `App\Support\ImageLoading::next()`, which counts the photos of a request in the order they are rendered: the first `ImageLoading::EAGER` (6) load straight away (`eager`), the very first with `fetchpriority="high"` because it is usually the largest element on screen, and the rest load when scrolled to (`lazy`, decoded with `async`). Blocks that show other photos ask for the next attributes themselves, once per image and only for images they actually print: `<x-cover-image>` (when it prints a cover) and `page-photo` call `App\Support\ImageLoading::next()`, and `page-gallery` items carry them like grid items. A theme's own block that shows photos should do the same, so the first photos of every page appear without delay.
 
 ## Adding a block to core
 
@@ -109,4 +109,4 @@ Put any new reusable page section in a block instead of inline in a page:
 1. Create `resources/views/blocks/{name}.blade.php` with a plain layout that works in every theme. Style it with the `og-*` classes and tokens only.
 2. Render it with `<x-block name="{name}" ... />` and document its props in the table above.
 3. If a theme should be able to choose between layouts, ship the extra layouts in a theme (`themes/default/views/blocks/{name}/{variant}.blade.php`) and add a `layout` field with `"block": "{name}"` to that theme's settings. Core ships only the plain fallback.
-4. Check that the Scrapbook theme, which replaces most blocks and has no parent, still renders the page (`tests/Feature/Frontend/ScrapbookThemeTest.php`, and the "theme seams" tests in `tests/Feature/System/ExtensionManagerTest.php`).
+4. Check that the Scrapbook theme, which replaces most blocks and has no parent, still renders the page (`tests/Feature/Frontend/ScrapbookThemeTest.php`, and the "theme seams" tests in `tests/Feature/System/ExtensionManagerTest.php`). `tests/Feature/System/ThemeCompletenessTest.php` checks the tiles and header layouts of every bundled theme.

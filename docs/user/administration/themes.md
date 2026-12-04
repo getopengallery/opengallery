@@ -6,7 +6,7 @@ order: 40
 
 A theme decides how the site looks. Themes are managed under **Appearance & extensions → Themes** in the admin. You need the permission "Choose and set up themes", and to [upload new themes](#installing-a-theme) also "Upload themes and plugins".
 
-The admin area follows the active theme's colours and corner style too.
+The admin area follows the active theme's colours and corner style too, including the colour of delete buttons and error messages.
 
 ## Choosing a theme
 

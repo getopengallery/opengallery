@@ -75,7 +75,7 @@ Tokens are CSS variables named `--og-*`. Colours are written as hex in `theme.js
 | `--og-line` | `line` | Borders and dividers |
 | `--og-primary` | `primary` | Primary buttons and highlights |
 | `--og-on-primary` | `on-primary` | Text on primary |
-| `--og-danger` | `danger` | Errors and destructive buttons |
+| `--og-danger` | `danger` | Errors and destructive buttons; its light value is also the admin's danger colour |
 | `--og-on-danger` | `on-danger` | Text on danger |
 | `--og-radius` | `rounded-og` | Corner radius (not a colour, any CSS length) |
 | `--og-font-sans` | `font-sans` | Typeface stack (not a colour) |
@@ -94,7 +94,7 @@ The header has its own set of tokens. By default each one follows the page token
 | `--og-header-muted` | `--og-muted` | Other links and icons |
 | `--og-header-line` | `--og-line` | Borders and dividers |
 
-Every header layout puts the `og-header` class on its `<header>` element. Inside it, the page tokens are replaced by the header tokens (and primary buttons use `header-ink` on `header-canvas`), so a header layout keeps using the normal classes (`text-ink`, `hover:bg-surface`, `og-btn-primary`) and still follows a coloured header. Give your own header layouts the same class.
+Every header layout has the `og-header` class on its `<header>` element; [`<x-header-frame>`](#shared-components) puts it there. Inside it, the page tokens are replaced by the header tokens (and primary buttons use `header-ink` on `header-canvas`), so a header layout keeps using the normal classes (`text-ink`, `hover:bg-surface`, `og-btn-primary`) and still follows a coloured header. A header layout of your own should use the component, or give its `<header>` the same class.
 
 Set all five together, because a coloured background usually needs text colours of its own. The Default theme's Experimental palette uses the logo orange with dark text:
 
@@ -228,6 +228,8 @@ Core's pages use these Blade components. Use them in your own views, so forms an
 | `<x-notice title heading>` | A whole page that only tells visitors something (the slot) and links back to the gallery, in the guest layout |
 | `<x-back-link href>` | A chevron and the name of the page above (the slot), for the top of a page header |
 | `<x-callout>` | A box that warns before something risky or destructive (the slot). Attributes such as `class` or `x-show` go to the box |
+| `<x-cover-image photo sizes focus>` | The cover of a tile: the thumbnail of `photo` (a `Photo` or null) with its `srcset` and loading attributes, or the slot (a placeholder) when there is no photo or file. `sizes` (default `100vw`) says how wide your layout shows it, `focus` takes [`Album::coverFocusStyle()`](#album-covers). Other attributes such as `class` go to the `<img>`; pass the focus as `focus`, not as `style` |
+| `<x-header-frame>` | The `<header class="og-header">` of a header layout, with the phone menu's `open` state, closed by Escape. Add classes of your own and include `blocks.partials.menu-button` and `blocks.partials.menu-panel` inside |
 
 ```blade
 <x-field name="email" type="email" :label="__('E-mail')" :value="old('email')" required />
@@ -262,6 +264,7 @@ A replaced `lightbox` block needs `x-ref="viewer"` on its dialog root, otherwise
 Actions follow a few rules:
 
 - In a dialog footer, Cancel comes before the confirm button, both at the end; a reset action sits at the start. Use `<x-danger-button>` to confirm only when something is lost.
+- A replaced `crop-dialog` or `focus-dialog` keeps `og-btn-secondary` on Cancel and `og-btn-primary` on the confirm button, next to `og-dlg-btn`, so the theme's button styles apply to them on the site.
 - Ask for confirmation when data is lost or other people are affected, as the admin does for the same action.
 - A page below another one shows the way back at the top of its header with `<x-back-link :href="...">` and the name of the page above as its slot.
 
@@ -281,13 +284,13 @@ The list of blocks with their props, how a variant is chosen, the variants of th
 
 ### Album covers
 
-Admins can set a focus point on a cover photo, the spot that must stay in view wherever the photo is cut (see [Media library](../internals/media-library.md#covers)). An `album-tile` override that fills a box with the cover (`object-fit: cover`) should apply it with `Album::coverFocusStyle(float $boxRatio)`, where `$boxRatio` is the width divided by the height of the box the image fills:
+Admins can set a focus point on a cover photo, the spot that must stay in view wherever the photo is cut (see [Media library](../internals/media-library.md#covers)). Draw the cover of a tile with [`<x-cover-image>`](#shared-components). An `album-tile` override that fills a box with the cover (`object-fit: cover`) should pass it `Album::coverFocusStyle(float $boxRatio)` as `focus`, where `$boxRatio` is the width divided by the height of the box the image fills:
 
 ```blade
-@php($focusStyle = $album->coverPhoto ? $album->coverFocusStyle(3 / 2) : null)
-
-<div class="relative overflow-hidden" style="aspect-ratio: 3 / 2">
-    <img src="{{ $src }}" alt="" class="h-full w-full object-cover" @if ($focusStyle) style="{{ $focusStyle }}" @endif>
+<div class="overflow-hidden" style="aspect-ratio: 3 / 2">
+    <x-cover-image :photo="$album->coverPhoto" :focus="$album->coverFocusStyle(3 / 2)" sizes="(min-width: 640px) 34vw, 50vw" class="h-full w-full object-cover">
+        {{-- placeholder shown without a cover --}}
+    </x-cover-image>
 </div>
 ```
 
@@ -295,6 +298,8 @@ Admins can set a focus point on a cover photo, the spot that must stay in view w
 - Pass the real shape of your tile: the Default theme uses `3 / 2`, the Scrapbook theme's square polaroid uses `1`. The photo's own ratio is read from the cover (`Photo::aspectRatio()`), so the same point works for every shape.
 - The focus point is never cropped out of the file; nothing else is needed on the box.
 - A theme that shows the whole cover (for example a lightbox or a hero) does not call it.
+
+A tile marks a password album with a lock while `$album->showsPasswordLock(auth()->user())` is true: the album has a password and this person would be asked for it.
 
 ## Settings
 
@@ -402,6 +407,9 @@ The theme's own texts (its settings form, words in its own views) belong in `lan
 
 Recent changes that affect existing themes:
 
+- New [shared components](#shared-components) `<x-cover-image>` and `<x-header-frame>` and the method `Album::showsPasswordLock()` (see [Album covers](#album-covers)); core's and the bundled themes' `album-tile`, `pinned-tile` and `site-header` views use them. Overrides of these blocks that work this out themselves keep working, but do not follow later changes in core until they use them too.
+- The footer buttons of `components/crop-dialog` and `components/focus-dialog` now carry `og-btn-secondary` (Cancel) and `og-btn-primary` (confirm). A theme that replaces one of them should add these classes: `.og-dlg-btn.is-primary` is now styled in the admin only, so without `og-btn-primary` the confirm button looks like a plain one on the site.
+- A theme's `--og-danger` (light value) now also sets the admin's danger colour (`App\Support\AdminTheme::danger()`).
 - Core's overlays use the [overlay and shadow tokens](#overlays-and-shadows), `rounded-og-sm` and new white opacity steps. A theme that replaces `components/modal`, `components/dropdown`, `components/dropdown-link`, the `photo-grid`, `page-gallery` or `lightbox` block, `blocks/partials/landing-copy` or the Default theme's `auth-shell/cover` should copy the change. Until then it does not follow the tokens, and old classes that core no longer uses (such as `bg-black/50`, `shadow-xl` or `rounded-[4px]`) are missing from the shipped CSS.
 - The new `pinned-tile` block draws the Favorites entry and plugin tiles on "My albums" (see [Blocks](blocks.md#the-blocks)). A theme that only overrides `favorites-tile` keeps working; override `pinned-tile` to restyle Favorites and plugin entries together, as the Scrapbook theme does.
 - A theme that replaces the `lightbox` block needs `x-ref="viewer"` on its dialog root, so Tab stays inside the viewer. `x-modal`, `x-crop-dialog` and `x-focus-dialog` now have a close button; a theme that replaces one of these components should add it (see [Overlays and actions](#overlays-and-actions)).
