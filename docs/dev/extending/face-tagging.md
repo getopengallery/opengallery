@@ -29,6 +29,12 @@ OpenGallery has to run on plain shared PHP hosting: no Node at runtime and no re
 
 The service provider adds the Faces page with `Panel::configureUsing()`, pins the "Images of you" tile through [PinnedTiles](plugins.md#pinned-tiles-on-my-albums) and listens to `User::deleting`. Settings are stored in `plugin.face-tagging`: `roles`, `groups`, `scope` (`per_user` or `global`), `match` (percent, clamped to 30-95, default 60) and `confidence` (clamped to 20-95, default 50).
 
+## Faces page UI
+
+- The face grid is `App\Filament\Tables\MediaGrid` with the plugin's own tile (`face-tile`) and crop (`face`) views.
+- The Unnamed / People switch is the `tab-switch` view. The service provider puts it into the toolbar with a `TablesRenderHook::TOOLBAR_END` render hook scoped to `Faces`, and it calls `Faces::setTab()`, so the page is not reloaded.
+- The few extra styles are a `<style>` block in `faces.blade.php`. They depend on core admin classes (`og-pick`, `og-segmented`, `og-uploader-bar`) and on Filament's toolbar markup, so check the page when those change.
+
 ## Data flow
 
 ```mermaid
@@ -131,7 +137,8 @@ The default of 0.60 lies above every different-person value and misses the weake
 - Server-side matching compares descriptors one by one in PHP; its time and memory for very large libraries have not been measured.
 - "Images of you" loads every photo of the linked people on each request, including the tile on My albums.
 - Verified only in headless Chromium; Firefox and Safari have not been tested.
-- Not tested on MySQL or MariaDB.
+- The Unnamed / People switch and tile selection have server-side tests and static screenshots in headless Chromium, not a click-through against a running app.
+- Tests have run on SQLite and, before the Faces page redesign, on MySQL 8.4. Not tested on MariaDB.
 - The browser scanner (`worker.js` and the Faces page script) has no automated test. The PHP side is covered by `plugins/face-tagging/tests` (see [Testing](../contributing/testing.md#plugin-tests)).
 
 ## Rollback

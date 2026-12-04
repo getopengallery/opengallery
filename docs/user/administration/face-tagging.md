@@ -15,6 +15,8 @@ Please read [Privacy](#privacy) before you turn it on.
 3. Choose who may use it and how the library is shared, and click **Save**.
 4. Open **Faces** in the **Gallery** group of the admin and leave the page open while it looks at your photos.
 
+Until the database is set up, the **Faces** page says that face tagging is not set up yet. People with the permission "Turn plugins on and off" get an **Open settings** button there.
+
 ## Settings
 
 Opening **Settings → Face tagging** needs the permission "Turn plugins on and off".
@@ -52,7 +54,7 @@ Lists the last 20 renames, merges, splits, moves, deletions and account links, w
 
 Photos are looked at only while the **Faces** page is open in the browser of a person who may use the plugin. New uploads wait until then.
 
-- The page shows how many photos are left. **Pause** stops it and **Continue** goes on; a pause is remembered when you reload the page in the same tab.
+- While photos are waiting, a panel on the page shows a progress bar and how many photos are left. **Pause** stops it and **Continue** goes on; a pause is remembered when you reload the page in the same tab.
 - You can close the page at any time. It goes on where it left off the next time.
 - Once all waiting photos are done, it stops. For photos uploaded after that, reload the page.
 - A photo is queued once its preview image has been created.
@@ -63,29 +65,31 @@ Photos are looked at only while the **Faces** page is open in the browser of a p
 
 ## Naming faces
 
-The page has two tabs, **Unnamed** and **People**.
+The **Faces** page looks and works like the [media library](../content/photos.md). It opens on the unnamed faces. The **Unnamed** / **People** switch at the right end of the toolbar, with the number of each, changes between faces and people (on a phone it shows only icons and numbers). Switching does not reload the page, so looking for faces goes on; the search and the selection are cleared.
 
-![The Unnamed tab of the Faces page with a grid of cut-out faces](../../assets/face-tagging-unnamed.webp) <!-- TODO: screenshot of the Unnamed tab (use no real people's faces) -->
+![The Faces page with unnamed faces as square tiles and the Unnamed and People switch in the toolbar](../../assets/face-tagging-unnamed.webp) <!-- TODO: screenshot of the Faces page showing unnamed faces (use no real people's faces) -->
 
-On **Unnamed**, click a face, or select several and choose **Name**. Then pick **A person you already have**, or type a name under **Or a new person**. A name needs at least one letter or number and can have up to 50 characters. Unnamed faces that look similar enough are added to the same person, and so are matching faces on photos looked at later.
+Faces are shown as square tiles, 50 per page at first. Click a tile to select it. The eye on a tile (**Open details**) opens the photo. **Select all** works as in the media library and selects the faces on all pages that match the search.
 
-**Ignore** is for things that are no face, or people you do not want to sort. The faces are hidden for good and their face descriptors deleted. **View photo** opens the photo.
+To name one or several faces, select them, open the **Actions** menu and choose **Name**. Then pick **A person you already have**, or type a name under **Or a new person**. A name needs at least one letter or number and can have up to 50 characters. Unnamed faces that look similar enough are added to the same person, and so are matching faces on photos looked at later.
+
+**Ignore**, also in **Actions**, is for things that are no face, or people you do not want to sort. The faces are hidden for good and their face descriptors deleted.
 
 ## People
 
-Click a person on the **People** tab to see their faces.
+Switch to **People** for the list of people: a face, the name, the number of faces and the linked account, 25 per page at first. The account links to the user for those who may edit that user. While there are no people yet, **Name a face** takes you back to the unnamed faces. Click a person to see their faces.
 
-![A person's page with their faces and the buttons to rename, merge and link](../../assets/face-tagging-person.webp) <!-- TODO: screenshot of a person's page (use no real people's faces) -->
+![A person's page with their faces as tiles and the buttons Rename, Merge, Link account, Add missing tags and Delete person](../../assets/face-tagging-person.webp) <!-- TODO: screenshot of a person's page (use no real people's faces) -->
 
-On a person's page you can select faces and choose:
+On a person's page you can select faces and choose from the **Actions** menu:
 
 - **Move**: move them to another person. To split a person, select the wrong faces, choose **Move** and enter a name under **Or a new person**.
 - **Not this person**: the faces become unnamed and are not assigned automatically again. You can still name them yourself.
 - **Ignore**: as above.
 
-For the person as a whole:
+For the person as a whole, use the buttons at the top of their page. In the list of people the same actions, except **Rename**, are icons in each row.
 
-- **Rename** (on the person's page only): changes the name and the tag.
+- **Rename**: changes the name and the tag.
 - **Merge**: all faces and tags move to the person you choose, and this one is deleted.
 - **Link account**: see [Images of you](#images-of-you). Leave the field empty to remove the link.
 - **Add missing tags** (while tagging is on): adds the person's tag to their photos that you may edit and that do not have it yet. It does not bring back a tag someone removed by hand.
