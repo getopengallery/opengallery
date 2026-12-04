@@ -40,9 +40,17 @@ export default {
                 'on-primary': token('on-primary'),
                 danger: token('danger'),
                 'on-danger': token('on-danger'),
+                // Carries its own alpha (resources/css/tokens.css).
+                scrim: 'rgb(var(--og-scrim))',
             },
             borderRadius: {
                 og: 'var(--og-radius)',
+                // Menu items, checkboxes, thumbnails: follows the theme down to square, never rounder than 4px.
+                'og-sm': 'min(calc(var(--og-radius) * 0.5), 4px)',
+            },
+            boxShadow: {
+                'og-pop': 'var(--og-shadow-pop)',
+                'og-dialog': 'var(--og-shadow-dialog)',
             },
         },
     },

@@ -5,6 +5,7 @@
  * flips in dark mode.
  */
 
+@import './tokens.css';
 @import './image-dialogs.css';
 
 /* Corners follow the theme ("Corners" setting / --og-radius); Filament's scale is derived from it. */
@@ -121,10 +122,10 @@
     /* Filament caps the width with a layered !important max-width (14rem), so set the width itself. */
     width: 12rem; padding: 0.25rem; border-radius: var(--og-radius, 6px);
     background: rgb(var(--og-canvas, 255 255 255));
-    box-shadow: 0 0 0 1px rgb(var(--og-line, 227 227 227)), 0 10px 15px -3px rgb(0 0 0 / 0.05), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+    box-shadow: 0 0 0 1px rgb(var(--og-line, 227 227 227)), var(--og-shadow-pop);
 }
 .og-account-menu .fi-dropdown-list { padding: 0; gap: 0; }
-.og-account-menu .fi-dropdown-list-item { padding: 0.5rem 0.75rem; border-radius: 4px; }
+.og-account-menu .fi-dropdown-list-item { padding: 0.5rem 0.75rem; border-radius: var(--radius-md); }
 .og-account-menu .fi-dropdown-list-item .fi-dropdown-list-item-label { color: rgb(var(--og-ink, 26 26 26)); font-weight: 400; }
 .og-account-menu .fi-dropdown-list-item:not(.fi-disabled):not([disabled]):hover,
 .og-account-menu .fi-dropdown-list-item:not(.fi-disabled):not([disabled]):focus-visible { background: rgb(var(--og-surface, 243 243 243)); }
@@ -674,7 +675,7 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
 .og-docs-bar-icon { flex: none; width: 1.25rem; height: 1.25rem; color: rgb(var(--og-muted, 107 107 107)); }
 
 /* Contents: a drawer below wide screens */
-.og-docs-backdrop { position: fixed; inset: 0; z-index: 40; background: rgb(0 0 0 / 0.4); }
+.og-docs-backdrop { position: fixed; inset: 0; z-index: 40; background: rgb(var(--og-scrim)); }
 .og-docs-nav { position: fixed; z-index: 50; display: flex; flex-direction: column; background: var(--og-docs-paper); font-size: 0.9375rem; visibility: hidden; transition: transform 0.25s ease, visibility 0s linear 0.25s; }
 .og-docs-nav.is-open { visibility: visible; transform: none; transition: transform 0.25s ease; }
 @media (max-width: 39.99rem) {
@@ -774,23 +775,23 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
 @media (min-width: 80rem) { .og-docs-body .heading-permalink { scroll-margin-top: 5.5rem; } }
 .og-docs-body :is(h1, h2, h3, h4):hover .heading-permalink, .og-docs-body .heading-permalink:focus { opacity: 1; }
 .og-docs-body code { padding: 0.1rem 0.3rem; border-radius: 0.25rem; font-size: 0.85em; background: rgb(var(--og-surface, 243 243 243)); }
-.og-docs-body pre { padding: 1rem 1.125rem; border-radius: 0.5rem; overflow-x: auto; font-size: 0.8125rem; line-height: 1.6; background: rgb(var(--og-surface, 243 243 243)); }
+.og-docs-body pre { padding: 1rem 1.125rem; border-radius: var(--radius-lg); overflow-x: auto; font-size: 0.8125rem; line-height: 1.6; background: rgb(var(--og-surface, 243 243 243)); }
 .og-docs-body pre code { padding: 0; background: none; font-size: inherit; }
 .og-docs-body blockquote { padding-inline-start: 1rem; border-inline-start: 3px solid rgb(var(--og-line, 227 227 227)); color: rgb(var(--og-muted, 107 107 107)); }
 .og-docs-body table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 0.875rem; }
 .og-docs-body th, .og-docs-body td { padding: 0.5rem 0.75rem; border: 1px solid rgb(var(--og-line, 227 227 227)); text-align: start; vertical-align: top; }
 .og-docs-body th { font-weight: 600; background: rgb(var(--og-surface, 243 243 243)); }
-.og-docs-body img { max-width: 100%; height: auto; border-radius: 0.5rem; box-shadow: 0 0 0 1px rgb(var(--og-line, 227 227 227)); cursor: zoom-in; }
+.og-docs-body img { max-width: 100%; height: auto; border-radius: var(--radius-lg); box-shadow: 0 0 0 1px rgb(var(--og-line, 227 227 227)); cursor: zoom-in; }
 
 /* An image opened bigger: the whole window, closed by a click anywhere or Escape. */
-.og-docs-zoom { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 1rem; background: rgb(0 0 0 / 0.85); cursor: zoom-out; }
+.og-docs-zoom { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 1rem; background: rgb(var(--og-scrim-strong)); cursor: zoom-out; }
 @media (min-width: 48rem) { .og-docs-zoom { padding: 2rem 3.5rem; } }
-.og-docs-zoom img { max-width: 100%; max-height: calc(100dvh - 4rem); width: auto; height: auto; border-radius: 0.5rem; background: #fff; box-shadow: 0 10px 40px rgb(0 0 0 / 0.4); }
+.og-docs-zoom img { max-width: 100%; max-height: calc(100dvh - 4rem); width: auto; height: auto; border-radius: var(--radius-lg); background: #fff; box-shadow: var(--og-shadow-dialog); }
 .og-docs-zoom-close { position: absolute; top: 0.75rem; inset-inline-end: 0.75rem; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 9999px; color: #fff; background: rgb(255 255 255 / 0.12); }
 .og-docs-zoom-icon { width: 1.25rem; height: 1.25rem; }
 .og-docs-zoom-close:hover { background: rgb(255 255 255 / 0.22); }
 .og-docs-zoom-close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.og-docs-body .og-docs-missing-image { display: block; padding: 1.5rem 1rem; border: 1px dashed rgb(var(--og-line, 227 227 227)); border-radius: 0.5rem; text-align: center; font-size: 0.875rem; color: rgb(var(--og-muted, 107 107 107)); }
+.og-docs-body .og-docs-missing-image { display: block; padding: 1.5rem 1rem; border: 1px dashed rgb(var(--og-line, 227 227 227)); border-radius: var(--radius-lg); text-align: center; font-size: 0.875rem; color: rgb(var(--og-muted, 107 107 107)); }
 .og-docs-body hr { margin: 2rem 0; border: 0; border-top: 1px solid rgb(var(--og-line, 227 227 227)); }
 .og-docs-body input[type='checkbox'] { margin-inline-end: 0.375rem; }
 
@@ -800,8 +801,8 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
 
 /* Tag field: an input with a dropdown of existing tags, and the chosen tags below it. */
 .og-tags-combobox { position: relative; }
-.og-tags-dropdown { position: absolute; z-index: 30; inset-inline: 0; top: calc(100% + 0.25rem); max-height: 15rem; overflow-y: auto; overscroll-behavior: contain; padding: 0.25rem; border-radius: var(--radius-lg); background: white; box-shadow: 0 8px 24px rgb(0 0 0 / 0.12), 0 0 0 1px var(--gray-200); }
-.dark .og-tags-dropdown { background: var(--gray-900); box-shadow: 0 8px 24px rgb(0 0 0 / 0.4), 0 0 0 1px var(--gray-700); }
+.og-tags-dropdown { position: absolute; z-index: 30; inset-inline: 0; top: calc(100% + 0.25rem); max-height: 15rem; overflow-y: auto; overscroll-behavior: contain; padding: 0.25rem; border-radius: var(--radius-lg); background: white; box-shadow: var(--og-shadow-pop), 0 0 0 1px var(--gray-200); }
+.dark .og-tags-dropdown { background: var(--gray-900); box-shadow: var(--og-shadow-pop), 0 0 0 1px var(--gray-700); }
 .og-tags-option { display: flex; align-items: center; gap: 0.375rem; padding: 0.375rem 0.625rem; border-radius: var(--radius-md); font-size: 0.875rem; line-height: 1.25rem; color: var(--gray-800); cursor: pointer; overflow-wrap: anywhere; }
 .dark .og-tags-option { color: var(--gray-100); }
 .og-tags-option.is-active { background: var(--gray-100); }
@@ -888,8 +889,8 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
 /* The selection control replaces Filament's selection row, which would repeat the count. */
 .fi-ta-ctn:has(.og-selection) .fi-ta-selection-indicator { display: none; }
 
-.og-filter-popover { position: absolute; z-index: 30; inset-inline-start: 0; top: calc(100% + 0.375rem); display: flex; flex-direction: column; width: 18rem; max-height: min(26rem, 70vh); border-radius: var(--radius-lg); background: white; box-shadow: 0 8px 24px rgb(0 0 0 / 0.12), 0 0 0 1px var(--gray-200); }
-.dark .og-filter-popover { background: var(--gray-900); box-shadow: 0 8px 24px rgb(0 0 0 / 0.4), 0 0 0 1px var(--gray-700); }
+.og-filter-popover { position: absolute; z-index: 30; inset-inline-start: 0; top: calc(100% + 0.375rem); display: flex; flex-direction: column; width: 18rem; max-height: min(26rem, 70vh); border-radius: var(--radius-lg); background: white; box-shadow: var(--og-shadow-pop), 0 0 0 1px var(--gray-200); }
+.dark .og-filter-popover { background: var(--gray-900); box-shadow: var(--og-shadow-pop), 0 0 0 1px var(--gray-700); }
 .og-filter-popover-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.75rem 0.875rem 0.25rem; }
 .og-filter-popover-title { font-size: 0.875rem; font-weight: 600; color: var(--gray-950); }
 .dark .og-filter-popover-title { color: white; }
@@ -928,7 +929,7 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
     .og-filter-chip-wrap { flex-shrink: 0; position: static; }
     .og-filter-chip-wrap:has(.og-filter-chip-remove) { position: relative; }
     .og-segmented-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    .og-filter-backdrop { display: block; position: fixed; inset: 0; z-index: 40; background: rgb(0 0 0 / 0.45); }
+    .og-filter-backdrop { display: block; position: fixed; inset: 0; z-index: 40; background: rgb(var(--og-scrim)); }
     .og-filter-popover { position: fixed; z-index: 41; inset: auto 0 0 0; top: auto; width: auto; max-height: 85vh; border-radius: var(--radius-xl) var(--radius-xl) 0 0; padding-bottom: env(safe-area-inset-bottom); }
     .og-filter-popover-header { padding: 1rem 1rem 0.5rem; }
     .og-filter-popover-title { font-size: 1rem; margin-inline-end: auto; }

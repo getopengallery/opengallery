@@ -22,7 +22,7 @@
     @if ($inverse)
         <a href="{{ $primary['href'] }}" class="og-btn bg-white px-5 py-2.5 text-black hover:bg-white/90">{{ $primary['label'] }}</a>
         @if ($register)
-            <a href="{{ route('register') }}" class="og-btn bg-white/15 px-5 py-2.5 text-white ring-1 ring-white/40 backdrop-blur hover:bg-white/25">{{ __('Create account') }}</a>
+            <a href="{{ route('register') }}" class="og-btn bg-white/10 px-5 py-2.5 text-white ring-1 ring-white/50 backdrop-blur hover:bg-white/25">{{ __('Create account') }}</a>
         @endif
     @else
         <a href="{{ $primary['href'] }}" class="og-btn-primary px-5 py-2.5">{{ $primary['label'] }}</a>

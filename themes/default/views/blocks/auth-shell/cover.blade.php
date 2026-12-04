@@ -11,7 +11,7 @@
     <div class="absolute inset-0 -z-10 bg-black/35" aria-hidden="true"></div>
 
     <div class="flex flex-1 items-center justify-center px-4 py-10">
-        <div class="w-full max-w-md rounded-og bg-canvas p-8 shadow-2xl shadow-black/30 sm:p-10">
+        <div class="w-full max-w-md rounded-og bg-canvas p-8 shadow-og-dialog sm:p-10">
             <a href="{{ route('home') }}" class="mb-8 inline-block rounded-og"><x-application-logo /></a>
             {{ $slot }}
         </div>

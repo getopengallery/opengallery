@@ -18,12 +18,12 @@
     border-radius: calc(var(--og-radius, 6px) * 1.5);
     background: rgb(var(--og-canvas, 255 255 255));
     color: rgb(var(--og-ink, 26 26 26));
-    box-shadow: 0 0 0 1px rgb(var(--og-line, 227 227 227)), 0 24px 64px -12px rgb(0 0 0 / 0.35);
+    box-shadow: 0 0 0 1px rgb(var(--og-line, 227 227 227)), var(--og-shadow-dialog);
     overscroll-behavior: contain;
 }
 .og-dlg.is-wide { width: min(44rem, calc(100vw - 2rem)); }
 .og-dlg:focus { outline: none; }
-.og-dlg::backdrop { background: rgb(0 0 0 / 0.5); }
+.og-dlg::backdrop { background: rgb(var(--og-scrim, 0 0 0 / 0.5)); } /* fallback: older browsers give ::backdrop no variables */
 .og-dlg[open] { animation: og-dlg-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .og-dlg[open]::backdrop { animation: og-dlg-fade 0.2s ease-out; }
 @keyframes og-dlg-in { from { opacity: 0; transform: translateY(0.5rem) scale(0.98); } }
