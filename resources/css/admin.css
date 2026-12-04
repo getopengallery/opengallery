@@ -158,7 +158,6 @@
 .og-page-editor { min-height: 20rem; }
 .og-block-preview { display: flex; flex-wrap: wrap; gap: 4px; }
 .og-block-preview img { height: 64px; width: auto; border-radius: var(--radius-sm); }
-.og-block-preview-empty { color: rgb(var(--og-muted)); }
 
 /* Test mailbox: one e-mail. The frame stays white like a mail client. */
 .og-mail { display: flex; flex-direction: column; gap: 1rem; }
@@ -239,7 +238,7 @@ a.og-ledger-item:hover .og-ledger-label { color: inherit; }
 .og-collaborators-row + .og-collaborators-row { border-top: 1px solid rgb(var(--og-line)); }
 .og-collaborators-name { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; min-width: 0; font-size: 0.875rem; overflow-wrap: anywhere; }
 .og-collaborators-controls { display: inline-flex; align-items: center; gap: 0.25rem; }
-.og-collaborators-empty, .og-collaborators-note { font-size: 0.8125rem; color: rgb(var(--og-muted)); }
+.og-collaborators-note { font-size: 0.8125rem; color: rgb(var(--og-muted)); }
 .og-row-main { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; min-width: 0; overflow-wrap: anywhere; }
 .og-badges { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.25rem; flex-shrink: 0; }
 .og-callout { margin-bottom: 0.75rem; }
@@ -404,7 +403,7 @@ a.og-ledger-item:hover .og-ledger-label { color: inherit; }
 .og-mfield-frame { display: grid; place-items: center; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--radius-lg); background: rgb(var(--og-surface)); outline: 1px dashed rgb(var(--og-line)); outline-offset: -1px; }
 .og-mfield-frame img { width: 100%; height: 100%; object-fit: cover; }
 .og-mfield-frame:has(img) { outline: none; }
-.og-mfield-empty { font-size: 0.875rem; color: rgb(var(--og-muted)); padding: 1rem; text-align: center; }
+.og-mfield-empty { padding: 1rem; text-align: center; }
 .og-mfield.is-multiple .og-mfield-empty { padding: 0; text-align: start; }
 /* Justified like the compact tiles below; resources/js/admin/page.js completes the rows. */
 .og-mfield-grid, .fi-ta-content-grid:has(.og-pick.is-compact) { display: flex; flex-wrap: wrap; gap: 0.5rem; }

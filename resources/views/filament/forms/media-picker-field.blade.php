@@ -101,13 +101,13 @@
                 @include('filament.forms.media-picker-pagination', ['pageSizes' => $pageSizes])
                 {{-- Both plural forms with ":count" left in, filled in by Alpine. --}}
                 <p class="og-mfield-count" x-show="items.length" x-text="(items.length === 1 ? @js(trans_choice(':count photo|:count photos', 1, ['count' => ':count'])) : @js(trans_choice(':count photo|:count photos', 2, ['count' => ':count']))).replace(':count', items.length)"></p>
-                <p class="og-mfield-empty" x-show="! items.length">{{ $getEmptyText() }}</p>
+                <p class="og-muted og-mfield-empty" x-show="! items.length">{{ $getEmptyText() }}</p>
             @else
                 <div class="og-mfield-frame">
                     <template x-if="items[0]?.thumb">
                         <img :src="items[0].thumb" :alt="items[0].title ?? ''" @if ($focusPath) :style="{ objectPosition: $ogFocusPosition(focusFor(items[0]), items[0].ratio, 3 / 2) }" @endif>
                     </template>
-                    <p class="og-mfield-empty" x-show="! items.length">{{ $getEmptyText() }}</p>
+                    <p class="og-muted og-mfield-empty" x-show="! items.length">{{ $getEmptyText() }}</p>
                 </div>
             @endif
         </div>

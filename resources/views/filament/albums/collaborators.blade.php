@@ -20,7 +20,7 @@
         @endif
 
         @if ($entries->isEmpty())
-            <p class="og-collaborators-empty">
+            <p class="og-muted">
                 {{ filled($page->collaboratorSearch) ? __('Nothing matches') : __('Nobody works on this album yet') }}
             </p>
         @else
