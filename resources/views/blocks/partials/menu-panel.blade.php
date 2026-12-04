@@ -7,6 +7,10 @@
 
         <div class="mt-2 border-t border-line pt-2">
             @auth
+                <p class="flex items-center gap-2 py-2.5 font-medium text-ink">
+                    <x-avatar :user="Auth::user()" size="sm" />
+                    <span class="min-w-0 truncate">{{ Auth::user()->name }}</span>
+                </p>
                 <a href="{{ route('profile.edit') }}" class="block py-2.5 text-muted hover:text-ink">{{ __('Profile') }}</a>
                 @if ($adminUrl = \App\Support\Navigation::adminUrl())
                     <a href="{{ $adminUrl }}" class="block py-2.5 text-muted hover:text-ink">{{ __('Admin') }}</a>
@@ -18,7 +22,7 @@
             @else
                 <a href="{{ route('login') }}" class="block py-2.5 text-muted hover:text-ink">{{ __('Log in') }}</a>
                 @if (config('gallery.registration_enabled'))
-                    <a href="{{ route('register') }}" class="block py-2.5 text-muted hover:text-ink">{{ __('Create account') }}</a>
+                    <a href="{{ route('register') }}" class="og-btn-primary my-1 w-full py-2.5">{{ __('Create account') }}</a>
                 @endif
             @endauth
         </div>
