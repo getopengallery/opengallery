@@ -20,7 +20,7 @@
                 :text="__('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.')" />
 
             @if ($ownedAlbums->isNotEmpty())
-                <div class="mt-4 rounded-og border border-danger/40 p-4 text-sm text-ink">
+                <x-callout class="mt-4">
                     <p class="font-semibold">
                         {{ trans_choice('You still own :count album. It will be deleted with your account:|You still own :count albums. They will be deleted with your account:', $ownedAlbums->count()) }}
                     </p>
@@ -42,7 +42,7 @@
                     </label>
 
                     <x-input-error :messages="$errors->userDeletion->get('delete_albums')" class="mt-2" />
-                </div>
+                </x-callout>
             @endif
 
             <div class="mt-6">

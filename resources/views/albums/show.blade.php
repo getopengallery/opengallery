@@ -17,10 +17,7 @@
 
     <x-slot name="header">
         @if ($album->parent)
-            <a href="{{ route('albums.show', $album->parent) }}" class="mb-3 inline-flex items-center gap-1 rounded-og text-sm text-muted hover:text-ink">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg>
-                {{ $album->parent->title }}
-            </a>
+            <x-back-link :href="route('albums.show', $album->parent)">{{ $album->parent->title }}</x-back-link>
         @endif
 
         <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
