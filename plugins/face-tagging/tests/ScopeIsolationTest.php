@@ -29,7 +29,8 @@ describe('with a library per account', function () {
         $myPerson = faceTaggingPersona($this->me, 'Mia');
         $theirPerson = faceTaggingPersona($this->other, 'Theo');
 
-        Livewire::test(Faces::class)->assertCanSeeTableRecords([$mine])->assertCanNotSeeTableRecords([$theirs]);
+        $page = Livewire::test(Faces::class)->assertCanSeeTableRecords([$mine])->assertCanNotSeeTableRecords([$theirs]);
+        expect(array_column($page->instance()->tabSwitch()->getData()['tabs'], 2))->toBe([1, 1]);
         Livewire::test(Faces::class, ['tab' => 'people'])->assertCanSeeTableRecords([$myPerson])->assertCanNotSeeTableRecords([$theirPerson]);
     });
 
@@ -95,7 +96,8 @@ describe('with a library per account', function () {
         $theirs = faceTaggingPersona($this->other, 'Theo');
 
         Livewire::test(Faces::class)
-            ->callAction(TestAction::make('name')->table($face), data: ['persona' => $theirs->id])
+            ->selectTableRecords([$face->id])
+            ->callAction(TestAction::make('nameSelected')->table()->bulk(), data: ['persona' => $theirs->id])
             ->assertHasFormErrors(['persona']);
 
         expect($face->fresh()->persona_id)->toBeNull();
@@ -142,7 +144,8 @@ describe('with one shared library', function () {
         $hidden = faceTaggingFace(faceTaggingPhoto($this->owner));
         $person = faceTaggingPersona($this->owner, 'Theo');
 
-        Livewire::test(Faces::class)->assertCanSeeTableRecords([$visible])->assertCanNotSeeTableRecords([$hidden]);
+        $page = Livewire::test(Faces::class)->assertCanSeeTableRecords([$visible])->assertCanNotSeeTableRecords([$hidden]);
+        expect(array_column($page->instance()->tabSwitch()->getData()['tabs'], 2))->toBe([1, 1]);
         Livewire::test(Faces::class, ['tab' => 'people'])->assertCanSeeTableRecords([$person]);
     });
 

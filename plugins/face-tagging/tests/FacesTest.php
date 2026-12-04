@@ -1,6 +1,9 @@
 <?php
 
 use App\Enums\Role;
+use App\Enums\Visibility;
+use App\Filament\Resources\Photos\PhotoResource;
+use App\Filament\Resources\Users\UserResource;
 use App\Models\Group;
 use App\Models\Setting;
 use App\Support\SiteSettings;
@@ -47,12 +50,19 @@ describe('access', function () {
         $this->actingAs(userWithRole(Role::Uploader))->get(Faces::getUrl())->assertForbidden();
     });
 
-    it('says that someone has to set up the database first', function () {
+    it('says that someone has to set up the database first, and offers the settings only to who may open them', function () {
         FaceTagging::removeData();
 
         $this->actingAs(userWithRole(Role::Admin))->get(Faces::getUrl())
             ->assertOk()
-            ->assertSee(__('face-tagging::faces.not_set_up'));
+            ->assertSee(__('face-tagging::faces.not_set_up_heading'))
+            ->assertSee(__('face-tagging::faces.not_set_up'))
+            ->assertSee(__('face-tagging::faces.open_settings'));
+
+        $this->actingAs(faceTaggingUploader())->get(Faces::getUrl())
+            ->assertOk()
+            ->assertSee(__('face-tagging::faces.not_set_up'))
+            ->assertDontSee(__('face-tagging::faces.open_settings'));
     });
 });
 
@@ -67,13 +77,16 @@ describe('the unnamed faces', function () {
         $trashed = faceTaggingFace($trashedPhoto);
         $trashedPhoto->delete();
 
-        Livewire::test(Faces::class)
+        $page = Livewire::test(Faces::class)
             ->assertCanSeeTableRecords([$unnamed])
             ->assertCanNotSeeTableRecords([$named, $ignored, $trashed])
-            ->assertViewHas('unnamedCount', 1)
-            ->assertViewHas('peopleCount', 1)
             ->assertViewHas('waiting', 0)
+            ->assertActionVisible(TestAction::make('nameSelected')->table()->bulk())
+            ->assertActionVisible(TestAction::make('dismiss')->table()->bulk())
             ->assertActionHidden(TestAction::make('remove')->table()->bulk());
+
+        // Unnamed faces, people.
+        expect(array_column($page->instance()->tabSwitch()->getData()['tabs'], 2))->toBe([1, 1]);
     });
 
     it('names one face as a new person and tags the photo', function () {
@@ -81,7 +94,8 @@ describe('the unnamed faces', function () {
         $face = faceTaggingFace($photo);
 
         Livewire::test(Faces::class)
-            ->callAction(TestAction::make('name')->table($face), data: ['name' => 'Anna'])
+            ->selectTableRecords([$face->id])
+            ->callAction(TestAction::make('nameSelected')->table()->bulk(), data: ['name' => 'Anna'])
             ->assertHasNoFormErrors()
             ->assertNotified(__('face-tagging::faces.named'));
 
@@ -106,7 +120,8 @@ describe('the unnamed faces', function () {
         $face = faceTaggingFace(faceTaggingPhoto($this->user));
 
         Livewire::test(Faces::class)
-            ->callAction(TestAction::make('name')->table($face), data: ['name' => $name])
+            ->selectTableRecords([$face->id])
+            ->callAction(TestAction::make('nameSelected')->table()->bulk(), data: ['name' => $name])
             ->assertHasFormErrors(['name']);
 
         $this->assertDatabaseCount('face_tagging_personas', 0);
@@ -131,7 +146,8 @@ describe('the unnamed faces', function () {
 
         Livewire::test(Faces::class)
             ->assertSee(__("face-tagging::faces.{$reason}"))
-            ->callAction(TestAction::make('name')->table($face), data: ['name' => 'Anna'])
+            ->selectTableRecords([$face->id])
+            ->callAction(TestAction::make('nameSelected')->table()->bulk(), data: ['name' => 'Anna'])
             ->assertHasNoFormErrors()
             ->assertNotified(__('face-tagging::faces.named'));
 
@@ -141,6 +157,57 @@ describe('the unnamed faces', function () {
         'tagging off' => [SiteSettings::TAGGING, 'tagging_off'],
         'custom tags off' => [SiteSettings::TAGS_ALLOW_CUSTOM, 'custom_tags_off'],
     ]);
+});
+
+describe('the Unnamed / People switch', function () {
+    beforeEach(fn () => $this->user = actingAsRole(Role::Admin));
+
+    it('changes the list in place and starts it afresh', function () {
+        $face = faceTaggingFace(faceTaggingPhoto($this->user, attributes: ['title' => 'Lake']));
+        $anna = faceTaggingPersona($this->user);
+
+        $page = Livewire::test(Faces::class, ['tab' => 'nonsense'])
+            ->assertSet('tab', 'unnamed')
+            ->assertSeeHtml('setTab(')
+            ->searchTable('Lake')
+            ->selectTableRecords([$face->id])
+            ->call('setTab', 'people')
+            ->assertSet('tab', 'people')
+            ->assertSet('tableSearch', '')
+            ->assertSet('tableRecordsPerPage', 25)
+            ->assertDispatched('deselectAllTableRecords');
+
+        expect($page->instance()->getTableRecords()->sole()->is($anna))->toBeTrue();
+
+        $page->sortTable('faces_count')
+            ->searchTable('nobody')
+            ->call('setTab', 'nonsense')
+            ->assertSet('tab', 'unnamed')
+            ->assertSet('tableSearch', '')
+            ->assertSet('tableSort', null)
+            ->assertSet('tableRecordsPerPage', 50);
+
+        expect($page->instance()->getTableRecords()->sole()->is($face))->toBeTrue();
+
+        $anna->delete();
+
+        $page->call('setTab', 'people')->assertActionHasUrl(TestAction::make('showUnnamed')->table(), Faces::getUrl());
+    });
+});
+
+it('links a face to its photo only for people who may view the photo', function () {
+    faceTaggingSettings(['scope' => FaceTagging::GLOBAL]);
+    [$owner, $me] = [faceTaggingUploader(), faceTaggingUploader()];
+    [$open, $binned] = [faceTaggingPhoto($owner, Visibility::Public), faceTaggingPhoto($owner, Visibility::Public)];
+    $faces = [faceTaggingFace($open), faceTaggingFace($binned)];
+    // Still in the shared library, but only in an album in the trash.
+    $binned->albums->sole()->delete();
+    $this->actingAs($me);
+
+    Livewire::test(Faces::class)
+        ->assertCanSeeTableRecords($faces)
+        ->assertSeeHtml('href="'.PhotoResource::detailUrl($open).'"')
+        ->assertDontSeeHtml('href="'.PhotoResource::detailUrl($binned).'"');
 });
 
 describe('people', function () {
@@ -176,6 +243,8 @@ describe('people', function () {
         $face = faceTaggingFace(faceTaggingPhoto($this->user), $anna);
 
         Livewire::test(Faces::class, ['person' => $anna->id])
+            ->assertDontSeeHtml('setTab(')
+            ->assertActionVisible(TestAction::make('remove')->table()->bulk())
             ->selectTableRecords([$face->id])
             ->callAction(TestAction::make('remove')->table()->bulk())
             ->assertCanNotSeeTableRecords([$face]);
@@ -224,6 +293,21 @@ describe('people', function () {
             ->callAction('link', data: ['user' => null]);
 
         expect($anna->fresh()->user_id)->toBeNull();
+    });
+
+    it('links the account name to the user only for someone who may edit accounts', function () {
+        [$first, $second] = [userWithRole(Role::User), userWithRole(Role::User, ['name' => 'Quentin Moss'])];
+        faceTaggingPersona($this->user, 'Anna', $first);
+
+        Livewire::test(Faces::class, ['tab' => 'people'])
+            ->assertSeeHtml('href="'.UserResource::getUrl('edit', ['record' => $first]).'"');
+
+        $uploader = faceTaggingUploader();
+        faceTaggingPersona($uploader, 'Ben', $second);
+
+        Livewire::actingAs($uploader)->test(Faces::class, ['tab' => 'people'])
+            ->assertSee('Quentin Moss')
+            ->assertDontSeeHtml('href="'.UserResource::getUrl('edit', ['record' => $second]).'"');
     });
 
     it('adds missing tags on request, which is not offered while tagging is off', function () {
