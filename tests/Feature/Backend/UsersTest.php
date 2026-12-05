@@ -200,6 +200,25 @@ describe('as an admin', function () {
             $this->actingAs($grace->fresh())->get(route('dashboard'))->assertOk();
         });
 
+        it('asks before approving the selected accounts, then lets them in and tells them', function () {
+            mailWorks();
+            $grace = tap(User::factory()->create())->forceFill(['awaiting_approval' => true]);
+            $grace->save();
+
+            $page = Livewire::test(ListUsers::class)
+                ->selectTableRecords([$grace->id])
+                ->mountAction(TestAction::make('approve')->table()->bulk())
+                ->assertMountedActionModalSee('Approve the selected accounts?');
+
+            expect($grace->fresh()->awaiting_approval)->toBeTrue();
+            Notification::assertNothingSent();
+
+            $page->callMountedAction();
+
+            expect($grace->fresh()->awaiting_approval)->toBeFalse();
+            Notification::assertSentTo($grace, AccountApproved::class);
+        });
+
         it('names the administrator who changed someone\'s password', function () {
             mailWorks();
             $grace = User::factory()->create();
