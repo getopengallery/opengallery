@@ -24,6 +24,12 @@ class AdminTheme
         return self::pinned(self::hex($hex) ?? '#1A1A1A', [500 => 0.12, 600 => 0.0, 700 => -0.05]);
     }
 
+    /** @return array<int, string> danger palette with shade 600 pinned to the theme's danger colour */
+    public static function danger(): array
+    {
+        return self::pinned(self::hex(self::lightToken('danger') ?? '') ?? '#DC2626', [500 => 0.06, 600 => 0.0, 700 => -0.05]);
+    }
+
     /**
      * Greys with the hue of the theme's secondary text colour (so a slate
      * theme gets bluish greys), with the darkest shades set to the theme's

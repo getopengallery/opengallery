@@ -45,13 +45,11 @@
             @csrf
             @method('delete')
 
-            <x-section-heading id="confirm-sign-out-others-title" :title="__('Sign out other devices?')"
+            <x-section-heading id="confirm-sign-out-others-title" class="pe-10" :title="__('Sign out other devices?')"
                 :text="__('Every other browser is signed out, including ones that remember you. Enter your password to confirm.')" />
 
             <div class="mt-6">
-                <x-input-label for="sign_out_others_password" value="{{ __('Password') }}" class="sr-only" />
-                <x-text-input id="sign_out_others_password" name="current_password" type="password" class="mt-1 block w-3/4" placeholder="{{ __('Password') }}" autocomplete="current-password" />
-                <x-input-error :messages="$errors->signOutOthers->get('current_password')" class="mt-2" />
+                <x-field name="current_password" id="sign_out_others_password" bag="signOutOthers" type="password" :label="__('Password')" autocomplete="current-password" />
             </div>
 
             <div class="mt-6 flex justify-end gap-3">

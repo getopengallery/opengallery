@@ -639,7 +639,9 @@ describe('the cover', function () {
 
         albumPage($album->fresh())
             ->assertFormSet(['cover_focus' => json_encode($album->fresh()->cover_focus)])
-            ->assertSeeHtml(Js::from([$second->fresh()->pickerItem()])->toHtml());
+            ->assertSeeHtml(Js::from([$second->fresh()->pickerItem()])->toHtml())
+            // The focus dialog's footer buttons.
+            ->assertSeeHtml(['class="og-dlg-btn og-btn-secondary"', 'class="og-dlg-btn og-btn-primary is-primary" x-on:click="apply()">Use focus point</button>']);
 
         albumPage($album)
             ->fillForm(['cover_focus' => json_encode(['photo' => $first->id, 'x' => 10, 'y' => 10])])

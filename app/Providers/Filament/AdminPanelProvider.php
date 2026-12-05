@@ -73,6 +73,7 @@ class AdminPanelProvider extends PanelProvider
             ->colors(fn () => [
                 'primary' => AdminTheme::primary(),
                 'gray' => AdminTheme::gray(),
+                'danger' => AdminTheme::danger(),
             ])
             ->renderHook(PanelsRenderHook::STYLES_AFTER, fn () => view('filament.partials.theme-styles'))
             // Installable app: manifest, browser bar colour, service worker (App\Support\WebApp).

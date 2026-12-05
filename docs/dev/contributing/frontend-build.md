@@ -42,11 +42,12 @@ The rest of the admin panel's JavaScript and CSS comes from Filament's own publi
 `tailwind.config.js` maps the theme tokens to Tailwind colours, so views use classes such as `bg-canvas`, `text-ink`, `border-line` or `bg-primary` and themes recolour them without a build:
 
 - colours `canvas`, `surface`, `ink`, `muted`, `line`, `primary`, `on-primary`, `danger`, `on-danger` are `rgb(var(--og-{name}) / <alpha-value>)`, so opacity modifiers work;
-- `rounded-og` is `var(--og-radius)`, `font-sans` starts with `var(--og-font-sans)`;
+- `rounded-og` is `var(--og-radius)`, `rounded-og-sm` is half of it (at most 4px), `font-sans` starts with `var(--og-font-sans)`;
+- `bg-scrim`, `shadow-og-pop` and `shadow-og-dialog` use the [overlay and shadow tokens](../extending/themes.md#overlays-and-shadows);
 - the font sizes `caption`, `body`, `title` and `heading` form the type scale;
 - `darkMode: 'class'`: dark styles apply under `html.dark`, the same switch the Filament admin uses (stored as `filament:theme:mode`).
 
-Defaults for every token are in `resources/css/app.css` and in the Default theme's `theme.json`. A new colour need gets a new token in all three places (app.css, tailwind.config.js, the Default theme), never a hard-coded value. See [Writing themes](../extending/themes.md#tokens).
+Token defaults are in `resources/css/app.css` and in the Default theme's `theme.json`; the overlay and shadow tokens are in `resources/css/tokens.css`, which `app.css` and `admin.css` both import. A new colour need gets a new token in all three places (app.css, tailwind.config.js, the Default theme), never a hard-coded value. See [Writing themes](../extending/themes.md#tokens).
 
 Tailwind only generates classes it finds in its `content` paths at build time: `resources/views`, `themes/**/*.blade.php`, Laravel's pagination views and compiled views in `storage/framework/views`. A theme installed later can only use classes that are already in the shipped build; themes should style their own markup with the tokens, the `og-*` classes or a plain stylesheet (see [Tailwind classes in theme views](../extending/themes.md#tailwind-classes-in-theme-views)).
 

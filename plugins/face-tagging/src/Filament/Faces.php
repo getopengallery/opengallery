@@ -15,6 +15,7 @@ use App\Support\Tagging;
 use BackedEnum;
 use Closure;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Forms\Components\Select;
@@ -150,7 +151,7 @@ class Faces extends Page implements HasTable
             return [];
         }
 
-        // Labelled buttons, like the other pages of one record; icons only suit table rows.
+        // Labelled buttons, like the other pages of one record.
         return array_map(
             fn (Action $action): Action => $action->record($person)->button()->color($action->getName() === 'delete' ? 'danger' : 'gray'),
             [$this->makeRename(), ...$this->personActions()],
@@ -334,7 +335,7 @@ class Faces extends Page implements HasTable
             ->paginated([10, 25, 50, 100])
             ->defaultPaginationPageOption(25)
             ->recordUrl(fn (Persona $record): string => static::getUrl(['person' => $record->id]))
-            ->recordActions($this->personActions())
+            ->recordActions([ActionGroup::make($this->personActions())])
             ->tap(fn (Table $table) => EmptyState::apply(
                 $table,
                 __('face-tagging::faces.no_people'),
@@ -450,7 +451,6 @@ class Faces extends Page implements HasTable
         return Action::make('rename')
             ->label(__('face-tagging::faces.rename'))
             ->icon(ActionIcons::EDIT)
-            ->iconButton()
             ->fillForm(fn (Persona $record): array => ['name' => $record->name])
             ->schema([TextInput::make('name')->label(__('face-tagging::faces.name'))->required()->maxLength(50)->rule(self::nameRule())])
             ->action(function (Persona $record, array $data): void {
@@ -466,7 +466,6 @@ class Faces extends Page implements HasTable
             Action::make('merge')
                 ->label(__('face-tagging::faces.merge'))
                 ->icon(Heroicon::OutlinedArrowsPointingIn)
-                ->iconButton()
                 ->modalDescription(__('face-tagging::faces.merge_description'))
                 ->schema(fn (Persona $record): array => [
                     Select::make('into')->label(__('face-tagging::faces.merge_into'))->options($this->peopleOptions($record->id))->searchable()->required(),
@@ -483,7 +482,6 @@ class Faces extends Page implements HasTable
             Action::make('link')
                 ->label(__('face-tagging::faces.link'))
                 ->icon(Heroicon::OutlinedLink)
-                ->iconButton()
                 ->modalDescription(__('face-tagging::faces.link_description'))
                 ->fillForm(fn (Persona $record): array => ['user' => $record->user_id])
                 ->schema([
@@ -500,7 +498,6 @@ class Faces extends Page implements HasTable
             Action::make('applyTags')
                 ->label(__('face-tagging::faces.apply_tags'))
                 ->icon(Heroicon::OutlinedTag)
-                ->iconButton()
                 ->visible(fn (): bool => SiteSettings::taggingEnabled())
                 ->action(function (Persona $record): void {
                     FaceLibrary::applyTags($this->user(), $record);
@@ -509,7 +506,6 @@ class Faces extends Page implements HasTable
             Action::make('delete')
                 ->label(__('face-tagging::faces.delete'))
                 ->icon(ActionIcons::DELETE)
-                ->iconButton()
                 ->color('danger')
                 ->requiresConfirmation()
                 ->modalDescription(__('face-tagging::faces.delete_description'))

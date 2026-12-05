@@ -66,7 +66,7 @@ class Dashboard extends BaseDashboard
     public function customizeAction(): Action
     {
         return Action::make('customize')
-            ->label(__('Edit'))
+            ->label(__('Customize'))
             ->icon(Heroicon::OutlinedAdjustmentsHorizontal)
             ->tooltip(__('Customize dashboard'))
             ->color('gray')

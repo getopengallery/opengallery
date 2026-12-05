@@ -18,13 +18,13 @@
             <x-input-error :messages="$errors->get('content')" class="mt-2" />
         </fieldset>
 
-        <div x-show="content === 'demo'" x-cloak class="rounded-og border border-danger/40 px-4 py-3 text-sm">
+        <x-callout x-show="content === 'demo'" x-cloak>
             <p class="font-medium">{{ __('Only for trying things out') }}</p>
             <p class="mt-1 text-muted">
                 {{ __('The demo adds accounts with the password ":password", one of them an administrator. Do not add it to a gallery on the internet, or delete those accounts afterwards under Users.', ['password' => \Database\Seeders\DemoSeeder::PASSWORD]) }}
             </p>
             <p class="mt-1 text-muted">{{ __('Adding it takes up to a few minutes. Keep this page open.') }}</p>
-        </div>
+        </x-callout>
 
         <div class="flex items-center gap-3">
             <x-primary-button x-bind:disabled="busy">{{ __('Finish setup') }}</x-primary-button>

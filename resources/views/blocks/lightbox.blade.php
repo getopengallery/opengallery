@@ -3,7 +3,7 @@
     Settings → Photos decides about the slideshow and the "i" panel (configure()); the heart and
     download button appear for items that carry `favorite` / `download`.
 --}}
-<div x-show="index !== null" x-cloak
+<div x-ref="viewer" x-show="index !== null" x-cloak
      x-init="configure(@js(['slideshow' => \App\Support\SiteSettings::slideshowEnabled(), 'seconds' => \App\Support\SiteSettings::slideshowSeconds(), 'info' => \App\Support\SiteSettings::photoInfoEnabled()]))"
      x-transition.opacity.duration.150ms
      @keydown.window="onKey($event)"
@@ -12,7 +12,7 @@
     <div class="flex h-14 shrink-0 items-center justify-between gap-2 px-2 text-sm sm:px-4">
         <p class="min-w-0 truncate ps-2 text-white/70 sm:ps-0">
             <span x-text="current?.title"></span>
-            <span class="ms-2 text-white/40" x-text="counter"></span>
+            <span class="ms-2 text-white/50" x-text="counter"></span>
         </p>
         <div class="flex shrink-0 items-center sm:gap-1">
             <button type="button" x-show="slideshow && (items.length > 1 || current?.nextPage || current?.previousPage)" @click="togglePlay()"
@@ -69,7 +69,7 @@
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
                 </button>
             </div>
-            <p x-show="current?.description" x-text="current?.description" class="mt-3 whitespace-pre-line text-white/80"></p>
+            <p x-show="current?.description" x-text="current?.description" class="mt-3 whitespace-pre-line text-white/85"></p>
             <dl class="mt-4 space-y-2">
                 <div x-show="current?.taken" class="flex justify-between gap-4">
                     <dt class="text-white/50">{{ __('Taken') }}</dt>
@@ -95,7 +95,7 @@
 
     {{-- What shows below the photo is chosen in Settings → Photos; each item carries it as `footer` (text, note, license). --}}
     <div x-show="!! current?.footer" class="shrink-0 px-4 pb-6 text-center text-sm sm:px-16">
-        <p x-show="!! current?.footer?.text" x-text="current?.footer?.text" class="mx-auto max-w-2xl whitespace-pre-line text-white/80"></p>
+        <p x-show="!! current?.footer?.text" x-text="current?.footer?.text" class="mx-auto max-w-2xl whitespace-pre-line text-white/85"></p>
         <p x-show="!! current?.footer?.note" x-text="current?.footer?.note" class="mt-1 text-white/50"></p>
         <p x-show="!! current?.footer?.license" class="text-white/70">
             <span class="text-white/50">{{ __('License') }}</span>

@@ -16,6 +16,8 @@ use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Livewire\WithoutUrlPagination;
+use Livewire\WithPagination;
 
 /**
  * The album edit page's Collaborators card. Its changes apply right away and
@@ -24,13 +26,13 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
  */
 trait ManagesCollaborators
 {
-    public string $collaboratorSearch = '';
+    use WithoutUrlPagination, WithPagination;
 
-    public int $collaboratorPage = 1;
+    public string $collaboratorSearch = '';
 
     public function updatedCollaboratorSearch(): void
     {
-        $this->collaboratorPage = 1;
+        $this->resetPage(AlbumCollaborators::PAGE_NAME);
     }
 
     public function canManageCollaborators(): bool
@@ -51,13 +53,13 @@ trait ManagesCollaborators
             return null;
         }
 
-        $entries = AlbumCollaborators::page($album, $this->collaboratorSearch, max(1, $this->collaboratorPage));
+        $entries = AlbumCollaborators::page($album, $this->collaboratorSearch, max(1, (int) $this->getPage(AlbumCollaborators::PAGE_NAME)));
 
         // The last entry of the last page was removed: show the page before it.
         if ($entries->isEmpty() && $entries->currentPage() > 1) {
-            $this->collaboratorPage = $entries->lastPage();
+            $this->setPage($entries->lastPage(), AlbumCollaborators::PAGE_NAME);
 
-            return AlbumCollaborators::page($album, $this->collaboratorSearch, $this->collaboratorPage);
+            return AlbumCollaborators::page($album, $this->collaboratorSearch, $entries->lastPage());
         }
 
         return $entries;

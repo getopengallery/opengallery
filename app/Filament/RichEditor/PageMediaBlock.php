@@ -74,7 +74,7 @@ abstract class PageMediaBlock extends RichContentCustomBlock
         $photos = static::photos($ids)->take($limit);
 
         if ($photos->isEmpty()) {
-            return '<p class="og-block-preview-empty">'.e(__('No photos chosen yet.')).'</p>';
+            return '<p class="og-muted">'.e(__('No photos chosen yet.')).'</p>';
         }
 
         // Styles: og-block-preview in resources/css/admin.css.

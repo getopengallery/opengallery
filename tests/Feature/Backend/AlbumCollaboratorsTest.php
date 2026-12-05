@@ -14,6 +14,7 @@ use App\Models\Group;
 use App\Models\User;
 use App\Notifications\AlbumCollaboratorAdded;
 use App\Notifications\AlbumShared;
+use App\Support\AlbumCollaborators;
 use App\Support\PeopleAndGroups;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Support\Facades\DB;
@@ -129,12 +130,26 @@ describe('the Collaborators card for an owner', function () {
         Livewire::test(EditAlbum::class, ['record' => $this->album->getRouteKey()])
             ->assertSee('Person 1')
             ->assertDontSee('Zebra crew')
-            ->set('collaboratorPage', 2)
+            ->assertSeeHtml("nextPage('collaboratorPage')")
+            ->call('nextPage', 'collaboratorPage')
             ->assertSee('Zebra crew')
             ->set('collaboratorSearch', 'Person 3')
-            ->assertSet('collaboratorPage', 1)
+            ->assertSet('paginators.collaboratorPage', 1)
             ->assertSee('Person 3')
             ->assertDontSee('Person 4');
+    });
+
+    it('shows the page before once the last entry of the last page is removed', function () {
+        foreach (range(1, AlbumCollaborators::PER_PAGE + 1) as $number) {
+            $last = addCollaborator($this->album, CollaboratorRole::Contributor, User::factory()->create(['name' => 'Person '.$number]));
+        }
+
+        Livewire::test(EditAlbum::class, ['record' => $this->album->getRouteKey()])
+            ->call('gotoPage', 2, 'collaboratorPage')
+            ->assertSee($last->name)
+            ->callAction(TestAction::make('removeCollaborator')->arguments(['key' => 'user:'.$last->id]))
+            ->assertSet('paginators.collaboratorPage', 1)
+            ->assertSee('Person 1');
     });
 });
 

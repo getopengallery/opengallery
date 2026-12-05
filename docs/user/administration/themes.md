@@ -6,7 +6,7 @@ order: 40
 
 A theme decides how the site looks. Themes are managed under **Appearance & extensions → Themes** in the admin. You need the permission "Choose and set up themes", and to [upload new themes](#installing-a-theme) also "Upload themes and plugins".
 
-The admin area follows the active theme's colours and corner style too.
+The admin area follows the active theme's colours and corner style too, including the colour of delete buttons and error messages.
 
 ## Choosing a theme
 
@@ -46,7 +46,7 @@ The Default theme shows what themes can do and has the settings below. Other the
 - **Palette**: a set of matching light and dark colours:
   - **Black and white**: a quiet frame that never tints your photos.
   - **Moss**: muted greens.
-  - **Experimental**: an orange header in the colour of the OpenGallery logo, warm paper, orange buttons, rounder corners and a serif typeface. It shows that a palette can change more than colours.
+  - **Experimental**: an orange header in the colour of the OpenGallery logo, warm paper, orange buttons (both with dark text), rounder corners and a serif typeface. It shows that a palette can change more than colours.
 - **Use my own colours**: set your own colours for light and dark mode. Colours you leave empty keep the palette's.
 - **Corners**: From the palette, Square, Slightly rounded or Rounded.
 - **Typeface**: From the palette, Hanken Grotesk, System or Serif. System and Serif use fonts already on the visitor's device.

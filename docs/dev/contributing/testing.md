@@ -113,6 +113,7 @@ Some tests check rules across the whole project rather than one feature. When th
 | `System/TranslationFilesTest` | Every `__()` key exists in every `lang/*.json`, translations keep their `:placeholders`, and the admin and site render in German without untranslated texts |
 | `System/DocumentationTest` | Every doc has an `order` (except `docs/README.md`), and every relative link, section anchor and image in `/docs` resolves |
 | `Frontend/ScrapbookThemeTest` | Core changes still work for a theme that shares nothing with the Default theme |
+| `System/ThemeCompletenessTest` | In every bundled theme, album and pinned tiles show their cover or a placeholder, password albums show the lock, and every header layout keeps `og-header` and the phone menu |
 | `System/AccessModelTest` | The access rules for albums, share links, passwords and end dates |
 | `System/ActivityRecordingTest` | Changes in the admin reach the activity log |
 | `System/DemoSeederTest` | The demo seeder runs (with `DemoSeeder::$photoScale` reduced) |

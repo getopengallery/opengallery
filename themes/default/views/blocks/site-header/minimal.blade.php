@@ -1,5 +1,5 @@
 {{-- Block: site-header, layout "Minimal": logo and a menu button on every screen size. --}}
-<header x-data="{ open: false }" @keydown.escape.window="open = false" class="og-header">
+<x-header-frame>
     <div class="og-container flex h-16 items-center justify-between">
         <a href="{{ route('home') }}" class="rounded-og">
             <x-application-logo />
@@ -12,4 +12,4 @@
     </div>
 
     @include('blocks.partials.menu-panel')
-</header>
+</x-header-frame>

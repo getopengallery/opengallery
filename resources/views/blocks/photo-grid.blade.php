@@ -11,8 +11,8 @@
     <ul role="list" class="og-justified">
         @foreach ($items as $i => $item)
             <li style="--r: {{ $item['ratio'] }}">
-                <a href="{{ $item['lightbox']['src'] }}" @click.prevent="open({{ $i }}, $event)" class="block h-full rounded-[2px]">
-                    <img src="{{ $item['thumb'] }}" @if ($item['srcset']) srcset="{{ $item['srcset'] }}" sizes="(min-width: 1024px) {{ (int) ceil($item['ratio'] * 300) }}px, {{ (int) ceil($item['ratio'] * 180) }}px" @endif alt="{{ $item['lightbox']['title'] }}" loading="{{ $item['loading'] }}" fetchpriority="{{ $item['fetchpriority'] }}" decoding="{{ $item['decoding'] }}" class="h-full w-full rounded-[2px] bg-surface object-cover">
+                <a href="{{ $item['lightbox']['src'] }}" @click.prevent="open({{ $i }}, $event)" class="block h-full rounded-og-sm">
+                    <img src="{{ $item['thumb'] }}" @if ($item['srcset']) srcset="{{ $item['srcset'] }}" sizes="(min-width: 1024px) {{ (int) ceil($item['ratio'] * 300) }}px, {{ (int) ceil($item['ratio'] * 180) }}px" @endif alt="{{ $item['lightbox']['title'] }}" loading="{{ $item['loading'] }}" fetchpriority="{{ $item['fetchpriority'] }}" decoding="{{ $item['decoding'] }}" class="h-full w-full rounded-og-sm bg-surface object-cover">
                 </a>
             </li>
         @endforeach

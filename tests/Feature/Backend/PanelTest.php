@@ -204,7 +204,7 @@ describe('the top bar', function () {
             ->assertDontSee('fi-theme-switcher', false)
             ->assertDontSee('fi-user-menu', false);
 
-        expect(File::get(resource_path('css/admin.css')))->toContain('--radius-lg: var(--og-radius, 6px);');
+        expect(File::get(resource_path('css/admin.css')))->toContain('--radius-lg: var(--og-radius);');
     });
 
     it('shows the version and the update link only to people who manage settings', function (Role $role, bool $visible) {

@@ -17,7 +17,7 @@ The header shows the site name or logo, which leads back to the home page, and t
 - After logging in, a bell that opens your [notifications](notifications.md), with the number of new ones.
 - A light/dark switch, if the theme settings turn it on.
 
-On small screens the links are collected behind a menu button. The header's icon buttons (bell, light/dark switch and menu) are large enough to tap comfortably on a phone.
+On small screens the links are collected behind a menu button. In that menu, your picture and name stand above **Profile**, **Admin** and **Log out**; visitors who are not logged in see **Create account** (while sign-up is open) as the main button. Opening the menu puts the keyboard focus on its first entry. The menu button closes it again, as does a tap or click outside the header, or the Escape key, which takes you back to the menu button. The header's icon buttons (bell, light/dark switch and menu) are large enough to tap comfortably on a phone.
 
 ## The home page
 
@@ -43,7 +43,7 @@ Click a photo to view it large, on a dark background with its title and its posi
 - the arrows on the sides, the left and right arrow keys, or swiping left and right on a phone or tablet move to the next or previous photo;
 - tapping or clicking the photo shows the next one;
 - after the last photo of a page, the view goes on with the photos of the album's next page (and the other way round at the first photo); closing the view on a photo from another page opens that page of the album;
-- the cross, or the Escape key, closes it;
+- the cross, or the Escape key, closes it; the Tab key moves between the buttons and links of the view without leaving it;
 - the download button saves the original file, if downloads are turned on for the site and the album lets visitors download photos (see [Sharing albums](../content/sharing.md#letting-visitors-download-photos));
 - the heart, for people who are logged in, adds the photo to your private **Favorites** or takes it out again (see [Favorites](#favorites));
 - the **i** button shows or hides a panel (on a phone a sheet that slides up from the bottom, with its own close button) with the photo's title, description, the date it was taken and the camera details saved in the file: camera make and model, lens, focal length, aperture, exposure time and ISO. While licenses are in use, the panel also shows the photo's license, linked to its text (see [Licenses](../content/licenses.md)). It never shows the location, and the button is missing for photos that have none of these details or a license;

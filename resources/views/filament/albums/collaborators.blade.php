@@ -20,7 +20,7 @@
         @endif
 
         @if ($entries->isEmpty())
-            <p class="og-collaborators-empty">
+            <p class="og-muted">
                 {{ filled($page->collaboratorSearch) ? __('Nothing matches') : __('Nobody works on this album yet') }}
             </p>
         @else
@@ -62,25 +62,7 @@
         @endif
 
         @if ($entries->hasPages())
-            <nav class="og-collaborators-pages" aria-label="{{ __('Collaborators') }}">
-                <x-filament::icon-button
-                    icon="heroicon-m-chevron-left"
-                    color="gray"
-                    size="sm"
-                    :disabled="$entries->onFirstPage()"
-                    :label="__('Previous')"
-                    wire:click="$set('collaboratorPage', {{ $entries->currentPage() - 1 }})"
-                />
-                <span>{{ $entries->currentPage() }} / {{ $entries->lastPage() }}</span>
-                <x-filament::icon-button
-                    icon="heroicon-m-chevron-right"
-                    color="gray"
-                    size="sm"
-                    :disabled="! $entries->hasMorePages()"
-                    :label="__('Next')"
-                    wire:click="$set('collaboratorPage', {{ $entries->currentPage() + 1 }})"
-                />
-            </nav>
+            <x-filament::pagination :paginator="$entries" />
         @endif
 
         @if ($manages)

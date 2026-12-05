@@ -64,7 +64,7 @@ Everything except `theme.json` is optional. Administrators install a theme by co
 
 ## Tokens
 
-Tokens are CSS variables named `--og-*`. Colours are written as hex in `theme.json` and turned into RGB channels, so Tailwind opacity modifiers work. Defaults live in `resources/css/app.css` and in the Default theme.
+Tokens are CSS variables named `--og-*`. Colours are written as hex in `theme.json` and turned into RGB channels, so Tailwind opacity modifiers work. Defaults live in `resources/css/app.css` and in the Default theme; those of the [overlay and shadow tokens](#overlays-and-shadows) in `resources/css/tokens.css`.
 
 | Variable | Tailwind | Used for |
 | --- | --- | --- |
@@ -75,7 +75,7 @@ Tokens are CSS variables named `--og-*`. Colours are written as hex in `theme.js
 | `--og-line` | `line` | Borders and dividers |
 | `--og-primary` | `primary` | Primary buttons and highlights |
 | `--og-on-primary` | `on-primary` | Text on primary |
-| `--og-danger` | `danger` | Errors and destructive buttons |
+| `--og-danger` | `danger` | Errors and destructive buttons; its light value is also the admin's danger colour |
 | `--og-on-danger` | `on-danger` | Text on danger |
 | `--og-radius` | `rounded-og` | Corner radius (not a colour, any CSS length) |
 | `--og-font-sans` | `font-sans` | Typeface stack (not a colour) |
@@ -94,15 +94,15 @@ The header has its own set of tokens. By default each one follows the page token
 | `--og-header-muted` | `--og-muted` | Other links and icons |
 | `--og-header-line` | `--og-line` | Borders and dividers |
 
-Every header layout puts the `og-header` class on its `<header>` element. Inside it, the page tokens are replaced by the header tokens (and primary buttons use `header-ink` on `header-canvas`), so a header layout keeps using the normal classes (`text-ink`, `hover:bg-surface`, `og-btn-primary`) and still follows a coloured header. Give your own header layouts the same class.
+Every header layout has the `og-header` class on its `<header>` element; [`<x-header-frame>`](#shared-components) puts it there. Inside it, the page tokens are replaced by the header tokens (and primary buttons use `header-ink` on `header-canvas`), so a header layout keeps using the normal classes (`text-ink`, `hover:bg-surface`, `og-btn-primary`) and still follows a coloured header. A header layout of your own should use the component, or give its `<header>` the same class.
 
-Set all five together, because a coloured background usually needs light text. The Default theme's Experimental palette uses the logo orange:
+Set all five together, because a coloured background usually needs text colours of its own. The Default theme's Experimental palette uses the logo orange with dark text:
 
 ```json
 "--og-header-canvas": "#FF5C35",
 "--og-header-surface": "#FF7A57",
-"--og-header-ink": "#FFFFFF",
-"--og-header-muted": "#FFE1D7",
+"--og-header-ink": "#221512",
+"--og-header-muted": "#3D1A10",
 "--og-header-line": "#FF7A57"
 ```
 
@@ -111,6 +111,25 @@ Set them in `variables` only to use the same header in light and dark mode, or i
 In views, use these tokens and the `og-*` component classes (`og-container`, `og-btn-primary`, `og-btn-secondary`, `og-btn-danger`, `og-input`, `og-link`, `og-prose`, `og-avatar`, `og-icon-btn`, `og-checkbox`, `og-safe-area`). `og-icon-btn` is a square icon-only button (44px on phones, 36px from `sm` up; colours come from the classes you add). `og-checkbox` styles a checkbox. `og-safe-area` pads a full-screen overlay by the device's safe-area insets, so it stays clear of the notch and the home bar; core's layouts set `viewport-fit=cover` for this, so a theme that replaces a layout keeps that in its viewport meta tag. Use `100dvh` rather than `100vh` for full-screen covers, so they do not overflow under a mobile browser's address bar. Never use raw Tailwind colours such as `gray-*` or `red-*`, and never hard-code hex colours.
 
 Values must be hex colours or plain CSS values (letters, digits, spaces, commas, quotes, `%`, `.`, `/`, `(`, `)`, `-`). Anything else is dropped.
+
+### Overlays and shadows
+
+The site and the admin share these tokens. Their defaults are in `resources/css/tokens.css`:
+
+| Variable | Tailwind (site) | Default | Used for |
+| --- | --- | --- | --- |
+| `--og-scrim` | `bg-scrim` | `0 0 0 / 0.5` | Behind dialogs, sheets and drawers |
+| `--og-scrim-strong` | none | `0 0 0 / 0.85` | Behind an enlarged image in the admin documentation |
+| `--og-shadow-pop` | `shadow-og-pop` | `0 8px 24px rgb(0 0 0 / 0.12)`, in dark mode `0.4` | Menus and popovers |
+| `--og-shadow-dialog` | `shadow-og-dialog` | `0 24px 64px -12px rgb(0 0 0 / 0.35)` | Dialogs and cards over a photo |
+
+A theme can set them in `variables`, `variables_dark` or a palette, which reaches the site and the admin; its stylesheets and custom CSS reach the site only.
+
+- A scrim is written as channels with alpha, `R G B / alpha`, such as `"20 10 30 / 0.6"`. A hex colour turns into channels without alpha and gives an opaque backdrop. `bg-scrim` takes no opacity modifier.
+- A shadow is a whole `box-shadow` value. Write its colour as `rgb(...)`: a value with a `#` inside is dropped.
+- `--og-shadow-pop` set in `variables` also replaces the darker default in dark mode, so give it a value in `variables_dark` too.
+
+There is also the radius `rounded-og-sm` for menu items, checkboxes and thumbnails: half of `--og-radius`, at most 4px.
 
 ### Theme tokens
 
@@ -167,11 +186,13 @@ A palette is a named set of tokens. When an administrator picks it in a `palette
     "neutral": { "label": "Black and white" },
     "exp": {
         "label": "Experimental",
-        "variables": { "--og-primary": "#FF5C35", "--og-radius": "14px", "--og-font-sans": "ui-serif, Georgia, serif" },
-        "variables_dark": { "--og-primary": "#FF7A5A" }
+        "variables": { "--og-primary": "#FF5C35", "--og-on-primary": "#221512", "--og-radius": "14px", "--og-font-sans": "ui-serif, Georgia, serif" },
+        "variables_dark": { "--og-primary": "#FF7A5A", "--og-on-primary": "#181210" }
     }
 }
 ```
+
+The palettes of the bundled themes keep a text contrast of at least 4.5:1 (WCAG AA) in light and dark mode, for text and muted text on the page and the header, and for text on primary and danger. `tests/Feature/System/ThemePaletteContrastTest.php` checks this; hold your own palettes to the same ratio.
 
 Fields bound to a CSS variable (`css_variable`) are applied after the palette, so an administrator's explicit choice wins. Give such a field an empty option (`"": "From the palette"`) as its default to let the palette decide until the administrator picks something.
 
@@ -205,6 +226,10 @@ Core's pages use these Blade components. Use them in your own views, so forms an
 | `<x-section-heading title>` | The heading of a section, with an optional line below it (`text` or the slot). Other attributes go to the heading |
 | `<x-saved-note for>` | A note beside a Save button that fades after two seconds, shown when the session status is `for` (a string or a list). The slot replaces the text "Saved." |
 | `<x-notice title heading>` | A whole page that only tells visitors something (the slot) and links back to the gallery, in the guest layout |
+| `<x-back-link href>` | A chevron and the name of the page above (the slot), for the top of a page header |
+| `<x-callout>` | A box that warns before something risky or destructive (the slot). Attributes such as `class` or `x-show` go to the box |
+| `<x-cover-image photo sizes focus>` | The cover of a tile: the thumbnail of `photo` (a `Photo` or null) with its `srcset` and loading attributes, or the slot (a placeholder) when there is no photo or file. `sizes` (default `100vw`) says how wide your layout shows it, `focus` takes [`Album::coverFocusStyle()`](#album-covers). Other attributes such as `class` go to the `<img>`; pass the focus as `focus`, not as `style` |
+| `<x-header-frame>` | The `<header class="og-header">` of a header layout, with the phone menu's `open` state and [behaviour](#overlays-and-actions). Add classes of your own and include `blocks.partials.menu-button` and `blocks.partials.menu-panel` inside; the focus handling finds them by `id="site-menu"` on the panel and `aria-controls="site-menu"` on the button, so keep both if you replace a partial |
 
 ```blade
 <x-field name="email" type="email" :label="__('E-mail')" :value="old('email')" required />
@@ -218,7 +243,38 @@ Core's pages use these Blade components. Use them in your own views, so forms an
 Two more components expect something from the view that uses them:
 
 - `<x-dropdown>`: a trigger of your own, for example in an account menu, should tell screen readers whether the menu is open, with `<button type="button" aria-expanded="false" :aria-expanded="open">`.
-- `<x-modal name="...">`: the dialog is named by the element with the id `{name}-title` in its slot, so give its heading that id.
+- `<x-modal name="...">`: the dialog is named by the element with the id `{name}-title` in its slot, so give its heading that id. It draws its own close button in the top end corner, so keep the heading clear of it (core uses `class="pe-10"` on `x-section-heading`).
+
+### Overlays and actions
+
+Keep this behaviour when you override or add to these parts of the site:
+
+| Overlay | Closes with | Focus |
+| --- | --- | --- |
+| `<x-modal>` (confirmations) | Close button, Escape, a click outside | Tab stays inside; add the `focusable` attribute so the focus moves to the first control on opening. On closing it returns to what opened the dialog |
+| `<x-crop-dialog>`, `<x-focus-dialog>` | Close button, Cancel, Escape; not a click outside, because a drag may end there | Kept inside by the browser (see [Image dialogs](../internals/admin-ui.md#image-dialogs)) |
+| Photo viewer (`lightbox` block) | Close button, Escape (an open "i" panel closes first) | Starts on the close button, Tab stays inside, closing returns to the clicked photo |
+| `<x-dropdown>` (account menu) | Escape, a click outside or in the menu | Escape returns it to the trigger if it was in the menu |
+| Phone menu of the header | The menu button, Escape, a click or tap outside the header | Moves to the first link or button on opening, not trapped; Escape returns it to the menu button if it was in the menu |
+
+`<x-modal>` and the photo viewer are modal dialogs (`role="dialog"`, `aria-modal="true"`); give modal overlays of your own the same, a visible close button and Escape.
+
+A replaced `lightbox` block needs `x-ref="viewer"` on its dialog root, otherwise Tab leaves the viewer (only its visible links and buttons are cycled). Keep `x-ref="close"` on the close button and `@keydown.window="onKey($event)"` on the root as well.
+
+Actions follow a few rules:
+
+- In a dialog footer, Cancel comes before the confirm button, both at the end; a reset action sits at the start. Use `<x-danger-button>` to confirm only when something is lost.
+- A replaced `crop-dialog` or `focus-dialog` keeps `og-btn-secondary` on Cancel and `og-btn-primary` on the confirm button, next to `og-dlg-btn`, so the theme's button styles apply to them on the site.
+- Ask for confirmation when data is lost or other people are affected, as the admin does for the same action.
+- A page below another one shows the way back at the top of its header with `<x-back-link :href="...">` and the name of the page above as its slot.
+
+## Stacking, spacing and photo overlays
+
+On the site, a sticky header sits at `z-40`; dialogs, the photo viewer and dropdown menus at `z-50`.
+
+Core's views space things by role: `mt-14` / `space-y-14` between the parts of a page, `mt-8` before a section, `mt-4` or `mt-6` between blocks. Buttons are `px-4 py-2` (`og-btn`); full-width form buttons add `py-2.5`, and the landing page's buttons use `px-5 py-2.5`.
+
+White on photos uses a few opacity steps. In the photo viewer, longer text is `text-white/85` and secondary text `text-white/70` or `text-white/50`; the second landing button on a photo is `bg-white/10 ring-white/50 hover:bg-white/25`.
 
 ## Blocks
 
@@ -228,13 +284,13 @@ The list of blocks with their props, how a variant is chosen, the variants of th
 
 ### Album covers
 
-Admins can set a focus point on a cover photo, the spot that must stay in view wherever the photo is cut (see [Media library](../internals/media-library.md#covers)). An `album-tile` override that fills a box with the cover (`object-fit: cover`) should apply it with `Album::coverFocusStyle(float $boxRatio)`, where `$boxRatio` is the width divided by the height of the box the image fills:
+Admins can set a focus point on a cover photo, the spot that must stay in view wherever the photo is cut (see [Media library](../internals/media-library.md#covers)). Draw the cover of a tile with [`<x-cover-image>`](#shared-components). An `album-tile` override that fills a box with the cover (`object-fit: cover`) should pass it `Album::coverFocusStyle(float $boxRatio)` as `focus`, where `$boxRatio` is the width divided by the height of the box the image fills:
 
 ```blade
-@php($focusStyle = $album->coverPhoto ? $album->coverFocusStyle(3 / 2) : null)
-
-<div class="relative overflow-hidden" style="aspect-ratio: 3 / 2">
-    <img src="{{ $src }}" alt="" class="h-full w-full object-cover" @if ($focusStyle) style="{{ $focusStyle }}" @endif>
+<div class="overflow-hidden" style="aspect-ratio: 3 / 2">
+    <x-cover-image :photo="$album->coverPhoto" :focus="$album->coverFocusStyle(3 / 2)" sizes="(min-width: 640px) 34vw, 50vw" class="h-full w-full object-cover">
+        {{-- placeholder shown without a cover --}}
+    </x-cover-image>
 </div>
 ```
 
@@ -242,6 +298,8 @@ Admins can set a focus point on a cover photo, the spot that must stay in view w
 - Pass the real shape of your tile: the Default theme uses `3 / 2`, the Scrapbook theme's square polaroid uses `1`. The photo's own ratio is read from the cover (`Photo::aspectRatio()`), so the same point works for every shape.
 - The focus point is never cropped out of the file; nothing else is needed on the box.
 - A theme that shows the whole cover (for example a lightbox or a hero) does not call it.
+
+A tile marks a password album with a lock while `$album->showsPasswordLock(auth()->user())` is true: the album has a password and this person would be asked for it.
 
 ## Settings
 
@@ -349,6 +407,13 @@ The theme's own texts (its settings form, words in its own views) belong in `lan
 
 Recent changes that affect existing themes:
 
+- New [shared components](#shared-components) `<x-cover-image>` and `<x-header-frame>` and the method `Album::showsPasswordLock()` (see [Album covers](#album-covers)); core's and the bundled themes' `album-tile`, `pinned-tile` and `site-header` views use them. Overrides of these blocks that work this out themselves keep working, but do not follow later changes in core until they use them too.
+- The footer buttons of `components/crop-dialog` and `components/focus-dialog` now carry `og-btn-secondary` (Cancel) and `og-btn-primary` (confirm). A theme that replaces one of them should add these classes: `.og-dlg-btn.is-primary` is now styled in the admin only, so without `og-btn-primary` the confirm button looks like a plain one on the site.
+- A theme's `--og-danger` (light value) now also sets the admin's danger colour (`App\Support\AdminTheme::danger()`).
+- Core's overlays use the [overlay and shadow tokens](#overlays-and-shadows), `rounded-og-sm` and new white opacity steps. A theme that replaces `components/modal`, `components/dropdown`, `components/dropdown-link`, the `photo-grid`, `page-gallery` or `lightbox` block, `blocks/partials/landing-copy` or the Default theme's `auth-shell/cover` should copy the change. Until then it does not follow the tokens, and old classes that core no longer uses (such as `bg-black/50`, `shadow-xl` or `rounded-[4px]`) are missing from the shipped CSS.
+- The new `pinned-tile` block draws the Favorites entry and plugin tiles on "My albums" (see [Blocks](blocks.md#the-blocks)). A theme that only overrides `favorites-tile` keeps working; override `pinned-tile` to restyle Favorites and plugin entries together, as the Scrapbook theme does.
+- A theme that replaces the `lightbox` block needs `x-ref="viewer"` on its dialog root, so Tab stays inside the viewer. `x-modal`, `x-crop-dialog` and `x-focus-dialog` now have a close button; a theme that replaces one of these components should add it (see [Overlays and actions](#overlays-and-actions)).
+- The pagination summary is one translatable sentence, `Showing :first to :last of :total results` (or `Showing :count of :total results`); core no longer translates `Showing`, `to`, `of` and `results` on their own. A theme that overrides the `pagination` block should use the sentences.
 - Multilingual support: the Default theme's sections now have keys (`colours`, `header`, `footer`, `albums`, `landing`, `auth`, `custom_css`) and its labels are translation keys. A child theme that matched a Default section by its English `label` must use the `key` instead.
 - A theme's `lang/{locale}/{group}.php` files are now its own namespaced texts (`theme-{slug}::group.key`); they no longer override core's group files such as `validation.php`. Core wording is still changed with `lang/{locale}.json`.
 

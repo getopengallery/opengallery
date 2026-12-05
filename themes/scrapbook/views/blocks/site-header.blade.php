@@ -9,7 +9,7 @@
     $tickerText = \App\Support\Theme::option('ticker_text', __('theme-scrapbook::site.ticker'));
 @endphp
 
-<header x-data="{ open: false }" @keydown.escape.window="open = false" class="og-header sb-header">
+<x-header-frame class="sb-header">
     <div class="sb-bunting" aria-hidden="true">
         @for ($flag = 0; $flag < 80; $flag++)
             <span></span>
@@ -51,4 +51,4 @@
             </div>
         </div>
     @endif
-</header>
+</x-header-frame>

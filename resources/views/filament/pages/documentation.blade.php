@@ -147,6 +147,8 @@
             class="og-docs-nav"
             x-bind:class="{ 'is-open': open }"
             x-trap.noscroll="open"
+            x-bind:role="open ? 'dialog' : null"
+            x-bind:aria-modal="open ? 'true' : null"
             aria-label="{{ __('Documentation') }}"
         >
             <div class="og-docs-nav-head">

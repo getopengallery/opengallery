@@ -100,6 +100,18 @@ describe('theme seams', function () {
         'last page' => [30, true, false],
     ]);
 
+    it('sums up the shown results as one translated sentence', function (string $locale, string $full, string $pastTheEnd) {
+        app()->setLocale($locale);
+        $text = fn (LengthAwarePaginator $items): string => (string) str(strip_tags($items->links()->toHtml()))->squish();
+
+        expect($text(pagedItems()))->toContain($full)
+            // A page past the last one has no first result to name.
+            ->and($text(new LengthAwarePaginator([], 50, 10, 9, ['path' => '/albums'])))->toContain($pastTheEnd);
+    })->with([
+        'English' => ['en', 'Showing 11 to 20 of 50 results', 'Showing 0 of 50 results'],
+        'German' => ['de', 'Zeige 11 bis 20 von 50 Ergebnissen', 'Zeige 0 von 50 Ergebnissen'],
+    ]);
+
     it('uses a pagination variant shipped by the theme', function () {
         $themes = useFixtureThemes('contact-sheet');
 

@@ -11,12 +11,18 @@ use App\Models\User;
 use App\Support\SiteSettings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 describe('the account menu in the header', function () {
     it('offers the admin under Profile in the account menu, not among the header links', function () {
-        $admin = tap(User::factory()->create())->assignRole(Role::Admin->value);
+        $admin = tap(User::factory()->create(['name' => 'Ada Lovelace']))->assignRole(Role::Admin->value);
 
         $html = $this->actingAs($admin)->get(route('dashboard'))->assertOk()->getContent();
+
+        // The phone menu shows who is signed in: avatar (initials here) and name above Profile.
+        $menu = Str::betweenFirst($html, 'id="site-menu"', '</nav>');
+        expect($menu)->toContain('og-avatar', '>AL<')
+            ->and(strpos($menu, 'Ada Lovelace'))->toBeInt()->toBeLessThan(strpos($menu, '>Profile</a>'));
 
         // Desktop account menu and mobile menu: Profile, then Admin, then Log out.
         expect(substr_count($html, '>Admin</a>'))->toBe(2)
@@ -82,7 +88,7 @@ describe('the site name and look', function () {
 
         themeOptions(['palette' => 'exp', 'header_sticky' => true]);
         expect(app(ThemeManager::class)->cssVariables())->toContain('--og-primary: 255 92 53;', '--og-radius: 14px;', '--og-font-sans: ui-serif, Georgia, serif;')
-            ->toContain('--og-header-canvas: 255 92 53;', '--og-header-ink: 255 255 255;'); // the orange header from the logo
+            ->toContain('--og-header-canvas: 255 92 53;', '--og-header-ink: 34 21 18;'); // dark text on the orange header from the logo
         $this->get(route('home'))->assertSee('class="og-header', false)->assertSee('sticky top-0', false);
 
         themeOptions(['palette' => 'exp', 'radius' => '0px', 'font' => "'Hanken Grotesk Variable'"]);
@@ -157,11 +163,22 @@ describe('the landing page', function () {
 
     it('keeps the menu button, panel and log-in link in the header for a guest on the landing page', function () {
         applySiteSettings([SiteSettings::PUBLIC_ALBUMS => false]);
+        config(['gallery.registration_enabled' => true]);
 
-        $this->get(route('home'))
+        $html = $this->get(route('home'))
             ->assertOk()
             ->assertSee('aria-controls="site-menu"', false)
             ->assertSee('id="site-menu"', false)
-            ->assertSee('>Log in</a>', false);
+            ->assertSee('>Log in</a>', false)
+            ->getContent();
+
+        expect(Str::betweenFirst($html, 'id="site-menu"', '</nav>'))
+            ->toMatch('/href="'.preg_quote(route('register'), '/').'" class="og-btn-primary[^"]*">Create account</');
+
+        config(['gallery.registration_enabled' => false]);
+
+        expect(Str::betweenFirst($this->get(route('home'))->getContent(), 'id="site-menu"', '</nav>'))
+            ->toContain('>Log in</a>')
+            ->not->toContain('Create account');
     });
 });

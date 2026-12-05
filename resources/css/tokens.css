@@ -1,0 +1,15 @@
+/*
+ * Overlay and elevation tokens, shared by the site (app.css) and the admin
+ * (admin.css). :where() keeps them below the active theme's :root variables,
+ * which are printed before the stylesheet in the admin.
+ */
+:where(:root) {
+    --og-scrim: 0 0 0 / 0.5; /* behind dialogs, sheets and drawers */
+    --og-scrim-strong: 0 0 0 / 0.85; /* behind an enlarged image */
+    --og-shadow-pop: 0 8px 24px rgb(0 0 0 / 0.12); /* menus and popovers */
+    --og-shadow-dialog: 0 24px 64px -12px rgb(0 0 0 / 0.35); /* dialogs and cards over a photo */
+}
+
+:where(:root.dark) {
+    --og-shadow-pop: 0 8px 24px rgb(0 0 0 / 0.4);
+}

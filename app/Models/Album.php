@@ -203,6 +203,12 @@ class Album extends Model
         );
     }
 
+    /** Whether tiles mark this album with a lock for $user: it has a password they would be asked for. */
+    public function showsPasswordLock(?User $user): bool
+    {
+        return $this->hasPassword() && ! $this->hasDirectAccess($user);
+    }
+
     /** $user's effective collaborator role here (own, group or inherited); null for the owner. */
     public function collaboratorRole(?User $user): ?CollaboratorRole
     {

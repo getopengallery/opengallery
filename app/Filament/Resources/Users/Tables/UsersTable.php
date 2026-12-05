@@ -109,6 +109,9 @@ class UsersTable
                         ->icon(ActionIcons::APPROVE)
                         ->color('success')
                         ->authorizeIndividualRecords('update')
+                        ->requiresConfirmation()
+                        ->modalHeading(__('Approve the selected accounts?'))
+                        ->modalDescription(__('Those who are waiting can use the gallery right away and are told by e-mail.'))
                         ->action(fn (Collection $records) => $records->each(fn (User $record) => AccountApproval::approve($record)))
                         ->deselectRecordsAfterCompletion(),
                     // Skips people the editor may not manage (UserPolicy::delete()).

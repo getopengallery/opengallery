@@ -16,11 +16,11 @@
             @csrf
             @method('delete')
 
-            <x-section-heading id="confirm-user-deletion-title" :title="__('Are you sure you want to delete your account?')"
+            <x-section-heading id="confirm-user-deletion-title" class="pe-10" :title="__('Are you sure you want to delete your account?')"
                 :text="__('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.')" />
 
             @if ($ownedAlbums->isNotEmpty())
-                <div class="mt-4 rounded-og border border-danger/40 p-4 text-sm text-ink">
+                <x-callout class="mt-4">
                     <p class="font-semibold">
                         {{ trans_choice('You still own :count album. It will be deleted with your account:|You still own :count albums. They will be deleted with your account:', $ownedAlbums->count()) }}
                     </p>
@@ -42,29 +42,19 @@
                     </label>
 
                     <x-input-error :messages="$errors->userDeletion->get('delete_albums')" class="mt-2" />
-                </div>
+                </x-callout>
             @endif
 
             <div class="mt-6">
-                <x-input-label for="password" value="{{ __('Password') }}" class="sr-only" />
-
-                <x-text-input
-                    id="password"
-                    name="password"
-                    type="password"
-                    class="mt-1 block w-3/4"
-                    placeholder="{{ __('Password') }}"
-                />
-
-                <x-input-error :messages="$errors->userDeletion->get('password')" class="mt-2" />
+                <x-field name="password" bag="userDeletion" type="password" :label="__('Password')" autocomplete="current-password" />
             </div>
 
-            <div class="mt-6 flex justify-end">
+            <div class="mt-6 flex justify-end gap-3">
                 <x-secondary-button x-on:click="$dispatch('close')">
                     {{ __('Cancel') }}
                 </x-secondary-button>
 
-                <x-danger-button class="ms-3">
+                <x-danger-button>
                     {{ __('Delete account') }}
                 </x-danger-button>
             </div>

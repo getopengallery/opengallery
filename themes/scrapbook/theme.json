@@ -116,7 +116,7 @@
                 "--og-header-canvas": "#C8102E",
                 "--og-header-surface": "#A50D26",
                 "--og-header-ink": "#FFFFFF",
-                "--og-header-muted": "#FFD6DC",
+                "--og-header-muted": "#FFDEE3",
                 "--og-header-line": "#E0304C"
             },
             "variables_dark": {

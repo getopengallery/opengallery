@@ -2,11 +2,9 @@
     <x-slot:title>{{ __('Favorites') }}</x-slot:title>
 
     <x-slot name="header">
-        <div class="space-y-2">
-            <p class="text-caption text-muted"><a href="{{ route('dashboard') }}" class="hover:text-ink hover:underline">{{ __('My albums') }}</a></p>
-            <h1 class="text-heading font-semibold">{{ __('Favorites') }}</h1>
-            <p class="text-sm text-muted">{{ __('Only you can see this album. Photos leave it when you remove the heart, or when you can no longer see them.') }}</p>
-        </div>
+        <x-back-link :href="route('dashboard')">{{ __('My albums') }}</x-back-link>
+        <h1 class="text-heading font-semibold">{{ __('Favorites') }}</h1>
+        <p class="mt-2 text-sm text-muted">{{ __('Only you can see this album. Photos leave it when you remove the heart, or when you can no longer see them.') }}</p>
     </x-slot>
 
     <div class="og-container space-y-14">
