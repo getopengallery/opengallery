@@ -4,8 +4,11 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+**This is the last version that runs on PHP 8.3.** Later versions need PHP 8.4.1 or newer, and no further fixes are made for PHP 8.3. Change the PHP version in your hosting control panel before the next update.
+
 ### Added
 
+- **Site health** on the dashboard warns when the server's PHP is too old for the next version.
 - Albums and photos can be tagged. Album tags also apply to the photos in the album and, when chosen per album, to its sub-albums. The tag field offers existing and similar tags in a dropdown while typing, and the search on the site finds albums and photos by tag. **Settings → Tags** turns tagging on or off, controls new tags and suggestions, and holds predefined tags.
 - Restricted albums can be shared by e-mail with people who have no account. They get a personal link and confirm it with a 6-digit code. **Settings → Access** turns this on or off and sets how many days guests keep access.
 - Photos can carry a license, which is shown in the photo viewer. **Settings → Licenses** turns licensing on, sets the default for new uploads, and holds the licenses people may choose.
