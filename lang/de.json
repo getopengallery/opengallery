@@ -1673,5 +1673,19 @@
     "Turn on two-factor sign-in": "Zwei-Faktor-Anmeldung einschalten",
     "Set up two-factor sign-in": "Zwei-Faktor-Anmeldung einrichten",
     "Set up two-factor sign-in?": "Zwei-Faktor-Anmeldung einrichten?",
-    "You need an authenticator app on your phone. Enter your password to continue.": "Du brauchst eine Authenticator-App auf deinem Handy. Gib zum Fortfahren dein Passwort ein."
+    "You need an authenticator app on your phone. Enter your password to continue.": "Du brauchst eine Authenticator-App auf deinem Handy. Gib zum Fortfahren dein Passwort ein.",
+    "Please log in again.": "Bitte melde dich erneut an.",
+    "Too many codes were tried. Wait a while, then log in again.": "Es wurden zu viele Codes ausprobiert. Warte eine Weile und melde dich dann erneut an.",
+    "That code is not right. Enter the one your app shows now, or an unused recovery code.": "Dieser Code stimmt nicht. Gib den ein, den deine App gerade anzeigt, oder einen unbenutzten Wiederherstellungscode.",
+    "Enter your code": "Code eingeben",
+    "Enter the code your authenticator app shows. Without your phone, use one of your recovery codes.": "Gib den Code ein, den deine Authenticator-App anzeigt. Ohne dein Handy verwendest du einen deiner Wiederherstellungscodes.",
+    "Code or recovery code": "Code oder Wiederherstellungscode",
+    "Back to log in": "Zurück zur Anmeldung",
+    "Someone got past your password and then tried too many two-factor codes. Nobody got in. If this was not you, choose a new password right away.": "Jemand ist an deinem Passwort vorbeigekommen und hat dann zu viele Zwei-Faktor-Codes ausprobiert. Niemand ist hineingekommen. Wenn du das nicht warst, wähle sofort ein neues Passwort.",
+    "Several wrong sign-in codes for your account at :site": "Mehrere falsche Anmeldecodes für dein Konto bei :site",
+    "Someone got past your password for :site and then tried too many two-factor codes, so logging in is blocked for a short time.": "Jemand ist an deinem Passwort für :site vorbeigekommen und hat dann zu viele Zwei-Faktor-Codes ausprobiert, deshalb ist die Anmeldung für kurze Zeit gesperrt.",
+    "Nobody got in. If this was not you, choose a new password right away.": "Niemand ist hineingekommen. Wenn du das nicht warst, wähle sofort ein neues Passwort.",
+    "Used a recovery code": "Wiederherstellungscode benutzt",
+    "signed in with a recovery code": "hat sich mit einem Wiederherstellungscode angemeldet",
+    "entered a wrong sign-in code for": "hat einen falschen Anmeldecode eingegeben für"
 }

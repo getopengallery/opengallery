@@ -2,9 +2,9 @@
 
 namespace Plugins\IdentityProviders;
 
+use App\Support\SignIn;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -81,10 +81,8 @@ class SignInController
             return redirect()->route('profile.edit')->with('status', 'account-linked');
         }
 
-        Auth::login($user, remember: true);
-        $request->session()->regenerate();
-
-        return redirect()->intended(route('dashboard', absolute: false));
+        return SignIn::user($request, $user, remember: true)
+            ?? redirect()->intended(route('dashboard', absolute: false));
     }
 
     /** The provider's uploaded icon, served from private storage. */

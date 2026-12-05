@@ -403,11 +403,18 @@ class ActivityLog
 
     /**
      * A wrong password for an existing account, or an e-mail address without
-     * an account (then no subject: the address itself is not stored).
+     * an account (then no subject: the address itself is not stored). With
+     * $wrongCode, a wrong two-factor code after the first step.
      */
-    public static function loginFailed(?User $user, Request $request): void
+    public static function loginFailed(?User $user, Request $request, bool $wrongCode = false): void
     {
-        self::writeSecurity(ActivityType::LoginFailed, $user, $request, ['known' => $user !== null]);
+        self::writeSecurity(ActivityType::LoginFailed, $user, $request, ['known' => $user !== null, ...($wrongCode ? ['wrong_code' => true] : [])]);
+    }
+
+    /** $user signed in with a recovery code, which is now used up. */
+    public static function recoveryCodeUsed(User $user): void
+    {
+        self::writeSecurity(ActivityType::RecoveryCodeUsed, $user, request(), actor: $user);
     }
 
     public static function lockedOut(?User $user, Request $request): void

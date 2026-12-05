@@ -8,6 +8,7 @@ use Laravel\Fortify\Actions\ConfirmTwoFactorAuthentication;
 use Laravel\Fortify\Actions\DisableTwoFactorAuthentication;
 use Laravel\Fortify\Actions\EnableTwoFactorAuthentication;
 use Laravel\Fortify\Actions\GenerateNewRecoveryCodes;
+use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
 use Laravel\Fortify\Fortify;
 
 /**
@@ -79,6 +80,19 @@ class TwoFactor
         }
     }
 
+    /**
+     * Whether $code lets $user in: the code their app shows now (each works
+     * once), or one of their recovery codes, which is then used up.
+     */
+    public static function accepts(User $user, string $code): bool
+    {
+        $code = preg_replace('/\s+/', '', $code);
+
+        return preg_match('/^\d{6}$/', $code)
+            ? app(TwoFactorAuthenticationProvider::class)->verify(Fortify::currentEncrypter()->decrypt($user->two_factor_secret), $code)
+            : self::useRecoveryCode($user, $code);
+    }
+
     /** Replaces all recovery codes; the old ones stop working. */
     public static function newRecoveryCodes(User $user): void
     {
@@ -89,5 +103,27 @@ class TwoFactor
     public static function setUpKey(User $user): string
     {
         return Fortify::currentEncrypter()->decrypt($user->two_factor_secret);
+    }
+
+    private static function useRecoveryCode(User $user, string $code): bool
+    {
+        $codes = collect($user->recoveryCodes());
+        $left = $codes->reject(fn (string $known) => hash_equals($known, $code));
+
+        if ($left->count() === $codes->count()) {
+            return false;
+        }
+
+        // Only from the list that was just read, so two requests cannot both use one code.
+        $used = User::query()
+            ->whereKey($user->id)
+            ->where('two_factor_recovery_codes', $user->two_factor_recovery_codes)
+            ->update(['two_factor_recovery_codes' => Fortify::currentEncrypter()->encrypt($left->values()->toJson())]) === 1;
+
+        if ($used) {
+            ActivityLog::recoveryCodeUsed($user);
+        }
+
+        return $used;
     }
 }

@@ -131,7 +131,11 @@ class ActivityEvent extends Model
             ActivityType::PluginInstalled => __('uploaded plugin'),
             ActivityType::PhotosReordered => __('reordered the photos in'),
             ActivityType::AlbumsReordered => $this->subject_id ? __('reordered the albums in') : __('reordered the top-level albums'),
-            ActivityType::LoginFailed => ($this->properties['known'] ?? false) ? __('used a wrong password for') : __('tried to log in with an unknown e-mail address'),
+            ActivityType::LoginFailed => match (true) {
+                (bool) ($this->properties['wrong_code'] ?? false) => __('entered a wrong sign-in code for'),
+                (bool) ($this->properties['known'] ?? false) => __('used a wrong password for'),
+                default => __('tried to log in with an unknown e-mail address'),
+            },
             ActivityType::LockedOut => $this->subject_id ? __('was locked out after too many login attempts for') : __('was locked out after too many login attempts'),
             ActivityType::PasswordReset => __('reset their password'),
             ActivityType::AlbumPasswordFailed => __('entered a wrong password for'),
@@ -141,6 +145,7 @@ class ActivityEvent extends Model
             ActivityType::DatabaseDownloaded => __('downloaded a copy of the database'),
             ActivityType::TwoFactorEnabled => __('turned on two-factor sign-in'),
             ActivityType::TwoFactorDisabled => $this->isOwnAccount() ? __('turned off two-factor sign-in') : __('turned off two-factor sign-in for'),
+            ActivityType::RecoveryCodeUsed => __('signed in with a recovery code'),
             ActivityType::SessionsSignedOut => $this->isOwnAccount()
                 ? trans_choice('signed out one of their sessions|signed out :count of their sessions', $count)
                 : trans_choice('signed out :count session of|signed out :count sessions of', $count),
@@ -314,7 +319,7 @@ class ActivityEvent extends Model
     {
         return ! $this->isSignUp() && ! $this->isBatch()
             && ! in_array($this->type, [ActivityType::Login, ActivityType::PasswordReset, ActivityType::DatabaseDownloaded], true)
-            && ! (in_array($this->type, [ActivityType::AccountLinked, ActivityType::AccountUnlinked, ActivityType::SessionsSignedOut, ActivityType::TwoFactorEnabled, ActivityType::TwoFactorDisabled], true) && $this->isOwnAccount())
+            && ! (in_array($this->type, [ActivityType::AccountLinked, ActivityType::AccountUnlinked, ActivityType::SessionsSignedOut, ActivityType::TwoFactorEnabled, ActivityType::TwoFactorDisabled, ActivityType::RecoveryCodeUsed], true) && $this->isOwnAccount())
             && ! ($this->type === ActivityType::LoginFailed && ! ($this->properties['known'] ?? false));
     }
 

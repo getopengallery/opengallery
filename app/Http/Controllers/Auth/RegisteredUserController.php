@@ -6,10 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\Mailing;
 use App\Support\SecurityNotices;
+use App\Support\SignIn;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
@@ -62,8 +62,6 @@ class RegisteredUserController extends Controller
             return redirect()->route('login')->with('status', __('Almost done. If this address can be used for a new account, we have sent it an e-mail. Open the link in it and log in to finish.'));
         }
 
-        Auth::login($user);
-
-        return redirect(route('dashboard', absolute: false));
+        return SignIn::user($request, $user) ?? redirect(route('dashboard', absolute: false));
     }
 }

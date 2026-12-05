@@ -2,9 +2,13 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
+use App\Support\SignIn;
+use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -34,15 +38,22 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * Attempt to authenticate the request's credentials.
+     * Attempt to authenticate the request's credentials. Like Auth::attempt(),
+     * but the signing in is left to App\Support\SignIn: returns null when done,
+     * or the redirect to the two-factor step.
      *
      * @throws ValidationException
      */
-    public function authenticate(): void
+    public function authenticate(): ?RedirectResponse
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        $credentials = $this->only('email', 'password');
+
+        $user = Auth::validate($credentials) ? Auth::getLastAttempted() : null;
+
+        if (! $user instanceof User) {
+            event(new Failed('web', Auth::getLastAttempted(), $credentials));
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -51,6 +62,12 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+
+        if (config('hashing.rehash_on_login', true)) {
+            Auth::getProvider()->rehashPasswordIfRequired($user, $credentials);
+        }
+
+        return SignIn::user($this, $user, $this->boolean('remember'));
     }
 
     /**
