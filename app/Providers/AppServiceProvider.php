@@ -77,6 +77,7 @@ use Illuminate\Support\Number;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Translation\FileLoader;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Fortify\Fortify;
 use Spatie\MediaLibrary\Conversions\Events\ConversionHasBeenCompletedEvent;
 use Spatie\Permission\Models\Permission as PermissionModel;
 
@@ -92,6 +93,9 @@ class AppServiceProvider extends ServiceProvider
         if (! $this->app->runningInConsole() && ! Installation::isInstalled()) {
             Installation::prepare($this->app);
         }
+
+        // Fortify only provides two-factor sign-in, through our own routes (config/fortify.php).
+        Fortify::ignoreRoutes();
 
         $this->app->singleton(ThemeManager::class, fn () => new ThemeManager(
             config('gallery.themes_path'),
