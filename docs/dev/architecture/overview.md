@@ -25,7 +25,7 @@ OpenGallery is a Laravel 13 application with a Filament 5 admin panel. Visitors 
 | `app/Extensions` | Theme and plugin loading: `ThemeManager`, `PluginManager`, `Manifest`, `PluginSettings`, `LoginOptions`, `DashboardWidgets`, `PinnedTiles`, `TranslationLoader` |
 | `app/Filament` | The admin: resources, pages, widgets, relation managers, the media picker action and form field, rich editor blocks, the global search provider |
 | `app/Livewire/MediaPicker.php` | The one photo picker used everywhere in the admin |
-| `app/Http/Controllers` | Site pages, auth (Laravel Breeze), and the controllers that serve private files |
+| `app/Http/Controllers` | Site pages, auth, and the controllers that serve private files |
 | `app/Observers/ActivityObserver.php` | Feeds model changes into the activity log |
 | `resources/views` | Site views; `blocks/` holds the themeable building blocks, `filament/` the admin's custom views and partials |
 | `themes/{slug}`, `plugins/{slug}` | Installed themes and plugins |
@@ -57,7 +57,7 @@ OpenGallery is a Laravel 13 application with a Filament 5 admin panel. Visitors 
 
 ### The site
 
-Routes are in `routes/web.php` (site) and `routes/auth.php` (Breeze auth plus unlinking sign-in accounts). Controllers return Blade views built from blocks, rendered with `<x-block name="..." />`; `ThemeManager::blockView()` picks the theme's layout for each block.
+Routes are in `routes/web.php` (site) and `routes/auth.php` (auth plus unlinking sign-in accounts). Controllers return Blade views built from blocks, rendered with `<x-block name="..." />`; `ThemeManager::blockView()` picks the theme's layout for each block.
 
 | Route | Name | What |
 | --- | --- | --- |

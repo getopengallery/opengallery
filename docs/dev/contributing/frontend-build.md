@@ -65,9 +65,9 @@ When to make a release and the steps to publish it are in [Releases and versions
 php artisan gallery:release v1.2.0
 ```
 
-(`composer release` runs it without a version, which then comes from `git describe`.) The command (`App\Console\Commands\BuildRelease`) exports the last commit with `git archive` into a temporary folder, runs `composer install --no-dev --optimize-autoloader` there (which also publishes Filament's assets through `filament:upgrade`), `npm ci` and `npm run build`, removes `node_modules` and the files only the build needs, writes the version into `VERSION`, and creates `opengallery-v1.2.0.zip` with everything under an `opengallery/` folder. `--output=` chooses the folder for the zip. Uncommitted changes are not included; the command warns about them.
+(`composer release` runs it without a version, which then comes from `git describe`.) The command (`App\Console\Commands\BuildRelease`) exports the last commit with `git archive` into a temporary folder, runs `composer install --no-dev --optimize-autoloader` there (which also publishes Filament's assets through `filament:upgrade`, and leaves development packages such as Tinker out), `npm ci` and `npm run build`, removes `node_modules` and the files only the build needs, writes the version into `VERSION`, and creates `opengallery-v1.2.0.zip` with everything under an `opengallery/` folder. `--output=` chooses the folder for the zip. Uncommitted changes are not included; the command warns about them.
 
-It needs git, tar, Composer and Node `^20.19` or `>=22.12` on the machine that builds; it stops early with an older Node, because npm then silently skips Vite's native build tool. Files only developers need (tests, agent and editor tooling, `phpunit.xml`, ...) are marked `export-ignore` in `.gitattributes` and stay out of the zip; add new ones there. Files the frontend build needs but the server does not are listed in `BuildRelease::BUILD_ONLY`.
+It needs git, tar, PHP with the [required extensions](#php-compatibility), Composer and Node `^20.19` or `>=22.12` on the machine that builds; it stops early with an older Node, because npm then silently skips Vite's native build tool. Files only developers need (tests, agent and editor tooling, `phpunit.xml`, ...) are marked `export-ignore` in `.gitattributes` and stay out of the zip; add new ones there. Files the frontend build needs but the server does not are listed in `BuildRelease::BUILD_ONLY`.
 
 ### Versions
 
@@ -89,6 +89,8 @@ To publish a version for the dev channel, push a tag such as `v1.3.0-dev.1` and 
 ### PHP compatibility
 
 `config.platform.php` in `composer.json` is `8.4.1`, so `composer update` cannot lock a package that needs a newer PHP. It is also the PHP version a signed release [requires](../internals/updates.md#signing-releases). Raise it only when the minimum PHP version changes, together with `require.php` in `composer.json`, `Requirements::PHP_VERSION`, the checks in `public/index.php` and `artisan`, the CI and release workflows and the docs. Those two checks run before the autoloader and stop an older PHP with a readable message (a 503 page, or exit code 1 on the command line), so they repeat the version as a number; `PhpVersionTest` fails when they, `composer.json` and the constant disagree.
+
+Required PHP extensions are listed twice, as `ext-*` entries in `require` in `composer.json` and in `App\Support\Setup\Requirements::EXTENSIONS` (the setup wizard's check). Change both together, and the requirements in the [installation guide](../../user/getting-started/installation.md#requirements).
 
 ### Automated releases
 
