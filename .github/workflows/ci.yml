@@ -152,3 +152,7 @@ jobs:
 
       - name: Check the code style
         run: vendor/bin/pint --test
+
+      # Also stops release tags. An advisory without a fix goes into config.audit.ignore in composer.json.
+      - name: Check the locked packages for security advisories
+        run: composer audit --locked
