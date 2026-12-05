@@ -1687,5 +1687,7 @@
     "Nobody got in. If this was not you, choose a new password right away.": "Niemand ist hineingekommen. Wenn du das nicht warst, wähle sofort ein neues Passwort.",
     "Used a recovery code": "Wiederherstellungscode benutzt",
     "signed in with a recovery code": "hat sich mit einem Wiederherstellungscode angemeldet",
-    "entered a wrong sign-in code for": "hat einen falschen Anmeldecode eingegeben für"
+    "entered a wrong sign-in code for": "hat einen falschen Anmeldecode eingegeben für",
+    "Turn off two-factor sign-in for :name?": "Zwei-Faktor-Anmeldung für :name ausschalten?",
+    "For people who lost their phone and their recovery codes. Make sure it is really them asking: their password alone then signs them in. They are told about it.": "Für Personen, die ihr Handy und ihre Wiederherstellungscodes verloren haben. Stelle sicher, dass wirklich sie darum bitten: Danach meldet ihr Passwort allein sie an. Sie werden darüber benachrichtigt."
 }
