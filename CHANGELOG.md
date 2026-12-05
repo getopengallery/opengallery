@@ -62,6 +62,8 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 - The summary below paged lists is translated as one sentence, so it reads correctly in every language.
 - **Approve** for several selected accounts in the user list asks for confirmation first, as approving a single account does.
 - On phones, the site menu closes when you tap outside it, and opening it moves the keyboard focus into it.
+- On MySQL, **Site health** no longer reports every photo as missing its thumbnail, and photos uploaded before the small size existed now get it.
+- The demo content offered during setup can be added on MySQL and MariaDB. Before, adding it stopped with an error.
 - In the **Centered** header layout, a long site name no longer runs under the buttons on phones. The buttons now have their own row above the logo there.
 
 ### Security

@@ -142,7 +142,7 @@ jobs:
           npm run build
 
       # Raw SQL that SQLite accepts can fail here, for example a reserved word as a column name.
-      - name: Run the statistics tests on a real server
+      - name: Run the tests of raw queries on a real server
         env:
           DB_CONNECTION: ${{ matrix.database.driver }}
           DB_HOST: 127.0.0.1
@@ -150,7 +150,7 @@ jobs:
           DB_DATABASE: backup_test
           DB_USERNAME: root
           DB_PASSWORD: root
-        run: php artisan test tests/Feature/Backend/StatisticsTest.php
+        run: php artisan test tests/Feature/Backend/StatisticsTest.php tests/Feature/System/PhotoProcessingTest.php tests/Feature/System/DemoSeederTest.php
 
   style:
     name: Code style
