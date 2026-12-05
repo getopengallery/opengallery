@@ -7,6 +7,7 @@ use App\Filament\Clusters\Settings\SettingsPage;
 use App\Filament\Navigation\NavigationGroup;
 use App\Models\User;
 use App\Support\AppVersion;
+use App\Support\DatabaseExport;
 use App\Support\DateFormat;
 use App\Support\SiteSettings;
 use App\Support\UpdateCheck;
@@ -29,10 +30,13 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\HtmlString;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Renderless;
+use RuntimeException;
+use Throwable;
 use UnitEnum;
 
-/** System → Updates: whether the gallery looks for new versions, and installing them. */
+/** System → Updates: whether the gallery looks for new versions, installing them, and downloading the database. */
 class UpdateSettings extends SettingsPage
 {
     protected const FIELDS = [
@@ -40,7 +44,10 @@ class UpdateSettings extends SettingsPage
         'update_channel' => [SiteSettings::UPDATE_CHANNEL, 'Update channel'],
     ];
 
-    /** Wrong passwords allowed per minute when installing an update. */
+    /** Seconds of work per request while the database file is written. */
+    private const EXPORT_STEP_SECONDS = 6.0;
+
+    /** Wrong passwords allowed per minute for installing an update or downloading the database. */
     private const PASSWORD_ATTEMPTS = 5;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowUpCircle;
@@ -51,9 +58,18 @@ class UpdateSettings extends SettingsPage
 
     protected static ?string $slug = 'updates';
 
+    /** The database file being written for this page. */
+    #[Locked]
+    public ?string $databaseExport = null;
+
     public static function getNavigationLabel(): string
     {
         return __('Updates');
+    }
+
+    public static function searchText(): string
+    {
+        return trim(parent::searchText().' '.(self::mayDownloadDatabase() ? __('Database backup') : ''));
     }
 
     protected function formValues(): array
@@ -110,7 +126,44 @@ class UpdateSettings extends SettingsPage
                             ->action(fn () => $this->checkNow()),
                     ])->visible(fn () => SiteSettings::updateChecksEnabled() && UpdateInstaller::preparing() === null),
                 ]),
+            Section::make(__('Database backup'))
+                ->description(__('Download the database as one file (.sql.gz) and keep it somewhere safe. Photo files are not in it: copy the storage folder as well.'))
+                ->visible(fn () => self::mayDownloadDatabase())
+                ->schema([
+                    View::make('filament.settings.database-export-progress')
+                        ->visible(fn () => $this->databaseExport !== null),
+                    Actions::make([$this->databaseAction()])
+                        ->visible(fn () => $this->databaseExport === null),
+                ]),
         ];
+    }
+
+    private function databaseAction(): Action
+    {
+        return Action::make('downloadDatabase')
+            ->label(__('Download database'))
+            ->icon(Heroicon::OutlinedCircleStack)
+            ->color('gray')
+            ->requiresConfirmation()
+            ->modalHeading(__('Download a copy of the database?'))
+            ->modalDescription(__('The file holds password hashes and personal data, so keep it in a safe place. Photo files are not included.'))
+            ->modalSubmitActionLabel(__('Download database'))
+            ->schema([self::passwordField()])
+            ->visible(fn () => self::mayDownloadDatabase())
+            ->action(function (array $data, Action $action): void {
+                if (! $this->startDatabaseExport((string) $data['password'])) {
+                    $action->halt();
+                }
+            });
+    }
+
+    private static function passwordField(): TextInput
+    {
+        return TextInput::make('password')
+            ->label(__('Your password'))
+            ->password()
+            ->required()
+            ->autocomplete('current-password');
     }
 
     /** "Installed version: 1.0.0", the number linking to its release on GitHub when it has one. */
@@ -137,13 +190,7 @@ class UpdateSettings extends SettingsPage
             ->modalHeading(fn () => __('Install version :version?', ['version' => UpdateCheck::available()['version'] ?? '']))
             ->modalDescription(__('The gallery is offline for visitors for a few minutes. Your database is backed up first and put back automatically if the update fails. Your photos are not changed. A separate backup is still a good idea.'))
             ->modalSubmitActionLabel(__('Install update'))
-            ->schema([
-                TextInput::make('password')
-                    ->label(__('Your password'))
-                    ->password()
-                    ->required()
-                    ->autocomplete('current-password'),
-            ])
+            ->schema([self::passwordField()])
             ->visible(fn () => self::mayInstall() && UpdatePreflight::serverProblems() === [])
             ->action(function (array $data, Action $action): void {
                 if (! $this->startInstall((string) $data['password'])) {
@@ -189,22 +236,10 @@ class UpdateSettings extends SettingsPage
 
         /** @var User $user */
         $user = auth()->user();
-        $limiter = 'update-install:'.$user->id;
 
-        if (RateLimiter::tooManyAttempts($limiter, self::PASSWORD_ATTEMPTS)) {
-            Notification::make()->title(__('Too many attempts. Try again in a minute.'))->danger()->send();
-
+        if (! self::confirmsPassword($password, 'update-install')) {
             return false;
         }
-
-        if (! Hash::check($password, $user->password)) {
-            RateLimiter::hit($limiter, 60);
-            Notification::make()->title(__('The password is not correct.'))->danger()->send();
-
-            return false;
-        }
-
-        RateLimiter::clear($limiter);
 
         try {
             UpdateInstaller::start($user);
@@ -244,6 +279,99 @@ class UpdateSettings extends SettingsPage
         } catch (UpdateFailed $failure) {
             return ['error' => $failure->getMessage()];
         }
+    }
+
+    /** @return bool whether writing the database file started */
+    public function startDatabaseExport(string $password): bool
+    {
+        abort_unless(self::mayDownloadDatabase(), 403);
+
+        if (! self::confirmsPassword($password, 'database-export')) {
+            return false;
+        }
+
+        if (UpdateInstaller::isRunning()) {
+            Notification::make()->title(__('An update is being prepared. Try again afterwards.'))->danger()->send();
+
+            return false;
+        }
+
+        $export = DatabaseExport::create();
+
+        try {
+            $export->start();
+        } catch (Throwable $exception) {
+            report($exception);
+            $export->delete();
+            Notification::make()->title(__('The database file could not be created.'))->danger()->persistent()->send();
+
+            return false;
+        }
+
+        $this->databaseExport = $export->id();
+
+        return true;
+    }
+
+    /** @return array{percent?: int, url?: string, error?: string} */
+    #[Renderless]
+    public function advanceDatabaseExport(): array
+    {
+        abort_unless(self::mayDownloadDatabase(), 403);
+
+        $export = DatabaseExport::find((string) $this->databaseExport);
+
+        try {
+            if ($export === null) {
+                throw new RuntimeException('The database export is gone.');
+            }
+
+            if (! $export->advance(microtime(true) + self::EXPORT_STEP_SECONDS)) {
+                return ['percent' => $export->percent()];
+            }
+        } catch (Throwable $exception) {
+            report($exception);
+            $export?->delete();
+
+            return ['error' => __('The database file could not be created.')];
+        }
+
+        // The download address works once, and only in this session.
+        session()->put('database_export', $export->id());
+
+        return ['percent' => 100, 'url' => route('database-export.download')];
+    }
+
+    private static function mayDownloadDatabase(): bool
+    {
+        /** @var User|null $user */
+        $user = auth()->user();
+
+        return static::canAccess() && DatabaseExport::allowed($user);
+    }
+
+    private static function confirmsPassword(string $password, string $purpose): bool
+    {
+        /** @var User $user */
+        $user = auth()->user();
+        $limiter = "{$purpose}:{$user->id}";
+
+        if (RateLimiter::tooManyAttempts($limiter, self::PASSWORD_ATTEMPTS)) {
+            Notification::make()->title(__('Too many attempts. Try again in a minute.'))->danger()->send();
+
+            return false;
+        }
+
+        if (! Hash::check($password, $user->password)) {
+            RateLimiter::hit($limiter, 60);
+            Notification::make()->title(__('The password is not correct.'))->danger()->send();
+
+            return false;
+        }
+
+        RateLimiter::clear($limiter);
+
+        return true;
     }
 
     private static function mayInstall(): bool

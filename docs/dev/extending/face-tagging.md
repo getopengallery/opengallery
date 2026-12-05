@@ -110,9 +110,10 @@ The bundled release is `@vladmandic/human` 3.3.6, taken from the npm tarball wit
 Nr5mPfq1gQ+uKeXY5uM3Fj8UxvF5CEh2s6txM5wRThqaW0mF9huooOuZSrT8hhGho0hGaXLFdAwfD/2+teCv6A==
 ```
 
-1. Replace the files in `resources/human` with those of the new release (keep `LICENSE` and `THIRD_PARTY_NOTICES.md` current, and update `FaceTagging::ASSETS` if file names change).
+1. Replace the files in `resources/human` with those of the new release (keep its `LICENSE` current, and update `FaceTagging::ASSETS` if file names change).
 2. Bump `FaceTagging::LIBRARY_VERSION`.
-3. If the descriptor model changed, choose **Scan all photos again** (`Scanner::rescanAll()`): old and new descriptors cannot be compared, and confirmed faces serve as references. The rescan replaces the descriptors of faces found again at the same place; faces not found again keep their old one.
+3. Update the version in `THIRD_PARTY_NOTICES.md` in the repository root, and the version and tarball sha512 in this section.
+4. If the descriptor model changed, choose **Scan all photos again** (`Scanner::rescanAll()`): old and new descriptors cannot be compared, and confirmed faces serve as references. The rescan replaces the descriptors of faces found again at the same place; faces not found again keep their old one.
 
 ## Measurements
 

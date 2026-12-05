@@ -9,11 +9,13 @@ use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use App\Http\Controllers\LinkedAccountController;
 use App\Http\Middleware\EnsureRegistrationEnabled;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Spatie\Honeypot\ProtectAgainstSpam;
 
 Route::middleware('guest')->group(function () {
     Route::middleware(EnsureRegistrationEnabled::class)->group(function () {
@@ -21,7 +23,7 @@ Route::middleware('guest')->group(function () {
             ->name('register');
 
         Route::post('register', [RegisteredUserController::class, 'store'])
-            ->middleware('throttle:register');
+            ->middleware(['throttle:register', ProtectAgainstSpam::class]);
     });
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
@@ -30,11 +32,18 @@ Route::middleware('guest')->group(function () {
     Route::post('login', [AuthenticatedSessionController::class, 'store'])
         ->middleware('throttle:login');
 
+    // The second step of a sign-in, for people with two-factor sign-in (App\Support\SignIn).
+    Route::get('two-factor', [TwoFactorChallengeController::class, 'create'])
+        ->name('two-factor.challenge');
+
+    Route::post('two-factor', [TwoFactorChallengeController::class, 'store'])
+        ->middleware('throttle:two-factor');
+
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
 
     Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
-        ->middleware('throttle:password-email')
+        ->middleware(['throttle:password-email', ProtectAgainstSpam::class])
         ->name('password.email');
 
     Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])

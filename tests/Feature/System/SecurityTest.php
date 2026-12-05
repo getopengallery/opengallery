@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Route;
 
 describe('sessions', function () {
     it('signs out other sessions when the password changes', function () {
@@ -95,4 +96,14 @@ it('protects pages in the browser, pinning HTTPS only over HTTPS and only while 
     config(['gallery.hsts_max_age' => 0]);
 
     $this->get('https://localhost/login')->assertHeaderMissing('Strict-Transport-Security');
+});
+
+describe('Fortify', function () {
+    it('keeps its own routes off, so nobody gets around App\Support\SignIn', function () {
+        expect(Route::has('two-factor.login'))->toBeFalse()
+            ->and(Route::has('two-factor.enable'))->toBeFalse();
+
+        $this->get('/two-factor-challenge')->assertNotFound();
+        $this->post('/user/two-factor-authentication')->assertNotFound();
+    });
 });

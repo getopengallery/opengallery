@@ -8,6 +8,7 @@ paths:
 
 ## Security
 - Reference: `docs/dev/architecture/security.md`. Links use `APP_URL` for unknown hosts (`UseConfiguredSiteAddress`), every response gets `AddSecurityHeaders`, and new password or e-mail forms need a named `throttle:` limiter (`AppServiceProvider::configureRateLimiting()`) and must not reveal whether an account exists. Photo files for people who may not edit them go out without GPS data (`PhotoLocation`, never change the stored file).
+- People are logged in only through `App\Support\SignIn::user()` (return its redirect when not null): `Auth::login()` skips the two-factor step. Fortify's routes stay off (`Fortify::ignoreRoutes()`); only its two-factor actions and trait are used.
 
 ## Site settings
 - Admin → Settings (`App\Filament\Clusters\Settings`: one `SettingsPage` per topic, a new topic is a new page class) stores values via `App\Support\SiteSettings`; `SiteSettings::apply()` copies them into `config('app.name')`, `config('gallery.registration_enabled')`, `config('gallery.public_albums_enabled')`, `config('gallery.max_upload_kb')` (+ `media-library.max_file_size`), `config('gallery.accepted_mime_types')` and `config('mail.*')` at boot. Read those config keys (or `SiteSettings`), never `env()`. `.env` values are only initial defaults (`SiteSettings::original()` keeps them for fallback). E-mail: `App\Enums\MailDelivery` + `SiteSettings::mailConfig()`; the SMTP password is stored encrypted (`SiteSettings::encrypt()`). Selectable upload types are limited to `PhotoUploads::processableTypes()`.

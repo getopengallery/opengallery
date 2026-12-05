@@ -12,24 +12,42 @@
         "security": "https://github.com/getopengallery/opengallery/security/policy"
     },
     "require": {
-        "php": "^8.3",
+        "php": "^8.4.1",
+        "ext-ctype": "*",
+        "ext-dom": "*",
+        "ext-exif": "*",
+        "ext-fileinfo": "*",
+        "ext-filter": "*",
+        "ext-gd": "*",
+        "ext-iconv": "*",
+        "ext-intl": "*",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
+        "ext-pdo": "*",
+        "ext-tokenizer": "*",
+        "ext-zip": "*",
         "filament/filament": "^5.11",
+        "laravel/fortify": "^1.44",
         "laravel/framework": "^13.17",
-        "laravel/tinker": "^3.0",
+        "league/commonmark": "^2.10",
+        "maennchen/zipstream-php": "^3.2",
+        "spatie/image": "^3.9",
+        "spatie/laravel-honeypot": "^4.7",
         "spatie/laravel-medialibrary": "^11.23",
         "spatie/laravel-permission": "^8.5"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
+        "larastan/larastan": "^3.16",
         "laravel/boost": "^2.10",
-        "laravel/breeze": "^2.4",
         "laravel/pail": "^1.2.5",
         "laravel/pao": "^1.0.6",
         "laravel/pint": "^1.27",
+        "laravel/tinker": "^3.0",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
-        "pestphp/pest": "^4.0",
-        "pestphp/pest-plugin-laravel": "^4.0"
+        "pestphp/pest": "^5.0",
+        "pestphp/pest-plugin-laravel": "^5.0"
     },
     "autoload": {
         "psr-4": {
@@ -91,7 +109,7 @@
     },
     "config": {
         "platform": {
-            "php": "8.3.0"
+            "php": "8.4.1"
         },
         "optimize-autoloader": true,
         "preferred-install": "dist",

@@ -44,6 +44,7 @@ A self-hosted, privacy-focused photo gallery for individuals, families, clubs an
 - **Dashboard and activity log** of logins, album views and changes. No IP addresses or browser details are stored, and the log can be turned off.
 - **Statistics** for administrators: visits, downloads, disk space, growth, member activity and who can see what.
 - **Signed-in devices**: everyone sees where they are logged in and can sign other devices out.
+- **Two-factor sign-in** (optional per person) with an authenticator app and recovery codes.
 - **Site settings** in the admin: name, logo, favicon, languages, e-mail, upload limits, registration, and what visitors see when public albums are off.
 - **Search engines**: a site description, a sitemap and link previews, or keep search engines away altogether. AI crawlers are asked to stay away by default.
 - **Installable web app** for the home screen of phones and computers.
@@ -53,7 +54,7 @@ A self-hosted, privacy-focused photo gallery for individuals, families, clubs an
 
 ## Installing
 
-You need PHP 8.3 or newer with the `gd`, `exif`, `intl` and `zip` extensions, and a MySQL or MariaDB database.
+You need PHP 8.4.1 or newer with the `gd`, `exif`, `iconv`, `intl` and `zip` extensions, and a MySQL or MariaDB database.
 
 1. Download `opengallery-<version>.zip` from the [latest release](https://github.com/getopengallery/opengallery/releases/latest). Do not use the "Source code" archive, which lacks the built styles and scripts.
 2. Unpack it, upload the `opengallery` folder and point your domain's document root at its `public` folder.
@@ -65,7 +66,7 @@ Shared-hosting details, the command-line install and upgrading are in [Installin
 
 ## Local development
 
-Requirements: PHP 8.3+ with `gd`, `exif`, `intl` and `zip`; Composer; Node `^20.19` or `>=22.12` (`nvm use`).
+Requirements: PHP 8.4.1+ with `gd`, `exif`, `iconv`, `intl` and `zip`; Composer; Node `^20.19` or `>=22.12` (`nvm use`).
 
 The setup uses the database in `.env.example`: a MySQL or MariaDB server on your computer with the user `root` and no password. To use other details, or SQLite without a server, copy `.env.example` to `.env` and change the `DB_*` lines before you run it. The setup creates the database if it does not exist.
 
@@ -77,14 +78,14 @@ composer run dev              # PHP server, queue, logs and Vite together
 ```
 
 - Site: http://localhost:8000, admin: http://localhost:8000/admin
-- Tests: `php artisan test`; code style: `vendor/bin/pint`
+- Tests: `php artisan test`; code style: `vendor/bin/pint`; static analysis: `GALLERY_PLUGINS=example,face-tagging,identity-providers vendor/bin/phpstan analyse --memory-limit=1G`
 - Releases: see [Releases and versions](docs/dev/contributing/releases.md)
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
 ## Stack
 
-PHP 8.3+, Laravel 13, Filament 5, Spatie Laravel Permission, Spatie Media Library, Blade + Alpine.js + Tailwind CSS, MySQL/MariaDB (SQLite for development).
+PHP 8.4.1+, Laravel 13, Filament 5, Spatie Laravel Permission, Spatie Media Library, Blade + Alpine.js + Tailwind CSS, MySQL/MariaDB (SQLite for development).
 
 ## Extending
 

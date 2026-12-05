@@ -27,13 +27,14 @@ Both bells show the same notifications, so reading one on the site also marks it
 | Your password was changed | You, after a change in your profile, with a reset link, or by an administrator (then with their name) | Yes |
 | An administrator signed you out on other devices | You, when someone who manages users signs you out of one or more devices. Signing yourself out sends nothing (see [Where you're signed in](profile.md#where-youre-signed-in)) | Yes |
 | Your e-mail address was changed | You. The e-mail goes to your **old** address, so you notice if someone else changed it | Yes, to the old address |
-| Logging in was blocked for a short time | You, after several wrong passwords for your account. It arrives within a few minutes, at most once an hour | Yes |
+| Logging in to your account was blocked for a short time | You, after several wrong passwords for your account (it arrives within a few minutes) or after too many [two-factor codes](the-site.md#logging-in) (right away). Each at most once an hour | Yes |
+| Two-factor sign-in was turned off | You, when you turn it off yourself or someone who manages users does (then with their name) | Yes |
 
 A "waiting for approval" notification is marked as read for everyone once someone approves the account, and removed if the account is deleted. Choosing your first password through an invitation does not count as a password change.
 
 If an album is deleted or you lose access to it, its notification no longer shows the album's name or a link. It says that the album is no longer available to you. An e-mail that had not gone out yet is not sent.
 
-If you get a notice about your password or e-mail address that you did not expect, choose a new password right away (**Forgot password?** on the login page) and tell the people who run the gallery.
+If you get a notice about your password, e-mail address or two-factor sign-in that you did not expect, choose a new password right away (**Forgot password?** on the login page) and tell the people who run the gallery. If two-factor sign-in was turned off, [turn it on again](profile.md#two-factor-sign-in).
 
 ## Problems with the installation
 

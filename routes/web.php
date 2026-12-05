@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AlbumController;
 use App\Http\Controllers\BackgroundJobController;
+use App\Http\Controllers\DatabaseExportController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PageController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\PhotoSelectionDownloadController;
 use App\Http\Controllers\PhotoUploadController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SessionController;
+use App\Http\Controllers\TwoFactorController;
 use App\Http\Controllers\WebAppController;
 use Illuminate\Support\Facades\Route;
 
@@ -74,6 +76,14 @@ Route::middleware('auth')->group(function () {
         ->name('profile.sessions.destroy-others');
     Route::delete('/profile/sessions/{session}', [SessionController::class, 'destroy'])->name('profile.sessions.destroy');
 
+    // Two-factor sign-in: set up, turn on with a first code, new recovery codes, turn off.
+    Route::controller(TwoFactorController::class)->prefix('/profile/two-factor')->name('profile.two-factor.')->group(function () {
+        Route::post('/', 'store')->middleware('throttle:password-check')->name('store');
+        Route::post('/confirm', 'confirm')->middleware('throttle:10,1,two-factor-setup')->name('confirm');
+        Route::post('/recovery-codes', 'recoveryCodes')->middleware('throttle:password-check')->name('recovery-codes');
+        Route::delete('/', 'destroy')->middleware('throttle:password-check')->name('destroy');
+    });
+
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
 
     // Each person's private Favorites and the heart in the lightbox (Settings → Photos).
@@ -81,6 +91,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/favorites/{photo}', [FavoriteController::class, 'toggle'])
         ->middleware('throttle:60,1')
         ->name('favorites.toggle');
+
+    // The database file made on Admin → System → Updates; super administrators only, once per file.
+    Route::get('/database-export', DatabaseExportController::class)
+        ->middleware('throttle:5,1')
+        ->name('database-export.download');
 
     // Chunked photo uploads from the media picker (no throttle: big batches send many chunks).
     Route::post('/uploads/photos', PhotoUploadController::class)->name('uploads.photos');

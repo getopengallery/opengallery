@@ -8,11 +8,9 @@ OpenGallery runs on ordinary PHP web hosting. You do not need Docker, Redis, Nod
 
 ## Requirements
 
-- PHP 8.3 or newer with the `gd`, `exif`, `intl` and `zip` extensions, plus the extensions every Laravel application needs (most hosts enable them by default)
+- PHP 8.4.1 or newer with the `gd`, `exif`, `iconv`, `intl` and `zip` extensions, plus the extensions every Laravel application needs (most hosts enable them by default)
 - A MySQL or MariaDB database. For trying the gallery out, SQLite (a single file, no database server) works too.
 - Optional: the `imagick` extension. It is needed for HEIC photos (the format of many phones). To use it, set `IMAGE_DRIVER=imagick` in the server configuration file.
-
-This is the last version of OpenGallery that runs on PHP 8.3. Later versions need PHP 8.4.1 or newer, and no further fixes are made for PHP 8.3. If your server runs an older PHP than 8.4.1, change the PHP version in your hosting control panel before the next update; **Site health** on the [dashboard](../administration/dashboard.md#site-health) warns you about it.
 
 You do not need a console: the setup runs in the browser. If you have one, you can [install on the command line](#installing-on-the-command-line) instead.
 
@@ -87,7 +85,7 @@ The `.env` file only holds what the gallery needs before it can reach its databa
 | `APP_ENV` | `production` on a live site (the setup sets it) |
 | `APP_DEBUG` | `false` on a live site, so visitors never see error details (the setup sets it) |
 | `APP_URL` | The address of your gallery, for example `https://photos.example.org`. Links in e-mails rely on it, so keep it correct. |
-| `APP_KEY` | Filled in by the setup or by `php artisan key:generate`. Keep it: it also protects the stored e-mail and sign-in passwords. |
+| `APP_KEY` | Filled in by the setup or by `php artisan key:generate`. Keep it: it also protects the stored e-mail and sign-in passwords and everyone's [two-factor sign-in](../administration/users-and-permissions.md#two-factor-sign-in). |
 | `APP_LOCALE` | The first default language (`en` or `de`). Change it later in the admin. |
 | `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Your database details |
 | `MAIL_MAILER` | Only used while **Settings → E-mail** is set to "Server configuration". `log` writes e-mails to the log file; the gallery then treats e-mail as not working (no confirmations or notices). To try things out without a mail server, choose **Test mailbox** in the settings instead. |
@@ -100,6 +98,7 @@ The `.env` file only holds what the gallery needs before it can reach its databa
 | `GALLERY_EXTENSION_UPLOADS` | Leave it out. `false` hides **Upload theme** and **Upload plugin** in the admin, so new themes and plugins can only be copied to the server. |
 | `GALLERY_TRUSTED_HOSTS` | Only if your gallery has more addresses than `APP_URL` and its www or non-www version: the other host names, separated by commas. |
 | `GALLERY_HSTS_MAX_AGE` | Leave it out. How many seconds browsers should keep using HTTPS for your gallery (about six months by default). `0` turns this off. |
+| `HONEYPOT_ENABLED` | Leave it out. `false` turns off the hidden spam trap on the sign-up and **Forgot password?** forms. |
 
 A few other `GALLERY_` values exist (for example for registration or public albums). They are only starting values: once the setting is saved in the admin, the admin wins.
 
@@ -115,6 +114,8 @@ Some housekeeping runs regularly in the background: deleting activity log entrie
 * * * * * php /path/to/opengallery/artisan schedule:run
 ```
 
+The cron job must use the same PHP version as the website, 8.4.1 or newer. Hosts often set it separately, so check it in your hosting panel. With an older PHP the command only says which version it needs, and no background jobs run.
+
 A cron job that is set up always works, whichever option is chosen.
 
 ## Where photos are stored
@@ -123,7 +124,7 @@ Uploaded photos are kept in `storage/app/gallery`, which cannot be reached from 
 
 A visitor's browser keeps the photos it was shown for a day. After that it asks whether a photo changed, and only a changed photo is sent again; the gallery checks access each time. Photos are never kept in shared caches (for example a proxy in front of your host).
 
-Back up the `storage` folder and your database regularly. Together they hold everything: photos, settings, accounts and albums.
+Back up the `storage` folder and your database regularly. Together they hold everything: photos, settings, accounts and albums. Keep your `.env` file with them. Super administrators can [download the database](../administration/settings.md#database-backup) under **System → Updates**.
 
 ## Large uploads
 
@@ -191,11 +192,13 @@ An album page shows dozens of thumbnails. Over HTTP/2 the browser fetches them s
 
 People who manage settings see the installed version at the bottom of the admin menu. While update checks are on, it links to the [Updates page](../administration/settings.md#updates). The gallery can [tell you about new versions](../administration/settings.md#updates). They are also listed on the [releases page](https://github.com/getopengallery/opengallery/releases).
 
+If your gallery still runs on a PHP version older than 8.4.1, change the PHP version in your hosting control panel before you update. **Install update** does not install a release that needs a newer PHP than your server runs: after you enter your password, it says which version is needed and your gallery stays as it is. If you upload the files by hand while the website runs an older PHP, every page only says that OpenGallery needs PHP 8.4.1 or newer, until you change the version. [Cron jobs](#background-jobs), including a one-off one for upgrading, need PHP 8.4.1 or newer too.
+
 ### Installing an update from the admin
 
 Super administrators can install a new version under **System → Updates**:
 
-1. Make your own backup of the database and the `storage` folder. The update makes a database backup too, but only for the time it runs, and it does not cover photo files.
+1. Make your own backup: [download the database](../administration/settings.md#database-backup) on that page and copy the `storage` folder. The update makes a database backup too, but only for the time it runs, and it does not cover photo files.
 2. Click **Install update** and enter your password.
 3. Keep the page open. The release is downloaded, checked and unpacked while the gallery stays online.
 4. Visitors then see a "Back in a moment" page for a few minutes while the database is backed up, the files are replaced and the database is updated.
@@ -205,11 +208,11 @@ Updating from an earlier version moves your existing photo files into year and m
 
 The button is not offered when the server cannot update safely, and the page says why. Common reasons are files the web server may not change, too little disk space, or a `public` folder that was moved out of the project. Then upgrade by hand as described below.
 
-If a message says the previous version could not be restored, keep the "Back in a moment" page in place and click **Try again**. If that does not help, restore your own backup, upload the release by hand as described below, then delete `storage/framework/maintenance.php` and the folder `storage/app/updates`.
+If a message says the previous version could not be restored, keep the "Back in a moment" page in place and click **Try again**. If that does not help, restore your own backup (see [Restoring from the file](../administration/settings.md#restoring-from-the-file) for a downloaded database), upload the release by hand as described below, then delete `storage/framework/maintenance.php` and the folder `storage/app/updates`.
 
 ### Upgrading by hand
 
-1. Back up your database and the `storage` folder.
+1. Back up your database (super administrators can use [Download database](../administration/settings.md#database-backup)) and the `storage` folder.
 2. Upload the files of the new release over your installation. Keep your `.env` file and the `storage` folder.
 3. Run the installer again:
 

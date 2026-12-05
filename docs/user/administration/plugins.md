@@ -71,4 +71,4 @@ Which information from the provider is used: how people are recognised (`sub` is
 - **Create groups that do not exist yet**: only when matching by group names.
 - **Also remove people from groups the provider does not list**: only when matching by group names. At each sign-in, the person leaves every group the provider does not list, including groups you assigned by hand. If the provider sends no group list at all, nothing is removed.
 
-People who already have an account can link a provider on their [profile](../members-and-visitors/profile.md#linked-accounts).
+People who already have an account can link a provider on their [profile](../members-and-visitors/profile.md#linked-accounts). Those who turned on [two-factor sign-in](../members-and-visitors/profile.md#two-factor-sign-in) are asked for their code after signing in at the provider, too.

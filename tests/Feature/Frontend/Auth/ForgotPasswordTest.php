@@ -23,6 +23,36 @@ it('sends the link once to a known address and answers the same for an unknown o
     Notification::assertSentToTimes($user, ResetPassword::class, 1);
 });
 
+describe('spam trap', function () {
+    it('sends a caught form back with a message and mails no link', function (int $secondsWaited, string $trapValue) {
+        Notification::fake();
+        $user = User::factory()->create();
+        $this->freezeTime();
+        $trap = frontendSpamTrapFields('/forgot-password');
+        $this->travel($secondsWaited)->seconds();
+
+        $this->from('/forgot-password')->post('/forgot-password', ['email' => $user->email, ...$trap, array_key_first($trap) => $trapValue])
+            ->assertRedirect('/forgot-password')
+            ->assertSessionHasErrors(['email' => 'The form could not be sent. Please wait a moment and try again.'])
+            ->assertSessionHasInput('email', $user->email)
+            ->assertSessionMissing('status');
+
+        Notification::assertNothingSent();
+    })->with(['filled trap field' => [2, 'bot'], 'sent at once' => [0, '']]);
+
+    it('mails the link to a person who takes a moment and sends the rendered fields', function () {
+        Notification::fake();
+        $user = User::factory()->create();
+        $this->freezeTime();
+        $trap = frontendSpamTrapFields('/forgot-password');
+        $this->travel(2)->seconds();
+
+        $this->post('/forgot-password', ['email' => $user->email, ...$trap])->assertSessionHasNoErrors();
+
+        Notification::assertSentTo($user, ResetPassword::class);
+    });
+});
+
 describe('links in e-mails', function () {
     it('builds the reset link from the site address when the Host header is forged', function () {
         config(['app.url' => 'https://gallery.example']);

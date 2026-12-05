@@ -54,8 +54,8 @@ class ActivityLog
      */
     private static ?array $batch = null;
 
-    /** Attributes never worth reporting (dashboard_layout: a personal UI preference; last_login_at: set on every login). */
-    private const IGNORED = ['id', 'created_at', 'updated_at', 'deleted_at', 'remember_token', 'share_token', 'slug', 'guard_name', 'tree_path', 'dashboard_layout', 'last_login_at'];
+    /** Attributes never worth reporting (dashboard_layout: a personal UI preference; last_login_at: set on every login; two-factor columns: see twoFactorChanged()). */
+    private const IGNORED = ['id', 'created_at', 'updated_at', 'deleted_at', 'remember_token', 'share_token', 'slug', 'guard_name', 'tree_path', 'dashboard_layout', 'last_login_at', 'two_factor_secret', 'two_factor_recovery_codes', 'two_factor_confirmed_at'];
 
     /** Readable nouns for logged subjects. */
     public const NOUNS = [
@@ -403,11 +403,18 @@ class ActivityLog
 
     /**
      * A wrong password for an existing account, or an e-mail address without
-     * an account (then no subject: the address itself is not stored).
+     * an account (then no subject: the address itself is not stored). With
+     * $wrongCode, a wrong two-factor code after the first step.
      */
-    public static function loginFailed(?User $user, Request $request): void
+    public static function loginFailed(?User $user, Request $request, bool $wrongCode = false): void
     {
-        self::writeSecurity(ActivityType::LoginFailed, $user, $request, ['known' => $user !== null]);
+        self::writeSecurity(ActivityType::LoginFailed, $user, $request, ['known' => $user !== null, ...($wrongCode ? ['wrong_code' => true] : [])]);
+    }
+
+    /** $user signed in with a recovery code, which is now used up. */
+    public static function recoveryCodeUsed(User $user): void
+    {
+        self::writeSecurity(ActivityType::RecoveryCodeUsed, $user, request(), actor: $user);
     }
 
     public static function lockedOut(?User $user, Request $request): void
@@ -447,6 +454,18 @@ class ActivityLog
     public static function sessionsSignedOut(User $user, int $count, ?User $by = null): void
     {
         self::writeSecurity(ActivityType::SessionsSignedOut, $user, request(), ['count' => $count], actor: $by ?? $user);
+    }
+
+    /** $user's two-factor sign-in was turned on or off, by $by (the person themself when null). */
+    public static function twoFactorChanged(User $user, bool $on, ?User $by = null): void
+    {
+        self::writeSecurity($on ? ActivityType::TwoFactorEnabled : ActivityType::TwoFactorDisabled, $user, request(), actor: $by ?? $user);
+    }
+
+    /** $by downloaded a copy of the whole database (App\Support\DatabaseExport). */
+    public static function databaseDownloaded(User $by): void
+    {
+        self::writeSecurity(ActivityType::DatabaseDownloaded, null, request(), actor: $by);
     }
 
     /** @param array<string, mixed> $properties */

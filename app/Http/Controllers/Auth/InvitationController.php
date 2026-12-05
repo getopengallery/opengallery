@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\Invitations;
+use App\Support\SignIn;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -17,8 +17,9 @@ use Illuminate\View\View;
 
 /**
  * Accepting an invitation (App\Support\Invitations): the person chooses a
- * password and is logged in. The link came by e-mail (or from an admin who
- * passed it on), so the address counts as confirmed.
+ * password and is logged in (after the two-factor step, if they have one). The
+ * link came by e-mail (or from an admin who passed it on), so the address
+ * counts as confirmed.
  */
 class InvitationController extends Controller
 {
@@ -55,9 +56,6 @@ class InvitationController extends Controller
                 ->withErrors(['email' => __('This invitation link is no longer valid. Ask for a new one.')]);
         }
 
-        Auth::login($accepted);
-        $request->session()->regenerate();
-
-        return redirect()->route('dashboard');
+        return SignIn::user($request, $accepted) ?? redirect()->route('dashboard');
     }
 }

@@ -1,0 +1,18 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    # Findings that were there when the analysis was added. Fix them when touching the code; do not add new ones.
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    # The models declare their casts in casts(); without this they count as plain strings.
+    parseModelCastsMethod: true
+    paths:
+        - app
+        - database
+        - plugins
+        - routes
+    excludePaths:
+        - plugins/*/tests/*
+        - plugins/*/resources/*
+        - plugins/*/lang/*

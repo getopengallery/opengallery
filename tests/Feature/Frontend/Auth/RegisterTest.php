@@ -53,6 +53,37 @@ it('tells the people who manage users about a new account only while the setting
     }
 })->with(['on' => true, 'off' => false]);
 
+describe('spam trap', function () {
+    it('sends a caught form back with a message and creates no account', function (int $secondsWaited, string $trapValue) {
+        Notification::fake();
+        $this->freezeTime();
+        $trap = frontendSpamTrapFields('/register');
+        $this->travel($secondsWaited)->seconds();
+
+        $this->from('/register')->post('/register', frontendSignUpFields('bot@example.com', [...$trap, array_key_first($trap) => $trapValue]))
+            ->assertRedirect('/register')
+            ->assertSessionHasErrors(['email' => 'The form could not be sent. Please wait a moment and try again.'])
+            ->assertSessionHasInput('name', 'Grace')
+            ->assertSessionHasInput('email', 'bot@example.com');
+
+        expect(session()->getOldInput())->not->toHaveKey('password')->not->toHaveKey('password_confirmation');
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['email' => 'bot@example.com']);
+        Notification::assertNothingSent();
+    })->with(['filled trap field' => [2, 'bot'], 'sent at once' => [0, '']]);
+
+    it('lets a person who takes a moment sign up with the rendered fields', function () {
+        $this->freezeTime();
+        $trap = frontendSpamTrapFields('/register');
+        $this->travel(2)->seconds();
+
+        $this->post('/register', frontendSignUpFields('test@example.com', $trap))
+            ->assertRedirect(route('dashboard', absolute: false));
+
+        $this->assertAuthenticatedAs(User::where('email', 'test@example.com')->sole());
+    });
+});
+
 describe('with a taken address', function () {
     it('answers the same as for a new address and tells the owner once', function () {
         config(['mail.default' => 'smtp', 'gallery.registration_enabled' => true]);

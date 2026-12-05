@@ -328,13 +328,7 @@ describe('members, pages and site health', function () {
         $this->actingAs(userWithRoleOrPermissions([Permission::AccessAdmin, Permission::ManageSettings]));
         config(['gallery.activity_log_level' => ActivityLevel::All->value, 'mail.default' => 'smtp']);
 
-        // On a PHP that later versions no longer support, that warning is all there is to report.
-        $widget = Livewire::test(SiteHealth::class);
-        SiteHealthChecks::phpOutdated()
-            ? $widget->assertSee('The next version needs a newer PHP')
-            : $widget->assertSee('checks passed');
-        expect(array_column(SiteHealthChecks::report()['problems'], 'key'))
-            ->toBe(SiteHealthChecks::phpOutdated() ? ['php-outdated'] : []);
+        Livewire::test(SiteHealth::class)->assertSee('checks passed');
 
         config(['gallery.activity_log_level' => ActivityLevel::Off->value, 'mail.default' => 'mailbox']);
         Livewire::test(SiteHealth::class)
@@ -380,25 +374,6 @@ describe('members, pages and site health', function () {
 
         expect($described['title'])->toBe('OPcache is off')
             ->and($described['url'])->toEndWith('doc=user%2Fgetting-started%2Finstallation#speed');
-    });
-
-    it('warns about a PHP version that later versions no longer support', function (string $version, bool $outdated) {
-        expect(SiteHealthChecks::phpOutdated($version))->toBe($outdated);
-    })->with([
-        'PHP 8.3' => ['8.3.30', true],
-        'just below' => ['8.4.0', true],
-        'the needed version' => ['8.4.1', false],
-        'newer' => ['8.5.0', false],
-    ]);
-
-    it('explains which PHP version the next version needs', function () {
-        $problem = ['key' => 'php-outdated', 'severity' => SiteHealthChecks::WARNING, 'count' => null];
-
-        $described = SiteHealth::describe($problem);
-
-        expect($described['title'])->toBe('The next version needs a newer PHP')
-            ->and($described['text'])->toContain(SiteHealthChecks::NEXT_PHP_VERSION, PHP_VERSION)
-            ->and($described['url'])->toEndWith('doc=user%2Fgetting-started%2Finstallation#requirements');
     });
 });
 

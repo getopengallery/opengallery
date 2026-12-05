@@ -65,7 +65,7 @@ gh release upload v1.2.0 opengallery-v1.2.0.update.json
 gh release edit v1.2.0 --draft=false
 ```
 
-The required PHP version in the manifest comes from `config.platform.php` in the `composer.json` inside the zip, not from the code on the signing machine. Signing fails if the zip does not name a full version such as `8.3.0` there.
+The required PHP version in the manifest comes from `config.platform.php` in the `composer.json` inside the zip, not from the code on the signing machine. Signing fails if the zip does not name a full version such as `8.4.1` there.
 
 Use `--requires-from=1.1.0` when a release can only be reached from that version or later. A release without an `.update.json` is still announced, but must be installed by hand.
 
@@ -77,3 +77,17 @@ Use `--requires-from=1.1.0` when a release can only be reached from that version
 | `GALLERY_UPDATE_REPOSITORY` | Repository whose releases are used (forks) |
 | `GALLERY_UPDATE_DOWNLOAD_URL` | Host of the release files (mirrors) |
 | `GALLERY_UPDATE_KEY_STABLE`, `GALLERY_UPDATE_KEY_DEV` | Public keys, for forks with their own signing keys |
+
+## Database download
+
+The **Database backup** section of the same settings page writes the database to a `.sql.gz` file that a super administrator imports with phpMyAdmin, the `mysql` client or `sqlite3` (see the [user guide](../../user/administration/settings.md#database-backup)). `App\Support\DatabaseExport` is separate from `Updates\DatabaseBackup` on purpose: the latter's files can only be restored by the updater runner, it expects maintenance mode, and it is updater code. A few table helpers are therefore mirrored rather than shared; only `ownedTables()` is reused, so plugin tables are included through their migrations (with the same limit on names built at runtime).
+
+- `UpdateSettings::startDatabaseExport()` needs `Permission::ManageSettings`, the super admin role (`DatabaseExport::allowed()`) and the password (5 wrong ones a minute), and refuses while `UpdateInstaller::isRunning()`. The progress view then calls `advanceDatabaseExport()` until the file is complete, about 6 s of work per request.
+- The site stays online. `start()` writes, in one transaction, the structure of all tables and the rows of every table without a single integer primary key (link tables, settings), so these must fit into that first request. On SQLite that transaction holds the write lock (`transaction_mode` is `IMMEDIATE`), so other writes wait for it and fail after `busy_timeout` (10 s). Tables with such a key follow in portions of 500 rows, up to the highest id seen at the start. Later changes to those rows can still appear.
+- On MySQL and MariaDB the session time zone is UTC while reading, and the file sets it for the import, so `TIMESTAMP` values survive.
+- `DatabaseExport::WITHOUT_ROWS` (`cache`, `cache_locks`, `sessions`) are recreated empty.
+- Every portion is appended as its own gzip part. `gzfile()` and `gunzip` read them all; `gzdecode()` stops after the first.
+- Each export has its own folder in `storage/app/database-exports`. The finished id goes into the session key `database_export`; the route `database-export.download` (`DatabaseExportController`) checks the role again, pulls the key (so the address works once), logs `ActivityType::DatabaseDownloaded` and deletes the file after sending it.
+- `DatabaseExport::prune()` removes folders an hour after the export started, finished or not. It runs hourly as the [background job](../contributing/commands.md#background-jobs) `prune-database-exports` and whenever a new export is created.
+- `tests/Feature/System/DatabaseExportTest.php` imports exports again; CI also runs it on real MySQL and MariaDB servers.
+

@@ -80,7 +80,7 @@ function signedManifest(array $zip, string $version, string $secret, array $over
         'unpackedSize' => $zip['bytes'],
         'files' => $zip['files'],
         'sha256' => hash_file('sha256', $zip['path']),
-        'requiresPhp' => '8.3.0',
+        'requiresPhp' => '8.4.1',
         ...$overrides,
     ]))->signedWith($secret);
 }

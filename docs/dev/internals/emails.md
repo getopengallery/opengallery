@@ -41,6 +41,8 @@ When a user is deleted, `User`'s `deleted` hook removes their notifications and 
 | `PasswordChanged` | `App\Support\SecurityNotices::passwordChanged()`: `PasswordController@update` (profile), `NewPasswordController@store` (reset link), `EditUser::afterSave()` (with the admin's name) | The account | gallery + mail |
 | `EmailAddressChanged` | `SecurityNotices::emailChanged()`: `ProfileController@update`, `EditUser::afterSave()` | The account (gallery) and the old address (mail, on demand, in the account's language) | gallery / mail |
 | `LoginBlocked` | `SecurityNotices::lockedOut()`, from the `Lockout` listener in `AppServiceProvider`; the notice itself is made by the next background pass | The account, at most once per `SecurityNotices::LOCKOUT_QUIET_SECONDS` (1 hour) | gallery + queued mail |
+| `TwoFactorTurnedOff` | `App\Support\SecurityNotices::twoFactorTurnedOff()`, from `TwoFactor::turnOff()` when it was on: the profile, and "Turn off two-factor sign-in" on a user's page (`EditUser`, with the admin's name) | The account | gallery + mail |
+| `SignInCodesBlocked` | `SecurityNotices::signInCodesBlocked()`, from `SignIn::tooManyCodes()` (the `two-factor` limiter) | The account, at most once per `SecurityNotices::LOCKOUT_QUIET_SECONDS` | gallery + mail |
 | Laravel's `VerifyEmail` | `User::sendEmailVerificationNotification()`: Laravel's `Registered` listener, a changed address in the profile, "Resend" on the confirmation page | The user, only while `Mailing::delivers()` | mail |
 
 Security notices are sent where the change happens, never from model events: Laravel rehashes passwords on login by itself, and `InvitationController` fires `PasswordReset` for a first password, which is not a change. A blocked login queues the same job for known and unknown addresses (limited per address by a keyed hash), so the login page's response time does not reveal which addresses have an account. `SiteHealthNotices` keeps the problem keys of the last check in the setting `notices.site-health`; the very first check only stores them, so an update does not send a burst of notices about problems the dashboard already shows.
@@ -72,7 +74,7 @@ Tests switch delivery on with `config(['mail.default' => 'smtp'])` and `Notifica
 - A waiting e-mail whose model was deleted is dropped (`deleteWhenMissingModels`). The SMTP connection times out after `MAIL_TIMEOUT` (15 s by default).
 - While e-mails can be sent, AJAX passes start every `AJAX_QUEUE_SECONDS` (`BackgroundJobs::ajaxDue()`). Waiting e-mails do not count as stuck jobs in site health.
 
-Password and e-mail change notices, invitations, approvals, confirmation and reset links go out right away: they concern one person and are urgent.
+Password, e-mail change and two-factor notices, invitations, approvals, confirmation and reset links go out right away: they concern one person and are urgent.
 
 ## The test mailbox
 
@@ -89,5 +91,5 @@ Password and e-mail change notices, invitations, approvals, confirmation and res
 Invitations use their own password broker, `invitations` in `config/auth.php` (table `user_invitation_tokens`, valid 7 days, no throttle). A separate table keeps a normal reset link (60 minutes, `password_reset_tokens`) from ever being accepted for that long.
 
 - `Invitations::link($user)` creates a token (earlier invitation links stop working) and returns `route('invitation.show', [token, email])`.
-- `InvitationController` shows the reset form in its invitation variant (`auth.reset-password` with `$invitation`), resets the password through the `invitations` broker, sets `email_verified_at` if empty, logs the person in and redirects to "My albums". Routes `invitation.show` / `invitation.store` are guest-only; the POST is throttled.
+- `InvitationController` shows the reset form in its invitation variant (`auth.reset-password` with `$invitation`), resets the password through the `invitations` broker, sets `email_verified_at` if empty, signs the person in with `App\Support\SignIn::user()` (so the [two-factor step](../architecture/security.md#two-factor-sign-in) comes first where it is on) and redirects to "My albums". Routes `invitation.show` / `invitation.store` are guest-only; the POST is throttled.
 - Users created with an invitation get a random 64-character password until they choose one.

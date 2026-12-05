@@ -137,5 +137,18 @@
   "sharing-password-prompt": { "url": "/albums/{album:Product launch}", "as": "hana@example.com" },
   "tags-search": { "url": "/?q=hiking", "as": null },
   "profile-picture-crop": { "url": "/profile", "as": "mira@example.com", "steps": [{ "eval": "async () => { const c = document.createElement('canvas'); c.width = 900; c.height = 600; const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 600); g.addColorStop(0, '#9bb8d3'); g.addColorStop(1, '#e8dcc0'); x.fillStyle = g; x.fillRect(0, 0, 900, 600); x.fillStyle = '#6f8f5e'; x.beginPath(); x.moveTo(0, 450); x.quadraticCurveTo(300, 280, 620, 420); x.lineTo(900, 380); x.lineTo(900, 600); x.lineTo(0, 600); x.fill(); x.fillStyle = '#f6e3a8'; x.beginPath(); x.arc(330, 200, 60, 0, 7); x.fill(); const b = await new Promise(r => c.toBlob(r, 'image/png')); const t = new DataTransfer(); t.items.add(new File([b], 'picture.png', { type: 'image/png' })); const i = document.querySelector('input[name=avatar]'); i.files = t.files; i.dispatchEvent(new Event('change', { bubbles: true })); }" }, { "wait": "dialog[open]" }, { "wait": 800 }], "clip": "dialog[open]", "pad": 12 },
-  "profile-page": { "url": "/profile", "as": "mira@example.com", "full_page": true }
+  "profile-page": { "url": "/profile", "as": "mira@example.com", "full_page": true },
+  "profile-two-factor": {
+    "url": "/profile", "as": "mira@example.com",
+    "php": "App\\Models\\User::where('email', 'mira@example.com')->first()->forceFill(['two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null])->save();",
+    "steps": [{ "click": "#two-factor button:has-text('Set up two-factor sign-in') >> visible=true" }, { "fill": ["#two-factor input[name=current_password] >> visible=true", "password"] }, { "click": "#two-factor button:text-is('Continue') >> visible=true" }, { "wait": "#two-factor input[name=code]" }],
+    "after_php": "App\\Models\\User::where('email', 'mira@example.com')->first()->forceFill(['two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null])->save();",
+    "clip": "#two-factor", "pad": 24
+  },
+  "site-two-factor": {
+    "url": "/login?local=1", "as": null,
+    "php": "App\\Models\\User::where('email', 'jonas@example.com')->first()->forceFill(['two_factor_secret' => Laravel\\Fortify\\Fortify::currentEncrypter()->encrypt('JBSWY3DPEHPK3PXP'), 'two_factor_confirmed_at' => now()])->save();",
+    "steps": [{ "fill": ["input[name=email]", "jonas@example.com"] }, { "fill": ["input[name=password]", "password"] }, { "click": "form button[type=submit] >> visible=true" }, { "wait": "input[name=code]" }],
+    "after_php": "App\\Models\\User::where('email', 'jonas@example.com')->first()->forceFill(['two_factor_secret' => null, 'two_factor_confirmed_at' => null])->save();"
+  }
 }

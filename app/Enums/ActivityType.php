@@ -41,6 +41,10 @@ enum ActivityType: string
     case AccountLinked = 'account_linked';
     case AccountUnlinked = 'account_unlinked';
     case SessionsSignedOut = 'sessions_signed_out';
+    case DatabaseDownloaded = 'database_downloaded';
+    case TwoFactorEnabled = 'two_factor_enabled';
+    case TwoFactorDisabled = 'two_factor_disabled';
+    case RecoveryCodeUsed = 'recovery_code_used';
 
     public function label(): string
     {
@@ -72,10 +76,14 @@ enum ActivityType: string
             self::AccountLinked => __('Linked sign-in account'),
             self::AccountUnlinked => __('Unlinked sign-in account'),
             self::SessionsSignedOut => __('Signed out sessions'),
+            self::DatabaseDownloaded => __('Downloaded the database'),
+            self::TwoFactorEnabled => __('Turned on two-factor sign-in'),
+            self::TwoFactorDisabled => __('Turned off two-factor sign-in'),
+            self::RecoveryCodeUsed => __('Used a recovery code'),
         };
     }
 
-    /** Security events: failed or blocked sign-ins, password resets, linked accounts, signed-out sessions. */
+    /** Security events: failed or blocked sign-ins, password resets, linked accounts, signed-out sessions, database downloads, two-factor sign-in turned on or off, used recovery codes. */
     public function isSecurity(): bool
     {
         return in_array($this, self::security(), true);
@@ -84,7 +92,7 @@ enum ActivityType: string
     /** @return list<self> */
     public static function security(): array
     {
-        return [self::LoginFailed, self::LockedOut, self::PasswordReset, self::AlbumPasswordFailed, self::AlbumGuestCodeFailed, self::AccountLinked, self::AccountUnlinked, self::SessionsSignedOut];
+        return [self::LoginFailed, self::LockedOut, self::PasswordReset, self::AlbumPasswordFailed, self::AlbumGuestCodeFailed, self::AccountLinked, self::AccountUnlinked, self::SessionsSignedOut, self::DatabaseDownloaded, self::TwoFactorEnabled, self::TwoFactorDisabled, self::RecoveryCodeUsed];
     }
 
     /** Visits (including downloads), as opposed to administrative changes. */

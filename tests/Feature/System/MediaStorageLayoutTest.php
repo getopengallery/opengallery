@@ -48,6 +48,18 @@ it('keeps a photo where it is when the date it was taken is edited, and keeps se
     }
 });
 
+it('keeps a file of a collection that names no disk on the private gallery disk', function () {
+    Storage::fake('public');
+    $photo = galleryPhoto(Album::factory()->create());
+
+    $media = $photo->addMediaFromString('note')->usingFileName('note.txt')->toMediaCollection('extras');
+
+    expect($media->disk)->toBe(config('gallery.media_disk'))->toBe('gallery')
+        ->and(config('filesystems.disks.gallery.visibility'))->toBe('private')
+        ->and(Storage::disk('public')->allFiles())->toBe([]);
+    Storage::disk('gallery')->assertExists($media->getPathRelativeToRoot());
+});
+
 it('removes the month and year folders once their last photo is deleted, but not while another photo is in them', function (string $prefix) {
     config(['media-library.prefix' => $prefix]);
     $disk = Storage::disk('gallery');

@@ -23,6 +23,23 @@ it('lets the invited person choose a password and logs them in', function () {
         ->and($grace->fresh()->email_verified_at)->not->toBeNull();
 });
 
+it('asks someone with two-factor sign-in for a code before the new password signs them in', function () {
+    $grace = User::factory()->withTwoFactor()->create(['email' => 'grace@example.com']);
+    $link = Invitations::link($grace);
+
+    $this->post(route('invitation.store'), [
+        'token' => basename(parse_url($link, PHP_URL_PATH)),
+        'email' => 'grace@example.com',
+        ...frontendPasswordFields(),
+    ])->assertRedirect(route('two-factor.challenge'));
+
+    $this->assertGuest();
+    expect(Hash::check('a-long-password', $grace->fresh()->password))->toBeTrue();
+
+    $this->post(route('two-factor.challenge'), ['code' => twoFactorCode($grace)])->assertRedirect(route('dashboard', absolute: false));
+    $this->assertAuthenticatedAs($grace);
+});
+
 it('refuses invitation links after a week, and password reset links', function () {
     $grace = User::factory()->create(['email' => 'grace@example.com']);
     $send = fn (string $token) => $this->post(route('invitation.store'), [

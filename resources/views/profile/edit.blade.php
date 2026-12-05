@@ -10,6 +10,7 @@
             <div>@include('profile.partials.update-avatar-form')</div>
             <div>@include('profile.partials.update-profile-information-form')</div>
             <div>@include('profile.partials.update-password-form')</div>
+            <div>@include('profile.partials.two-factor')</div>
             @if (\App\Support\UserSessions::available())
                 <div>@include('profile.partials.sessions')</div>
             @endif

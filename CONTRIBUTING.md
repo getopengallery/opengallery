@@ -6,14 +6,14 @@ Report security problems privately, as described in [SECURITY.md](SECURITY.md).
 
 ## Project rules
 
-- OpenGallery must run on plain shared PHP hosting: PHP 8.3+, MySQL or MariaDB and the local filesystem. Docker, Redis, Node.js at runtime or a required queue worker are not an option. Anything heavier must be optional or a plugin.
+- OpenGallery must run on plain shared PHP hosting: PHP 8.4.1+, MySQL or MariaDB and the local filesystem. Docker, Redis, Node.js at runtime or a required queue worker are not an option. Anything heavier must be optional or a plugin.
 - Photos are private by default. Read the [access model](docs/dev/architecture/access-model.md) and [security notes](docs/dev/architecture/security.md) before changing albums, photos or media.
 - Every user-facing text goes through `__()` and is added to every `lang/*.json`. See [Languages and translations](docs/dev/extending/translations.md).
 - Extend through [themes](docs/dev/extending/themes.md) and [plugins](docs/dev/extending/plugins.md) where you can.
 
 ## Getting started
 
-You need PHP 8.3+ with `gd`, `exif`, `intl` and `zip`, Composer, and Node `^20.19` or `>=22.12`.
+You need PHP 8.4.1+ with `gd`, `exif`, `intl` and `zip`, Composer, and Node `^20.19` or `>=22.12`.
 
 ```bash
 composer run setup
@@ -31,6 +31,7 @@ composer run dev
    ```bash
    php artisan test
    vendor/bin/pint
+   GALLERY_PLUGINS=example,face-tagging,identity-providers vendor/bin/phpstan analyse --memory-limit=1G
    ```
 
 5. Add a line to the `Unreleased` section of [CHANGELOG.md](CHANGELOG.md) for notable changes.

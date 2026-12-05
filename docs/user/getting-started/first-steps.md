@@ -75,6 +75,6 @@ Many sites need an imprint and a privacy policy. Create them under **Gallery →
 
 - The **Dashboard** shows your library figures and who has been active. See [Dashboard and activity log](../administration/activity.md).
 - Choose how the [background jobs](../administration/settings.md#background-jobs) are started, so old activity log entries and unfinished uploads are cleaned up. Cron is the most reliable choice.
-- Back up the database and the `storage` folder regularly.
+- Back up the database ([Download database](../administration/settings.md#database-backup) under **System → Updates**), the `storage` folder and your `.env` file regularly.
 
 Want to try OpenGallery with sample content first? On a test installation, a developer can load demo albums, people and pages; see [Demo data](../../dev/contributing/demo-data.md) in the developer guide.

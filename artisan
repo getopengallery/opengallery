@@ -6,6 +6,12 @@ use Symfony\Component\Console\Input\ArgvInput;
 
 define('LARAVEL_START', microtime(true));
 
+// Before the autoloader, whose own message about an old PHP is hard to understand.
+if (PHP_VERSION_ID < 80401) {
+    fwrite(STDERR, 'OpenGallery needs PHP 8.4.1 or newer. This command runs PHP '.PHP_VERSION.'.'.PHP_EOL);
+    exit(1);
+}
+
 // Register the Composer autoloader...
 require __DIR__.'/vendor/autoload.php';
 

@@ -4,6 +4,23 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+**This version needs PHP 8.4.1 or newer, with the `iconv` extension.** Change the PHP version in your hosting control panel before you update.
+
+### Added
+
+- **Two-factor sign-in** with an authenticator app, which everyone can turn on for their own account on their profile. It comes with recovery codes and is also asked for after signing in through an identity provider. People who manage users can turn it off for someone who lost their phone and codes.
+- Super administrators can download the database as one `.sql.gz` file under **System → Updates**. Photos are not in it.
+- A hidden spam trap on the sign-up and **Forgot password?** forms. There is no puzzle to solve.
+
+### Changed
+
+- PHP 8.3 is no longer supported.
+- **For theme authors:** a theme that replaces the profile page needs to include the new two-factor section, and one that replaces the sign-up or forgot password page needs to add the spam trap. See **Upgrading themes** in the developer documentation.
+- **For plugin authors:** sign people in with `App\Support\SignIn::user()`; logging someone in directly skips the two-factor step. Files added to the media library without naming a disk now go to the private gallery disk.
+- **For developers:** release zips no longer include `php artisan tinker`.
+
+## 0.5.0 (not yet released)
+
 **This is the last version that runs on PHP 8.3.** Later versions need PHP 8.4.1 or newer, and no further fixes are made for PHP 8.3. Change the PHP version in your hosting control panel before the next update.
 
 ### Added

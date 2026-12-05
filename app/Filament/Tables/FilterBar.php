@@ -21,7 +21,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\HtmlString;
-use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
+use Livewire\Livewire;
 use LogicException;
 use WeakMap;
 
@@ -74,7 +74,7 @@ class FilterBar
     /** The table of the Livewire component being rendered, if it uses the filter bar. */
     public static function currentTable(): ?Table
     {
-        $component = ExtendBlade::currentRendering();
+        $component = Livewire::current();
 
         if (! $component instanceof HasTable) {
             return null;

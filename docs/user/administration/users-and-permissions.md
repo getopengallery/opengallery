@@ -34,9 +34,9 @@ People who register on the site themselves get the role "user". If you want to h
 
 **Approving accounts**: while **New accounts need an administrator's approval** is on in the [site settings](settings.md#access), people who sign up wait until someone who manages users approves them. The number next to **Users** in the navigation shows how many are waiting, and the filter **Waiting for approval** lists them (their e-mail address is marked "Waiting for approval"). Click **Approve** in their row or at the top of their page, or select several people and approve them at once. Either way you are asked to confirm first. Those who were waiting are told by e-mail and can use the gallery right away; anyone else in the selection is not affected. The "waiting for approval" [notification](../members-and-visitors/notifications.md) is then marked as read for everyone who manages users.
 
-**Send password link** at the top of a user's page e-mails them a new link to choose a password, for example when an invitation expired or someone is locked out. Earlier links stop working; their current password keeps working until they choose a new one.
+**Send password link** at the top of a user's page e-mails them a new link to choose a password, for example when an invitation expired or someone is locked out. Earlier links stop working; their current password keeps working until they choose a new one. The link does not turn off [two-factor sign-in](#two-factor-sign-in), so it does not help someone who lost their phone.
 
-**Sessions**: the tab **Sessions** on a user's page lists the browsers where that person is logged in, with a short name such as "Firefox on macOS" and when each was last active. **Sign out** in a row logs that browser out; **Sign out everywhere** at the top logs out all of them, including browsers where the person chose "Remember me". You only see the tab for people you may edit (see above), and only while the gallery keeps its sessions in the database, which is the default. The person is told in the gallery and by e-mail that you signed them out, and the action appears in the [activity log](activity.md). People can do the same for themselves in their [profile](../members-and-visitors/profile.md#where-youre-signed-in).
+**Sessions**: the tab **Sessions** on a user's page lists the browsers where that person is logged in, with a short name such as "Firefox on macOS" and when each was last active. **Sign out** in a row logs that browser out; **Sign out everywhere** at the top logs out all of them, including browsers where the person chose "Keep me logged in". You only see the tab for people you may edit (see above), and only while the gallery keeps its sessions in the database, which is the default. The person is told in the gallery and by e-mail that you signed them out, and the action appears in the [activity log](activity.md). People can do the same for themselves in their [profile](../members-and-visitors/profile.md#where-youre-signed-in).
 
 **Deleting a user** (the red icon in their row, or **Delete** at the top of their page) never deletes their albums. If the person owns albums, the confirmation lists them and asks for a **New owner of the albums**:
 
@@ -48,6 +48,18 @@ The same applies when you delete several users at once: all their albums go to t
 People can also delete their own account in their profile. There, albums they own are deleted with the account if they confirm it (see [Deleting your account](../members-and-visitors/profile.md#deleting-your-account)).
 
 Search the list by name or e-mail address, or filter it by **Role**, **Group**, **E-mail address** (verified or not) and **Registered** (a date range). See [Searching and filtering lists](../getting-started/admin-area.md#searching-and-filtering-lists).
+
+### Two-factor sign-in
+
+People can protect their account with a code from an app on their phone, which they set up on their [profile](../members-and-visitors/profile.md#two-factor-sign-in). You cannot set it up for them.
+
+If someone lost their phone and their recovery codes, open their page and click **Turn off two-factor sign-in** at the top. The action is there while the person has it on, for accounts you may edit (see above), but not for your own. Make sure it is really them asking: afterwards their password alone signs them in. They are told in the gallery and by e-mail, and the action appears in the [activity log](activity.md). They can then set it up again.
+
+If someone is [blocked after too many codes](../members-and-visitors/the-site.md#logging-in), someone else may know their password. Have them choose a new password first. Then they can wait for the block to end, or you can turn two-factor sign-in off so they get in at once and set it up again. Without the new password, turning it off would also let in anyone else who knows the old one.
+
+**If you are the only super administrator** and have neither your phone nor a recovery code, turn it off in the database, for example with phpMyAdmin in your hosting panel. Back up the database first. Open the table `users`, edit the row with your e-mail address, set the columns `two_factor_secret`, `two_factor_recovery_codes` and `two_factor_confirmed_at` to NULL (tick **Null**; leaving a field empty is not the same) and save. Then log in with your password and set two-factor sign-in up again.
+
+**Keep the `APP_KEY`** in your [server configuration file](../getting-started/installation.md#the-server-configuration-file). If it changes, the stored two-factor data can no longer be read, so neither app codes nor recovery codes work. Put the old key back. If that is not possible, turn two-factor sign-in off for the people affected as described above; they then set it up again.
 
 ### Storage limits
 

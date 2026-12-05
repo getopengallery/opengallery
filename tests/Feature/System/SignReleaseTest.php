@@ -23,14 +23,14 @@ afterEach(function () {
 });
 
 it('signs the PHP version the release itself needs, not the one of the signing code', function () {
-    $zip = releaseZip($this->root, '1.2.0', ['composer.json' => json_encode(['config' => ['platform' => ['php' => '8.4.1']]])]);
+    $zip = releaseZip($this->root, '1.2.0', ['composer.json' => json_encode(['config' => ['platform' => ['php' => '9.1.0']]])]);
 
     $this->artisan('gallery:release-sign', ['zip' => $zip['path'], '--key-file' => $this->keyFile])->assertSuccessful();
 
     $manifest = ReleaseManifest::fromArray(json_decode(File::get($this->manifest), true));
     $manifest->verify(UpdateChannel::Stable);
 
-    expect($manifest->requiresPhp)->toBe('8.4.1')->not->toBe(Requirements::PHP_VERSION);
+    expect($manifest->requiresPhp)->toBe('9.1.0')->not->toBe(Requirements::PHP_VERSION);
 });
 
 it('refuses to sign a release that does not name the PHP version it needs', function (array $files) {

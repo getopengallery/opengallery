@@ -42,6 +42,7 @@ use App\Support\ProductionCaches;
 use App\Support\RequestMemo;
 use App\Support\SecurityNotices;
 use App\Support\Setup\Installation;
+use App\Support\SignIn;
 use App\Support\SiteSettings;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
@@ -77,6 +78,7 @@ use Illuminate\Support\Number;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Translation\FileLoader;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Fortify\Fortify;
 use Spatie\MediaLibrary\Conversions\Events\ConversionHasBeenCompletedEvent;
 use Spatie\Permission\Models\Permission as PermissionModel;
 
@@ -92,6 +94,9 @@ class AppServiceProvider extends ServiceProvider
         if (! $this->app->runningInConsole() && ! Installation::isInstalled()) {
             Installation::prepare($this->app);
         }
+
+        // Fortify only provides two-factor sign-in, through our own routes (config/fortify.php).
+        Fortify::ignoreRoutes();
 
         $this->app->singleton(ThemeManager::class, fn () => new ThemeManager(
             config('gallery.themes_path'),
@@ -137,6 +142,21 @@ class AppServiceProvider extends ServiceProvider
     private function configureRateLimiting(): void
     {
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
+        // Six digits can be guessed: counted per account as well as per address, over a minute, an hour and a day.
+        RateLimiter::for('two-factor', function (Request $request) {
+            // Without a waiting sign-in there is no account to count for, only the address.
+            $account = SignIn::pendingId($request) ?? $request->ip();
+
+            return array_map(
+                fn (Limit $limit) => $limit->response(fn (Request $request) => SignIn::tooManyCodes($request)),
+                [
+                    Limit::perMinute(20)->by('ip:'.$request->ip()),
+                    Limit::perMinute(5)->by('minute:'.$account),
+                    Limit::perHour(30)->by('hour:'.$account),
+                    Limit::perDay(100)->by('day:'.$account),
+                ],
+            );
+        });
         RateLimiter::for('password-reset', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
         RateLimiter::for('password-email', fn (Request $request) => [
             Limit::perMinute(5)->by('minute:'.$request->ip()),
@@ -218,7 +238,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Security events. E-mail addresses typed into the login form are never stored.
         Event::listen(Failed::class, function (Failed $event) {
-            ActivityLog::loginFailed($event->user instanceof User ? $event->user : null, request());
+            ActivityLog::loginFailed($event->user instanceof User ? $event->user : null, request(), wrongCode: isset($event->credentials['two_factor']));
         });
 
         Event::listen(Lockout::class, function (Lockout $event) {

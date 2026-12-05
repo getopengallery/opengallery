@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 describe('the login page', function () {
     it('shows the login form to guests', function () {
@@ -49,6 +51,23 @@ describe('logging in', function () {
 
         $this->assertGuest();
     });
+
+    it('renews an outdated password hash, also before the code step', function (bool $twoFactor) {
+        $user = User::factory()->when($twoFactor, fn ($factory) => $factory->withTwoFactor())->create();
+        DB::table('users')->where('id', $user->id)->update(['password' => password_hash('password', PASSWORD_BCRYPT, ['cost' => 5])]);
+
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])->assertSessionHasNoErrors();
+
+        expect(Hash::needsRehash($user->fresh()->password))->toBeFalse()
+            ->and(Hash::check('password', $user->fresh()->password))->toBeTrue();
+
+        // The waiting sign-in belongs to the renewed hash, so the code is still asked for.
+        if ($twoFactor) {
+            $this->post(route('two-factor.challenge'), ['code' => twoFactorCode($user)]);
+        }
+
+        $this->assertAuthenticatedAs($user);
+    })->with(['password only' => [false], 'with two-factor sign-in' => [true]]);
 
     it('logs out and returns to the start page', function () {
         $this->actingAs(User::factory()->create())->post('/logout')->assertRedirect('/');

@@ -4,7 +4,7 @@ Self-hosted photo gallery (Laravel 13, Filament 5, Spatie Permission + Media Lib
 
 ## Hard constraints
 
-- Must run on plain shared PHP hosting: PHP 8.3+, MySQL/MariaDB, local filesystem. No Docker, Redis, Node at runtime, or required queue worker / websockets. Anything heavier must be optional (config flag) or a plugin.
+- Must run on plain shared PHP hosting: PHP 8.4.1+, MySQL/MariaDB, local filesystem. No Docker, Redis, Node at runtime, or required queue worker / websockets. Anything heavier must be optional (config flag) or a plugin.
 - Built frontend assets (`public/build`) ship with releases; end users never run npm.
 - Photo files live on the private `gallery` disk and are served only via `MediaController`. Never expose them through `storage:link` or public URLs.
 - Every user-facing string goes through `__('English text')` / `trans_choice()` and each new key is added to every `lang/*.json`. Plugins and themes never add core keys.

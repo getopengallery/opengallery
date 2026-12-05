@@ -4,6 +4,7 @@ use App\Enums\CollaboratorRole;
 use App\Enums\Permission;
 use App\Enums\Role;
 use App\Filament\Clusters\Settings\Pages\GeneralSettings;
+use App\Filament\Clusters\Settings\Pages\UpdateSettings;
 use App\Filament\GlobalSearch\AdminSearchProvider;
 use App\Filament\Pages\Documentation as DocumentationPage;
 use App\Filament\Resources\Albums\AlbumResource;
@@ -66,6 +67,7 @@ describe('for a super administrator', function () {
     it('finds admin pages, "new" shortcuts and documentation', function () {
         expect(collect(adminSearch('settings')[AdminSearchProvider::PAGES_CATEGORY])->pluck('url'))->toContain(GeneralSettings::getUrl())
             ->and(collect(adminSearch('favicon')[AdminSearchProvider::PAGES_CATEGORY])->pluck('url'))->toContain(GeneralSettings::getUrl())
+            ->and(collect(adminSearch('database backup')[AdminSearchProvider::PAGES_CATEGORY])->pluck('url'))->toContain(UpdateSettings::getUrl())
             ->and(collect(adminSearch('new album')[AdminSearchProvider::PAGES_CATEGORY])->pluck('url'))->toContain(AlbumResource::getUrl('create'))
             ->and(collect(adminSearch('zebras')[AdminSearchProvider::DOCS_CATEGORY])->pluck('url'))->toContain(DocumentationPage::getUrl(['doc' => 'user/zebra']));
     });

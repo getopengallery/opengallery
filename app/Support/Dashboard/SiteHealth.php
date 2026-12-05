@@ -45,9 +45,6 @@ class SiteHealth
 
     public const INFO = 'info';
 
-    /** Versions after this one need this PHP version. */
-    public const NEXT_PHP_VERSION = '8.4.1';
-
     /** @return array{checked: int, problems: list<array{key: string, severity: string, count: ?int}>} problems most severe first */
     public static function report(): array
     {
@@ -62,7 +59,6 @@ class SiteHealth
             ['queue-stuck', self::DANGER, $scanned['stuckJobs']],
             ['failed-jobs', self::WARNING, $scanned['failedJobs']],
             ['missing-thumbnails', self::WARNING, $scanned['missingThumbnails']],
-            ['php-outdated', self::WARNING, self::phpOutdated() ? null : 0],
             ['low-disk-space', self::WARNING, $free !== false && $free < self::LOW_DISK_BYTES ? (int) $free : 0],
             ['opcache-off', self::WARNING, self::opcacheOff() ? null : 0],
             ['caches-not-saved', self::WARNING, ProductionCaches::failing() ? null : 0],
@@ -175,11 +171,6 @@ class SiteHealth
         return is_array($status)
             ? (bool) ($status['opcache_enabled'] ?? false)
             : filter_var(ini_get('opcache.enable'), FILTER_VALIDATE_BOOL);
-    }
-
-    public static function phpOutdated(string $version = PHP_VERSION): bool
-    {
-        return version_compare($version, self::NEXT_PHP_VERSION, '<');
     }
 
     private static function storageWritable(): bool

@@ -1,0 +1,973 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
+			count: 1
+			path: app/Actions/AddPhotoToAlbum.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Actions/StorePhotoUploads.php
+
+		-
+			message: '#^Instanceof between App\\Extensions\\LoginOption and App\\Extensions\\LoginOption will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Extensions/LoginOptions.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\View\\ViewFinderInterface\:\:prependLocation\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Extensions/ThemeManager.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\<string, mixed\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Extensions/ThemeManager.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>slug" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: app/Extensions/ThemeManager.php
+
+		-
+			message: '#^Variable \$extension might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: app/Filament/Actions/UploadExtensionAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Filament\\Clusters\\Settings\\Pages\\EmailSettings\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Clusters/Settings/Pages/EmailSettings.php
+
+		-
+			message: '#^Access to an undefined property App\\Filament\\Clusters\\Settings\\SettingsPage\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Filament/Clusters/Settings/SettingsPage.php
+
+		-
+			message: '#^Instanceof between Filament\\Navigation\\NavigationGroup and Filament\\Navigation\\NavigationGroup will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Filament/GlobalSearch/AdminSearchProvider.php
+
+		-
+			message: '#^Parameter \$details of class Filament\\GlobalSearch\\GlobalSearchResult constructor expects array\<string, string\>, array\<int, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/GlobalSearch/AdminSearchProvider.php
+
+		-
+			message: '#^Parameter \$details of class Filament\\GlobalSearch\\GlobalSearchResult constructor expects array\<string, string\>, array\<int, string\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/GlobalSearch/AdminSearchProvider.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, array\<string, int\|string\|null\>\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Pages/Documentation.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Filament/Pages/Plugins.php
+
+		-
+			message: '#^Access to an undefined property App\\Filament\\Pages\\ThemeSettings\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Filament/Pages/ThemeSettings.php
+
+		-
+			message: '#^Call to function method_exists\(\) with App\\Filament\\Forms\\Components\\ImageUpload\|Filament\\Forms\\Components\\CodeEditor\|Filament\\Forms\\Components\\Select\|Filament\\Forms\\Components\\Textarea\|Filament\\Forms\\Components\\TextInput\|Filament\\Forms\\Components\\Toggle\|Filament\\Forms\\Components\\ToggleButtons\|Filament\\Schemas\\Components\\Grid and ''live'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Filament/Pages/ThemeSettings.php
+
+		-
+			message: '#^Offset ''fields'' on array\{label\: string, description\?\: string, fields\: list\<array\<string, mixed\>\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Filament/Pages/ThemeSettings.php
+
+		-
+			message: '#^Offset ''label'' on array\{label\: string, description\?\: string, fields\: list\<array\<string, mixed\>\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: app/Filament/Pages/ThemeSettings.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Filament/Pages/ThemeSettings.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:users\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/RelationManagers/UsersRelationManager.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\Relation\<\*, \*, \*\>\:\:withManageChecks\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Resources/ActivityEvents/ActivityEventResource.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:sharingPaths\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Resources/Albums/AlbumResource.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:workableBy\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Resources/Albums/AlbumResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$cover_photo_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Filament/Resources/Albums/Pages/EditAlbum.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:trashed\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Filament/Resources/Albums/Pages/EditAlbum.php
+
+		-
+			message: '#^Parameter \#1 \$album of static method App\\Support\\AlbumCollaborators\:\:add\(\) expects App\\Models\\Album, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Resources/Albums/Pages/EditAlbum.php
+
+		-
+			message: '#^Parameter \#1 \$album of static method App\\Support\\AlbumCollaborators\:\:changeRole\(\) expects App\\Models\\Album, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Resources/Albums/Pages/EditAlbum.php
+
+		-
+			message: '#^Parameter \#1 \$album of static method App\\Support\\AlbumCollaborators\:\:remove\(\) expects App\\Models\\Album, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Resources/Albums/Pages/EditAlbum.php
+
+		-
+			message: '#^Parameter \#1 \$album of static method App\\Support\\AlbumSettings\:\:coverAllowed\(\) expects App\\Models\\Album, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Resources/Albums/Pages/EditAlbum.php
+
+		-
+			message: '#^Parameter \#1 \$album of static method App\\Support\\ShareNotices\:\:recipientIds\(\) expects App\\Models\\Album, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Resources/Albums/Pages/EditAlbum.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Resources/Albums/RelationManagers/PhotosRelationManager.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:photos\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Resources/Albums/RelationManagers/PhotosRelationManager.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:trashed\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Resources/Albums/RelationManagers/PhotosRelationManager.php
+
+		-
+			message: '#^Parameter \#1 \$album of method App\\Filament\\Resources\\Albums\\RelationManagers\\PhotosRelationManager\:\:arrangesPhotos\(\) expects App\\Models\\Album, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Resources/Albums/RelationManagers/PhotosRelationManager.php
+
+		-
+			message: '#^Parameter \#1 \$album of static method App\\Support\\ActivityLog\:\:photosReordered\(\) expects App\\Models\\Album, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Resources/Albums/RelationManagers/PhotosRelationManager.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:sharingPaths\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Resources/Albums/Schemas/AlbumForm.php
+
+		-
+			message: '#^Parameter \#1 \$keys of method App\\Filament\\Forms\\Components\\PeopleAndGroupsSelect\:\:onlyKeys\(\) expects \(Closure\(\)\: \(list\<string\>\|null\)\)\|list\<string\>\|null, Closure\(App\\Models\\Album\|null\)\: \(list\<string\>\|null\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Resources/Albums/Schemas/AlbumForm.php
+
+		-
+			message: '#^Call to an undefined method Filament\\Tables\\Contracts\\HasTable\:\:getTableSearch\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Resources/Albums/Tables/AlbumsTable.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:each\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\|string\)\: mixed, Closure\(App\\Models\\Album\)\: bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Resources/Albums/Tables/AlbumsTable.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Resources/Photos/Pages/EditPhoto.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:trashed\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Resources/Photos/Pages/EditPhoto.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Resources/Photos/Pages/ViewPhoto.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:trashableBy\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Filament/Resources/Photos/PhotoResource.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:visibleTo\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Filament/Resources/Photos/PhotoResource.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>file_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Filament/Resources/Photos/PhotoResource.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>albums" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Filament/Resources/Photos/Schemas/PhotoForm.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$albums\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Resources/Photos/Tables/PhotoBulkActions.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Filament/Resources/Photos/Tables/PhotoBulkActions.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:filter\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\|string\)\: bool\)\|null, Closure\(App\\Models\\Photo\)\: bool given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Filament/Resources/Photos/Tables/PhotoBulkActions.php
+
+		-
+			message: '#^Parameter \#1 \$groupBy of method Illuminate\\Support\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:groupBy\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\|string\)\: int\<0, max\>\)\|list\<Closure\|string\>\|string, Closure\(App\\Models\\Photo\)\: int\<0, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Resources/Photos/Tables/PhotoBulkActions.php
+
+		-
+			message: '#^Parameter \#1 \$query of static method App\\Filament\\Resources\\Photos\\Tables\\PhotoFilters\:\:whereContains\(\) expects Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>, Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\User\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Resources/Photos/Tables/PhotoBulkActions.php
+
+		-
+			message: '#^Call to an undefined method Filament\\Tables\\Contracts\\HasTable\:\:usesGridLayout\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Resources/Photos/Tables/PhotosTable.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:listableFor\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Resources/Photos/Tables/PhotosTable.php
+
+		-
+			message: '#^Method App\\Filament\\Resources\\Photos\\Tables\\PhotosTable\:\:bulkActions\(\) should return list\<Filament\\Actions\\BulkAction\> but returns non\-empty\-list\<Filament\\Actions\\Action\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Filament/Resources/Photos/Tables/PhotosTable.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:filter\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\|string\)\: bool\)\|null, Closure\(App\\Models\\Photo\)\: bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Resources/Photos/Tables/PhotosTable.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:reject\(\) expects bool\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\|string\)\: bool\)\|Illuminate\\Database\\Eloquent\\Model, Closure\(App\\Models\\Photo\)\: bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Resources/Photos/Tables/PhotosTable.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Resources/Roles/Pages/EditRole.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Support\\Collection\<\(int\|string\), App\\Enums\\Permission\>\>\:\:map\(\) expects callable\(Illuminate\\Support\\Collection\<int\|string, App\\Enums\\Permission\>, int\)\: Filament\\Schemas\\Components\\Section, Closure\(mixed, string\)\: Filament\\Schemas\\Components\\Section given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Resources/Roles/RoleResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$avatar_path\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Resources/Users/Pages/EditUser.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Resources/Users/Pages/EditUser.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$storage_quota_bytes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Resources/Users/Pages/EditUser.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$storage_unlimited\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Resources/Users/Pages/EditUser.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Resources/Users/RelationManagers/SessionsRelationManager.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:active\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Resources/Users/RelationManagers/SessionsRelationManager.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:assignableBy\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Resources/Users/Schemas/UserForm.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:each\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\|string\)\: mixed, Closure\(App\\Models\\User\)\: bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Resources/Users/Tables/UsersTable.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:each\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\|string\)\: mixed, Closure\(App\\Models\\User\)\: void given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Resources/Users/Tables/UsersTable.php
+
+		-
+			message: '#^Anonymous function never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Filament/Tables/Columns/UserAvatarColumn.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\Relation\<\*, \*, \*\>\:\:withManageChecks\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Tables/Columns/UserStackColumn.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Filament/Tables/FilterBar.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:getQualifiedDeletedAtColumn\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Trash/TrashActions.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, App\\Models\\AlbumGuest\|null given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Http/Controllers/AlbumController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, App\\Models\\User\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/AlbumController.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/AlbumController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/BrandingController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/DocumentationAssetController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/ThemeAssetController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/WebAppController.php
+
+		-
+			message: '#^Parameter \#1 \$photos of method App\\Livewire\\MediaPicker\:\:pick\(\) expects list\<App\\Models\\Photo\>, array\<Illuminate\\Database\\Eloquent\\Model\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Livewire/MediaPicker.php
+
+		-
+			message: '#^Match arm comparison between App\\Enums\\ActivityType\:\:SessionsSignedOut and App\\Enums\\ActivityType\:\:SessionsSignedOut is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 1
+			path: app/Models/ActivityEvent.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type App\\Enums\\ActivityType\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Models/ActivityEvent.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/ActivityEvent.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/ActivityEvent.php
+
+		-
+			message: '#^Method App\\Models\\Album\:\:collaboratorGroups\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Group, \$this\(App\\Models\\Album\), Illuminate\\Database\\Eloquent\\Relations\\Pivot, ''pivot''\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Group, \$this\(App\\Models\\Album\), App\\Models\\Pivots\\AlbumGroupCollaborator, ''pivot''\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Album.php
+
+		-
+			message: '#^Method App\\Models\\Album\:\:collaborators\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\User, \$this\(App\\Models\\Album\), Illuminate\\Database\\Eloquent\\Relations\\Pivot, ''pivot''\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\User, \$this\(App\\Models\\Album\), App\\Models\\Pivots\\AlbumCollaborator, ''pivot''\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Album.php
+
+		-
+			message: '#^Method App\\Models\\Album\:\:descendants\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Album\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\Album\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Album.php
+
+		-
+			message: '#^Method App\\Models\\Album\:\:photos\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Photo, \$this\(App\\Models\\Album\), Illuminate\\Database\\Eloquent\\Relations\\Pivot, ''pivot''\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Photo, \$this\(App\\Models\\Album\), App\\Models\\Pivots\\AlbumPhoto, ''pivot''\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Album.php
+
+		-
+			message: '#^Method App\\Models\\Album\:\:sharedGroups\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Group, \$this\(App\\Models\\Album\), Illuminate\\Database\\Eloquent\\Relations\\Pivot, ''pivot''\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Group, \$this\(App\\Models\\Album\), App\\Models\\Pivots\\AlbumGroup, ''pivot''\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Album.php
+
+		-
+			message: '#^Method App\\Models\\Album\:\:sharedUsers\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\User, \$this\(App\\Models\\Album\), Illuminate\\Database\\Eloquent\\Relations\\Pivot, ''pivot''\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\User, \$this\(App\\Models\\Album\), App\\Models\\Pivots\\AlbumUser, ''pivot''\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Album.php
+
+		-
+			message: '#^Method App\\Models\\Album\:\:tags\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Tag, \$this\(App\\Models\\Album\), Illuminate\\Database\\Eloquent\\Relations\\Pivot, ''pivot''\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Tag, \$this\(App\\Models\\Album\), App\\Models\\Pivots\\AlbumTag, ''pivot''\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Album.php
+
+		-
+			message: '#^Unsafe call to private method App\\Models\\Album\:\:systemAlbum\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 2
+			path: app/Models/Album.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 1
+			path: app/Models/Album.php
+
+		-
+			message: '#^Method App\\Models\\Group\:\:albums\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Album, \$this\(App\\Models\\Group\), Illuminate\\Database\\Eloquent\\Relations\\Pivot, ''pivot''\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Album, \$this\(App\\Models\\Group\), App\\Models\\Pivots\\AlbumGroup, ''pivot''\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Group.php
+
+		-
+			message: '#^Method App\\Models\\Group\:\:collaborationAlbums\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Album, \$this\(App\\Models\\Group\), Illuminate\\Database\\Eloquent\\Relations\\Pivot, ''pivot''\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Album, \$this\(App\\Models\\Group\), App\\Models\\Pivots\\AlbumGroupCollaborator, ''pivot''\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Group.php
+
+		-
+			message: '#^Method App\\Models\\Group\:\:users\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\User, \$this\(App\\Models\\Group\), Illuminate\\Database\\Eloquent\\Relations\\Pivot, ''pivot''\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\User, \$this\(App\\Models\\Group\), App\\Models\\Pivots\\GroupUser, ''pivot''\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Group.php
+
+		-
+			message: '#^Call to an undefined method DOMNameSpaceNode\|DOMNode\:\:getAttribute\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Page.php
+
+		-
+			message: '#^Call to an undefined method Spatie\\Image\\Drivers\\ImageDriver\:\:nonOptimized\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Photo.php
+
+		-
+			message: '#^Method App\\Models\\Photo\:\:albums\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Album, \$this\(App\\Models\\Photo\), Illuminate\\Database\\Eloquent\\Relations\\Pivot, ''pivot''\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Album, \$this\(App\\Models\\Photo\), App\\Models\\Pivots\\AlbumPhoto, ''pivot''\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Photo.php
+
+		-
+			message: '#^Method App\\Models\\Photo\:\:tags\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Tag, \$this\(App\\Models\\Photo\), Illuminate\\Database\\Eloquent\\Relations\\Pivot, ''pivot''\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Tag, \$this\(App\\Models\\Photo\), App\\Models\\Pivots\\PhotoTag, ''pivot''\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Photo.php
+
+		-
+			message: '#^Offset int on non\-empty\-array\<int, array\<string, mixed\>\> in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: app/Models/Pivots/AlbumPhotoBatch.php
+
+		-
+			message: '#^Parameter \#2 \$values of method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Photo\>\:\:whereIntegerNotInRaw\(\) expects array\<string, mixed\>\|Illuminate\\Contracts\\Support\\Arrayable\<\(int\|string\), mixed\>, list\<int\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Pivots/AlbumPhotoBatch.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Support\\Collection\:\:modelKeys\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Models/Role.php
+
+		-
+			message: '#^Method App\\Models\\Tag\:\:albums\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Album, \$this\(App\\Models\\Tag\), Illuminate\\Database\\Eloquent\\Relations\\Pivot, ''pivot''\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Album, \$this\(App\\Models\\Tag\), App\\Models\\Pivots\\AlbumTag, ''pivot''\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Tag.php
+
+		-
+			message: '#^Method App\\Models\\Tag\:\:photos\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Photo, \$this\(App\\Models\\Tag\), Illuminate\\Database\\Eloquent\\Relations\\Pivot, ''pivot''\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Photo, \$this\(App\\Models\\Tag\), App\\Models\\Pivots\\PhotoTag, ''pivot''\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Tag.php
+
+		-
+			message: '#^Method App\\Models\\User\:\:collaborationAlbums\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Album, \$this\(App\\Models\\User\), Illuminate\\Database\\Eloquent\\Relations\\Pivot, ''pivot''\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Album, \$this\(App\\Models\\User\), App\\Models\\Pivots\\AlbumCollaborator, ''pivot''\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Method App\\Models\\User\:\:groups\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Group, \$this\(App\\Models\\User\), Illuminate\\Database\\Eloquent\\Relations\\Pivot, ''pivot''\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Group, \$this\(App\\Models\\User\), App\\Models\\Pivots\\GroupUser, ''pivot''\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Method App\\Models\\User\:\:sharedAlbums\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Album, \$this\(App\\Models\\User\), Illuminate\\Database\\Eloquent\\Relations\\Pivot, ''pivot''\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Album, \$this\(App\\Models\\User\), App\\Models\\Pivots\\AlbumUser, ''pivot''\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Providers/AppServiceProvider.php
+
+		-
+			message: '#^Instanceof between Illuminate\\Database\\Eloquent\\Model and Illuminate\\Database\\Eloquent\\Model will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 2
+			path: app/Support/ActivityLog.php
+
+		-
+			message: '#^Result of \|\| is always false\.$#'
+			identifier: booleanOr.alwaysFalse
+			count: 1
+			path: app/Support/ActivityLog.php
+
+		-
+			message: '#^Binary operation "\+" between non\-empty\-string and float results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Support/AdminTheme.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Pagination\\AbstractPaginator\<\(int\|string\),mixed\>\:\:through\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Support/AlbumCollaborators.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Album\:\:\$found_by_text\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/AlbumSearch.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Support\\Collection\<int, App\\Models\\Album\>\:\:modelKeys\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Support/AlbumSearch.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Illuminate\\Filesystem\\FilesystemAdapter and ''path'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Support/Dashboard/SiteHealth.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Support/Inbox.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between non\-empty\-string\|false and '''' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Support/Locales.php
+
+		-
+			message: '#^Parameter \#1 \$message of static method Symfony\\Component\\Mime\\MessageConverter\:\:toEmail\(\) expects Symfony\\Component\\Mime\\Message, Symfony\\Component\\Mime\\RawMessage given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Support/MailboxTransport.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 2
+			path: app/Support/PhotoCompression.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Photo\:\:\$pivot\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/PhotoGridItems.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Pagination\\AbstractPaginator\:\:nextPageUrl\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Support/PhotoGridItems.php
+
+		-
+			message: '#^Method App\\Support\\PhotoGridItems\:\:from\(\) should return Illuminate\\Support\\Collection\<int, array\{ratio\: float, thumb\: string, srcset\: string\|null, loading\: string, fetchpriority\: string, decoding\: string, lightbox\: array\{id\: int, src\: string, title\: string\|null, description\: string\|null, taken\: string\|null, download\: string\|null, favorite\: array\{url\: string, active\: bool\}\|null, info\: list\<array\{label\: string, value\: string\}\>\|null, \.\.\.\}\}\> but returns Illuminate\\Support\\Collection\<int, array\{ratio\: float, thumb\: string, srcset\: string\|null, loading\: string, fetchpriority\: string, decoding\: string, lightbox\: array\{id\: int, src\: string, title\: string\|null, description\: string\|null, taken\: string\|null, download\: string\|null, favorite\: array\{url\: string, active\: bool\}\|null, info\: list\<array\{label\: string, value\: string\}\>\|null, \.\.\.\}\}\>\|Illuminate\\Support\\Collection\<int, array\<string, mixed\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Support/PhotoGridItems.php
+
+		-
+			message: '#^Method App\\Support\\PhotoGridItems\:\:withPages\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, non\-empty\-array\<string, mixed\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Support/PhotoGridItems.php
+
+		-
+			message: '#^Parameter \#1 \$items of static method App\\Support\\PhotoGridItems\:\:withPages\(\) expects Illuminate\\Support\\Collection\<int, array\<string, mixed\>\>, Illuminate\\Support\\Collection\<int, array\{ratio\: float, thumb\: string, srcset\: string\|null, loading\: string, fetchpriority\: string, decoding\: string, lightbox\: array\{id\: int, src\: string, title\: string\|null, description\: string\|null, taken\: string\|null, download\: string\|null, favorite\: array\{url\: string, active\: bool\}\|null, info\: list\<array\{label\: string, value\: string\}\>\|null, \.\.\.\}\}\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Support/PhotoGridItems.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>pivotParent" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Support/PhotoGridItems.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Support\\Collection\<int, App\\Models\\Photo\>\:\:loadMissing\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Support/PhotoRenaming.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Support/PhotoRenaming.php
+
+		-
+			message: '#^Method App\\Support\\Statistics\\VisitStats\:\:topAlbums\(\) should return Illuminate\\Support\\Collection\<int, object\{album\: App\\Models\\Album, views\: int, downloads\: int\}\> but returns Illuminate\\Support\\Collection\<int, object\{album\: App\\Models\\Album, views\: int, downloads\: int\}&stdClass\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Support/Statistics/VisitStats.php
+
+		-
+			message: '#^Method App\\Support\\Statistics\\VisitStats\:\:topDownloads\(\) should return Illuminate\\Support\\Collection\<int, object\{photo\: App\\Models\\Photo, downloads\: int\}\> but returns Illuminate\\Support\\Collection\<int, object\{photo\: App\\Models\\Photo, downloads\: int\}&stdClass\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Support/Statistics/VisitStats.php
+
+		-
+			message: '#^Offset int\<min, \-1\>\|int\<1, max\> on array\<int, int\> in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: app/Support/Tagging.php
+
+		-
+			message: '#^Parameter \#1 \$albums of static method App\\Support\\Tagging\:\:idsAbove\(\) expects Illuminate\\Support\\Collection\<int, object\{id\: int, parent_id\: int\|null, tree_path\: string\|null\}\>, Illuminate\\Support\\Collection\<int, stdClass\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Support/Tagging.php
+
+		-
+			message: '#^Parameter \#1 \$records of static method App\\Support\\Tagging\:\:tagsOf\(\) expects Illuminate\\Support\\Collection\<int, App\\Models\\Album\>\|Illuminate\\Support\\Collection\<int, App\\Models\\Photo\>, Illuminate\\Support\\Collection\<\(int\|string\), App\\Models\\Album\|App\\Models\\Photo\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Support/Tagging.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: database/seeders/Demo/DemoImages.php
+
+		-
+			message: '#^Parameter \#1 \$array \(non\-empty\-list\<int\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: database/seeders/DemoPagesSeeder.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: database/seeders/DemoSeeder.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: database/seeders/RolesAndPermissionsSeeder.php
+
+		-
+			message: '#^Access to an undefined property Plugins\\FaceTagging\\Models\\Face\:\:\$embedding\.$#'
+			identifier: property.notFound
+			count: 1
+			path: plugins/face-tagging/src/FaceLibrary.php
+
+		-
+			message: '#^Access to an undefined property Plugins\\FaceTagging\\Models\\Persona\:\:\$label\.$#'
+			identifier: property.notFound
+			count: 8
+			path: plugins/face-tagging/src/FaceLibrary.php
+
+		-
+			message: '#^Access to an undefined property Plugins\\FaceTagging\\Models\\Persona\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: plugins/face-tagging/src/FaceLibrary.php
+
+		-
+			message: '#^Access to an undefined property Plugins\\FaceTagging\\Models\\Persona\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: plugins/face-tagging/src/FaceLibrary.php
+
+		-
+			message: '#^Access to an undefined property Plugins\\FaceTagging\\Models\\Persona\:\:\$label\.$#'
+			identifier: property.notFound
+			count: 4
+			path: plugins/face-tagging/src/Filament/Faces.php
+
+		-
+			message: '#^Access to an undefined property Plugins\\FaceTagging\\Models\\Persona\:\:\$label_key\.$#'
+			identifier: property.notFound
+			count: 1
+			path: plugins/face-tagging/src/Filament/Faces.php
+
+		-
+			message: '#^Access to an undefined property Plugins\\FaceTagging\\Models\\Persona\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: plugins/face-tagging/src/Filament/Faces.php
+
+		-
+			message: '#^Access to an undefined property Plugins\\FaceTagging\\Models\\Persona\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: plugins/face-tagging/src/Filament/Faces.php
+
+		-
+			message: '#^Method Plugins\\FaceTagging\\Filament\\Faces\:\:faceActions\(\) should return list\<Filament\\Actions\\BulkAction\> but returns array\{Filament\\Actions\\Action, Filament\\Actions\\Action, Filament\\Actions\\Action\}\.$#'
+			identifier: return.type
+			count: 1
+			path: plugins/face-tagging/src/Filament/Faces.php
+
+		-
+			message: '#^Access to an undefined property Plugins\\FaceTagging\\Filament\\Settings\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 2
+			path: plugins/face-tagging/src/Filament/Settings.php
+
+		-
+			message: '#^Offset int\<0, max\> on array\{\} on left side of \?\?\= does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: plugins/face-tagging/src/ImagesOfYou.php
+
+		-
+			message: '#^Access to an undefined property Plugins\\FaceTagging\\Models\\Face\:\:\$embedding\.$#'
+			identifier: property.notFound
+			count: 1
+			path: plugins/face-tagging/src/Matcher.php
+
+		-
+			message: '#^Access to an undefined property Plugins\\FaceTagging\\Models\\Persona\:\:\$label\.$#'
+			identifier: property.notFound
+			count: 7
+			path: plugins/face-tagging/src/PersonaTags.php
+
+		-
+			message: '#^Parameter \#2 \$photos of static method Plugins\\FaceTagging\\PersonaTags\:\:putOn\(\) expects Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Photo\>, Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: plugins/face-tagging/src/PersonaTags.php
+
+		-
+			message: '#^Access to an undefined property Plugins\\FaceTagging\\Models\\Face\:\:\$dismissed\.$#'
+			identifier: property.notFound
+			count: 2
+			path: plugins/face-tagging/src/Scanner.php
+
+		-
+			message: '#^Access to an undefined property Plugins\\FaceTagging\\Models\\Face\:\:\$embedding\.$#'
+			identifier: property.notFound
+			count: 1
+			path: plugins/face-tagging/src/Scanner.php
+
+		-
+			message: '#^Access to an undefined property Plugins\\FaceTagging\\Models\\Face\:\:\$height\.$#'
+			identifier: property.notFound
+			count: 1
+			path: plugins/face-tagging/src/Scanner.php
+
+		-
+			message: '#^Access to an undefined property Plugins\\FaceTagging\\Models\\Face\:\:\$image_height\.$#'
+			identifier: property.notFound
+			count: 2
+			path: plugins/face-tagging/src/Scanner.php
+
+		-
+			message: '#^Access to an undefined property Plugins\\FaceTagging\\Models\\Face\:\:\$image_width\.$#'
+			identifier: property.notFound
+			count: 2
+			path: plugins/face-tagging/src/Scanner.php
+
+		-
+			message: '#^Access to an undefined property Plugins\\FaceTagging\\Models\\Face\:\:\$locked\.$#'
+			identifier: property.notFound
+			count: 1
+			path: plugins/face-tagging/src/Scanner.php
+
+		-
+			message: '#^Access to an undefined property Plugins\\FaceTagging\\Models\\Face\:\:\$persona_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: plugins/face-tagging/src/Scanner.php
+
+		-
+			message: '#^Access to an undefined property Plugins\\FaceTagging\\Models\\Face\:\:\$width\.$#'
+			identifier: property.notFound
+			count: 1
+			path: plugins/face-tagging/src/Scanner.php
+
+		-
+			message: '#^Access to an undefined property Plugins\\FaceTagging\\Models\\Face\:\:\$x\.$#'
+			identifier: property.notFound
+			count: 2
+			path: plugins/face-tagging/src/Scanner.php
+
+		-
+			message: '#^Access to an undefined property Plugins\\FaceTagging\\Models\\Face\:\:\$y\.$#'
+			identifier: property.notFound
+			count: 2
+			path: plugins/face-tagging/src/Scanner.php
+
+		-
+			message: '#^Access to an undefined property Plugins\\IdentityProviders\\Filament\\Settings\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 2
+			path: plugins/identity-providers/src/Filament/Settings.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<array\<string, mixed\>\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: plugins/identity-providers/src/ProviderRepository.php

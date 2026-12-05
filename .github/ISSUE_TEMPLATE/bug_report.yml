@@ -19,7 +19,7 @@ body:
     attributes:
       label: Hosting
       description: PHP version, database and kind of hosting.
-      placeholder: PHP 8.3, MariaDB 10.11, shared hosting
+      placeholder: PHP 8.4, MariaDB 10.11, shared hosting
     validations:
       required: true
   - type: textarea

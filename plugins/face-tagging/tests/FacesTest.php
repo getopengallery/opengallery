@@ -251,6 +251,7 @@ describe('the Unnamed / People switch', function () {
 
         $page = Livewire::test(Faces::class, ['tab' => 'nonsense'])
             ->assertSet('tab', 'unnamed')
+            ->assertSeeHtml('class="og-segmented og-layout-switch"')
             ->assertSeeHtml('setTab(')
             ->assertSee(__('face-tagging::faces.subheading'))
             ->searchTable('Lake')
@@ -258,7 +259,8 @@ describe('the Unnamed / People switch', function () {
             ->assertSet('tab', 'people')
             ->assertSet('tableSearch', '')
             ->assertSet('tableRecordsPerPage', 25)
-            ->assertSee(__('face-tagging::faces.people_subheading'));
+            ->assertSee(__('face-tagging::faces.people_subheading'))
+            ->assertSeeHtml('class="og-segmented og-layout-switch"');
 
         expect($page->instance()->getTableRecords()->sole()->is($anna))->toBeTrue();
 

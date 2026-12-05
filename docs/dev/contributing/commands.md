@@ -43,7 +43,7 @@ Defined in `routes/console.php`; makes one pass of the background jobs (`App\Sup
 
 | Command | Use in OpenGallery |
 | --- | --- |
-| `php artisan key:generate` | Once per installation; `APP_KEY` also encrypts stored SMTP and plugin secrets and keys the guest visitor hash |
+| `php artisan key:generate` | Once per installation; `APP_KEY` also encrypts stored SMTP, plugin and two-factor secrets and keys the guest visitor hash |
 | `php artisan model:prune` | Deletes activity log entries older than the retention period (`ActivityEvent` is mass-prunable) |
 | `php artisan schedule:run` | Runs `gallery:background-jobs`; called every minute by cron when System → Background jobs is "Cron" |
 | `php artisan schedule:list` | Shows the scheduled task |
@@ -64,6 +64,7 @@ Defined in `routes/console.php`; makes one pass of the background jobs (`App\Sup
 | `PhotoUploads::prune()` | daily | Unfinished chunked uploads |
 | `UpdateCheck::run()` | daily | Reads the newest releases while the admin has update checks on; see [Update checks](frontend-build.md#update-checks) |
 | `UpdateInstaller::prune()` | daily | Update preparations nobody finished and leftovers of a finished update |
+| `DatabaseExport::prune()` | hourly | [Database downloads](../internals/updates.md#database-download) nobody fetched; the files hold password hashes |
 | `SmallThumbnails::makeMissing()` | every pass | The `small` size for photos uploaded before it existed, made from their `thumb`, at most 15 s per pass |
 | `PhotoCompression::compressExisting()` | every pass | Compresses stored photos after an admin pressed "Compress existing photos" (cursor setting `uploads.compression_existing`), up to `PhotoCompression::SECONDS` (15 s) and `BATCH` (50) photos per pass; does nothing without a cursor |
 | `MediaSizes::fillMissing()` | every pass | Records the file sizes of older photos for the statistics (300 photos, 10 s per pass, cursor setting `statistics.media_sizes_cursor`); see [File sizes](../internals/media-library.md#file-sizes) |

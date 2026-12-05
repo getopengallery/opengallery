@@ -1,4 +1,4 @@
-# Runs the tests on every supported PHP version and checks the code style.
+# Runs the tests on every supported PHP version, checks the code style and analyses the code.
 name: CI
 
 on:
@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.3', '8.4']
+        php: ['8.4', '8.5']
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -98,7 +98,7 @@ jobs:
 
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: '8.3'
+          php-version: '8.4'
           extensions: gd, intl, zip, exif, fileinfo, mbstring, pdo_sqlite, pdo_mysql, sodium
           coverage: none
           tools: composer:v2
@@ -117,7 +117,7 @@ jobs:
           BACKUP_TEST_DATABASE: backup_test
           BACKUP_TEST_USERNAME: root
           BACKUP_TEST_PASSWORD: root
-        run: php artisan test tests/Feature/System/DatabaseBackupTest.php
+        run: php artisan test tests/Feature/System/DatabaseBackupTest.php tests/Feature/System/DatabaseExportTest.php
 
       # The other tests use SQLite; this is where a migration meets a real server.
       - name: Run every migration on a real server
@@ -164,7 +164,7 @@ jobs:
 
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: '8.3'
+          php-version: '8.4'
           extensions: gd, intl, zip, exif, fileinfo, mbstring
           coverage: none
           tools: composer:v2
@@ -174,6 +174,13 @@ jobs:
 
       - name: Check the code style
         run: vendor/bin/pint --test
+
+      # The analysis boots the app: a plugin's classes and views exist only while it is on, and the password
+      # broker needs an app key.
+      - name: Analyse the code
+        env:
+          GALLERY_PLUGINS: example,face-tagging,identity-providers
+        run: APP_KEY="base64:$(openssl rand -base64 32)" vendor/bin/phpstan analyse --memory-limit=1G --no-progress
 
       # Also stops release tags. An advisory without a fix goes into config.audit.ignore in composer.json.
       - name: Check the locked packages for security advisories

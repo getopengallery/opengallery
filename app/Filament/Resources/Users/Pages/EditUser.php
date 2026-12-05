@@ -12,7 +12,9 @@ use App\Support\GroupNotices;
 use App\Support\Invitations;
 use App\Support\SecurityNotices;
 use App\Support\StorageQuota;
+use App\Support\TwoFactor;
 use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Icons\Heroicon;
 
@@ -105,7 +107,28 @@ class EditUser extends EditRecord
                 ->modalDescription(__('For people who were invited but never chose a password, or who are locked out. Earlier links stop working; the current password keeps working until a new one is chosen.'))
                 ->modalSubmitActionLabel(__('Send link'))
                 ->action(fn (User $record) => EmailResults::invitation($record, Invitations::send($record, auth()->user()))),
+            $this->turnOffTwoFactorAction(),
             UserDeletionForm::deleteAction(),
         ];
+    }
+
+    /** The way back in for someone who lost their phone and recovery codes, also on hosts without a console. */
+    private function turnOffTwoFactorAction(): Action
+    {
+        return Action::make('turnOffTwoFactor')
+            ->label(__('Turn off two-factor sign-in'))
+            ->icon(Heroicon::OutlinedShieldExclamation)
+            ->color('gray')
+            ->visible(fn (User $record): bool => $record->hasEnabledTwoFactorAuthentication()
+                && ! $record->is(auth()->user())
+                && (auth()->user()?->can('update', $record) ?? false))
+            ->requiresConfirmation()
+            ->modalHeading(fn (User $record): string => __('Turn off two-factor sign-in for :name?', ['name' => $record->name]))
+            ->modalDescription(__('For people who lost their phone and their recovery codes. Make sure it is really them asking: their password alone then signs them in. They are told about it.'))
+            ->modalSubmitActionLabel(__('Turn off two-factor sign-in'))
+            ->action(function (User $record): void {
+                TwoFactor::turnOff($record, auth()->user());
+                Notification::make()->title(__('Two-factor sign-in is off.'))->success()->send();
+            });
     }
 }

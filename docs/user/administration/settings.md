@@ -260,7 +260,7 @@ See [Dashboard and activity log](activity.md) for what you can do with the recor
 
 ## Background jobs
 
-Regular housekeeping: deleting activity log entries that are older than **Keep entries for**, removing uploads that were interrupted and never finished, making the small thumbnails phones use for photos uploaded before they existed, measuring the sizes of older photos for the [statistics](statistics.md#disk-space), repeating the slower [site health](dashboard.md#site-health) checks about every five minutes (and telling the people who change settings about new problems), removing [notifications](../members-and-visitors/notifications.md) older than 180 days, [checking for new versions](#updates) if turned on, sending [e-mails that wait](#e-mail), and making thumbnails that wait in the background (only if your server is set up to [make thumbnails in the background](../getting-started/installation.md#thumbnails-in-the-background-optional)). The clean-ups run at most once a day, the thumbnails every time.
+Regular housekeeping: deleting activity log entries that are older than **Keep entries for**, removing uploads that were interrupted and never finished, making the small thumbnails phones use for photos uploaded before they existed, measuring the sizes of older photos for the [statistics](statistics.md#disk-space), repeating the slower [site health](dashboard.md#site-health) checks about every five minutes (and telling the people who change settings about new problems), removing [notifications](../members-and-visitors/notifications.md) older than 180 days, [checking for new versions](#updates) if turned on, sending [e-mails that wait](#e-mail), removing [database downloads](#database-backup) nobody fetched, and making thumbnails that wait in the background (only if your server is set up to [make thumbnails in the background](../getting-started/installation.md#thumbnails-in-the-background-optional)). The clean-ups run at most once a day (database downloads at most once an hour), the thumbnails every time.
 
 The page shows when the background jobs last ran and what started them.
 
@@ -274,7 +274,7 @@ A cron job that is set up always runs the background jobs, whichever option is c
 
 ## Updates
 
-The gallery can tell you when a new version of OpenGallery is out, and a super administrator can install it here. Nothing is downloaded or installed until someone clicks **Install update**. See [Installing an update from the admin](../getting-started/installation.md#installing-an-update-from-the-admin).
+The gallery can tell you when a new version of OpenGallery is out, and a super administrator can install it here. Super administrators can also [download the database](#database-backup) on this page. No new version is downloaded or installed until someone clicks **Install update**. See [Installing an update from the admin](../getting-started/installation.md#installing-an-update-from-the-admin).
 
 - **Check for new versions**: once a day, the [background jobs](#background-jobs) ask GitHub for the list of OpenGallery releases. GitHub sees your server's address. Nothing about your gallery, its people or its photos is sent. A gallery set up in the browser asks you during setup; otherwise this is off until you turn it on.
 - **Update channel**:
@@ -283,6 +283,42 @@ The gallery can tell you when a new version of OpenGallery is out, and a super a
 
 The page shows the installed version and when the last check ran. The version number links to that release on GitHub and opens in a new tab. A development copy of the code that has no release of its own shows the version as plain text. **Check now** asks right away. When a newer version is available, the page offers **Install update** and links to its release, the bottom of the admin menu shows **Update to** with the version below the installed version, and [Site health](dashboard.md#site-health) shows a note.
 
-While update checks are on, the installed version at the bottom of the admin menu links to this page. With checks off the page is not available and the version is plain text.
+While update checks are on, the installed version at the bottom of the admin menu links to this page. With checks off the version is plain text; the page stays under **System → Updates**.
 
 If you move a gallery from Development back to Stable, it stays on its version until a newer finished version is out.
+
+### Database backup
+
+Super administrators can download a copy of the database as one file: accounts, albums, the details of photos, pages and settings, including what plugins store. Nobody else sees this section.
+
+1. In the section **Database backup**, click **Download database**.
+2. Enter your password and confirm.
+3. Keep the page open while the progress is shown. The download then starts by itself.
+
+The file is named `opengallery-database-<date and time>.sql.gz`. It is removed from the server once it has been sent, and the download works only once: for another copy, start again. A file nobody fetched is removed after about an hour by the [background jobs](#background-jobs), or when the next copy is made. Each download is recorded in the [activity log](activity.md) as a security event. No copy can be made while an update is in progress.
+
+Before you rely on the file:
+
+- **Photos are not in it.** Copy the `storage` folder as well.
+- **Keep your `.env` file too.** Encrypted data, such as the SMTP password and people's two-factor sign-in, can only be read with the same `APP_KEY`, which is stored in that file.
+- **Keep it somewhere safe.** It holds password hashes and personal data.
+- **Make it when nobody is editing.** The gallery stays online meanwhile, so changes made during those moments may be only partly included. A large database takes longer, because the file is made in portions.
+- **It is separate from the backup an update makes** for itself while it runs.
+
+#### Restoring from the file
+
+The gallery has no restore button. Import the file into an empty database of the same kind as the one it came from. Importing replaces tables that have the same names.
+
+- **MySQL or MariaDB**: in phpMyAdmin, open the database and use **Import**. Or use the `mysql` command-line client, with your own host, user, database and file name:
+
+  ```bash
+  gunzip -c opengallery-database-DATE.sql.gz | mysql -h HOST -u USER -p DATABASE
+  ```
+
+- **SQLite**: unpack the file and feed it to `sqlite3`:
+
+  ```bash
+  gunzip -c opengallery-database-DATE.sql.gz | sqlite3 database.sqlite
+  ```
+
+Signed-in sessions and temporary cached data are not in the file, so after importing, everyone has to log in again (a browser where someone chose to be remembered may do that by itself).
