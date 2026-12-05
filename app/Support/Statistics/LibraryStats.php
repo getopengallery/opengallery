@@ -62,7 +62,7 @@ class LibraryStats
 
             $row = self::originals()
                 ->selectRaw('COUNT(*) as photos, COALESCE(SUM(media.size), 0) as originals')
-                ->selectRaw('COALESCE(SUM('.self::generatedSql().'), 0) as generated')
+                ->selectRaw('COALESCE(SUM('.self::generatedSql().'), 0) as generated_bytes')
                 ->selectRaw("COALESCE(SUM(CASE WHEN {$original} IS NOT NULL THEN {$original} - media.size ELSE 0 END), 0) as saved")
                 ->selectRaw("SUM(CASE WHEN {$compressed} IS NOT NULL AND {$original} IS NULL THEN 1 ELSE 0 END) as unknown_savings")
                 ->selectRaw("SUM(CASE WHEN {$sizes} IS NULL THEN 1 ELSE 0 END) as pending_sizes")
@@ -70,8 +70,8 @@ class LibraryStats
 
             return [
                 'originals' => (int) $row->originals,
-                'generated' => (int) $row->generated,
-                'total' => (int) $row->originals + (int) $row->generated,
+                'generated' => (int) $row->generated_bytes,
+                'total' => (int) $row->originals + (int) $row->generated_bytes,
                 'photos' => (int) $row->photos,
                 'saved' => max(0, (int) $row->saved),
                 'unknownSavings' => (int) $row->unknown_savings,
