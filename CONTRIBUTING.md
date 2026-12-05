@@ -31,6 +31,7 @@ composer run dev
    ```bash
    php artisan test
    vendor/bin/pint
+   vendor/bin/phpstan analyse --memory-limit=1G
    ```
 
 5. Add a line to the `Unreleased` section of [CHANGELOG.md](CHANGELOG.md) for notable changes.

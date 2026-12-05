@@ -1,4 +1,4 @@
-# Runs the tests on every supported PHP version and checks the code style.
+# Runs the tests on every supported PHP version, checks the code style and analyses the code.
 name: CI
 
 on:
@@ -174,6 +174,9 @@ jobs:
 
       - name: Check the code style
         run: vendor/bin/pint --test
+
+      - name: Analyse the code
+        run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
 
       # Also stops release tags. An advisory without a fix goes into config.audit.ignore in composer.json.
       - name: Check the locked packages for security advisories

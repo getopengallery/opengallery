@@ -94,7 +94,7 @@ Required PHP extensions are listed twice, as `ext-*` entries in `require` in `co
 
 ### Automated releases
 
-`.github/workflows/ci.yml` runs the tests on PHP 8.4 and 8.5 on pull requests and pushes to `main`; its other jobs and the release workflow use PHP 8.4. Its **Code style** job checks the code style and runs `composer audit --locked`, which fails on a security advisory for a locked package. List an advisory that has no fix yet in `config.audit.ignore` in `composer.json`.
+`.github/workflows/ci.yml` runs the tests on PHP 8.4 and 8.5 on pull requests and pushes to `main`; its other jobs and the release workflow use PHP 8.4. Its **Code style** job checks the code style, runs the [static analysis](testing.md#static-analysis) and runs `composer audit --locked`, which fails on a security advisory for a locked package. List an advisory that has no fix yet in `config.audit.ignore` in `composer.json`.
 
 `.github/workflows/release.yml` runs on every pushed version tag:
 

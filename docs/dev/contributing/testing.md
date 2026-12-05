@@ -23,6 +23,26 @@ Format PHP before finishing:
 vendor/bin/pint --dirty
 ```
 
+## Static analysis
+
+[Larastan](https://github.com/larastan/larastan) (PHPStan for Laravel) checks the PHP code:
+
+```bash
+vendor/bin/phpstan analyse --memory-limit=1G
+```
+
+Keep the explicit memory limit. `phpstan.neon` sets level 5 over `app`, `database`, `plugins` and `routes`, leaving out the `tests`, `resources` and `lang` folders of plugins. `parseModelCastsMethod` is on because the models declare their casts in `casts()`. The **Code style** job in CI runs the analysis, so a pull request with a new finding fails.
+
+`phpstan-baseline.neon` holds the findings that existed when the analysis was added:
+
+- Do not add new findings to it. Fix them in the code.
+- Fix baselined findings when you touch that code.
+- A baseline entry that no longer matches also fails the run, so regenerate the baseline after fixing one, and check that the diff only removes or lowers entries:
+
+  ```bash
+  vendor/bin/phpstan analyse --memory-limit=1G --generate-baseline
+  ```
+
 ## Layout
 
 Every test is a Pest feature test. Core's tests are under `tests/Feature`, bound to `Tests\TestCase` with `RefreshDatabase`; a plugin may [keep its own](#plugin-tests). The folders say what a test is about:
