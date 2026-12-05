@@ -17,7 +17,7 @@ The header shows the site name or logo, which leads back to the home page, and t
 - After logging in, a bell that opens your [notifications](notifications.md), with the number of new ones.
 - A light/dark switch, if the theme settings turn it on.
 
-On small screens the links are collected behind a menu button. In that menu, your picture and name stand above **Profile**, **Admin** and **Log out**; visitors who are not logged in see **Create account** (while sign-up is open) as the main button. The header's icon buttons (bell, light/dark switch and menu) are large enough to tap comfortably on a phone.
+On small screens the links are collected behind a menu button. In that menu, your picture and name stand above **Profile**, **Admin** and **Log out**; visitors who are not logged in see **Create account** (while sign-up is open) as the main button. Opening the menu puts the keyboard focus on its first entry. The menu button closes it again, as does a tap or click outside the header, or the Escape key, which takes you back to the menu button. The header's icon buttons (bell, light/dark switch and menu) are large enough to tap comfortably on a phone.
 
 ## The home page
 

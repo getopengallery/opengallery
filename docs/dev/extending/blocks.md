@@ -68,7 +68,7 @@ An unknown or missing variant therefore falls back to the default layout instead
 | `album-grid` | `large` |
 | `photo-grid` | `square` |
 
-A header layout of your own should keep the shared parts the core layouts use: the frame [`<x-header-frame>`](themes.md#shared-components) (the `<header>` with its colour scope and the phone menu's state) and the partials `blocks.partials.header-tools`, `blocks.partials.account`, `blocks.partials.menu-button` and `blocks.partials.menu-panel`. `header-tools` is the notifications bell for logged-in visitors (see [Notifications and e-mails](../internals/emails.md#notifications-in-the-gallery)) and, while the theme setting `header_mode_toggle` is on, the light / dark switch.
+A header layout of your own should keep the shared parts the core layouts use: the frame [`<x-header-frame>`](themes.md#shared-components) (the `<header>` with its colour scope and the phone menu's state and behaviour) and the partials `blocks.partials.header-tools`, `blocks.partials.account`, `blocks.partials.menu-button` and `blocks.partials.menu-panel`. `header-tools` is the notifications bell for logged-in visitors (see [Notifications and e-mails](../internals/emails.md#notifications-in-the-gallery)) and, while the theme setting `header_mode_toggle` is on, the light / dark switch.
 
 A theme with a `parent` of `default` can use them all. A theme without that parent only has what it ships itself plus the core fallbacks. The Scrapbook theme has no parent: it replaces `site-header`, `site-footer`, `page-header`, `landing`, `auth-shell`, `album-grid`, `album-tile`, `pinned-tile`, `photo-grid` and `empty-state` with its own `blocks/{name}.blade.php` files and adds one variant, `photo-grid/polaroids`.
 

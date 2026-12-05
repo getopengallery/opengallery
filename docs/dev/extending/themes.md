@@ -229,7 +229,7 @@ Core's pages use these Blade components. Use them in your own views, so forms an
 | `<x-back-link href>` | A chevron and the name of the page above (the slot), for the top of a page header |
 | `<x-callout>` | A box that warns before something risky or destructive (the slot). Attributes such as `class` or `x-show` go to the box |
 | `<x-cover-image photo sizes focus>` | The cover of a tile: the thumbnail of `photo` (a `Photo` or null) with its `srcset` and loading attributes, or the slot (a placeholder) when there is no photo or file. `sizes` (default `100vw`) says how wide your layout shows it, `focus` takes [`Album::coverFocusStyle()`](#album-covers). Other attributes such as `class` go to the `<img>`; pass the focus as `focus`, not as `style` |
-| `<x-header-frame>` | The `<header class="og-header">` of a header layout, with the phone menu's `open` state, closed by Escape. Add classes of your own and include `blocks.partials.menu-button` and `blocks.partials.menu-panel` inside |
+| `<x-header-frame>` | The `<header class="og-header">` of a header layout, with the phone menu's `open` state and [behaviour](#overlays-and-actions). Add classes of your own and include `blocks.partials.menu-button` and `blocks.partials.menu-panel` inside; the focus handling finds them by `id="site-menu"` on the panel and `aria-controls="site-menu"` on the button, so keep both if you replace a partial |
 
 ```blade
 <x-field name="email" type="email" :label="__('E-mail')" :value="old('email')" required />
@@ -255,7 +255,7 @@ Keep this behaviour when you override or add to these parts of the site:
 | `<x-crop-dialog>`, `<x-focus-dialog>` | Close button, Cancel, Escape; not a click outside, because a drag may end there | Kept inside by the browser (see [Image dialogs](../internals/admin-ui.md#image-dialogs)) |
 | Photo viewer (`lightbox` block) | Close button, Escape (an open "i" panel closes first) | Starts on the close button, Tab stays inside, closing returns to the clicked photo |
 | `<x-dropdown>` (account menu) | Escape, a click outside or in the menu | Escape returns it to the trigger if it was in the menu |
-| Phone menu of the header | The menu button, Escape | Not moved or trapped |
+| Phone menu of the header | The menu button, Escape, a click or tap outside the header | Moves to the first link or button on opening, not trapped; Escape returns it to the menu button if it was in the menu |
 
 `<x-modal>` and the photo viewer are modal dialogs (`role="dialog"`, `aria-modal="true"`); give modal overlays of your own the same, a visible close button and Escape.
 

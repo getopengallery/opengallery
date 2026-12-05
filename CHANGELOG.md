@@ -57,6 +57,9 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 - Escape closes the menus in the site header. Screen readers are told whether the account menu is open, what the dialogs on the profile page are called, and which hint or error belongs to a field.
 - Keyboard focus now stays inside filter sheets on phones and the photo viewer. Closing a pop-up on the site, such as those on the profile page, returns the focus to what opened it.
 - The summary below paged lists is translated as one sentence, so it reads correctly in every language.
+- **Approve** for several selected accounts in the user list asks for confirmation first, as approving a single account does.
+- On phones, the site menu closes when you tap outside it, and opening it moves the keyboard focus into it.
+- In the **Centered** header layout, a long site name no longer runs under the buttons on phones. The buttons now have their own row above the logo there.
 
 ### Security
 
