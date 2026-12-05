@@ -43,6 +43,21 @@ describe('signing in', function () {
         $this->assertAuthenticatedAs($user);
     });
 
+    it('asks someone with two-factor sign-in for a code, then remembers them', function () {
+        storeIdentityProvider();
+        $user = User::factory()->withTwoFactor()->create();
+        $user->socialAccounts()->create(['provider' => 'family', 'provider_user_id' => 'uuid-anna']);
+        fakeIdentityProvider(annaClaims());
+
+        signInWithIdentityProvider()->assertRedirect(route('two-factor.challenge'))->assertCookieMissing(rememberCookie());
+        $this->assertGuest();
+
+        $this->post(route('two-factor.challenge'), ['code' => twoFactorCode($user)])
+            ->assertRedirect(route('dashboard', absolute: false))
+            ->assertCookie(rememberCookie());
+        $this->assertAuthenticatedAs($user);
+    });
+
     it('refuses unknown people when account creation is off', function () {
         storeIdentityProvider(['create_users' => false]);
         fakeIdentityProvider(annaClaims());

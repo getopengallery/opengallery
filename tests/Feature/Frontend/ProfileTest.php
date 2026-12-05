@@ -7,7 +7,9 @@ use App\Models\Album;
 use App\Models\Photo;
 use App\Models\User;
 use App\Notifications\SessionsSignedOut;
+use App\Notifications\TwoFactorTurnedOff;
 use App\Support\Avatars;
+use App\Support\TwoFactor;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
@@ -281,6 +283,129 @@ describe('the profile picture', function () {
         $this->delete(route('profile.avatar.destroy'))->assertRedirect(route('profile.edit'));
         expect($user->fresh()->avatar_path)->toBeNull();
         Storage::disk(Avatars::DISK)->assertMissing($second);
+    });
+});
+
+describe('two-factor sign-in', function () {
+    it('needs the password to be set up', function (array $input) {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get(route('profile.edit'))
+            ->assertOk()
+            ->assertSee('Set up two-factor sign-in')
+            ->assertDontSee('Two-factor sign-in is on.');
+        $this->post(route('profile.two-factor.store'), $input)->assertSessionHasErrorsIn('twoFactorSetUp', 'current_password');
+
+        expect($user->fresh()->two_factor_secret)->toBeNull();
+    })->with(['no password' => [[]], 'a wrong password' => [['current_password' => 'wrong-password']]]);
+
+    it('turns on with a code from the new app and shows the recovery codes once', function () {
+        $user = User::factory()->create();
+        $this->before = (int) ActivityEvent::max('id');
+
+        $this->actingAs($user)->post(route('profile.two-factor.store'), ['current_password' => 'password'])
+            ->assertRedirect(route('profile.edit').'#two-factor');
+
+        $html = $this->get(route('profile.edit'))->assertOk()->assertSee(TwoFactor::setUpKey($user->fresh()))->getContent();
+        expect($html)->toMatch('/aria-label="QR code for your authenticator app">\s*<svg/')
+            ->and($user->fresh()->hasEnabledTwoFactorAuthentication())->toBeFalse();
+
+        $this->post(route('profile.two-factor.confirm'), ['code' => wrongTwoFactorCode($user)])
+            ->assertSessionHasErrorsIn('twoFactorConfirm', ['code' => 'That code is not right. Enter the one your app shows now.'])
+            ->assertSessionMissing('showRecoveryCodes');
+        expect($user->fresh()->hasEnabledTwoFactorAuthentication())->toBeFalse();
+
+        // Apps show the code in two groups; the space is ignored.
+        $this->post(route('profile.two-factor.confirm'), ['code' => implode(' ', str_split(twoFactorCode($user), 3))])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('profile.edit').'#two-factor');
+
+        $codes = $user->fresh()->recoveryCodes();
+        expect($user->fresh()->hasEnabledTwoFactorAuthentication())->toBeTrue()
+            ->and($codes)->toHaveCount(8)
+            ->and(newEntries()->pluck('type')->all())->toBe([ActivityType::TwoFactorEnabled])
+            ->and($user->fresh()->toArray())->not->toHaveKey('two_factor_secret')->not->toHaveKey('two_factor_recovery_codes');
+        $this->get(route('profile.edit'))->assertSee('Two-factor sign-in is on.')->assertSee($codes);
+
+        $next = $this->get(route('profile.edit'))->assertSee('You have 8 recovery codes left.');
+        foreach ($codes as $code) {
+            $next->assertDontSee($code);
+        }
+
+        // Posting the form again must not bring the codes back; once it is on, the code is not even checked.
+        $this->post(route('profile.two-factor.confirm'), ['code' => '123456'])
+            ->assertSessionHasNoErrors()
+            ->assertSessionMissing('showRecoveryCodes');
+    });
+
+    it('can only be confirmed in the session that started the set-up', function () {
+        $user = User::factory()->create();
+        $this->actingAs($user)->post(route('profile.two-factor.store'), ['current_password' => 'password']);
+
+        $this->flushSession();
+
+        $this->get(route('profile.edit'))
+            ->assertOk()
+            ->assertDontSee(TwoFactor::setUpKey($user->fresh()))
+            ->assertDontSee('QR code for your authenticator app');
+        $this->post(route('profile.two-factor.confirm'), ['code' => twoFactorCode($user)])->assertSessionMissing('showRecoveryCodes');
+        expect($user->fresh()->two_factor_confirmed_at)->toBeNull();
+    });
+
+    it('replaces the recovery codes only with the password', function () {
+        $user = User::factory()->withTwoFactor()->create();
+        $old = $user->recoveryCodes();
+        $this->before = (int) ActivityEvent::max('id');
+
+        $this->actingAs($user)->post(route('profile.two-factor.recovery-codes'), ['current_password' => 'wrong-password'])
+            ->assertSessionHasErrorsIn('twoFactorCodes', 'current_password');
+        expect($user->fresh()->recoveryCodes())->toBe($old);
+
+        $this->post(route('profile.two-factor.recovery-codes'), ['current_password' => 'password'])
+            ->assertRedirect(route('profile.edit').'#two-factor');
+
+        $new = $user->fresh()->recoveryCodes();
+        expect($new)->toHaveCount(8)
+            ->and(array_intersect($new, $old))->toBeEmpty()
+            ->and(newEntries())->toBeEmpty();
+        $this->get(route('profile.edit'))->assertSee($new);
+    });
+
+    it('has no recovery codes to replace while it is off', function () {
+        $this->actingAs(User::factory()->create())
+            ->post(route('profile.two-factor.recovery-codes'), ['current_password' => 'password'])
+            ->assertNotFound();
+    });
+
+    it('turns off only with the password, and tells the account', function () {
+        mailWorks();
+        $user = User::factory()->withTwoFactor()->create();
+        $this->before = (int) ActivityEvent::max('id');
+
+        $this->actingAs($user)->delete(route('profile.two-factor.destroy'), ['current_password' => 'wrong-password'])
+            ->assertSessionHasErrorsIn('twoFactorOff', 'current_password');
+        expect($user->fresh()->hasEnabledTwoFactorAuthentication())->toBeTrue();
+
+        $this->delete(route('profile.two-factor.destroy'), ['current_password' => 'password'])
+            ->assertRedirect(route('profile.edit').'#two-factor');
+
+        expect($user->fresh()->only('two_factor_secret', 'two_factor_recovery_codes', 'two_factor_confirmed_at'))
+            ->toBe(['two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null])
+            ->and(newEntries()->pluck('type')->all())->toBe([ActivityType::TwoFactorDisabled]);
+        Notification::assertSentTo($user, TwoFactorTurnedOff::class, fn (TwoFactorTurnedOff $notice) => $notice->turnedOffBy === null);
+        $this->get(route('profile.edit'))->assertSee('Two-factor sign-in is off.');
+    });
+
+    it('drops a set-up that was never confirmed without a password or a notice', function () {
+        mailWorks();
+        $user = User::factory()->create();
+        $this->actingAs($user)->post(route('profile.two-factor.store'), ['current_password' => 'password']);
+
+        $this->delete(route('profile.two-factor.destroy'))->assertSessionHasNoErrors();
+
+        expect($user->fresh()->two_factor_secret)->toBeNull()
+            ->and(ActivityEvent::where('type', ActivityType::TwoFactorDisabled)->exists())->toBeFalse();
+        Notification::assertNothingSent();
     });
 });
 

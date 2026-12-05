@@ -23,6 +23,7 @@ use App\Notifications\AccountApproved;
 use App\Notifications\GroupAlbumsShared;
 use App\Notifications\PasswordChanged;
 use App\Notifications\SessionsSignedOut;
+use App\Notifications\TwoFactorTurnedOff;
 use App\Notifications\UserInvited;
 use App\Support\Avatars;
 use Filament\Actions\DeleteAction;
@@ -174,6 +175,34 @@ describe('as an admin', function () {
     });
 
     describe('editing a user', function () {
+        it('turns off two-factor sign-in for someone locked out, tells them and logs who did it', function () {
+            mailWorks();
+            $member = User::factory()->withTwoFactor()->create();
+            afterMergeWindow();
+            $before = (int) ActivityEvent::max('id');
+
+            Livewire::test(EditUser::class, ['record' => $member->id])
+                ->callAction('turnOffTwoFactor')
+                ->assertNotified('Two-factor sign-in is off.');
+
+            $entry = ActivityEvent::where('id', '>', $before)->sole();
+            expect($member->fresh()->two_factor_secret)->toBeNull()
+                ->and($member->fresh()->two_factor_recovery_codes)->toBeNull()
+                ->and($entry->type)->toBe(ActivityType::TwoFactorDisabled)
+                ->and($entry->user_id)->toBe(auth()->id())
+                ->and($entry->subject_id)->toBe($member->id);
+            Notification::assertSentTo($member, TwoFactorTurnedOff::class, fn (TwoFactorTurnedOff $notice) => $notice->turnedOffBy === auth()->user()->name);
+        });
+
+        it('offers turning off two-factor sign-in only for someone else who has it', function (Closure $record) {
+            Livewire::test(EditUser::class, ['record' => $record()->id])
+                ->assertActionHidden('turnOffTwoFactor');
+        })->with([
+            'yourself' => [fn () => tap(auth()->user(), fn (User $me) => $me->forceFill(User::factory()->withTwoFactor()->raw(['email' => $me->email]))->save())],
+            'someone without it' => [fn () => User::factory()->create()],
+            'someone who never confirmed the set-up' => [fn () => User::factory()->withTwoFactor()->create(['two_factor_confirmed_at' => null])],
+        ]);
+
         it('saves a changed "E-mail verified at" on the user page', function () {
             $grace = User::factory()->create();
 
