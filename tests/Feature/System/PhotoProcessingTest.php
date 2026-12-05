@@ -5,6 +5,7 @@ use App\Enums\Visibility;
 use App\Models\Album;
 use App\Models\Photo;
 use App\Support\ConversionsFromPreview;
+use App\Support\Dashboard\SiteHealth;
 use App\Support\SmallThumbnails;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Storage;
@@ -83,6 +84,17 @@ it('makes the small size of older photos from their thumbnail in the background'
     expect($made)->toBe(1);
     expect($media->fresh()->hasGeneratedConversion('small'))->toBeTrue();
     expect(getimagesizefromstring(Storage::disk('gallery')->get($media->getPathRelativeToRoot('small')))[0])->toBe(360);
+});
+
+it('reports an older photo to Site health as missing its thumbnail only when it has none', function () {
+    $media = galleryPhoto(Album::factory()->create())->getFirstMedia(Photo::COLLECTION);
+    $this->travel(SiteHealth::STUCK_JOB_MINUTES + 1)->minutes();
+
+    expect(SiteHealth::refresh()['missingThumbnails'])->toBe(0);
+
+    $media->markAsConversionNotGenerated('thumb');
+
+    expect(SiteHealth::refresh()['missingThumbnails'])->toBe(1);
 });
 
 it('stores the size of photos taken upright as they are seen, and keeps their files upright', function () {

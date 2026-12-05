@@ -71,6 +71,18 @@ class MediaSizes
         }
     }
 
+    /**
+     * Matches media whose conversion is recorded as made. MySQL writes JSON
+     * with a space after the colon, MariaDB and SQLite keep it as stored.
+     *
+     * @param  Builder<Media>  $query
+     */
+    public static function whereMade(Builder $query, string $conversion): void
+    {
+        $query->where('generated_conversions', 'like', "%\"{$conversion}\":true%")
+            ->orWhere('generated_conversions', 'like', "%\"{$conversion}\": true%");
+    }
+
     /** Whether older photos still lack their conversion sizes. */
     public static function filling(): bool
     {

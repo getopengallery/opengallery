@@ -7,6 +7,7 @@ use App\Models\Photo;
 use App\Support\BackgroundJobs;
 use App\Support\Mailing;
 use App\Support\MailQueue;
+use App\Support\MediaSizes;
 use App\Support\ProductionCaches;
 use App\Support\SiteSettings;
 use App\Support\UpdateCheck;
@@ -142,7 +143,7 @@ class SiteHealth
             ->where('model_type', (new Photo)->getMorphClass())
             ->where('collection_name', Photo::COLLECTION)
             ->where('created_at', '<', now()->subMinutes(self::STUCK_JOB_MINUTES))
-            ->where(fn ($query) => $query->whereNull('generated_conversions')->orWhere('generated_conversions', 'not like', '%"thumb":true%'))
+            ->where(fn ($query) => $query->whereNull('generated_conversions')->orWhereNot(fn ($query) => MediaSizes::whereMade($query, 'thumb')))
             ->count());
     }
 
