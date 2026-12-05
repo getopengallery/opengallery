@@ -4,7 +4,7 @@ namespace App\Filament\Tables;
 
 use App\Filament\Resources\Photos\Pages\Concerns\HasMediaLayout;
 use Illuminate\Support\HtmlString;
-use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
+use Livewire\Livewire;
 
 /**
  * The media library's List / Grid switch, at the end of the table toolbar
@@ -14,9 +14,9 @@ class MediaLayoutSwitch
 {
     public static function render(): ?HtmlString
     {
-        $page = ExtendBlade::currentRendering();
+        $page = Livewire::current();
 
-        if ($page === null || ! in_array(HasMediaLayout::class, class_uses_recursive($page), true)) {
+        if (! $page || ! in_array(HasMediaLayout::class, class_uses_recursive($page), true)) {
             return null;
         }
 

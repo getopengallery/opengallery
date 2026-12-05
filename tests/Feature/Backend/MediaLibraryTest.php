@@ -90,7 +90,9 @@ describe('for an administrator', function () {
 
         expect($pressedButton($grid->getContent()))->toBe('Grid');
 
-        Livewire::test(ListPhotos::class)->call('setLayout', ListPhotos::LIST);
+        Livewire::test(ListPhotos::class)
+            ->call('setLayout', ListPhotos::LIST)
+            ->assertSeeHtml('class="og-segmented og-layout-switch"');
 
         expect($pressedButton($this->get(PhotoResource::getUrl('index'))->getContent()))->toBe('List');
     });
@@ -284,7 +286,15 @@ describe('for an administrator', function () {
 
         $this->get(PhotoResource::getUrl('index', ['filters' => ['albums' => ['values' => [$album->id]], 'taken' => ['from' => '2024-01-01', 'until' => '2024-12-31']]]))
             ->assertOk()
-            ->assertSee(['Summer trip', '01.01.2024 – 31.12.2024', 'Reset all']);
+            ->assertSee(['Summer trip', '01.01.2024 – 31.12.2024', 'Reset all'])
+            ->assertSeeHtml('class="og-filter-bar"')
+            // The chips replace Filament's own "Active filters" row.
+            ->assertDontSeeHtml('class="fi-ta-filter-indicators');
+
+        Livewire::test(ListPhotos::class)
+            ->filterTable('albums', [$album->id])
+            ->assertDontSeeHtml('class="fi-ta-filter-indicators')
+            ->assertSeeHtml('class="og-filter-bar"');
 
         $this->get(PhotoResource::getUrl('index', ['filters' => ['albums' => ['values' => [$album->id]]]]))
             ->assertOk()
