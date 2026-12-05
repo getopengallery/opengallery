@@ -817,12 +817,6 @@ parameters:
 			path: database/seeders/RolesAndPermissionsSeeder.php
 
 		-
-			message: '#^Property Plugins\\Example\\Filament\\ExampleWidget\:\:\$view \(view\-string\) does not accept default value of type string\.$#'
-			identifier: property.defaultValue
-			count: 1
-			path: plugins/example/src/Filament/ExampleWidget.php
-
-		-
 			message: '#^Access to an undefined property Plugins\\FaceTagging\\Models\\Face\:\:\$embedding\.$#'
 			identifier: property.notFound
 			count: 1

@@ -28,8 +28,10 @@ vendor/bin/pint --dirty
 [Larastan](https://github.com/larastan/larastan) (PHPStan for Laravel) checks the PHP code:
 
 ```bash
-vendor/bin/phpstan analyse --memory-limit=1G
+GALLERY_PLUGINS=example,face-tagging,identity-providers vendor/bin/phpstan analyse --memory-limit=1G
 ```
+
+The analysis boots the app, and a plugin's classes and views exist only while the plugin is on, so name every included plugin in `GALLERY_PLUGINS`. Without it the result depends on which plugins your own gallery has enabled. It also needs an app key, which `composer run setup` writes to `.env`.
 
 Keep the explicit memory limit. `phpstan.neon` sets level 5 over `app`, `database`, `plugins` and `routes`, leaving out the `tests`, `resources` and `lang` folders of plugins. `parseModelCastsMethod` is on because the models declare their casts in `casts()`. The **Code style** job in CI runs the analysis, so a pull request with a new finding fails.
 
@@ -40,7 +42,7 @@ Keep the explicit memory limit. `phpstan.neon` sets level 5 over `app`, `databas
 - A baseline entry that no longer matches also fails the run, so regenerate the baseline after fixing one, and check that the diff only removes or lowers entries:
 
   ```bash
-  vendor/bin/phpstan analyse --memory-limit=1G --generate-baseline
+  GALLERY_PLUGINS=example,face-tagging,identity-providers vendor/bin/phpstan analyse --memory-limit=1G --generate-baseline
   ```
 
 ## Layout

@@ -78,7 +78,7 @@ composer run dev              # PHP server, queue, logs and Vite together
 ```
 
 - Site: http://localhost:8000, admin: http://localhost:8000/admin
-- Tests: `php artisan test`; code style: `vendor/bin/pint`; static analysis: `vendor/bin/phpstan analyse --memory-limit=1G`
+- Tests: `php artisan test`; code style: `vendor/bin/pint`; static analysis: `GALLERY_PLUGINS=example,face-tagging,identity-providers vendor/bin/phpstan analyse --memory-limit=1G`
 - Releases: see [Releases and versions](docs/dev/contributing/releases.md)
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
