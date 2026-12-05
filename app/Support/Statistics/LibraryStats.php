@@ -57,8 +57,9 @@ class LibraryStats
     {
         return Cache::remember('statistics.storage', self::CACHE_SECONDS, function (): array {
             $original = self::json('media.custom_properties->'.MediaSizes::ORIGINAL);
-            $compressed = self::json('media.custom_properties->'.PhotoCompression::PROPERTY);
-            $sizes = self::json('media.custom_properties->'.MediaSizes::CONVERSIONS);
+            // Both hold objects, which self::json() reads as NULL on MariaDB (JSON_VALUE returns single values only).
+            $compressed = "JSON_EXTRACT(media.custom_properties, '$.".PhotoCompression::PROPERTY."')";
+            $sizes = "JSON_EXTRACT(media.custom_properties, '$.".MediaSizes::CONVERSIONS."')";
 
             $row = self::originals()
                 ->selectRaw('COUNT(*) as photos, COALESCE(SUM(media.size), 0) as originals')
