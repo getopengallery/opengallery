@@ -88,11 +88,11 @@ To publish a version for the dev channel, push a tag such as `v1.3.0-dev.1` and 
 
 ### PHP compatibility
 
-`config.platform.php` in `composer.json` is `8.3.0`, so `composer update` cannot lock a package that needs a newer PHP. Raise it only when the minimum PHP version changes, together with `Requirements::PHP_VERSION`, the CI matrix and the docs.
+`config.platform.php` in `composer.json` is `8.3.0`, so `composer update` cannot lock a package that needs a newer PHP. It is also the PHP version a signed release [requires](../internals/updates.md#signing-releases). Raise it only when the minimum PHP version changes, together with `Requirements::PHP_VERSION`, the CI matrix and the docs. **Site health** warns about PHP older than `App\Support\Dashboard\SiteHealth::NEXT_PHP_VERSION` (`8.4.1`), the minimum of later versions.
 
 ### Automated releases
 
-`.github/workflows/ci.yml` runs the tests on PHP 8.3 and 8.4 and checks the code style on pull requests and pushes to `main`.
+`.github/workflows/ci.yml` runs the tests on PHP 8.3 and 8.4 on pull requests and pushes to `main`. Its **Code style** job checks the code style and runs `composer audit --locked`, which fails on a security advisory for a locked package. List an advisory that has no fix yet in `config.audit.ignore` in `composer.json`.
 
 `.github/workflows/release.yml` runs on every pushed version tag:
 
@@ -101,6 +101,6 @@ git tag v1.2.0
 git push origin v1.2.0
 ```
 
-It runs the same tests, builds the zip with `gallery:release` and creates a **draft** GitHub release with the zip, a SHA-256 checksum and generated notes. Prereleases are signed in CI with the `DEV_SIGNING_KEY` secret. Stable releases must be [signed on your own machine](../internals/updates.md#signing-releases) before you publish the draft. Only the final job has write access to the repository.
+It runs the same checks (so an advisory also stops a release tag), builds the zip with `gallery:release` and creates a **draft** GitHub release with the zip, a SHA-256 checksum and generated notes. Prereleases are signed in CI with the `DEV_SIGNING_KEY` secret. Stable releases must be [signed on your own machine](../internals/updates.md#signing-releases) before you publish the draft. Only the final job has write access to the repository.
 
 CI also runs the database backup tests and then every migration, on an empty database, on real MySQL and MariaDB servers.
