@@ -64,6 +64,7 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 ### Security
 
 - The album field on a photo's admin page no longer finds or shows the titles of albums the person has no access to. Before, people who could edit a photo could look up the titles of other people's private albums. Their photos were not visible.
+- Filament, Laravel, Symfony components and the CSV library were updated to versions without known security problems. Update soon: some of the fixed problems concern permission checks and the editor for pages.
 
 ## [0.2.0] - 2026-11-22
 
