@@ -42,6 +42,8 @@ enum ActivityType: string
     case AccountUnlinked = 'account_unlinked';
     case SessionsSignedOut = 'sessions_signed_out';
     case DatabaseDownloaded = 'database_downloaded';
+    case TwoFactorEnabled = 'two_factor_enabled';
+    case TwoFactorDisabled = 'two_factor_disabled';
 
     public function label(): string
     {
@@ -74,10 +76,12 @@ enum ActivityType: string
             self::AccountUnlinked => __('Unlinked sign-in account'),
             self::SessionsSignedOut => __('Signed out sessions'),
             self::DatabaseDownloaded => __('Downloaded the database'),
+            self::TwoFactorEnabled => __('Turned on two-factor sign-in'),
+            self::TwoFactorDisabled => __('Turned off two-factor sign-in'),
         };
     }
 
-    /** Security events: failed or blocked sign-ins, password resets, linked accounts, signed-out sessions, database downloads. */
+    /** Security events: failed or blocked sign-ins, password resets, linked accounts, signed-out sessions, database downloads, two-factor sign-in turned on or off. */
     public function isSecurity(): bool
     {
         return in_array($this, self::security(), true);
@@ -86,7 +90,7 @@ enum ActivityType: string
     /** @return list<self> */
     public static function security(): array
     {
-        return [self::LoginFailed, self::LockedOut, self::PasswordReset, self::AlbumPasswordFailed, self::AlbumGuestCodeFailed, self::AccountLinked, self::AccountUnlinked, self::SessionsSignedOut, self::DatabaseDownloaded];
+        return [self::LoginFailed, self::LockedOut, self::PasswordReset, self::AlbumPasswordFailed, self::AlbumGuestCodeFailed, self::AccountLinked, self::AccountUnlinked, self::SessionsSignedOut, self::DatabaseDownloaded, self::TwoFactorEnabled, self::TwoFactorDisabled];
     }
 
     /** Visits (including downloads), as opposed to administrative changes. */

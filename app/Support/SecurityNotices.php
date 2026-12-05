@@ -8,14 +8,15 @@ use App\Notifications\LoginBlocked;
 use App\Notifications\PasswordChanged;
 use App\Notifications\SessionsSignedOut;
 use App\Notifications\SignUpAttempted;
+use App\Notifications\TwoFactorTurnedOff;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 
 /**
  * Tells people about changes to their own account that someone else could
- * have made: a new password, a new e-mail address, logins blocked after wrong
- * passwords. In the gallery, and by e-mail while e-mail works. Called where
+ * have made: a new password, a new e-mail address, two-factor sign-in turned
+ * off, logins blocked after wrong passwords. In the gallery, and by e-mail while e-mail works. Called where
  * the change happens (profile, reset link, the user form, the Lockout event),
  * not from model events: Laravel also rewrites password hashes on its own
  * when logging in, and an accepted invitation is not a change.
@@ -34,6 +35,11 @@ class SecurityNotices
     public static function sessionsSignedOut(User $user, User $signedOutBy): void
     {
         Mailing::send(fn () => $user->notify(new SessionsSignedOut($signedOutBy->name)));
+    }
+
+    public static function twoFactorTurnedOff(User $user, ?User $turnedOffBy = null): void
+    {
+        Mailing::send(fn () => $user->notify(new TwoFactorTurnedOff(self::otherPerson($user, $turnedOffBy))));
     }
 
     /**
