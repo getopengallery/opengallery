@@ -29,7 +29,7 @@ Database sessions keep nearly the same promise: `App\Support\PrivateDatabaseSess
 
 ## Event types
 
-`App\Enums\ActivityType` lists every type with `label()` for display. `isSecurity()` marks `LoginFailed`, `LockedOut`, `PasswordReset`, `AlbumPasswordFailed`, `AlbumGuestCodeFailed`, `AccountLinked`, `AccountUnlinked` and `SessionsSignedOut`; `isVisit()` marks the types in `ActivityType::visits()`: `Login`, `AlbumView` and the downloads (`ActivityType::downloads()`: `PhotoDownload`, `ZipDownload`). These two groups are the "Kind" filter of the activity log; everything else counts as a change.
+`App\Enums\ActivityType` lists every type with `label()` for display. `isSecurity()` marks `LoginFailed`, `LockedOut`, `PasswordReset`, `AlbumPasswordFailed`, `AlbumGuestCodeFailed`, `AccountLinked`, `AccountUnlinked`, `SessionsSignedOut` and `DatabaseDownloaded`; `isVisit()` marks the types in `ActivityType::visits()`: `Login`, `AlbumView` and the downloads (`ActivityType::downloads()`: `PhotoDownload`, `ZipDownload`). These two groups are the "Kind" filter of the activity log; everything else counts as a change.
 
 ## Where entries come from
 
@@ -42,6 +42,7 @@ Database sessions keep nearly the same promise: `App\Support\PrivateDatabaseSess
 | `MediaController` | `PhotoDownload` through `ActivityLog::photoDownload()` for an original requested with `?download=1`, once per visitor, photo and day (session key) |
 | `PhotoSelectionDownloadController` | `ZipDownload` with `album_id` null and the photo count in `properties`; every download counts, with no de-duplication. The profile "my photos" download is not logged |
 | Explicit calls in the admin | `photosUploaded()`, `photosAdded()`, `photosRemoved()`, `photosReordered()`, `albumsReordered()`, `settingsChanged()`, `extensionChanged()` (theme activated, plugin on or off, theme or plugin uploaded) |
+| `DatabaseExportController` | `DatabaseDownloaded` through `ActivityLog::databaseDownloaded($by)`, without a subject; see [Database download](updates.md#database-download) |
 | `App\Models\SocialAccount` events (`created`, `deleted`) | `AccountLinked`, `AccountUnlinked` |
 | `App\Support\UserSessions` | `SessionsSignedOut` through `ActivityLog::sessionsSignedOut($user, $count, $by)`: the subject is the signed-out account, the actor the person who did it (the account itself when `$by` is null), `properties` holds `count`. Written at every level except `Off`, like all security types. |
 

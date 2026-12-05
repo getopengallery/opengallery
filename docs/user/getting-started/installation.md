@@ -124,7 +124,7 @@ Uploaded photos are kept in `storage/app/gallery`, which cannot be reached from 
 
 A visitor's browser keeps the photos it was shown for a day. After that it asks whether a photo changed, and only a changed photo is sent again; the gallery checks access each time. Photos are never kept in shared caches (for example a proxy in front of your host).
 
-Back up the `storage` folder and your database regularly. Together they hold everything: photos, settings, accounts and albums.
+Back up the `storage` folder and your database regularly. Together they hold everything: photos, settings, accounts and albums. Keep your `.env` file with them. Super administrators can [download the database](../administration/settings.md#database-backup) under **System → Updates**.
 
 ## Large uploads
 
@@ -198,7 +198,7 @@ If your gallery still runs on a PHP version older than 8.4.1, change the PHP ver
 
 Super administrators can install a new version under **System → Updates**:
 
-1. Make your own backup of the database and the `storage` folder. The update makes a database backup too, but only for the time it runs, and it does not cover photo files.
+1. Make your own backup: [download the database](../administration/settings.md#database-backup) on that page and copy the `storage` folder. The update makes a database backup too, but only for the time it runs, and it does not cover photo files.
 2. Click **Install update** and enter your password.
 3. Keep the page open. The release is downloaded, checked and unpacked while the gallery stays online.
 4. Visitors then see a "Back in a moment" page for a few minutes while the database is backed up, the files are replaced and the database is updated.
@@ -208,11 +208,11 @@ Updating from an earlier version moves your existing photo files into year and m
 
 The button is not offered when the server cannot update safely, and the page says why. Common reasons are files the web server may not change, too little disk space, or a `public` folder that was moved out of the project. Then upgrade by hand as described below.
 
-If a message says the previous version could not be restored, keep the "Back in a moment" page in place and click **Try again**. If that does not help, restore your own backup, upload the release by hand as described below, then delete `storage/framework/maintenance.php` and the folder `storage/app/updates`.
+If a message says the previous version could not be restored, keep the "Back in a moment" page in place and click **Try again**. If that does not help, restore your own backup (see [Restoring from the file](../administration/settings.md#restoring-from-the-file) for a downloaded database), upload the release by hand as described below, then delete `storage/framework/maintenance.php` and the folder `storage/app/updates`.
 
 ### Upgrading by hand
 
-1. Back up your database and the `storage` folder.
+1. Back up your database (super administrators can use [Download database](../administration/settings.md#database-backup)) and the `storage` folder.
 2. Upload the files of the new release over your installation. Keep your `.env` file and the `storage` folder.
 3. Run the installer again:
 

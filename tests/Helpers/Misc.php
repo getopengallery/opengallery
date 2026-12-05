@@ -3,6 +3,7 @@
 use App\Extensions\DashboardWidgets;
 use App\Models\User;
 use App\Support\Dashboard\DashboardLayout;
+use App\Support\DatabaseExport;
 use App\Support\ProductionCaches;
 use App\Support\Updates\DatabaseBackup;
 use BladeUI\Icons\IconsManifest;
@@ -93,7 +94,7 @@ function dropBackupTestTables(): void
     $schema = Schema::connection('backup_test');
     $schema->disableForeignKeyConstraints();
 
-    foreach (['bk_photos', 'bk_albums', 'bk_pivot', 'bk_added', 'bk_other_app', 'cache'] as $table) {
+    foreach (['bk_photos', 'bk_albums', 'bk_pivot', 'bk_settings', 'bk_added', 'bk_other_app', 'cache', 'sessions'] as $table) {
         $schema->dropIfExists($table);
     }
 
@@ -122,6 +123,63 @@ function runRestore(DatabaseBackup $backup, array $paths = []): void
     while (! $backup->restore(microtime(true) - 1, $paths)) {
         // One portion per call.
     }
+}
+
+/**
+ * Writes a started database export to the end, one portion per call.
+ *
+ * @return int how many calls it took
+ */
+function runExport(DatabaseExport $export): int
+{
+    $calls = 1;
+
+    while (! $export->advance(microtime(true) - 1)) {
+        if (++$calls > 1000) {
+            throw new RuntimeException('The export never finishes.');
+        }
+    }
+
+    return $calls;
+}
+
+/** A finished export of the test database, in the export folder (point it elsewhere with useRoot()). */
+function writtenDatabaseExport(): DatabaseExport
+{
+    $export = DatabaseExport::create();
+    $export->start();
+    runExport($export);
+
+    return $export;
+}
+
+/** The SQL in a .sql.gz file; gzfile() reads every part of it, gzdecode() would stop after the first. */
+function exportedSql(string $file): string
+{
+    return implode('', gzfile($file));
+}
+
+/** Imports an export into the backup test connection and reconnects, which drops what the file set for its session. */
+function importExport(DatabaseExport $export): void
+{
+    DB::connection('backup_test')->unprepared(exportedSql($export->file()));
+    DB::purge('backup_test');
+}
+
+/** @return array<string, list<array<string, mixed>>> every row of the backup test tables that hold data, in a fixed order */
+function backupTestRows(): array
+{
+    return collect(['bk_albums' => ['id'], 'bk_photos' => ['id'], 'bk_pivot' => ['left_id', 'right_id'], 'bk_settings' => ['key']])
+        ->map(function (array $order, string $table): array {
+            $query = DB::connection('backup_test')->table($table);
+
+            foreach ($order as $column) {
+                $query->orderBy($column);
+            }
+
+            return $query->get()->map(fn (object $row) => (array) $row)->all();
+        })
+        ->all();
 }
 
 /**

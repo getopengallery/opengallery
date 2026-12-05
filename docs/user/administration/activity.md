@@ -30,7 +30,7 @@ Album views, downloads and logins only appear if the activity log records them. 
 **System → Activity log** lists every recorded entry with **When**, **Who**, **What** and **Details**. It includes, depending on the setting:
 
 - changes in the admin: albums, uploads, sharing, users, roles, groups, settings, themes and plugins;
-- security events: failed logins, lockouts, password resets, wrong album passwords, wrong codes of guests invited by e-mail, linked sign-in accounts and people signed out of their devices;
+- security events: failed logins, lockouts, password resets, wrong album passwords, wrong codes of guests invited by e-mail, linked sign-in accounts, people signed out of their devices and [downloads of the database](settings.md#database-backup);
 - logins of members;
 - album views;
 - downloads of originals, as one photo or as a zip.
@@ -41,7 +41,7 @@ The **What** column uses these descriptions:
 | --- | --- |
 | Visits | Logged in, Opened album, Downloaded photo, Downloaded photos as zip |
 | Changes | Created, Changed, Deleted, Restored, Uploaded photos, Added photos, Removed photos, Reordered photos, Reordered albums, Changed settings, Activated theme, Turned plugin on, Turned plugin off, Uploaded theme, Uploaded plugin |
-| Security | Failed login, Locked out, Password reset, Wrong album password, Wrong guest code, Linked sign-in account, Unlinked sign-in account, Signed out sessions |
+| Security | Failed login, Locked out, Password reset, Wrong album password, Wrong guest code, Linked sign-in account, Unlinked sign-in account, Signed out sessions, Downloaded the database |
 
 **Details** says what was changed, for example which fields of an album or which people were added to a group. Passwords and other secret values are only recorded as "changed", never with their value. "Signed out sessions" says how many devices were signed out; the entry names the person who did it, which is an administrator when they signed someone else out.
 

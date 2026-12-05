@@ -93,6 +93,8 @@ Tests read the fields from the rendered form with `frontendSpamTrapFields($path)
 
 One-click updates run new code on the server, so a release is only installed with a valid Ed25519 signature made by the key of its channel. Only super administrators can start one, with their password. See [One-click updates](../internals/updates.md).
 
+The [database download](../internals/updates.md#database-download) on the same page holds password hashes and personal data. It needs a super administrator and their password, the download address works once and only in that session, the file is removed after sending (or after an hour) and each download is a security event in the activity log.
+
 ## Protecting the project folder
 
 The `.htaccess` in the project root refuses every request on Apache-compatible servers, in case the document root points there by mistake. `public/.htaccess` turns the rewrite engine on with its own rules, which replace the parent's, so the site itself is not affected. nginx ignores these files and must use `public` as its root.

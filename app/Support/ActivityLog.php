@@ -449,6 +449,12 @@ class ActivityLog
         self::writeSecurity(ActivityType::SessionsSignedOut, $user, request(), ['count' => $count], actor: $by ?? $user);
     }
 
+    /** $by downloaded a copy of the whole database (App\Support\DatabaseExport). */
+    public static function databaseDownloaded(User $by): void
+    {
+        self::writeSecurity(ActivityType::DatabaseDownloaded, null, request(), actor: $by);
+    }
+
     /** @param array<string, mixed> $properties */
     private static function writeSecurity(ActivityType $type, ?Model $subject, Request $request, array $properties = [], ?User $actor = null): void
     {

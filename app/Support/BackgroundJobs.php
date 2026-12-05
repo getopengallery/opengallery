@@ -77,6 +77,8 @@ class BackgroundJobs
      */
     public const RETRY_SECONDS = [3600, 14400, 43200];
 
+    private const HOUR = 3600;
+
     private const DAY = 86400;
 
     private const LOCK = 'gallery.background-jobs';
@@ -118,6 +120,8 @@ class BackgroundJobs
             'update-check' => ['interval' => self::DAY, 'run' => fn () => UpdateCheck::run()],
             // Update preparations nobody finished.
             'prune-updates' => ['interval' => self::DAY, 'run' => fn () => UpdateInstaller::prune()],
+            // Database downloads nobody fetched: the files hold password hashes.
+            'prune-database-exports' => ['interval' => self::HOUR, 'run' => fn () => DatabaseExport::prune()],
             // Waiting e-mails, and other work that must not happen during a request.
             'notices' => ['interval' => self::MIN_SECONDS, 'seconds' => MailQueue::NOTICE_SECONDS, 'run' => fn (int $seconds) => MailQueue::workNotices($seconds)],
             'mail' => ['interval' => self::MIN_SECONDS, 'seconds' => MailQueue::MAIL_SECONDS, 'run' => fn (int $seconds) => MailQueue::workMail($seconds)],

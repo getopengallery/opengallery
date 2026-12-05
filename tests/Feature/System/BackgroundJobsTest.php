@@ -5,12 +5,15 @@ use App\Models\ActivityEvent;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\BackgroundJobs;
+use App\Support\DatabaseExport;
 use App\Support\MailQueue;
 use Illuminate\Database\Events\ModelsPruned;
 use Illuminate\Queue\Events\JobPopping;
 use Illuminate\Queue\Events\WorkerStarting;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 beforeEach(function () {
     config(['gallery.activity_retention_days' => 30]);
@@ -54,6 +57,31 @@ it('works through jobs waiting on the database queue when thumbnails are made in
 
     expect(DB::table('jobs')->count())->toBe(0)
         ->and(Setting::get('test.job'))->toBe('done');
+});
+
+describe('database downloads nobody fetched', function () {
+    beforeEach(function () {
+        $this->exports = storage_path('framework/testing/exports-'.Str::lower(Str::random(10)));
+        DatabaseExport::useRoot($this->exports);
+    });
+
+    afterEach(function () {
+        DatabaseExport::useRoot(null);
+        File::deleteDirectory($this->exports);
+    });
+
+    it('are removed by a pass once they are older than an hour', function () {
+        $this->freezeTime();
+        $abandoned = writtenDatabaseExport();
+        $this->travel(30)->minutes();
+        $recent = writtenDatabaseExport();
+        $this->travel(31)->minutes();
+
+        $this->artisan('gallery:background-jobs')->assertSuccessful();
+
+        expect(is_dir("{$this->exports}/{$abandoned->id()}"))->toBeFalse()
+            ->and($recent->file())->toBeFile();
+    });
 });
 
 describe('the time budget of a pass', function () {

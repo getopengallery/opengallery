@@ -138,6 +138,7 @@ class ActivityEvent extends Model
             ActivityType::AlbumGuestCodeFailed => __('entered a wrong guest code for'),
             ActivityType::AccountLinked => $this->isOwnAccount() ? __('linked a :provider account to their account', $provider) : __('linked a :provider account to', $provider),
             ActivityType::AccountUnlinked => $this->isOwnAccount() ? __('unlinked a :provider account from their account', $provider) : __('unlinked a :provider account from', $provider),
+            ActivityType::DatabaseDownloaded => __('downloaded a copy of the database'),
             ActivityType::SessionsSignedOut => $this->isOwnAccount()
                 ? trans_choice('signed out one of their sessions|signed out :count of their sessions', $count)
                 : trans_choice('signed out :count session of|signed out :count sessions of', $count),
@@ -310,7 +311,7 @@ class ActivityEvent extends Model
     public function showsSubject(): bool
     {
         return ! $this->isSignUp() && ! $this->isBatch()
-            && ! in_array($this->type, [ActivityType::Login, ActivityType::PasswordReset], true)
+            && ! in_array($this->type, [ActivityType::Login, ActivityType::PasswordReset, ActivityType::DatabaseDownloaded], true)
             && ! (in_array($this->type, [ActivityType::AccountLinked, ActivityType::AccountUnlinked, ActivityType::SessionsSignedOut], true) && $this->isOwnAccount())
             && ! ($this->type === ActivityType::LoginFailed && ! ($this->properties['known'] ?? false));
     }

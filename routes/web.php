@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AlbumController;
 use App\Http\Controllers\BackgroundJobController;
+use App\Http\Controllers\DatabaseExportController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PageController;
@@ -81,6 +82,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/favorites/{photo}', [FavoriteController::class, 'toggle'])
         ->middleware('throttle:60,1')
         ->name('favorites.toggle');
+
+    // The database file made on Admin → System → Updates; super administrators only, once per file.
+    Route::get('/database-export', DatabaseExportController::class)
+        ->middleware('throttle:5,1')
+        ->name('database-export.download');
 
     // Chunked photo uploads from the media picker (no throttle: big batches send many chunks).
     Route::post('/uploads/photos', PhotoUploadController::class)->name('uploads.photos');

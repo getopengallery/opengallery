@@ -1627,5 +1627,18 @@
     ":x% from the left, :y% from the top": ":x % von links, :y % von oben",
     "Reset to middle": "Auf die Mitte zurücksetzen",
     "Use focus point": "Fokuspunkt übernehmen",
-    "The form could not be sent. Please wait a moment and try again.": "Das Formular konnte nicht gesendet werden. Bitte warte kurz und versuche es erneut."
+    "The form could not be sent. Please wait a moment and try again.": "Das Formular konnte nicht gesendet werden. Bitte warte kurz und versuche es erneut.",
+    "Downloaded the database": "Datenbank heruntergeladen",
+    "downloaded a copy of the database": "hat eine Kopie der Datenbank heruntergeladen",
+    "Database backup": "Datenbanksicherung",
+    "Download the database as one file (.sql.gz) and keep it somewhere safe. Photo files are not in it: copy the storage folder as well.": "Lade die Datenbank als eine Datei (.sql.gz) herunter und bewahre sie sicher auf. Fotodateien sind nicht enthalten: Kopiere auch den Ordner storage.",
+    "Download database": "Datenbank herunterladen",
+    "Download a copy of the database?": "Eine Kopie der Datenbank herunterladen?",
+    "The file holds password hashes and personal data, so keep it in a safe place. Photo files are not included.": "Die Datei enthält Passwort-Hashes und persönliche Daten, bewahre sie also sicher auf. Fotodateien sind nicht enthalten.",
+    "An update is being prepared. Try again afterwards.": "Gerade wird ein Update vorbereitet. Versuche es danach erneut.",
+    "The database file could not be created.": "Die Datenbankdatei konnte nicht erstellt werden.",
+    "Creating the database file": "Datenbankdatei wird erstellt",
+    "Export progress": "Fortschritt des Exports",
+    "Keep this page open.": "Lass diese Seite geöffnet.",
+    "Your download is starting. The file is removed from the server once it has been sent.": "Dein Download beginnt. Die Datei wird vom Server entfernt, sobald sie gesendet wurde."
 }

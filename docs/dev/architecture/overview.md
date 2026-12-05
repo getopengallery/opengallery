@@ -68,6 +68,7 @@ Routes are in `routes/web.php` (site) and `routes/auth.php` (auth plus unlinking
 | `/my-albums` | `dashboard` | Own albums and albums shared with the user |
 | `/pages/{page}` | `pages.show` | A content page (by slug) |
 | `/profile`, `/profile/avatar` | `profile.*` | Profile, password, avatar, account deletion |
+| `/database-export` | `database-export.download` | The file made by the [database download](../internals/updates.md#database-download): super administrators only, once per file |
 | `/uploads/photos` | `uploads.photos` | Chunked photo uploads from the media picker |
 | `/offline` | `web-app.offline` | The page the service worker shows without a connection (see [Installable app](../internals/web-app.md)) |
 | `/up` | | Laravel's health check |
