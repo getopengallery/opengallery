@@ -19,7 +19,7 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 - **For plugin authors:** sign people in with `App\Support\SignIn::user()`; logging someone in directly skips the two-factor step. Files added to the media library without naming a disk now go to the private gallery disk.
 - **For developers:** release zips no longer include `php artisan tinker`.
 
-## 0.5.0 (not yet released)
+## [0.5.0] - 2026-12-05
 
 **This is the last version that runs on PHP 8.3.** Later versions need PHP 8.4.1 or newer, and no further fixes are made for PHP 8.3. Change the PHP version in your hosting control panel before the next update.
 
@@ -110,5 +110,6 @@ First public release.
 
 - Release archives now run on PHP 8.3 as documented. Earlier archives needed PHP 8.4.1 or newer.
 
-[Unreleased]: https://github.com/getopengallery/opengallery/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/getopengallery/opengallery/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/getopengallery/opengallery/releases/tag/v0.5.0
 [0.2.0]: https://github.com/getopengallery/opengallery/releases/tag/v0.2.0
