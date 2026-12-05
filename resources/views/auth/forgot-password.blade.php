@@ -8,6 +8,7 @@
 
     <form method="POST" action="{{ route('password.email') }}" class="mt-8 space-y-5">
         @csrf
+        <x-honeypot />
 
         <x-field name="email" type="email" :label="__('E-mail')" :value="old('email')" required autofocus />
 

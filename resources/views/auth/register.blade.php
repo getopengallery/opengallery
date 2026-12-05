@@ -9,6 +9,7 @@
 
     <form method="POST" action="{{ route('register') }}" class="mt-8 space-y-5">
         @csrf
+        <x-honeypot />
 
         <x-field name="name" type="text" :label="__('Name')" :value="old('name')" required autofocus autocomplete="name" />
 

@@ -10,4 +10,4 @@ How OpenGallery is put together: the boot sequence and requests, who may see wha
 - [Access model](access-model.md): permissions and roles, album visibility, shares, passwords and end dates, policies, and photos on pages.
 - [Data model](data-model.md): every table, its columns and relations, and the pivots that feed the activity log.
 - [Site settings internals](site-settings.md): setting keys, how they reach config, e-mail, uploads, branding, and adding a setting.
-- [Security measures](security.md): the site address, security headers, sessions, hidden accounts, rate limits and location data.
+- [Security measures](security.md): the site address, security headers, sessions, hidden accounts, rate limits, the spam trap and location data.

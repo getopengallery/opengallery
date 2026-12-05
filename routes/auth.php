@@ -14,6 +14,7 @@ use App\Http\Controllers\LinkedAccountController;
 use App\Http\Middleware\EnsureRegistrationEnabled;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Spatie\Honeypot\ProtectAgainstSpam;
 
 Route::middleware('guest')->group(function () {
     Route::middleware(EnsureRegistrationEnabled::class)->group(function () {
@@ -21,7 +22,7 @@ Route::middleware('guest')->group(function () {
             ->name('register');
 
         Route::post('register', [RegisteredUserController::class, 'store'])
-            ->middleware('throttle:register');
+            ->middleware(['throttle:register', ProtectAgainstSpam::class]);
     });
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
@@ -34,7 +35,7 @@ Route::middleware('guest')->group(function () {
         ->name('password.request');
 
     Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
-        ->middleware('throttle:password-email')
+        ->middleware(['throttle:password-email', ProtectAgainstSpam::class])
         ->name('password.email');
 
     Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])

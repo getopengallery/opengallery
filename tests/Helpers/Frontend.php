@@ -29,6 +29,21 @@ function frontendSignUpFields(string $email = 'grace@example.com', array $overri
     return ['name' => 'Grace', 'email' => $email, ...frontendPasswordFields(), ...$overrides];
 }
 
+/**
+ * The spam trap's fields exactly as the form at $path renders them: the trap itself first, then the encrypted time.
+ *
+ * @return array<string, string>
+ */
+function frontendSpamTrapFields(string $path): array
+{
+    $html = test()->get($path)->assertOk()->getContent();
+
+    expect(preg_match('/name="(my_name_\w+)"\s+type="text"\s+value=""/', $html, $trap))->toBe(1)
+        ->and(preg_match('/name="valid_from"\s+type="text"\s+value="([^"]+)"/', $html, $validFrom))->toBe(1);
+
+    return [$trap[1] => '', 'valid_from' => $validFrom[1]];
+}
+
 /** A new public album with the given title. */
 function frontendPublicAlbum(string $title = 'Summer camp', array $attributes = []): Album
 {

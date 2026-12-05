@@ -73,6 +73,8 @@ People an administrator adds usually get an invitation by e-mail. Its link opens
 
 The login page asks for the e-mail address and password. **Remember me** keeps the person logged in on this device. **Forgot password?** sends a link to set a new password to the e-mail address, which needs working [e-mail settings](../administration/settings.md#e-mail). The page gives the same answer whether or not the address has an account. Repeated attempts at logging in, resetting a password or creating accounts are slowed down for a while.
 
+The sign-up and **Forgot password?** forms also have a hidden trap for programs that send spam; there is no puzzle to solve and nothing to set up. If a form is sent within a second or looks filled in by a program, it comes back with "The form could not be sent. Please wait a moment and try again." Waiting a moment and sending it again usually helps; the password has to be entered again.
+
 If the gallery offers sign-in with other accounts, the login page also shows a button for each of them, for example "Log in with Keycloak". If one of them is the default login, **Log in** goes straight to that provider; the password form stays available at `/login?local=1`. See [Plugins and sign-in](../administration/plugins.md#single-sign-on).
 
 ![The login page](../../assets/site-login.webp)

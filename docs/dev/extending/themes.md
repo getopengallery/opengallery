@@ -213,6 +213,8 @@ An error page may be shown because the database is unavailable. Keep error pages
 
 Album, password and page views pass search engine and link preview details to the layout (`<x-app-layout :meta="$meta">`). Keep that attribute when you override them, and include `partials.page-meta` in the `<head>` of a layout you replace (see [Search engines and link previews](../internals/search-engines.md)).
 
+A theme that replaces `auth/register.blade.php` or `auth/forgot-password.blade.php` should put `<x-honeypot />` inside the `<form>`, next to `@csrf`. Without it the form still works, but it has no [spam trap](../architecture/security.md#spam-trap).
+
 Prefer overriding a block (see [Blocks](blocks.md)) to overriding a whole page view: blocks are smaller and keep working when core pages change.
 
 ### Shared components
@@ -407,6 +409,7 @@ The theme's own texts (its settings form, words in its own views) belong in `lan
 
 Recent changes that affect existing themes:
 
+- Sign-up and "Forgot password?" have a [spam trap](../architecture/security.md#spam-trap). A theme that replaces `auth/register.blade.php` or `auth/forgot-password.blade.php` should add `<x-honeypot />` inside the form; until then that form works as before, without the trap.
 - New [shared components](#shared-components) `<x-cover-image>` and `<x-header-frame>` and the method `Album::showsPasswordLock()` (see [Album covers](#album-covers)); core's and the bundled themes' `album-tile`, `pinned-tile` and `site-header` views use them. Overrides of these blocks that work this out themselves keep working, but do not follow later changes in core until they use them too.
 - The footer buttons of `components/crop-dialog` and `components/focus-dialog` now carry `og-btn-secondary` (Cancel) and `og-btn-primary` (confirm). A theme that replaces one of them should add these classes: `.og-dlg-btn.is-primary` is now styled in the admin only, so without `og-btn-primary` the confirm button looks like a plain one on the site.
 - A theme's `--og-danger` (light value) now also sets the admin's danger colour (`App\Support\AdminTheme::danger()`).

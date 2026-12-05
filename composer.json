@@ -30,6 +30,7 @@
         "league/commonmark": "^2.10",
         "maennchen/zipstream-php": "^3.2",
         "spatie/image": "^3.9",
+        "spatie/laravel-honeypot": "^4.7",
         "spatie/laravel-medialibrary": "^11.23",
         "spatie/laravel-permission": "^8.5"
     },

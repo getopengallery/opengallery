@@ -1626,5 +1626,6 @@
     "Focus point. Use the arrow keys to move it.": "Fokuspunkt. Mit den Pfeiltasten verschieben.",
     ":x% from the left, :y% from the top": ":x % von links, :y % von oben",
     "Reset to middle": "Auf die Mitte zurücksetzen",
-    "Use focus point": "Fokuspunkt übernehmen"
+    "Use focus point": "Fokuspunkt übernehmen",
+    "The form could not be sent. Please wait a moment and try again.": "Das Formular konnte nicht gesendet werden. Bitte warte kurz und versuche es erneut."
 }

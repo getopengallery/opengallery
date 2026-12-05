@@ -98,6 +98,7 @@ The `.env` file only holds what the gallery needs before it can reach its databa
 | `GALLERY_EXTENSION_UPLOADS` | Leave it out. `false` hides **Upload theme** and **Upload plugin** in the admin, so new themes and plugins can only be copied to the server. |
 | `GALLERY_TRUSTED_HOSTS` | Only if your gallery has more addresses than `APP_URL` and its www or non-www version: the other host names, separated by commas. |
 | `GALLERY_HSTS_MAX_AGE` | Leave it out. How many seconds browsers should keep using HTTPS for your gallery (about six months by default). `0` turns this off. |
+| `HONEYPOT_ENABLED` | Leave it out. `false` turns off the hidden spam trap on the sign-up and **Forgot password?** forms. |
 
 A few other `GALLERY_` values exist (for example for registration or public albums). They are only starting values: once the setting is saved in the admin, the admin wins.
 

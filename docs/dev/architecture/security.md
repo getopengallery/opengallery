@@ -69,6 +69,20 @@ Named limiters are defined in `AppServiceProvider::configureRateLimiting()`. Use
 
 Guest links (albums shared by e-mail, see [Album guests](access-model.md#album-guests)) store only the SHA-256 of their token, and their 6-digit codes hashed, valid for 10 minutes and 5 tries. The per-link hourly limits (keyed by a hash of the token) keep one address from being flooded with codes or guessed at. The session key `album_guests.{albumId}` is checked against the guest's fingerprint on every request.
 
+## Spam trap
+
+Sign-up (`POST /register`) and "Forgot password?" (`POST /forgot-password`) also run `Spatie\Honeypot\ProtectAgainstSpam` (`spatie/laravel-honeypot`), after their rate limit. Their views print `<x-honeypot />`: hidden fields holding a trap with a randomised name (`my_name_…`) that must stay empty, and an encrypted time (`valid_from`). A request that carries either field is caught when:
+
+- the trap is filled in or missing,
+- the time is missing or cannot be decrypted, or
+- the form was sent within 1 second of being rendered.
+
+`App\Support\SpamFormResponder` (set in `config/honeypot.php`, everything else is the package's defaults) then returns the visitor to the form with an error on the e-mail field and keeps only the name and e-mail address, because a person can be caught too.
+
+A request with neither field passes, so a theme that replaces one of the views keeps working, but that form then has no trap. A bot that strips the fields passes as well and is only held back by the rate limits. `HONEYPOT_ENABLED=false` in `.env` turns the trap off.
+
+Tests read the fields from the rendered form with `frontendSpamTrapFields($path)`.
+
 ## Location data
 
 `App\Support\PhotoLocation` removes GPS positions from photo files while they are sent. The stored file never changes. It overwrites the GPS block of EXIF (JPEG, PNG, WebP, HEIC, AVIF) and GPS values in XMP with as many bytes as were there, and updates PNG checksums.
