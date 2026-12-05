@@ -24,7 +24,7 @@ One photo is processed per request, so time and memory per request stay bounded.
 
 1. Create the photo as trashed, so no grid shows it without its images.
 2. Store the original and make the conversions, outside any transaction. The source file stays until the photo is complete.
-3. In one short transaction, restore the photo and add it to the album. The write comes first, because on SQLite a transaction that reads first cannot wait for the write lock (PHP 8.3 ignores `transaction_mode`).
+3. In one short transaction, restore the photo and add it to the album. On SQLite, `config/database.php` sets `transaction_mode` to `IMMEDIATE`, which Laravel applies on PHP 8.4 and newer, so the transaction takes the write lock when it begins. The write still comes first: a deferred transaction that reads first could not wait for that lock.
 
 If a step fails, the photo is removed again. When the database is busy (`DetectsConcurrencyErrors`), `StorePhotoUploads` passes the error on and keeps the file, so the browser's retry can finish it. Other errors discard the file and are shown to the uploader. A PHP timeout or out-of-memory error skips the normal error handling, so a shutdown function removes the unfinished photo. Only a process killed from outside leaves it behind, in its uploader's trash.
 

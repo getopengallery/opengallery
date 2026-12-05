@@ -14,7 +14,7 @@ How a change reaches `main`, when it becomes a new version, and how that version
 2. Commit the change with its tests and docs.
 3. Add notable changes to the `Unreleased` section of `CHANGELOG.md`.
 4. Push the branch and open a pull request.
-5. Merge it once these checks pass: Tests (PHP 8.3 and 8.4), Database backup (MySQL and MariaDB) and Code style, which includes the [security advisory check](frontend-build.md#automated-releases).
+5. Merge it once these checks pass: Tests (PHP 8.4 and 8.5), Database backup (MySQL and MariaDB) and Code style, which includes the [security advisory check](frontend-build.md#automated-releases).
 
 ## Choosing the next version
 

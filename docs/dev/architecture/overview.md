@@ -8,7 +8,7 @@ OpenGallery is a Laravel 13 application with a Filament 5 admin panel. Visitors 
 
 ## Constraints that shape the code
 
-- **Plain shared hosting.** PHP 8.3+, MySQL or MariaDB and the local filesystem are all there is. No Docker, Redis, Node.js at runtime, websockets or required queue worker. Anything heavier must be optional (a config flag) or a plugin.
+- **Plain shared hosting.** PHP 8.4.1+, MySQL or MariaDB and the local filesystem are all there is. No Docker, Redis, Node.js at runtime, websockets or required queue worker. Anything heavier must be optional (a config flag) or a plugin.
 - **Built assets ship with releases.** `public/build` is committed to releases; end users never run npm (see the frontend build in the contributing section).
 - **Private files.** Photos, logos, profile pictures and theme images are never public files. Every one is served by a controller that checks access first.
 - **Extensible without core edits.** Themes and plugins are folders that hook into seams core provides. A new need gets a new seam (event, config hook, block), never a special case for one extension.

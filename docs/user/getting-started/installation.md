@@ -8,11 +8,9 @@ OpenGallery runs on ordinary PHP web hosting. You do not need Docker, Redis, Nod
 
 ## Requirements
 
-- PHP 8.3 or newer with the `gd`, `exif`, `intl` and `zip` extensions, plus the extensions every Laravel application needs (most hosts enable them by default)
+- PHP 8.4.1 or newer with the `gd`, `exif`, `intl` and `zip` extensions, plus the extensions every Laravel application needs (most hosts enable them by default)
 - A MySQL or MariaDB database. For trying the gallery out, SQLite (a single file, no database server) works too.
 - Optional: the `imagick` extension. It is needed for HEIC photos (the format of many phones). To use it, set `IMAGE_DRIVER=imagick` in the server configuration file.
-
-This is the last version of OpenGallery that runs on PHP 8.3. Later versions need PHP 8.4.1 or newer, and no further fixes are made for PHP 8.3. If your server runs an older PHP than 8.4.1, change the PHP version in your hosting control panel before the next update; **Site health** on the [dashboard](../administration/dashboard.md#site-health) warns you about it.
 
 You do not need a console: the setup runs in the browser. If you have one, you can [install on the command line](#installing-on-the-command-line) instead.
 
@@ -115,6 +113,8 @@ Some housekeeping runs regularly in the background: deleting activity log entrie
 * * * * * php /path/to/opengallery/artisan schedule:run
 ```
 
+The cron job must use the same PHP version as the website, 8.4.1 or newer. Hosts often set it separately, so check it in your hosting panel. With an older PHP the command only says which version it needs, and no background jobs run.
+
 A cron job that is set up always works, whichever option is chosen.
 
 ## Where photos are stored
@@ -190,6 +190,8 @@ An album page shows dozens of thumbnails. Over HTTP/2 the browser fetches them s
 ## Upgrading
 
 People who manage settings see the installed version at the bottom of the admin menu. While update checks are on, it links to the [Updates page](../administration/settings.md#updates). The gallery can [tell you about new versions](../administration/settings.md#updates). They are also listed on the [releases page](https://github.com/getopengallery/opengallery/releases).
+
+If your gallery still runs on a PHP version older than 8.4.1, change the PHP version in your hosting control panel before you update. **Install update** does not install a release that needs a newer PHP than your server runs: after you enter your password, it says which version is needed and your gallery stays as it is. If you upload the files by hand while the website runs an older PHP, every page only says that OpenGallery needs PHP 8.4.1 or newer, until you change the version. [Cron jobs](#background-jobs), including a one-off one for upgrading, need PHP 8.4.1 or newer too.
 
 ### Installing an update from the admin
 

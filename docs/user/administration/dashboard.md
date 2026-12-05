@@ -60,7 +60,6 @@ The **Site health** panel checks the installation each time the dashboard opens.
 - **Thumbnails are not being made**: only with thumbnails made in the background; see [Thumbnails in the background](../getting-started/installation.md#thumbnails-in-the-background-optional).
 - **Background jobs failed**: thumbnails made in the background, or [e-mails](settings.md#e-mail) the mail server kept refusing after several tries. Check the e-mail settings if you do not use background thumbnails.
 - **Photos without thumbnails**: photos uploaded a while ago that still have no thumbnail.
-- **The next version needs a newer PHP**: the server runs a PHP version older than 8.4.1, which later versions of OpenGallery need. See [Requirements](../getting-started/installation.md#requirements).
 - **Disk space is low**: less than 1 GB free on the server.
 - **OPcache is off**: PHP prepares the gallery anew for every page, which makes the whole site slower. See [Speed](../getting-started/installation.md#speed).
 - **Speed-up files cannot be saved**: the `bootstrap/cache` folder is not writable, so the gallery cannot keep its [prepared files](../getting-started/installation.md#prepared-files).

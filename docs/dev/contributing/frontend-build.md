@@ -88,11 +88,11 @@ To publish a version for the dev channel, push a tag such as `v1.3.0-dev.1` and 
 
 ### PHP compatibility
 
-`config.platform.php` in `composer.json` is `8.3.0`, so `composer update` cannot lock a package that needs a newer PHP. It is also the PHP version a signed release [requires](../internals/updates.md#signing-releases). Raise it only when the minimum PHP version changes, together with `Requirements::PHP_VERSION`, the CI matrix and the docs. **Site health** warns about PHP older than `App\Support\Dashboard\SiteHealth::NEXT_PHP_VERSION` (`8.4.1`), the minimum of later versions.
+`config.platform.php` in `composer.json` is `8.4.1`, so `composer update` cannot lock a package that needs a newer PHP. It is also the PHP version a signed release [requires](../internals/updates.md#signing-releases). Raise it only when the minimum PHP version changes, together with `require.php` in `composer.json`, `Requirements::PHP_VERSION`, the checks in `public/index.php` and `artisan`, the CI and release workflows and the docs. Those two checks run before the autoloader and stop an older PHP with a readable message (a 503 page, or exit code 1 on the command line), so they repeat the version as a number; `PhpVersionTest` fails when they, `composer.json` and the constant disagree.
 
 ### Automated releases
 
-`.github/workflows/ci.yml` runs the tests on PHP 8.3 and 8.4 on pull requests and pushes to `main`. Its **Code style** job checks the code style and runs `composer audit --locked`, which fails on a security advisory for a locked package. List an advisory that has no fix yet in `config.audit.ignore` in `composer.json`.
+`.github/workflows/ci.yml` runs the tests on PHP 8.4 and 8.5 on pull requests and pushes to `main`; its other jobs and the release workflow use PHP 8.4. Its **Code style** job checks the code style and runs `composer audit --locked`, which fails on a security advisory for a locked package. List an advisory that has no fix yet in `config.audit.ignore` in `composer.json`.
 
 `.github/workflows/release.yml` runs on every pushed version tag:
 

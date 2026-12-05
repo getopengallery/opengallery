@@ -53,7 +53,7 @@ A self-hosted, privacy-focused photo gallery for individuals, families, clubs an
 
 ## Installing
 
-You need PHP 8.3 or newer with the `gd`, `exif`, `intl` and `zip` extensions, and a MySQL or MariaDB database.
+You need PHP 8.4.1 or newer with the `gd`, `exif`, `intl` and `zip` extensions, and a MySQL or MariaDB database.
 
 1. Download `opengallery-<version>.zip` from the [latest release](https://github.com/getopengallery/opengallery/releases/latest). Do not use the "Source code" archive, which lacks the built styles and scripts.
 2. Unpack it, upload the `opengallery` folder and point your domain's document root at its `public` folder.
@@ -65,7 +65,7 @@ Shared-hosting details, the command-line install and upgrading are in [Installin
 
 ## Local development
 
-Requirements: PHP 8.3+ with `gd`, `exif`, `intl` and `zip`; Composer; Node `^20.19` or `>=22.12` (`nvm use`).
+Requirements: PHP 8.4.1+ with `gd`, `exif`, `intl` and `zip`; Composer; Node `^20.19` or `>=22.12` (`nvm use`).
 
 The setup uses the database in `.env.example`: a MySQL or MariaDB server on your computer with the user `root` and no password. To use other details, or SQLite without a server, copy `.env.example` to `.env` and change the `DB_*` lines before you run it. The setup creates the database if it does not exist.
 
@@ -84,7 +84,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
 ## Stack
 
-PHP 8.3+, Laravel 13, Filament 5, Spatie Laravel Permission, Spatie Media Library, Blade + Alpine.js + Tailwind CSS, MySQL/MariaDB (SQLite for development).
+PHP 8.4.1+, Laravel 13, Filament 5, Spatie Laravel Permission, Spatie Media Library, Blade + Alpine.js + Tailwind CSS, MySQL/MariaDB (SQLite for development).
 
 ## Extending
 

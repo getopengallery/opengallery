@@ -6,11 +6,13 @@
 `/docs` is part of the deliverable for every change. This overrides the general rule to create documentation files only when asked: pages under `/docs` are always kept up to date (new ones included); outside `/docs`, create documentation files only when asked. Full writing rules are in `.claude/rules/docs.md`, which loads when you open any file under `docs/`. Hand doc updates to the `docs-writer` subagent with a short description of the change; include its report in your summary.
 
 ## When to update
+
 - User/admin-visible change (settings, permissions, routes, share links, UI, install steps) → update `docs/user/`.
 - Developer-facing change (new enum value, extension point, required config, access logic, plugin hook, build/queue requirement, `theme.json`/`plugin.json` field) → update `docs/dev/`.
 - Bug fix with no behavior impact, or pure copy/styling change → usually no doc change; say so in your summary and flag stale screenshots.
 
 ## Reporting
+
 In your final summary, list the doc files you added or updated, any screenshot placeholders (`<!-- TODO: screenshot ... -->`) and stale screenshots, or why you skipped a doc update.
 
 === .ai/opengallery rules ===
@@ -21,7 +23,7 @@ Self-hosted photo gallery (Laravel 13, Filament 5, Spatie Permission + Media Lib
 
 ## Hard constraints
 
-- Must run on plain shared PHP hosting: PHP 8.3+, MySQL/MariaDB, local filesystem. No Docker, Redis, Node at runtime, or required queue worker / websockets. Anything heavier must be optional (config flag) or a plugin.
+- Must run on plain shared PHP hosting: PHP 8.4.1+, MySQL/MariaDB, local filesystem. No Docker, Redis, Node at runtime, or required queue worker / websockets. Anything heavier must be optional (config flag) or a plugin.
 - Built frontend assets (`public/build`) ship with releases; end users never run npm.
 - Photo files live on the private `gallery` disk and are served only via `MediaController`. Never expose them through `storage:link` or public URLs.
 - Every user-facing string goes through `__('English text')` / `trans_choice()` and each new key is added to every `lang/*.json`. Plugins and themes never add core keys.
@@ -134,8 +136,6 @@ Before relying on a package's API, confirm its installed version:
 - Use TitleCase for Enum keys: `FavoritePerson`, `BestLake`, `Monthly`.
 - Prefer PHPDoc blocks over inline comments. Only add inline comments for exceptionally complex logic.
 - Use array shape type definitions in PHPDoc blocks.
-
-=== deployments rules ===
 
 === tests rules ===
 
