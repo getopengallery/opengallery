@@ -61,6 +61,17 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasLocale
     }
 
     /**
+     * Two-factor sign-in is on only once a code proved that the app works
+     * (App\Support\TwoFactor). Spelled out here because Fortify's own check
+     * depends on its configuration, and a half-finished set-up must never lock
+     * anyone out.
+     */
+    public function hasEnabledTwoFactorAuthentication(): bool
+    {
+        return $this->two_factor_secret !== null && $this->two_factor_confirmed_at !== null;
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

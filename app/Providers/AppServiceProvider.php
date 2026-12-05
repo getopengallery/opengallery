@@ -143,15 +143,20 @@ class AppServiceProvider extends ServiceProvider
     {
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
         // Six digits can be guessed: counted per account as well as per address, over a minute, an hour and a day.
-        RateLimiter::for('two-factor', fn (Request $request) => array_map(
-            fn (Limit $limit) => $limit->response(fn (Request $request) => SignIn::tooManyCodes($request)),
-            [
-                Limit::perMinute(20)->by('ip:'.$request->ip()),
-                Limit::perMinute(5)->by('minute:'.SignIn::pendingId($request)),
-                Limit::perHour(30)->by('hour:'.SignIn::pendingId($request)),
-                Limit::perDay(100)->by('day:'.SignIn::pendingId($request)),
-            ],
-        ));
+        RateLimiter::for('two-factor', function (Request $request) {
+            // Without a waiting sign-in there is no account to count for, only the address.
+            $account = SignIn::pendingId($request) ?? $request->ip();
+
+            return array_map(
+                fn (Limit $limit) => $limit->response(fn (Request $request) => SignIn::tooManyCodes($request)),
+                [
+                    Limit::perMinute(20)->by('ip:'.$request->ip()),
+                    Limit::perMinute(5)->by('minute:'.$account),
+                    Limit::perHour(30)->by('hour:'.$account),
+                    Limit::perDay(100)->by('day:'.$account),
+                ],
+            );
+        });
         RateLimiter::for('password-reset', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
         RateLimiter::for('password-email', fn (Request $request) => [
             Limit::perMinute(5)->by('minute:'.$request->ip()),
