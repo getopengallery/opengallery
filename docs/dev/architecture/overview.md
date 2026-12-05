@@ -4,7 +4,7 @@ order: 10
 
 # Architecture overview
 
-OpenGallery is a Laravel 13 application with a Filament 5 admin panel. Visitors see server-rendered Blade views (with Alpine.js and Tailwind CSS 3); administrators work in the Filament panel at `/admin`. Roles and permissions come from Spatie Laravel Permission, photo files and their conversions from Spatie Media Library.
+OpenGallery is a Laravel 13 application with a Filament 5 admin panel. Visitors see server-rendered Blade views (with Alpine.js and Tailwind CSS 3); administrators work in the Filament panel at `/admin`. Roles and permissions come from Spatie Laravel Permission, photo files and their conversions from Spatie Media Library, and two-factor sign-in builds on parts of Laravel Fortify (see [Security measures](security.md#two-factor-sign-in)).
 
 ## Constraints that shape the code
 
@@ -20,7 +20,7 @@ OpenGallery is a Laravel 13 application with a Filament 5 admin panel. Visitors 
 | `app/Enums` | `Permission`, `Role`, `Visibility`, `PhotoOrder`, `ActivityType`, `ActivityLevel`, `MailDelivery` |
 | `app/Models`, `app/Models/Pivots` | Eloquent models; pivot models that log their changes (see [Data model](data-model.md)) |
 | `app/Policies` | `AlbumPolicy`, `PhotoPolicy` (see [Access model](access-model.md)) |
-| `app/Support` | Services without a better home: `SiteSettings`, `AlbumAccess`, `AlbumSearch`, `ActivityLog`, `PhotoUploads`, `Theme`, `Locales`, `Documentation`, `Statistics\*` (queries behind the Statistics page and the dashboard figures), `Dashboard\*` (queries and layout of the dashboard widgets), `MediaSizes`, `Avatars`, `AdminTheme`, `Navigation`, and the e-mail helpers `Mailing`, `Invitations`, `ShareNotices`, `AccountNotices` |
+| `app/Support` | Services without a better home: `SiteSettings`, `AlbumAccess`, `AlbumSearch`, `ActivityLog`, `SignIn`, `TwoFactor`, `PhotoUploads`, `Theme`, `Locales`, `Documentation`, `Statistics\*` (queries behind the Statistics page and the dashboard figures), `Dashboard\*` (queries and layout of the dashboard widgets), `MediaSizes`, `Avatars`, `AdminTheme`, `Navigation`, and the e-mail helpers `Mailing`, `Invitations`, `ShareNotices`, `AccountNotices` |
 | `app/Notifications` | Notices in the gallery and e-mails, such as `UserInvited`, `AlbumShared`, `AccountCreated`, and the queued mail channel (see [Notifications and e-mails](../internals/emails.md)) |
 | `app/Extensions` | Theme and plugin loading: `ThemeManager`, `PluginManager`, `Manifest`, `PluginSettings`, `LoginOptions`, `DashboardWidgets`, `PinnedTiles`, `TranslationLoader` |
 | `app/Filament` | The admin: resources, pages, widgets, relation managers, the media picker action and form field, rich editor blocks, the global search provider |
@@ -36,9 +36,10 @@ OpenGallery is a Laravel 13 application with a Filament 5 admin panel. Visitors 
 
 `AppServiceProvider::register()` runs first:
 
-1. Binds `ThemeManager` (themes folder and fallback theme from `config/gallery.php`), `PluginManager`, `LoginOptions`, `DashboardWidgets` and `PinnedTiles` as singletons.
-2. Replaces the translation loader with `App\Extensions\TranslationLoader`, so a theme's `lang` folder overrides texts instead of being a normal lookup path.
-3. Calls `PluginManager::register()`, which autoloads and registers every enabled plugin's service provider. Plugins are therefore registered before the admin panel is configured and can add to it. A plugin's `register()` must not use the database; its `boot()` may.
+1. Calls `Fortify::ignoreRoutes()`, so Fortify registers no routes.
+2. Binds `ThemeManager` (themes folder and fallback theme from `config/gallery.php`), `PluginManager`, `LoginOptions`, `DashboardWidgets` and `PinnedTiles` as singletons.
+3. Replaces the translation loader with `App\Extensions\TranslationLoader`, so a theme's `lang` folder overrides texts instead of being a normal lookup path.
+4. Calls `PluginManager::register()`, which autoloads and registers every enabled plugin's service provider. Plugins are therefore registered before the admin panel is configured and can add to it. A plugin's `register()` must not use the database; its `boot()` may.
 
 `AppServiceProvider::boot()` then:
 
@@ -67,7 +68,8 @@ Routes are in `routes/web.php` (site) and `routes/auth.php` (auth plus unlinking
 | `/s/{token}` | `albums.shared` | Share link of an unlisted album: unlocks it for the session, or shows "expired" (HTTP 410) |
 | `/my-albums` | `dashboard` | Own albums and albums shared with the user |
 | `/pages/{page}` | `pages.show` | A content page (by slug) |
-| `/profile`, `/profile/avatar` | `profile.*` | Profile, password, avatar, account deletion |
+| `/profile`, `/profile/avatar`, `/profile/two-factor` | `profile.*` | Profile, password, avatar, two-factor sign-in, account deletion |
+| `/two-factor` | `two-factor.challenge` | The code step of a sign-in (see [Two-factor sign-in](security.md#two-factor-sign-in)) |
 | `/database-export` | `database-export.download` | The file made by the [database download](../internals/updates.md#database-download): super administrators only, once per file |
 | `/uploads/photos` | `uploads.photos` | Chunked photo uploads from the media picker |
 | `/offline` | `web-app.offline` | The page the service worker shows without a connection (see [Installable app](../internals/web-app.md)) |

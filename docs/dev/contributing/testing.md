@@ -101,6 +101,7 @@ Shared helpers live in `tests/Helpers/*.php`, one file per theme, and `tests/Pes
 | `Albums.php` | Collaborators, album trees, sub-albums, groups with an album |
 | `Settings.php` | `applySiteSettings()`, `saveSettingsPage()`, `useDefaultLocale()` |
 | `Mail.php`, `Accounts.php` | Working or test-mailbox delivery and counting sent mail; signing up and confirming an address |
+| `TwoFactor.php` | The current or a wrong app code, the password step of a two-factor sign-in, the remember cookie's name. `User::factory()->withTwoFactor()` makes an account that has it on |
 | `Themes.php`, `Extensions.php` | Fixture themes, extension zips, `expectedShade($hex)` (the OKLCH value Filament derives from a hex colour, for admin theme tests) |
 
 Further files cover activity, images, pages, tags, favorites, updates, the setup wizard and the identity providers.

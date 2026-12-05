@@ -8,7 +8,7 @@ OpenGallery runs on ordinary PHP web hosting. You do not need Docker, Redis, Nod
 
 ## Requirements
 
-- PHP 8.4.1 or newer with the `gd`, `exif`, `intl` and `zip` extensions, plus the extensions every Laravel application needs (most hosts enable them by default)
+- PHP 8.4.1 or newer with the `gd`, `exif`, `iconv`, `intl` and `zip` extensions, plus the extensions every Laravel application needs (most hosts enable them by default)
 - A MySQL or MariaDB database. For trying the gallery out, SQLite (a single file, no database server) works too.
 - Optional: the `imagick` extension. It is needed for HEIC photos (the format of many phones). To use it, set `IMAGE_DRIVER=imagick` in the server configuration file.
 
@@ -85,7 +85,7 @@ The `.env` file only holds what the gallery needs before it can reach its databa
 | `APP_ENV` | `production` on a live site (the setup sets it) |
 | `APP_DEBUG` | `false` on a live site, so visitors never see error details (the setup sets it) |
 | `APP_URL` | The address of your gallery, for example `https://photos.example.org`. Links in e-mails rely on it, so keep it correct. |
-| `APP_KEY` | Filled in by the setup or by `php artisan key:generate`. Keep it: it also protects the stored e-mail and sign-in passwords. |
+| `APP_KEY` | Filled in by the setup or by `php artisan key:generate`. Keep it: it also protects the stored e-mail and sign-in passwords and everyone's [two-factor sign-in](../administration/users-and-permissions.md#two-factor-sign-in). |
 | `APP_LOCALE` | The first default language (`en` or `de`). Change it later in the admin. |
 | `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Your database details |
 | `MAIL_MAILER` | Only used while **Settings → E-mail** is set to "Server configuration". `log` writes e-mails to the log file; the gallery then treats e-mail as not working (no confirmations or notices). To try things out without a mail server, choose **Test mailbox** in the settings instead. |

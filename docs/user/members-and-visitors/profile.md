@@ -35,14 +35,43 @@ Under **Change password**, enter your current password and a new one twice. The 
 
 If you forgot your password, log out and use **Forgot password?** on the login page.
 
+## Two-factor sign-in
+
+With two-factor sign-in, a code from an authenticator app on your phone is asked for after your password, so a stolen password is not enough to get into your account. It is optional, and each person turns it on for their own account. Any app that makes six-digit one-time codes works.
+
+### Turning it on
+
+1. Under **Two-factor sign-in**, click **Set up two-factor sign-in**, enter your password and click **Continue**. If you only sign in through another provider, first set a password with **Forgot password?** on the login page.
+2. Scan the QR code with your app. If you cannot scan it, type the key shown below it into the app.
+3. Enter the six digits your app shows under **Code from the app** and click **Turn on two-factor sign-in**.
+4. Save the recovery codes that now appear, for example in a password manager or on paper. They are only shown now.
+
+![The two-factor set-up with the QR code and the field for the code](../../assets/profile-two-factor.webp) <!-- TODO: screenshot of the two-factor set-up on the profile, with QR code -->
+
+Nothing changes about signing in until you have confirmed with a code. Only the browser you started the set-up in shows the QR code and can confirm it; **Cancel** drops the set-up.
+
+Turning two-factor sign-in on does not sign out browsers where you are already logged in, and browsers you had chosen **Keep me logged in** on keep getting in without a code. To end them, use **Sign out other devices** under [Where you're signed in](#where-youre-signed-in).
+
+[Logging in](the-site.md#logging-in) describes what you see from then on.
+
+### Recovery codes
+
+Each recovery code lets you in once instead of a code from the app, for example when you lost your phone. The profile later only says how many you have left. **New recovery codes** asks for your password, shows a new set once and stops the old ones from working.
+
+### Turning it off
+
+Click **Turn off two-factor sign-in** and enter your password. You get a notification, and an e-mail, about it (see [Notifications](notifications.md)). To move to another phone, turn it off and set it up again.
+
+If you lost your phone, log in with a recovery code, then turn two-factor sign-in off and set it up with the new phone. If you have no recovery codes either, ask an administrator to [turn it off for you](../administration/users-and-permissions.md#two-factor-sign-in).
+
 ## Where you're signed in
 
 Under **Where you're signed in** you see the browsers where your account is logged in right now. Each one has a short name such as "Firefox on macOS". Sessions that started before the gallery kept these names show as "Unknown device". The browser you are using says **This device**; the others say when they were **Last active**.
 
 - **Sign out** next to a device logs that browser out. It has to log in again the next time it opens the gallery.
-- **Sign out other devices** asks for your password and logs out every browser except this one, including browsers where someone chose "Remember me".
+- **Sign out other devices** asks for your password and logs out every browser except this one, including browsers where someone chose "Keep me logged in".
 
-A single **Sign out** does not cancel "Remember me": a browser that was remembered can log itself in again. If you do not recognise a device, use **Sign out other devices** and choose a new password.
+A single **Sign out** does not cancel "Keep me logged in": a browser that was remembered can log itself in again. If you do not recognise a device, use **Sign out other devices** and choose a new password.
 
 The gallery only stores the short browser and system name, never the full browser details or the IP address. This section is only shown when the gallery keeps its sessions in the database, which is the default. An administrator can also sign you out of your devices; you are then told in the gallery and by e-mail (see [Notifications](notifications.md)).
 

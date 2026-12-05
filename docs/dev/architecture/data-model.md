@@ -122,6 +122,8 @@ Laravel's columns (`name`, `email`, `email_verified_at`, `password`, `remember_t
 | --- | --- |
 | `avatar_path` | Profile picture on the `local` disk under `avatars/`, written by `App\Support\Avatars::store($path, ?CropArea)` (only the square chosen in the crop dialog is kept, at `Avatars::SIZE`; the original is not stored); hidden, so changes are logged without values. The file is deleted when the user is deleted. |
 | `locale` | Chosen language, or null for the site default |
+| `two_factor_secret`, `two_factor_recovery_codes` | Text, nullable: the authenticator secret and the unused recovery codes, encrypted with `APP_KEY`; hidden, not mass assignable and ignored by the activity log |
+| `two_factor_confirmed_at` | Timestamp, nullable: when a first code confirmed the set-up. [Two-factor sign-in](security.md#two-factor-sign-in) is on only while this and the secret are set |
 | `awaiting_approval` | True for people who signed up while "New accounts need approval" is on, until someone approves them (`App\Support\AccountApproval`). Not mass assignable. |
 | `last_login_at` | Timestamp, nullable: the last login, written by `User::recordLogin()` on every login whatever the activity level, without model events or a change of `updated_at`; ignored by the activity log. Read by `MemberActivityStats`. |
 | `storage_quota_bytes` | Unsigned big integer, nullable: the person's own storage limit in bytes; null = follow the site default (`SiteSettings::defaultStorageQuotaGb()`). Not mass assignable; written by `CreateUser` / `EditUser` through `UserForm::storageAttributes()`. |

@@ -29,7 +29,7 @@ Database sessions keep nearly the same promise: `App\Support\PrivateDatabaseSess
 
 ## Event types
 
-`App\Enums\ActivityType` lists every type with `label()` for display. `isSecurity()` marks `LoginFailed`, `LockedOut`, `PasswordReset`, `AlbumPasswordFailed`, `AlbumGuestCodeFailed`, `AccountLinked`, `AccountUnlinked`, `SessionsSignedOut` and `DatabaseDownloaded`; `isVisit()` marks the types in `ActivityType::visits()`: `Login`, `AlbumView` and the downloads (`ActivityType::downloads()`: `PhotoDownload`, `ZipDownload`). These two groups are the "Kind" filter of the activity log; everything else counts as a change.
+`App\Enums\ActivityType` lists every type with `label()` for display. `isSecurity()` marks `LoginFailed`, `LockedOut`, `PasswordReset`, `AlbumPasswordFailed`, `AlbumGuestCodeFailed`, `AccountLinked`, `AccountUnlinked`, `SessionsSignedOut`, `DatabaseDownloaded`, `TwoFactorEnabled`, `TwoFactorDisabled` and `RecoveryCodeUsed`; `isVisit()` marks the types in `ActivityType::visits()`: `Login`, `AlbumView` and the downloads (`ActivityType::downloads()`: `PhotoDownload`, `ZipDownload`). These two groups are the "Kind" filter of the activity log; everything else counts as a change.
 
 ## Where entries come from
 
@@ -38,6 +38,9 @@ Database sessions keep nearly the same promise: `App\Support\PrivateDatabaseSess
 | `App\Observers\ActivityObserver` on `Album`, `User`, `Group`, `Role`, `Page`, `Photo`, `License` (registered in `AppServiceProvider`) | `created`, `updated`, `deleted`, `restored`. A photo's `created` is skipped; uploads are logged per batch. |
 | `App\Models\Pivots\RecordsPivotActivity` on the pivot models | Adding and removing related records ("Albums: +X", members, roles, permissions, shares) through `ActivityLog::pivotChanged()` |
 | Auth event listeners in `AppServiceProvider` | `Login`, `LoginFailed`, `LockedOut`, `PasswordReset` |
+| `TwoFactorChallengeController` | A wrong code fires Laravel's `Failed` event with the credentials `['two_factor' => true]` (never the code); the listener writes `LoginFailed` with the property `wrong_code` |
+| `App\Support\SignIn::tooManyCodes()` | `LockedOut` through `ActivityLog::lockedOut()` when the `two-factor` limiter drops a waiting sign-in. No `Lockout` event is fired |
+| `App\Support\TwoFactor` | `TwoFactorEnabled` and `TwoFactorDisabled` through `ActivityLog::twoFactorChanged($user, $on, $by)` (subject: the account; actor: `$by`, otherwise the account itself); `RecoveryCodeUsed` through `ActivityLog::recoveryCodeUsed($user)`. New recovery codes and unconfirmed set-ups are not logged |
 | `AlbumController` | `AlbumView` (once per album, visitor and day, remembered in the session), `AlbumPasswordFailed`, `AlbumGuestCodeFailed` (wrong code on a guest link); `download()` writes `ZipDownload` through `ActivityLog::zipDownload($album, $count, $request)` |
 | `MediaController` | `PhotoDownload` through `ActivityLog::photoDownload()` for an original requested with `?download=1`, once per visitor, photo and day (session key) |
 | `PhotoSelectionDownloadController` | `ZipDownload` with `album_id` null and the photo count in `properties`; every download counts, with no de-duplication. The profile "my photos" download is not logged |
@@ -50,7 +53,7 @@ Database sessions keep nearly the same promise: `App\Support\PrivateDatabaseSess
 
 `ActivityLog::updated()` records the changed attributes with their old and new values:
 
-- Attributes in `ActivityLog::IGNORED` (`id`, timestamps, `remember_token`, `share_token`, `slug`, `guard_name`, `tree_path`) are never reported.
+- Attributes in `ActivityLog::IGNORED` (`id`, timestamps, `remember_token`, `share_token`, `slug`, `guard_name`, `tree_path`, `dashboard_layout`, `last_login_at`, `two_factor_secret`, `two_factor_recovery_codes`, `two_factor_confirmed_at`) are never reported.
 - Hidden attributes (`$hidden` on the model, such as passwords and `avatar_path`) are recorded as "changed" without values.
 - Field names are stored in English and translated when shown (`ActivityEvent::details()`), so every reader sees their own language.
 

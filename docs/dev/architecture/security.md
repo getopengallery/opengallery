@@ -44,6 +44,24 @@ The `files` route group uses `App\Http\Middleware\IgnoreOutdatedFileSession` ins
 
 Changing the e-mail address on the profile needs the current password (`ProfileUpdateRequest`).
 
+## Two-factor sign-in
+
+Optional per account, with an authenticator app (TOTP). It builds on `laravel/fortify` (^1.44), of which only the two-factor actions, the `TwoFactorAuthenticatable` trait, the code provider and the encrypter are used. `AppServiceProvider::register()` calls `Fortify::ignoreRoutes()`; the routes are core's own, and `config/fortify.php` only enables the feature with `confirm`. `User::hasEnabledTwoFactorAuthentication()` overrides the trait's method: it requires both `two_factor_secret` and `two_factor_confirmed_at`, so it does not depend on Fortify's configuration and an unconfirmed set-up never changes sign-in.
+
+### Signing in
+
+`App\Support\SignIn` is the only code that logs a person in (a "remember me" cookie is restored by Laravel's guard without it). `LoginRequest` (which only validates the credentials), `RegisteredUserController`, `InvitationController` and the identity-providers plugin all call `SignIn::user($request, $user, $remember)`. Without two-factor it logs in, regenerates the session and returns null. With it, it logs out whoever was signed in, regenerates the session and returns a redirect to `/two-factor` (`two-factor.challenge`, `TwoFactorChallengeController`). Until the code is right the session only holds the user id, the remember choice, an expiry (`SignIn::MINUTES`, 10) and an HMAC of the password hash: no signed-in user and no remember cookie. `SignIn::pending()` answers null after the expiry, a password change or two-factor being turned off.
+
+`TwoFactor::accepts()` takes six digits as an app code (Fortify's provider remembers the time step in the cache, so a code works once) and anything else as a recovery code. A recovery code is removed with an update that only matches the list just read, so two requests cannot both use it.
+
+Existing sessions and remember cookies are not ended when someone turns two-factor on.
+
+### Setting up and turning off
+
+The profile section (`profile/partials/two-factor.blade.php`, `TwoFactorController`) goes through `App\Support\TwoFactor`. `setUp()` stores a new secret and recovery codes and notes the account in the session; only that session is shown the secret and can `confirm()` it (`isSettingUp()`). Starting a set-up, new recovery codes and turning it off need the password; dropping an unconfirmed set-up does not. `TwoFactor::turnOff()` also serves the `turnOffTwoFactor` header action on `EditUser` (people who pass `UserPolicy::update()`, never for themselves). It logs the change and notifies the account.
+
+The secret and recovery codes are encrypted with `APP_KEY` and hidden on the model.
+
 ## Hiding which accounts exist
 
 - `PasswordResetLinkController` always gives the same answer and sends the e-mail after the response with `defer()`, so the sending time reveals nothing either.
@@ -59,13 +77,18 @@ Named limiters are defined in `AppServiceProvider::configureRateLimiting()`. Use
 | Limiter | Routes | Limit |
 | --- | --- | --- |
 | `login` | `POST /login` | 30 per minute and IP, on top of 5 failures per address and IP (`LoginRequest`) |
+| `two-factor` | `POST /two-factor` | 20 per minute per IP, and 5 per minute, 30 per hour and 100 per day per waiting account (per IP without one). Exceeding any drops the waiting sign-in through `SignIn::tooManyCodes()` |
 | `password-email` | `POST /forgot-password` | 5 per minute and 30 per hour per IP |
 | `password-reset` | `POST /reset-password` | 10 per minute per IP |
 | `register` | `POST /register` | 5 per minute and 20 per hour per IP |
 | `guest-link` | `GET /albums/{album}/guest/{token}` | 20 per minute per IP |
 | `guest-code-send` | `POST /albums/{album}/guest/{token}/resend` | 3 per minute per IP and 10 per hour per link |
 | `guest-code-verify` | `POST /albums/{album}/guest/{token}` | 10 per minute per IP and 30 per hour per link |
-| `password-check` | confirm password, change password, update and delete profile, sign out all other devices | 6 per minute per account, only for requests that send a password |
+| `password-check` | confirm password, change password, update and delete profile, sign out all other devices, start a two-factor set-up, new recovery codes, turn two-factor off | 6 per minute per account, only for requests that send a password |
+
+Confirming a two-factor set-up (`profile.two-factor.confirm`) has its own `throttle:10,1,two-factor-setup`.
+
+Because the per-account counters of `two-factor` are keyed by user id, someone who knows a password can use them up and keep the owner from the code step for up to a day. Changing the password ends their waiting sign-in but does not clear the counters.
 
 Guest links (albums shared by e-mail, see [Album guests](access-model.md#album-guests)) store only the SHA-256 of their token, and their 6-digit codes hashed, valid for 10 minutes and 5 tries. The per-link hourly limits (keyed by a hash of the token) keep one address from being flooded with codes or guessed at. The session key `album_guests.{albumId}` is checked against the guest's fingerprint on every request.
 

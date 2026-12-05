@@ -300,7 +300,7 @@ The file is named `opengallery-database-<date and time>.sql.gz`. It is removed f
 Before you rely on the file:
 
 - **Photos are not in it.** Copy the `storage` folder as well.
-- **Keep your `.env` file too.** Encrypted settings, such as the SMTP password, can only be read with the same `APP_KEY`, which is stored in that file.
+- **Keep your `.env` file too.** Encrypted data, such as the SMTP password and people's two-factor sign-in, can only be read with the same `APP_KEY`, which is stored in that file.
 - **Keep it somewhere safe.** It holds password hashes and personal data.
 - **Make it when nobody is editing.** The gallery stays online meanwhile, so changes made during those moments may be only partly included. A large database takes longer, because the file is made in portions.
 - **It is separate from the backup an update makes** for itself while it runs.

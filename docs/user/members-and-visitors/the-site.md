@@ -67,17 +67,25 @@ When e-mail is set up, the form then asks people to check their inbox, and new m
 
 While sign-up is closed, the form is not available and only administrators can add people.
 
-People an administrator adds usually get an invitation by e-mail. Its link opens a page to choose a password; after saving it they are logged in. The link works for 7 days; after that, ask an administrator for a new one.
+People an administrator adds usually get an invitation by e-mail. Its link opens a page to choose a password; after saving it they are logged in (someone who already uses [two-factor sign-in](#logging-in) enters a code first). The link works for 7 days; after that, ask an administrator for a new one.
 
 ## Logging in
 
-The login page asks for the e-mail address and password. **Remember me** keeps the person logged in on this device. **Forgot password?** sends a link to set a new password to the e-mail address, which needs working [e-mail settings](../administration/settings.md#e-mail). The page gives the same answer whether or not the address has an account. Repeated attempts at logging in, resetting a password or creating accounts are slowed down for a while.
+The login page asks for the e-mail address and password. **Keep me logged in** keeps the person logged in on this device. **Forgot password?** sends a link to set a new password to the e-mail address, which needs working [e-mail settings](../administration/settings.md#e-mail). The page gives the same answer whether or not the address has an account. Repeated attempts at logging in, resetting a password or creating accounts are slowed down for a while.
 
 The sign-up and **Forgot password?** forms also have a hidden trap for programs that send spam; there is no puzzle to solve and nothing to set up. If a form is sent within a second or looks filled in by a program, it comes back with "The form could not be sent. Please wait a moment and try again." Waiting a moment and sending it again usually helps; the password has to be entered again.
 
 If the gallery offers sign-in with other accounts, the login page also shows a button for each of them, for example "Log in with Keycloak". If one of them is the default login, **Log in** goes straight to that provider; the password form stays available at `/login?local=1`. See [Plugins and sign-in](../administration/plugins.md#single-sign-on).
 
 ![The login page](../../assets/site-login.webp)
+
+People who turned on [two-factor sign-in](profile.md#two-factor-sign-in) then see **Enter your code**. They type the code their authenticator app shows, or one of their recovery codes, under **Code or recovery code** and click **Log in**. The same happens after logging in with another account and after setting a password from an invitation or password link. With **Keep me logged in**, that browser is not asked again while it is remembered.
+
+![The page asking for the two-factor code](../../assets/site-two-factor.webp) <!-- TODO: screenshot of the "Enter your code" page -->
+
+- Each code from the app and each recovery code works only once.
+- The code has to be entered within 10 minutes. After that, or if the password was changed in the meantime, the login page says "Please log in again."
+- Only a limited number of codes can be tried for an account: 5 a minute, 30 an hour and 100 a day. Beyond that the login page says "Too many codes were tried. Wait a while, then log in again.", and the account's owner is [notified](notifications.md). Because only someone who got past the first step can try codes, an unexpected notice means someone else may know the password: choose a new one with **Forgot password?**. That stops them, but does not lift a block that is already running, which can last up to a day.
 
 After logging in, people land on **My albums**, or on the page they were trying to open.
 
