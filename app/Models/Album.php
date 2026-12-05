@@ -17,6 +17,7 @@ use App\Support\ActivityLog;
 use App\Support\AlbumCollaboration;
 use App\Support\AlbumPaths;
 use App\Support\FocusPoint;
+use App\Support\FocusPointCast;
 use App\Support\RequestMemo;
 use App\Support\SiteSettings;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -55,7 +56,7 @@ class Album extends Model
             'access_expires_at' => 'datetime',
             'allow_downloads' => 'boolean',
             'tags_apply_to_sub_albums' => 'boolean',
-            'cover_focus' => 'array',
+            'cover_focus' => FocusPointCast::class,
         ];
     }
 
