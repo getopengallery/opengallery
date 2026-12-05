@@ -22,7 +22,13 @@
 /.trail
 /.vscode
 /.zed
-/PERFORMANCE_AUDIT.md
+/PERFORMANCE_AUDIT*.md
+/DESIGN_SYSTEM_AUDIT*.md
+/UI_COMPONENT_AUDIT*.md
+/PACKAGE_REVIEW*.md
+/PHP84_PLAN*.md
+/opengallery
+__pycache__/
 /auth.json
 /node_modules
 /opengallery-*.zip
