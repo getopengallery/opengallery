@@ -46,7 +46,7 @@ With two-factor sign-in, a code from an authenticator app on your phone is asked
 3. Enter the six digits your app shows under **Code from the app** and click **Turn on two-factor sign-in**.
 4. Save the recovery codes that now appear, for example in a password manager or on paper. They are only shown now.
 
-![The two-factor set-up with the QR code and the field for the code](../../assets/profile-two-factor.webp) <!-- TODO: screenshot of the two-factor set-up on the profile, with QR code -->
+![The two-factor set-up with the QR code and the field for the code](../../assets/profile-two-factor.webp)
 
 Nothing changes about signing in until you have confirmed with a code. Only the browser you started the set-up in shows the QR code and can confirm it; **Cancel** drops the set-up.
 

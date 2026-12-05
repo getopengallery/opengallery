@@ -81,7 +81,7 @@ If the gallery offers sign-in with other accounts, the login page also shows a b
 
 People who turned on [two-factor sign-in](profile.md#two-factor-sign-in) then see **Enter your code**. They type the code their authenticator app shows, or one of their recovery codes, under **Code or recovery code** and click **Log in**. The same happens after logging in with another account and after setting a password from an invitation or password link. With **Keep me logged in**, that browser is not asked again while it is remembered.
 
-![The page asking for the two-factor code](../../assets/site-two-factor.webp) <!-- TODO: screenshot of the "Enter your code" page -->
+![The page asking for the two-factor code](../../assets/site-two-factor.webp)
 
 - Each code from the app and each recovery code works only once.
 - The code has to be entered within 10 minutes. After that, or if the password was changed in the meantime, the login page says "Please log in again."
