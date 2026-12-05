@@ -94,8 +94,12 @@ it('keeps the header colour scope and the phone menu in every header layout', fu
         preg_match('/<header\b[^>]*>.*?<\/header>/s', $this->get(route('home'))->assertOk()->getContent(), $header);
 
         expect($header[0] ?? '')
-            ->toMatch('/^<header[^>]*\sclass="og-header[ "]/')
-            ->toContain('x-data="{ open: false }"', '@keydown.escape.window="open = false"', 'aria-controls="site-menu"', 'id="site-menu"');
+            // Attribute values are skipped whole: the shared behaviour has a ">" in it.
+            ->toMatch('/^<header(?:[^>"]|"[^"]*")*\sclass="og-header[ "]/')
+            // Open state, focus into the menu, click outside, Escape back to the button.
+            ->toContain('x-data="{ open: false }"', '#site-menu :is(a, button)', '@click.outside="open = false"')
+            ->toContain('@keydown.escape.window=', "[aria-controls=site-menu]')?.focus(); open = false\"")
+            ->toContain('aria-controls="site-menu"', 'id="site-menu"');
 
         $headers[] = $header[0];
     }
