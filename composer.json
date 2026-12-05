@@ -12,7 +12,7 @@
         "security": "https://github.com/getopengallery/opengallery/security/policy"
     },
     "require": {
-        "php": "^8.3",
+        "php": "^8.4.1",
         "filament/filament": "^5.11",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
@@ -28,8 +28,8 @@
         "laravel/pint": "^1.27",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
-        "pestphp/pest": "^4.0",
-        "pestphp/pest-plugin-laravel": "^4.0"
+        "pestphp/pest": "^5.0",
+        "pestphp/pest-plugin-laravel": "^5.0"
     },
     "autoload": {
         "psr-4": {
@@ -91,7 +91,7 @@
     },
     "config": {
         "platform": {
-            "php": "8.3.0"
+            "php": "8.4.1"
         },
         "optimize-autoloader": true,
         "preferred-install": "dist",

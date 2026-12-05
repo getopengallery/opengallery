@@ -9,7 +9,7 @@ namespace App\Support\Setup;
  */
 class Requirements
 {
-    public const PHP_VERSION = '8.3.0';
+    public const PHP_VERSION = '8.4.1';
 
     /** Extensions OpenGallery needs (beyond what PHP always has). */
     private const EXTENSIONS = ['ctype', 'dom', 'fileinfo', 'filter', 'mbstring', 'openssl', 'pdo', 'tokenizer', 'gd', 'exif', 'intl', 'zip'];
@@ -25,7 +25,7 @@ class Requirements
     public static function checks(): array
     {
         $checks = [[
-            'label' => __('PHP :version or newer (this server: :current)', ['version' => '8.3', 'current' => PHP_VERSION]),
+            'label' => __('PHP :version or newer (this server: :current)', ['version' => self::PHP_VERSION, 'current' => PHP_VERSION]),
             'passed' => version_compare(PHP_VERSION, self::PHP_VERSION, '>='),
             'required' => true,
             'hint' => null,
