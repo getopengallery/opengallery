@@ -12,6 +12,8 @@ OpenGallery runs on ordinary PHP web hosting. You do not need Docker, Redis, Nod
 - A MySQL or MariaDB database. For trying the gallery out, SQLite (a single file, no database server) works too.
 - Optional: the `imagick` extension. It is needed for HEIC photos (the format of many phones). To use it, set `IMAGE_DRIVER=imagick` in the server configuration file.
 
+This is the last version of OpenGallery that runs on PHP 8.3. Later versions need PHP 8.4.1 or newer, and no further fixes are made for PHP 8.3. If your server runs an older PHP than 8.4.1, change the PHP version in your hosting control panel before the next update; **Site health** on the [dashboard](../administration/dashboard.md#site-health) warns you about it.
+
 You do not need a console: the setup runs in the browser. If you have one, you can [install on the command line](#installing-on-the-command-line) instead.
 
 ## Installing on shared hosting

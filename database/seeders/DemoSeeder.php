@@ -339,8 +339,9 @@ class DemoSeeder extends Seeder
             $this->actingAs($this->users['mira']);
             $album = $this->albums['landscapes'];
             $ids = $album->photos()->pluck('photos.id')->all();
-            foreach (array_reverse(array_slice($ids, -4)) as $position => $id) {
-                DB::table('album_photo')->where('album_id', $album->id)->where('photo_id', $id)->update(['sort_order' => -10 + $position]);
+            $dragged = array_reverse(array_splice($ids, -4));
+            foreach ([...$dragged, ...$ids] as $position => $id) {
+                DB::table('album_photo')->where('album_id', $album->id)->where('photo_id', $id)->update(['sort_order' => $position + 1]);
             }
             ActivityLog::photosReordered($album);
         }

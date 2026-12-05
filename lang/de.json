@@ -868,6 +868,8 @@
     "Photos without thumbnails": "Fotos ohne Vorschaubild",
     ":count photo has no thumbnail yet.|:count photos have no thumbnail yet.": ":count Foto hat noch kein Vorschaubild.|:count Fotos haben noch kein Vorschaubild.",
     "Disk space is low": "Wenig Speicherplatz",
+    "The next version needs a newer PHP": "Die nächste Version braucht ein neueres PHP",
+    "Later versions of OpenGallery need PHP :required or newer. This server runs :current. Change the PHP version in your hosting control panel.": "Spätere Versionen von OpenGallery brauchen PHP :required oder neuer. Auf diesem Server läuft :current. Ändere die PHP-Version in deinem Hosting-Panel.",
     "OPcache is off": "OPcache ist aus",
     "Speed-up files cannot be saved": "Dateien zur Beschleunigung können nicht gespeichert werden",
     "The gallery could not save its prepared files in the bootstrap/cache folder, so every page is slower. Make that folder writable.": "Die Galerie konnte ihre vorbereiteten Dateien nicht im Ordner bootstrap/cache speichern, dadurch ist jede Seite langsamer. Mach diesen Ordner beschreibbar.",

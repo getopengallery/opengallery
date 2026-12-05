@@ -1,7 +1,9 @@
 <?php
 
+use App\Enums\ActivityType;
 use App\Models\Album;
 use App\Support\FocusPoint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(fn () => Storage::fake('gallery'));
@@ -109,5 +111,46 @@ describe('an album cover', function () {
         $album->update(['cover_photo_id' => $photo->id, 'cover_focus' => ['photo' => $photo->id, 'x' => 150, 'y' => 10]]);
 
         expect($album->fresh()->coverFocus())->toBeNull();
+    });
+});
+
+describe('saving a stored point whose keys MySQL returned in its own order', function () {
+    beforeEach(function () {
+        $album = Album::factory()->create();
+        $this->photo = galleryPhoto($album);
+        $album->updateQuietly(['cover_photo_id' => $this->photo->id]);
+        DB::table('albums')->where('id', $album->id)
+            ->update(['cover_focus' => json_encode(['x' => 25, 'y' => 30, 'photo' => $this->photo->id])]);
+
+        // Signed in only now, so the setup is not in this person's log.
+        $this->admin = actingAsRole();
+        $this->album = $album->fresh();
+        $this->updatedAt = $this->album->updated_at;
+        $this->travel(1)->minutes();
+    });
+
+    it('does not count the same point as a change', function () {
+        $this->album->fill(['cover_focus' => ['photo' => $this->photo->id, 'x' => 25, 'y' => 30]]);
+
+        expect($this->album->isDirty('cover_focus'))->toBeFalse();
+
+        $this->album->save();
+
+        expect($this->album->wasChanged())->toBeFalse()
+            ->and($this->album->fresh()->updated_at)->toEqual($this->updatedAt)
+            ->and(changesBy($this->admin))->toBeEmpty();
+    });
+
+    it('still saves and logs a point that moved', function () {
+        $this->album->fill(['cover_focus' => ['photo' => $this->photo->id, 'x' => 40, 'y' => 30]]);
+
+        expect($this->album->isDirty('cover_focus'))->toBeTrue();
+
+        $this->album->save();
+
+        expect($this->album->fresh()->cover_focus)->toEqual(['photo' => $this->photo->id, 'x' => 40, 'y' => 30])
+            ->and($this->album->fresh()->updated_at->isAfter($this->updatedAt))->toBeTrue()
+            ->and(changesBy($this->admin)->where('type', ActivityType::Updated)->sole()->details())
+            ->toBe(['Cover focus point: 25% / 30% → 40% / 30%']);
     });
 });

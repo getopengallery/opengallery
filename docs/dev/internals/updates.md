@@ -46,7 +46,7 @@ If the way back fails too, the phase becomes `stuck`: the site stays offline rat
 
 ## Signing releases
 
-Releases are signed with Ed25519. Stable and dev have separate keys (`config('gallery.update_keys')`), and the signature covers the version, channel, size and checksum. A stable site accepts stable releases only.
+Releases are signed with Ed25519. Stable and dev have separate keys (`config('gallery.update_keys')`), and the signature covers the whole manifest, including the version, channel, size, checksum and required PHP version. A stable site accepts stable releases only.
 
 Create the keys once. They are written outside the project:
 
@@ -64,6 +64,8 @@ php artisan gallery:release-sign opengallery-v1.2.0.zip --key-file="$HOME/.openg
 gh release upload v1.2.0 opengallery-v1.2.0.update.json
 gh release edit v1.2.0 --draft=false
 ```
+
+The required PHP version in the manifest comes from `config.platform.php` in the `composer.json` inside the zip, not from the code on the signing machine. Signing fails if the zip does not name a full version such as `8.3.0` there.
 
 Use `--requires-from=1.1.0` when a release can only be reached from that version or later. A release without an `.update.json` is still announced, but must be installed by hand.
 

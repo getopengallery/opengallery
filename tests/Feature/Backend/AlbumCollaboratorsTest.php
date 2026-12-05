@@ -130,7 +130,7 @@ describe('the Collaborators card for an owner', function () {
         Livewire::test(EditAlbum::class, ['record' => $this->album->getRouteKey()])
             ->assertSee('Person 1')
             ->assertDontSee('Zebra crew')
-            ->assertSeeHtml("nextPage('collaboratorPage')")
+            ->assertSeeHtml('nextPage('.e("'collaboratorPage'").')')
             ->call('nextPage', 'collaboratorPage')
             ->assertSee('Zebra crew')
             ->set('collaboratorSearch', 'Person 3')

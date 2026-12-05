@@ -4,8 +4,11 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+**This is the last version that runs on PHP 8.3.** Later versions need PHP 8.4.1 or newer, and no further fixes are made for PHP 8.3. Change the PHP version in your hosting control panel before the next update.
+
 ### Added
 
+- **Site health** on the dashboard warns when the server's PHP is too old for the next version.
 - Albums and photos can be tagged. Album tags also apply to the photos in the album and, when chosen per album, to its sub-albums. The tag field offers existing and similar tags in a dropdown while typing, and the search on the site finds albums and photos by tag. **Settings → Tags** turns tagging on or off, controls new tags and suggestions, and holds predefined tags.
 - Restricted albums can be shared by e-mail with people who have no account. They get a personal link and confirm it with a 6-digit code. **Settings → Access** turns this on or off and sets how many days guests keep access.
 - Photos can carry a license, which is shown in the photo viewer. **Settings → Licenses** turns licensing on, sets the default for new uploads, and holds the licenses people may choose.
@@ -59,11 +62,14 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 - The summary below paged lists is translated as one sentence, so it reads correctly in every language.
 - **Approve** for several selected accounts in the user list asks for confirmation first, as approving a single account does.
 - On phones, the site menu closes when you tap outside it, and opening it moves the keyboard focus into it.
+- On MySQL, **Site health** no longer reports every photo as missing its thumbnail, and photos uploaded before the small size existed now get it.
+- The demo content offered during setup can be added on MySQL and MariaDB. Before, adding it stopped with an error.
 - In the **Centered** header layout, a long site name no longer runs under the buttons on phones. The buttons now have their own row above the logo there.
 
 ### Security
 
 - The album field on a photo's admin page no longer finds or shows the titles of albums the person has no access to. Before, people who could edit a photo could look up the titles of other people's private albums. Their photos were not visible.
+- Filament, Laravel, Symfony components and the CSV library were updated to versions without known security problems. Update soon: some of the fixed problems concern permission checks and the editor for pages.
 
 ## [0.2.0] - 2026-11-22
 

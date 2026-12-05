@@ -3,7 +3,6 @@
 namespace App\Console\Commands;
 
 use App\Support\AppVersion;
-use App\Support\Setup\Requirements;
 use App\Support\Updates\ReleaseManifest;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -26,7 +25,7 @@ class SignRelease extends Command
     {
         try {
             $path = (string) $this->argument('zip');
-            [$version, $files, $unpacked] = $this->inspect($path);
+            [$version, $files, $unpacked, $requiresPhp] = $this->inspect($path);
             $channel = ReleaseManifest::channelOf($version);
             $secret = $this->secretKey();
             $configured = ReleaseManifest::publicKey($channel);
@@ -49,7 +48,7 @@ class SignRelease extends Command
                 unpackedSize: $unpacked,
                 files: $files,
                 sha256: (string) hash_file('sha256', $path),
-                requiresPhp: Requirements::PHP_VERSION,
+                requiresPhp: $requiresPhp,
                 requiresFrom: $requiresFrom,
             ))->signedWith($secret);
 
@@ -68,7 +67,7 @@ class SignRelease extends Command
     }
 
     /**
-     * @return array{0: string, 1: int, 2: int} version, number of files, unpacked bytes
+     * @return array{0: string, 1: int, 2: int, 3: string} version, number of files, unpacked bytes, required PHP version
      *
      * @throws RuntimeException
      */
@@ -81,6 +80,8 @@ class SignRelease extends Command
         }
 
         $version = trim((string) $zip->getFromName('opengallery/VERSION'));
+        // From the release itself: the signing machine may have other code with another minimum.
+        $requiresPhp = json_decode((string) $zip->getFromName('opengallery/composer.json'), true)['config']['platform']['php'] ?? null;
         $files = 0;
         $bytes = 0;
 
@@ -99,7 +100,11 @@ class SignRelease extends Command
             throw new RuntimeException('The zip name and its VERSION file do not match.');
         }
 
-        return [$version, $files, $bytes];
+        if (! is_string($requiresPhp) || preg_match('/^\d+\.\d+\.\d+$/', $requiresPhp) !== 1) {
+            throw new RuntimeException('The composer.json in the zip names no PHP version in config.platform.php.');
+        }
+
+        return [$version, $files, $bytes, $requiresPhp];
     }
 
     /** @throws RuntimeException */

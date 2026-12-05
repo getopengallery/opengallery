@@ -33,8 +33,8 @@ class SmallThumbnails
         $waiting = Media::query()
             ->where('model_type', (new Photo)->getMorphClass())
             ->where('collection_name', Photo::COLLECTION)
-            ->where('generated_conversions', 'like', '%"thumb":true%')
-            ->where('generated_conversions', 'not like', '%"small":true%')
+            ->where(fn ($query) => MediaSizes::whereMade($query, 'thumb'))
+            ->whereNot(fn ($query) => MediaSizes::whereMade($query, 'small'))
             ->orderBy('id')
             ->limit(self::BATCH)
             ->get();
