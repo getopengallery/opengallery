@@ -30,8 +30,11 @@ use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\HtmlString;
 
@@ -116,6 +119,33 @@ class AlbumsTable
                 DateRangeFilter::make('changed')
                     ->label(__('Last changed'))
                     ->column('albums.updated_at'),
+                TernaryFilter::make('password')
+                    ->label(__('Password'))
+                    ->trueLabel(__('Needs a password'))
+                    ->falseLabel(__('No password'))
+                    ->attribute('albums.password')
+                    ->nullable(),
+                SelectFilter::make('sharing_end')
+                    ->label(__('Sharing end'))
+                    ->options(['set' => __('Has an end date'), 'ended' => __('Sharing ended'), 'none' => __('No end date')])
+                    ->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
+                        'set' => $query->whereNotNull('albums.access_expires_at'),
+                        'ended' => $query->where('albums.access_expires_at', '<=', now()),
+                        'none' => $query->whereNull('albums.access_expires_at'),
+                        default => $query,
+                    }),
+                Filter::make('empty')
+                    ->label(__('Without photos'))
+                    ->toggle()
+                    ->query(fn (Builder $query) => $query
+                        ->whereNotExists(fn ($owned) => $owned->from('photos')->whereColumn('photos.album_id', 'albums.id')->whereNull('photos.deleted_at'))
+                        ->whereNotExists(fn ($collected) => $collected->from('collection_photo')
+                            ->join('photos', 'photos.id', '=', 'collection_photo.photo_id')
+                            ->whereColumn('collection_photo.album_id', 'albums.id')
+                            ->whereNull('photos.deleted_at'))),
+                DateRangeFilter::make('created')
+                    ->label(__('Created'))
+                    ->column('albums.created_at'),
             ])
             ->recordActions($trash ? [
                 // The row opens the album (read-only while it is in the trash, see EditAlbum).

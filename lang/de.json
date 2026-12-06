@@ -1720,5 +1720,11 @@
     "Collections shared with you": "Mit dir geteilte Sammlungen",
     "Turn on": "Einschalten",
     "Turn off": "Ausschalten",
-    "More actions": "Weitere Aktionen"
+    "More actions": "Weitere Aktionen",
+    "No password": "Kein Passwort",
+    "Sharing end": "Freigabe-Ende",
+    "Has an end date": "Mit Enddatum",
+    "Sharing ended": "Freigabe beendet",
+    "No end date": "Ohne Enddatum",
+    "Without photos": "Ohne Fotos"
 }
