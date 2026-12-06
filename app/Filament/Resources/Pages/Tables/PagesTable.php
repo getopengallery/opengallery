@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Pages\Tables;
 
 use App\Filament\Actions\OpenOnSiteAction;
 use App\Filament\Resources\Pages\PageResource;
+use App\Filament\Resources\Users\UserResource;
 use App\Filament\Tables\EmptyState;
 use App\Filament\Tables\FilterBar;
 use App\Filament\Tables\MediaGrid;
@@ -23,6 +24,7 @@ class PagesTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn ($query) => $query->with('author'))
             ->columns([
                 TextColumn::make('title')
                     ->searchable()
@@ -34,6 +36,12 @@ class PagesTable
                 IconColumn::make('members_only')
                     ->label(__('Members only'))
                     ->boolean(),
+                TextColumn::make('author.name')
+                    ->label(__('Author'))
+                    ->placeholder(__('Unknown'))
+                    ->url(fn (Page $record): ?string => UserResource::editUrlFor($record->author))
+                    ->searchable()
+                    ->sortable(),
                 TextColumn::make('updated_at')
                     ->dateTime()
                     ->sortable(),

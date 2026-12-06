@@ -473,7 +473,7 @@ class DemoSeeder extends Seeder
         $gallery = $this->albums['landscapes']->photos()->limit(4)->pluck('photos.id')->merge($pageImageIds->slice(1))->all();
 
         $this->at(60, 10);
-        $this->call(DemoPagesSeeder::class, true, ['photoId' => $pageImageIds->first(), 'galleryIds' => $gallery]);
+        $this->call(DemoPagesSeeder::class, true, ['photoId' => $pageImageIds->first(), 'galleryIds' => $gallery, 'authorId' => $this->users['admin']->id]);
     }
 
     // ---- History (first run only) ---------------------------------------------
