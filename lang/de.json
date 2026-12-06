@@ -1735,5 +1735,6 @@
     "Not compatible": "Nicht kompatibel",
     "This extension needs OpenGallery :version or later. This site runs :current.": "Diese Erweiterung braucht OpenGallery :version oder neuer. Diese Seite läuft mit :current.",
     "This plugin needs a newer OpenGallery version.": "Dieses Plugin braucht eine neuere OpenGallery-Version.",
-    "This theme needs a newer OpenGallery version.": "Dieses Theme braucht eine neuere OpenGallery-Version."
+    "This theme needs a newer OpenGallery version.": "Dieses Theme braucht eine neuere OpenGallery-Version.",
+    "Users & visitors": "Benutzer & Besucher"
 }

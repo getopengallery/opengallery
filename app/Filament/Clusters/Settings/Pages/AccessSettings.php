@@ -14,7 +14,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Icons\Heroicon;
 use UnitEnum;
 
-/** Settings → Access: who can create an account, what visitors see and whether albums can be shared with guests by e-mail. */
+/** Settings → Users & visitors: who can create an account, how much each user may store (App\Support\StorageQuota), what visitors see and whether albums can be shared with guests by e-mail. */
 class AccessSettings extends SettingsPage
 {
     protected const FIELDS = [
@@ -25,9 +25,11 @@ class AccessSettings extends SettingsPage
         'guest_home' => [SiteSettings::GUEST_HOME, 'Guest start page'],
         'album_guests' => [SiteSettings::ALBUM_GUESTS, 'Share albums by e-mail'],
         'album_guest_days' => [SiteSettings::ALBUM_GUEST_DAYS, 'Days guests keep access'],
+        'storage_limits_enabled' => [SiteSettings::STORAGE_LIMITS, 'Limit storage per user'],
+        'default_storage_quota_gb' => [SiteSettings::DEFAULT_STORAGE_QUOTA_GB, 'Default limit'],
     ];
 
-    protected const INTEGER_FIELDS = ['album_guest_days'];
+    protected const INTEGER_FIELDS = ['album_guest_days', 'default_storage_quota_gb'];
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
 
@@ -39,7 +41,7 @@ class AccessSettings extends SettingsPage
 
     public static function getNavigationLabel(): string
     {
-        return __('Access');
+        return __('Users & visitors');
     }
 
     protected function formValues(): array
@@ -52,6 +54,8 @@ class AccessSettings extends SettingsPage
             'guest_home' => SiteSettings::guestHome(),
             'album_guests' => SiteSettings::albumGuestsEnabled(),
             'album_guest_days' => SiteSettings::albumGuestDays(),
+            'storage_limits_enabled' => SiteSettings::storageLimitsEnabled(),
+            'default_storage_quota_gb' => SiteSettings::defaultStorageQuotaGb(),
         ];
     }
 
@@ -73,6 +77,17 @@ class AccessSettings extends SettingsPage
                         ->label(__('Tell people who manage users when someone creates an account'))
                         ->helperText(__('They get a notification in the admin and, while e-mail works, an e-mail, so new members do not wait unnoticed.'))
                         ->visible(fn (Get $get) => (bool) $get('registration')),
+                ]),
+
+            Section::make(__('Storage per user'))
+                ->schema([
+                    Toggle::make('storage_limits_enabled')
+                        ->label(__('Limit storage per user'))
+                        ->helperText(__('Each user may only store photos up to a limit; uploads past it are refused. When off, everyone can upload without a limit.'))
+                        ->live(),
+                    self::numberField('default_storage_quota_gb', __('Default limit'), SiteSettings::STORAGE_QUOTA_MIN_GB, SiteSettings::STORAGE_QUOTA_MAX_GB, 'GB')
+                        ->visible(fn (Get $get): bool => (bool) $get('storage_limits_enabled'))
+                        ->helperText(__('Applies to every user without their own limit, so changing it changes theirs too. Users who existed before storage limits were added have unlimited storage; set their limit on their user page.')),
                 ]),
 
             Section::make(__('Visitors'))

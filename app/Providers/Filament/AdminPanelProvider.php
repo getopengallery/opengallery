@@ -6,6 +6,9 @@ use App\Enums\Permission;
 use App\Extensions\DashboardWidgets;
 use App\Extensions\PluginManager;
 use App\Filament\AvatarProviders\InitialsAvatarProvider;
+use App\Filament\Clusters\Settings\Pages\AccessSettings;
+use App\Filament\Clusters\Settings\Pages\GeneralSettings;
+use App\Filament\Clusters\Settings\Pages\PhotoSettings;
 use App\Filament\GlobalSearch\AdminSearchProvider;
 use App\Filament\Navigation\NavigationGroup;
 use App\Filament\Tables\FilterBar;
@@ -34,6 +37,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
@@ -57,6 +61,12 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            // Settings topics that were merged into another page keep their old addresses working.
+            ->authenticatedRoutes(function (): void {
+                foreach (['app' => GeneralSettings::class, 'search-engines' => GeneralSettings::class, 'tags' => PhotoSettings::class, 'licenses' => PhotoSettings::class, 'storage' => AccessSettings::class] as $old => $page) {
+                    Route::get("settings/{$old}", fn () => redirect($page::getUrl(), 301));
+                }
+            })
             // No separate admin login: unauthenticated visitors are sent to the
             // site's login page (which also offers OAuth).
             // Admin pages change without a full reload; links that leave the admin still
