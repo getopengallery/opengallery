@@ -5,6 +5,7 @@ use App\Enums\Role;
 use App\Extensions\PluginManager;
 use App\Filament\Pages\Plugins;
 use App\Models\ActivityEvent;
+use Filament\Actions\Testing\TestAction;
 use Livewire\Livewire;
 use Plugins\IdentityProviders\Filament\Settings as IdentityProviderSettings;
 
@@ -38,6 +39,25 @@ describe('as an admin', function () {
 
         Livewire::test(Plugins::class)->call('updateTableColumnState', 'active', 'example', false);
         expect(app(PluginManager::class)->isEnabled('example'))->toBeFalse();
+    });
+
+    it('turns several plugins on and off at once, logs each, and leaves one enabled in the server configuration alone', function () {
+        $manager = app(PluginManager::class);
+        $selectAll = fn () => Livewire::test(Plugins::class)->selectTableRecords(['example', 'face-tagging', 'identity-providers']);
+
+        expect(Livewire::test(Plugins::class)->instance()->getTable()->isRecordSelectable(['locked' => true]))->toBeFalse();
+
+        $selectAll()->callAction(TestAction::make('enable')->table()->bulk())->assertRedirect(Plugins::getUrl());
+        expect($manager->isEnabled('example'))->toBeTrue()
+            ->and($manager->isEnabled('face-tagging'))->toBeTrue()
+            ->and($manager->isEnabledByConfig('identity-providers'))->toBeTrue()
+            ->and(ActivityEvent::where('type', ActivityType::PluginEnabled)->count())->toBe(2);
+
+        $selectAll()->callAction(TestAction::make('disable')->table()->bulk());
+        expect($manager->isEnabled('example'))->toBeFalse()
+            ->and($manager->isEnabled('face-tagging'))->toBeFalse()
+            ->and($manager->isEnabled('identity-providers'))->toBeTrue()
+            ->and(ActivityEvent::where('type', ActivityType::PluginDisabled)->count())->toBe(2);
     });
 
     it('locks the switch of a plugin enabled in the server configuration', function () {
