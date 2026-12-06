@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Users\Pages;
 
 use App\Filament\Notifications\EmailResults;
+use App\Filament\Resources\Concerns\ShortBreadcrumbs;
 use App\Filament\Resources\Users\Schemas\UserDeletionForm;
 use App\Filament\Resources\Users\Schemas\UserForm;
 use App\Filament\Resources\Users\Tables\UsersTable;
@@ -20,6 +21,8 @@ use Filament\Support\Icons\Heroicon;
 
 class EditUser extends EditRecord
 {
+    use ShortBreadcrumbs;
+
     protected static string $resource = UserResource::class;
 
     /** @var array<int, list<int>>|null Albums the person could reach before this save, when they are to be told (GroupNotices). */

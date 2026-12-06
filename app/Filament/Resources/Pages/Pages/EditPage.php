@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Pages\Pages;
 
 use App\Filament\Actions\OpenOnSiteAction;
+use App\Filament\Resources\Concerns\ShortBreadcrumbs;
 use App\Filament\Resources\Pages\PageResource;
 use App\Filament\Resources\Pages\Schemas\PageForm;
 use App\Models\Page;
@@ -11,6 +12,8 @@ use Filament\Resources\Pages\EditRecord;
 
 class EditPage extends EditRecord
 {
+    use ShortBreadcrumbs;
+
     protected static string $resource = PageResource::class;
 
     /**

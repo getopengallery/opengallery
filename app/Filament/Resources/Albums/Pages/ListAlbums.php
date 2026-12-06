@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Albums\Pages;
 
 use App\Enums\Permission;
 use App\Filament\Resources\Albums\AlbumResource;
+use App\Filament\Resources\Concerns\ShortBreadcrumbs;
 use App\Filament\Tables\Concerns\LoadsFilterOptions;
 use App\Filament\Trash\TrashActions;
 use App\Models\Album;
@@ -16,6 +17,7 @@ use Illuminate\Support\Facades\DB;
 class ListAlbums extends ListRecords
 {
     use LoadsFilterOptions;
+    use ShortBreadcrumbs;
 
     protected static string $resource = AlbumResource::class;
 

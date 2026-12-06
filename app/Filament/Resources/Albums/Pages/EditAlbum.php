@@ -7,6 +7,7 @@ use App\Filament\Notifications\EmailResults;
 use App\Filament\Resources\Albums\AlbumResource;
 use App\Filament\Resources\Albums\Pages\Concerns\ManagesCollaborators;
 use App\Filament\Resources\Albums\Tables\AlbumsTable;
+use App\Filament\Resources\Concerns\ShortBreadcrumbs;
 use App\Filament\Trash\TrashActions;
 use App\Models\Album;
 use App\Support\AlbumCollaboration;
@@ -30,6 +31,7 @@ use Livewire\Attributes\On;
 class EditAlbum extends EditRecord
 {
     use ManagesCollaborators;
+    use ShortBreadcrumbs;
 
     protected static string $resource = AlbumResource::class;
 
