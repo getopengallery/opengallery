@@ -1,9 +1,10 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 /**
  * The migration that gave every photo one owner album. Undone, the database is
@@ -17,9 +18,7 @@ function photoOwnershipMigration(): Migration
 
 /**
  * Undoes that migration and replaces what it wrote to `album_photo` with $links.
- * The link tables are made again without foreign keys: SQLite rebuilds `photos`
- * to add `album_id` and to make it required, which with `ON DELETE CASCADE`
- * links would empty them (MySQL, the supported database, alters in place).
+ * Needs useFileDatabase(): both ways rebuild `photos` on SQLite.
  *
  * @param  list<array{album_id: int, photo_id: int, sort_order?: int, created_at?: string}>  $links
  */
@@ -27,41 +26,55 @@ function downgradeToAlbumPhotoLinks(Migration $migration, array $links): void
 {
     $migration->down();
 
-    Schema::drop('album_photo');
-    Schema::create('album_photo', function (Blueprint $table) {
-        $table->unsignedBigInteger('album_id');
-        $table->unsignedBigInteger('photo_id');
-        $table->unsignedInteger('sort_order')->default(0);
-        $table->timestamp('created_at')->useCurrent();
-        $table->primary(['album_id', 'photo_id']);
-    });
-    // Made here too, as `change()` on `photos` rebuilds it and would cascade away the links as well.
-    Schema::create('collection_photo', function (Blueprint $table) {
-        $table->unsignedBigInteger('album_id');
-        $table->unsignedBigInteger('photo_id');
-        $table->unsignedInteger('sort_order')->default(0);
-        $table->timestamp('created_at')->useCurrent();
-        $table->primary(['album_id', 'photo_id']);
-    });
-
+    DB::table('album_photo')->delete();
     DB::table('album_photo')->insert(array_map(fn (array $link): array => $link + ['sort_order' => 0, 'created_at' => '2026-01-01 00:00:00'], $links));
 }
 
 /**
- * What `up()` does without its last step, which makes `photos.album_id` required,
- * with $covers (album id => photo id) set once the new columns are there: SQLite
- * rebuilds `photos` for each of those steps and clears every cover on the way, so
- * what the migration does to covers is only visible without them.
+ * The state a run of `up()` leaves when it stops after the new columns and some owners were set:
+ * `photos.album_id` exists (still optional) and holds $owners (photo id => album id).
  *
- * @param  array<int, int>  $covers
+ * @param  array<int, int>  $owners
  */
-function convertAlbumPhotoLinks(Migration $migration, array $covers = []): void
+function interruptAfterOwners(Migration $migration, array $owners): void
 {
-    (new ReflectionMethod($migration, 'addSchema'))->invoke($migration);
+    Schema::withoutForeignKeyConstraints(fn () => (new ReflectionMethod($migration, 'addSchema'))->invoke($migration));
 
-    foreach ($covers as $album => $photo) {
-        DB::table('albums')->where('id', $album)->update(['cover_photo_id' => $photo]);
+    foreach ($owners as $photo => $album) {
+        DB::table('photos')->where('id', $photo)->update(['album_id' => $album]);
+    }
+}
+
+/**
+ * Makes the default connection a copy of the migrated schema in a file: a test runs inside a transaction, and SQLite
+ * ignores `PRAGMA foreign_keys = off` there, so a migration that rebuilds `photos` would cascade away its child rows.
+ * Undo with restoreTestDatabase(), before the test ends.
+ */
+function useFileDatabase(): void
+{
+    static $template = null;
+
+    if ($template === null) {
+        $template = sys_get_temp_dir().'/og-schema-'.getmypid().'.sqlite';
+        touch($template);
+        config(['database.connections.schema' => [...config('database.connections.sqlite'), 'database' => $template]]);
+        Artisan::call('migrate', ['--database' => 'schema', '--force' => true]);
+        DB::purge('schema');
+        register_shutdown_function(fn () => @unlink($template));
     }
 
-    (new ReflectionMethod($migration, 'convert'))->invoke($migration);
+    $copy = sys_get_temp_dir().'/og-test-'.Str::lower(Str::random(10)).'.sqlite';
+    copy($template, $copy);
+    config(['database.connections.file' => [...config('database.connections.sqlite'), 'database' => $copy]]);
+    DB::setDefaultConnection('file');
+}
+
+/** Back to the in-memory database, and removes the file made by useFileDatabase(). */
+function restoreTestDatabase(): void
+{
+    $path = config('database.connections.file.database');
+
+    DB::purge('file');
+    DB::setDefaultConnection('sqlite');
+    @unlink($path);
 }

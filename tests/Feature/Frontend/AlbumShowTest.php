@@ -85,6 +85,22 @@ describe('who may open an album', function () {
 });
 
 describe('a share link', function () {
+    it('opens the companion collection of an album with the album\'s share link, and lists it inside the album', function () {
+        $album = Album::factory()->visibility(Visibility::Unlisted)->create(['title' => 'Our wedding']);
+        $companion = Album::factory()->collection()->visibility(Visibility::Unlisted)->create(['parent_id' => $album->id, 'title' => 'Our wedding (Collection)', 'share_token' => $album->share_token.Album::COMPANION_TOKEN_SUFFIX]);
+        $other = Album::factory()->collection()->visibility(Visibility::Unlisted)->create(['parent_id' => $album->id, 'title' => 'Hidden extras']);
+        $elsewhere = Album::factory()->collection()->visibility(Visibility::Unlisted)->create(['title' => 'Elsewhere', 'share_token' => $album->share_token.Album::COMPANION_TOKEN_SUFFIX.'x']);
+        $photo = galleryPhoto($album, name: 'Harbour.jpg');
+        $companion->addPhotos($photo);
+
+        $this->get(route('albums.show', $companion))->assertNotFound();
+
+        $this->get(route('albums.shared', $album->share_token))->assertOk()->assertSee('Our wedding (Collection)')->assertDontSee('Hidden extras');
+        $this->get(route('albums.show', $companion))->assertOk();
+        $this->get(route('albums.show', $other))->assertNotFound();
+        $this->get(route('albums.show', $elsewhere))->assertNotFound();
+    });
+
     it('opens an unlisted album without listing it, also while public albums are off', function (bool $publicAlbums) {
         applySiteSettings([SiteSettings::PUBLIC_ALBUMS => $publicAlbums]);
         $album = Album::factory()->visibility(Visibility::Unlisted)->create();

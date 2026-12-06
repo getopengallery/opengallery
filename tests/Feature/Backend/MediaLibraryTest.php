@@ -26,6 +26,7 @@ use App\Support\Tagging;
 use Filament\Actions\Testing\TestAction;
 use Filament\Forms\Components\Select;
 use Filament\Tables\Enums\FiltersLayout;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\Str;
@@ -407,6 +408,56 @@ describe('for an administrator', function () {
         $event->setRelation('subject', $photo);
 
         expect($event->subjectUrl())->toBe(PhotoResource::getUrl('edit', ['record' => $photo]));
+    });
+
+    it('offers and shows collections only while they are switched on', function () {
+        $best = Album::factory()->collection()->create(['title' => 'Best of']);
+        $photo = galleryPhoto(Album::factory()->create(['title' => 'Camp']), $this->admin);
+        $best->addPhotos($photo);
+        // The page of a photo in the trash: the infolist, not the form.
+        $trashed = galleryPhoto($photo->album, $this->admin);
+        $best->addPhotos($trashed);
+        $trashed->delete();
+        $newCollection = TestAction::make('newCollection')->table()->bulk();
+
+        Livewire::test(EditPhoto::class, ['record' => $photo->id])->assertFormFieldIsVisible('collections');
+        Livewire::test(ViewPhoto::class, ['record' => $trashed->id])->assertSee('Best of');
+        Livewire::test(ListPhotos::class)->call('setLayout', ListPhotos::LIST)->assertActionVisible($newCollection);
+
+        config(['gallery.collections_enabled' => false]);
+
+        Livewire::test(EditPhoto::class, ['record' => $photo->id])->assertFormFieldIsHidden('collections')->assertFormFieldIsVisible('album_id');
+        Livewire::test(ViewPhoto::class, ['record' => $trashed->id])->assertDontSee('Best of')->assertSee('Camp');
+        Livewire::test(ListPhotos::class)->call('setLayout', ListPhotos::LIST)->assertActionHidden($newCollection);
+    });
+
+    it('refuses a collection as the album of a photo with a form error', function () {
+        $camp = Album::factory()->create(['title' => 'Camp']);
+        $best = Album::factory()->collection()->create(['title' => 'Best of']);
+        $photo = galleryPhoto($camp, $this->admin);
+
+        Livewire::test(EditPhoto::class, ['record' => $photo->id])
+            ->set('data.album_id', $best->id)
+            ->call('save')
+            ->assertHasErrors(['data.album_id']);
+
+        expect($photo->fresh()->album_id)->toBe($camp->id)
+            ->and($best->photos()->count())->toBe(0);
+    });
+
+    it('puts a photo added to a collection in its form last in the collection', function () {
+        $best = Album::factory()->collection()->create(['title' => 'Best of']);
+        $camp = Album::factory()->create();
+        [$first, $second] = [galleryPhoto($camp, $this->admin), galleryPhoto($camp, $this->admin)];
+        $best->addPhotos($first);
+        DB::table('collection_photo')->where('album_id', $best->id)->update(['sort_order' => 5]);
+
+        Livewire::test(EditPhoto::class, ['record' => $second->id])
+            ->set('data.collections', [$best->id])
+            ->call('save')
+            ->assertHasNoErrors();
+
+        expect(DB::table('collection_photo')->where('album_id', $best->id)->orderBy('sort_order')->pluck('sort_order', 'photo_id')->all())->toBe([$first->id => 5, $second->id => 6]);
     });
 
     it('searches, names and sets the album and the collections in the photo form', function () {

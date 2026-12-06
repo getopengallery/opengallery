@@ -3,6 +3,7 @@
 use App\Enums\CollaboratorRole;
 use App\Models\Album;
 use App\Models\Photo;
+use App\Models\User;
 use App\Support\AccountDeletion;
 use App\Support\AlbumDeletion;
 use Illuminate\Support\Facades\DB;
@@ -58,6 +59,29 @@ it('keeps collaborators\' uploads when the owner deletes their account with all 
 
     expect($theirs->fresh()->album_id)->toBe(Album::inbox($collaborator)->id)
         ->and(Photo::withTrashed()->find($ownersPhoto->id))->toBeNull();
+});
+
+it('keeps the photos of a deleted account that another person\'s collection shows, in that person\'s unsorted uploads', function () {
+    $album = Album::factory()->create();
+    $other = User::factory()->create();
+    $theirs = Album::factory()->collection()->for($other, 'owner')->create();
+    $own = Album::factory()->collection()->for($album->owner, 'owner')->create();
+    $shown = galleryPhoto($album, $album->owner);
+    $onlyOwn = galleryPhoto($album, $album->owner);
+    $plain = galleryPhoto($album, $album->owner);
+    $theirs->addPhotos($shown);
+    $own->addPhotos([$shown, $onlyOwn]);
+
+    AccountDeletion::deleteWithAllData($album->owner);
+
+    $inbox = Album::inbox($other);
+    expect($shown->fresh()->album_id)->toBe($inbox->id)
+        ->and($shown->fresh()->original()->getPathRelativeToRoot())->toContain('albums/'.$inbox->id.'/')
+        ->and(Storage::disk('gallery')->exists($shown->fresh()->original()->getPathRelativeToRoot()))->toBeTrue()
+        ->and($theirs->photos()->pluck('photos.id')->all())->toBe([$shown->id])
+        ->and(Photo::withTrashed()->find($onlyOwn->id))->toBeNull()
+        ->and(Photo::withTrashed()->find($plain->id))->toBeNull()
+        ->and(Album::withTrashed()->find($own->id))->toBeNull();
 });
 
 it('keeps collaborators\' uploads when an album is deleted with its photos', function () {

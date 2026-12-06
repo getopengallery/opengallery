@@ -6,6 +6,8 @@ use App\Enums\Visibility;
 use App\Filament\Resources\Collections\CollectionResource;
 use App\Models\Album;
 use App\Models\Photo;
+use App\Models\User;
+use App\Support\AlbumGuests;
 use App\Support\PhotoUploads;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -33,6 +35,31 @@ it('hides collections everywhere while they are off, but keeps the photos in the
     expect(CollectionResource::canAccess())->toBeFalse()
         ->and(Album::listableFor(auth()->user())->whereKey($this->collection->id)->exists())->toBeFalse()
         ->and(Album::listableFor(auth()->user())->whereKey($this->album->id)->exists())->toBeTrue();
+});
+
+it('hides a collection from its owner, its share link, its guests and the files only it shows while they are off', function () {
+    $owner = User::factory()->create();
+    $private = Album::factory()->visibility(Visibility::Private)->create();
+    $photo = galleryPhoto($private, name: 'Harbour.jpg', width: 800, height: 600);
+    $media = $photo->original();
+    $unlisted = Album::factory()->collection()->for($owner, 'owner')->visibility(Visibility::Unlisted)->create(['title' => 'Our trip']);
+    $unlisted->addPhotos($photo);
+    deliverToMemory();
+    $guestToken = basename(AlbumGuests::invite($unlisted, 'guest@example.com'));
+    $reachable = fn (): array => [
+        $unlisted->fresh()->isVisibleTo($owner),
+        $this->get(route('albums.shared', $unlisted->share_token))->getStatusCode(),
+        $this->get(route('albums.shared.cover', $unlisted->share_token))->getStatusCode(),
+        AlbumGuests::findByToken($unlisted, $guestToken)?->email,
+        $this->get(route('media.show', [$media, 'thumb']))->getStatusCode(),
+        $photo->fresh()->activeAlbums()->modelKeys(),
+    ];
+
+    expect($reachable())->toBe([true, 200, 200, 'guest@example.com', 200, [$private->id, $unlisted->id]]);
+
+    config(['gallery.collections_enabled' => false]);
+
+    expect($reachable())->toBe([false, 404, 404, null, 404, [$private->id]]);
 });
 
 it('shows a photo through a collection it is in when its own album is private, until the collection is trashed', function () {

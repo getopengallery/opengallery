@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Support\SearchEngines;
 use App\Support\SiteSettings;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -31,7 +32,10 @@ it('keeps downloads on where an album allowed them before the switch existed, an
 ]);
 
 describe('giving every photo one album', function () {
+    afterEach(fn () => restoreTestDatabase());
+
     beforeEach(function () {
+        useFileDatabase();
         $this->anna = User::factory()->create();
         $album = fn (string $title, array $attributes = []): Album => Album::factory()->for($this->anna, 'owner')->create(['title' => $title] + $attributes);
         $photo = fn (?User $uploader = null): Photo => Photo::factory()->inAlbum($album('Spare '.fake()->unique()->word()))->create(['uploader_id' => $uploader?->id]);
@@ -50,6 +54,16 @@ describe('giving every photo one album', function () {
         $this->trashed->delete();
 
         [$this->p1, $this->p2, $this->p3, $this->p4, $this->p5, $this->p6, $this->p7, $this->p8] = [$photo(), $photo(), $photo(), $photo(), $photo(), $photo(), $photo($this->anna), $photo()];
+
+        $this->p9 = $photo();
+        tagged($this->p1, 'Beach');
+        tagged($this->alpha, 'Family');
+        DB::table('photo_favorites')->insert(['user_id' => $this->anna->id, 'photo_id' => $this->p1->id, 'created_at' => now(), 'updated_at' => now()]);
+        $albumIds = DB::table('albums')->pluck('id')->all();
+        // The albums made by the migration copy their shares and tags; these are the rows that were there before.
+        $this->childRows = fn (): array => collect(['photo_tag', 'photo_favorites', 'album_tag', 'album_user'])->mapWithKeys(fn (string $table) => [
+            $table => DB::table($table)->when(str_starts_with($table, 'album_'), fn ($query) => $query->whereIn('album_id', $albumIds))->count(),
+        ])->all();
 
         $this->migration = photoOwnershipMigration();
         $this->legacy = [
@@ -70,12 +84,17 @@ describe('giving every photo one album', function () {
             // An album that owns photos and also refers to one.
             ['album_id' => $this->bravo->id, 'photo_id' => $this->p6->id, 'sort_order' => 4, 'created_at' => '2026-01-01 09:00:00'],
             ['album_id' => $this->alpha->id, 'photo_id' => $this->p6->id, 'sort_order' => 4, 'created_at' => '2026-01-01 14:00:00'],
+            // The album that owns p9 is not the one that comes first in alpha's references (sort order 1).
+            ['album_id' => $this->echo->id, 'photo_id' => $this->p9->id, 'sort_order' => 1, 'created_at' => '2026-01-01 08:00:00'],
+            ['album_id' => $this->alpha->id, 'photo_id' => $this->p9->id, 'sort_order' => 1, 'created_at' => '2026-01-01 15:00:00'],
             // p7 and p8 are in no album at all.
         ];
         downgradeToAlbumPhotoLinks($this->migration, $this->legacy);
 
         // Alpha and Bravo show p2, which only Bravo owns after the upgrade.
-        $this->covers = [$this->alpha->id => $this->p2->id, $this->bravo->id => $this->p2->id];
+        foreach ([$this->alpha->id => $this->p2->id, $this->bravo->id => $this->p2->id] as $album => $cover) {
+            DB::table('albums')->where('id', $album)->update(['cover_photo_id' => $cover]);
+        }
 
         $this->kindOf = fn (Album $album): string => DB::table('albums')->where('id', $album->id)->value('kind');
         $this->ownerOf = fn (Photo $photo): int => DB::table('photos')->where('id', $photo->id)->value('album_id');
@@ -113,7 +132,7 @@ describe('giving every photo one album', function () {
     it('turns an album that owns nothing but still refers to photos into a collection in place', function () {
         $before = (array) DB::table('albums')->where('id', $this->charlie->id)->first();
 
-        convertAlbumPhotoLinks($this->migration, $this->covers);
+        $this->migration->up();
 
         $after = (array) DB::table('albums')->where('id', $this->charlie->id)->first();
 
@@ -168,7 +187,7 @@ describe('giving every photo one album', function () {
     });
 
     it('resets a cover to a photo the album owns', function () {
-        convertAlbumPhotoLinks($this->migration, $this->covers);
+        $this->migration->up();
 
         // Alpha showed p2, which Bravo owns now; its own photos are p3 (first) and p1.
         expect(DB::table('albums')->where('id', $this->alpha->id)->value('cover_photo_id'))->toBe($this->p3->id);
@@ -189,6 +208,88 @@ describe('giving every photo one album', function () {
 
         expect($lost)->toHaveCount(0)
             ->and(DB::table('photos')->whereNull('album_id')->count())->toBe(0);
+    });
+
+    it('keeps every row that points at a photo or an album, with the foreign keys on', function () {
+        $rows = ($this->childRows)();
+
+        expect(DB::selectOne('PRAGMA foreign_keys')->foreign_keys)->toBe(1)
+            ->and($rows)->each->toBeGreaterThan(0);
+
+        $this->migration->up();
+
+        expect(Schema::hasTable('album_photo'))->toBeFalse()
+            ->and(($this->childRows)())->toBe($rows)
+            ->and(DB::table('albums')->where('id', $this->alpha->id)->value('cover_photo_id'))->not->toBeNull();
+    });
+
+    it('makes the owner album required, and does so again after a run that stopped when album_photo was dropped', function () {
+        $isRequired = fn (): bool => ! collect(Schema::getColumns('photos'))->firstWhere('name', 'album_id')['nullable'];
+        $this->migration->up();
+        $rows = ($this->childRows)();
+
+        Schema::withoutForeignKeyConstraints(fn () => Schema::table('photos', fn (Blueprint $table) => $table->foreignId('album_id')->nullable()->change()));
+        expect($isRequired())->toBeFalse();
+
+        $this->migration->up();
+
+        expect($isRequired())->toBeTrue()
+            ->and(($this->childRows)())->toBe($rows)
+            ->and(DB::table('photos')->whereNull('album_id')->count())->toBe(0);
+    });
+
+    it('counts a membership as lost per album, not per photo, and stops without removing anything', function () {
+        // A run that stopped halfway: p2 already belongs to bravo, and a collection of echo shows it, but charlie's link was never copied.
+        interruptAfterOwners($this->migration, [$this->p2->id => $this->bravo->id]);
+        DB::table('collection_photo')->insert(['album_id' => $this->echo->id, 'photo_id' => $this->p2->id, 'sort_order' => 0]);
+
+        expect(fn () => $this->migration->up())->toThrow(RuntimeException::class, 'album memberships would be lost')
+            ->and(Schema::hasTable('album_photo'))->toBeTrue();
+    });
+
+    it('accepts a membership that a collection inside the album keeps', function () {
+        interruptAfterOwners($this->migration, [$this->p2->id => $this->bravo->id]);
+        $inside = Album::factory()->collection()->for($this->anna, 'owner')->create(['parent_id' => $this->charlie->id]);
+        DB::table('collection_photo')->insert(['album_id' => $inside->id, 'photo_id' => $this->p2->id, 'sort_order' => 0]);
+
+        $this->migration->up();
+
+        expect(Schema::hasTable('album_photo'))->toBeFalse();
+    });
+
+    it('puts the companion collection inside its album, derives its share link and makes the first photo its cover', function () {
+        DB::table('albums')->where('id', $this->alpha->id)->update(['share_token' => 'alpha-token']);
+
+        $this->migration->up();
+
+        $companion = ($this->companionOf)($this->alpha);
+
+        expect($companion->parent_id)->toBe($this->alpha->id)
+            ->and($companion->share_token)->toBe('alpha-token'.Album::COMPANION_TOKEN_SUFFIX)
+            ->and($companion->share_token)->toBe('alpha-token-c')
+            // p9 comes before p6 in the order alpha kept them in.
+            ->and(DB::table('collection_photo')->where('album_id', $companion->id)->orderBy('sort_order')->pluck('photo_id')->all())->toBe([$this->p9->id, $this->p6->id])
+            ->and($companion->cover_photo_id)->toBe($this->p9->id)
+            ->and(DB::table('albums')->where('id', $this->alpha->id)->value('share_token'))->toBe('alpha-token')
+            ->and(($this->companionOf)($this->bravo))->toBeNull()
+            ->and(DB::table('albums')->where('id', $this->bravo->id)->value('share_token'))->toBeNull();
+    });
+
+    it('places orphans and resets covers in more rows than one chunk, skipping none', function () {
+        $chunk = (new ReflectionClassConstant($this->migration, 'CHUNK'))->getValue();
+        $rows = $chunk * 2 + 1;
+        $stray = fn (int $number): array => ['title' => "Stray {$number}", 'slug' => "stray-{$number}", 'visibility' => 'private', 'cover_photo_id' => $this->p2->id, 'created_at' => now(), 'updated_at' => now()];
+
+        foreach (array_chunk(range(1, $rows), 100) as $numbers) {
+            DB::table('photos')->insert(array_map(fn (int $number): array => ['title' => "Orphan {$number}", 'created_at' => now(), 'updated_at' => now()], $numbers));
+            DB::table('albums')->insert(array_map($stray, $numbers));
+        }
+
+        $this->migration->up();
+
+        expect(DB::table('photos')->whereNull('album_id')->count())->toBe(0)
+            ->and(DB::table('photos')->where('title', 'like', 'Orphan %')->where('album_id', ($this->ownerOf)($this->p8))->count())->toBe($rows)
+            ->and(DB::table('albums')->where('slug', 'like', 'stray-%')->where('cover_photo_id', $this->p2->id)->count())->toBe(0);
     });
 
     it('can be run again without changing anything', function () {

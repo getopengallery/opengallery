@@ -274,6 +274,18 @@ describe('removing photos', function () {
             ->and(Photo::query()->whereKey($photos->modelKeys())->whereIn('album_id', $photos->pluck('album_id'))->count())->toBe(3);
     });
 
+    it('takes only the photos a collection shows out of it, not those in the trash', function () {
+        $collection = Album::factory()->collection()->create();
+        [$shown, $trashed] = Photo::factory()->count(2)->create()->all();
+        $collection->addPhotos([$shown->id, $trashed->id]);
+        $trashed->delete();
+
+        $result = $collection->removePhotos(Photo::withTrashed()->whereKey([$shown->id, $trashed->id])->get());
+
+        expect($result)->toBe(['removed' => 1, 'kept' => 0])
+            ->and(DB::table('collection_photo')->where('album_id', $collection->id)->pluck('photo_id')->all())->toBe([$trashed->id]);
+    });
+
     it('moves photos taken out of an album to the "Unsorted uploads" of their uploader, and passes on the cover', function () {
         $uploader = User::factory()->create();
         $album = Album::factory()->create();

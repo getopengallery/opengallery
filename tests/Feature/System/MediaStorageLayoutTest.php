@@ -4,7 +4,10 @@ use App\Enums\Visibility;
 use App\Models\Album;
 use App\Models\Setting;
 use App\Support\MediaFolders;
+use App\Support\MediaPathGenerator;
+use App\Support\PhotoMoves;
 use App\Support\SiteSettings;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
@@ -118,6 +121,44 @@ describe('moving a photo to another album', function () {
         }
     });
 
+    describe('inside a transaction of the caller', function () {
+        beforeEach(function () {
+            useFileDatabase();
+            $this->from = Album::factory()->create();
+            $this->to = Album::factory()->create();
+            $this->photo = galleryPhoto($this->from, name: 'beach.jpg');
+            $this->oldPath = $this->photo->original()->getPathRelativeToRoot();
+        });
+
+        afterEach(fn () => restoreTestDatabase());
+
+        it('moves the files back to the old album when the transaction rolls back', function () {
+            DB::beginTransaction();
+            PhotoMoves::move($this->to, [$this->photo->id]);
+            expect(Storage::disk('gallery')->exists($this->oldPath))->toBeFalse();
+            DB::rollBack();
+
+            $media = $this->photo->fresh()->original();
+
+            expect($this->photo->fresh()->album_id)->toBe($this->from->id)
+                ->and($media->getPathRelativeToRoot())->toBe($this->oldPath)
+                ->and(Storage::disk('gallery')->exists($this->oldPath))->toBeTrue()
+                ->and(Storage::disk('gallery')->exists($media->getPathRelativeToRoot('thumb')))->toBeTrue()
+                ->and(Storage::disk('gallery')->directoryExists('albums/'.$this->to->id))->toBeFalse();
+        });
+
+        it('leaves the files in the new album when the transaction commits', function () {
+            DB::transaction(fn () => PhotoMoves::move($this->to, [$this->photo->id]));
+
+            $media = $this->photo->fresh()->original();
+
+            expect($this->photo->fresh()->album_id)->toBe($this->to->id)
+                ->and($media->getPathRelativeToRoot())->toStartWith('albums/'.$this->to->id.'/')
+                ->and(Storage::disk('gallery')->exists($media->getPathRelativeToRoot()))->toBeTrue()
+                ->and(Storage::disk('gallery')->exists($this->oldPath))->toBeFalse();
+        });
+    });
+
     it('moves the files of every photo an album takes over', function () {
         $to = Album::factory()->create();
         $photos = [galleryPhoto(Album::factory()->create(), name: 'a.jpg'), galleryPhoto(Album::factory()->create(), name: 'b.jpg')];
@@ -192,6 +233,20 @@ describe('moving existing files into the album folders', function () {
 
         expect($disk->allFiles('albums/'.$album->id))->toHaveCount(count($disk->allFiles(dirname($media->getPathRelativeToRoot()))) + count($disk->allFiles(dirname($other->getPathRelativeToRoot()))))
             ->and($disk->allFiles('2026'))->toBe([]);
+    });
+
+    it('moves the files back to the dated folders when the migration is undone, and clears the album folder', function () {
+        $album = Album::factory()->create();
+        $media = galleryPhoto($album, name: 'beach.jpg', width: 800, height: 600)->original();
+        $disk = Storage::disk('gallery');
+        $files = collect($disk->allFiles(dirname($media->getPathRelativeToRoot())))->map(fn (string $file) => basename($file))->sort()->values()->all();
+        $dated = app(MediaPathGenerator::class)->datedBasePath($media);
+
+        (require database_path('migrations/2026_12_06_100100_move_media_into_album_folders.php'))->down();
+
+        expect($disk->exists($dated.'/beach.jpg'))->toBeTrue()
+            ->and(collect($disk->allFiles($dated))->map(fn (string $file) => basename($file))->sort()->values()->all())->toBe($files)
+            ->and($disk->directoryExists('albums/'.$album->id))->toBeFalse();
     });
 
     it('skips a media item whose files are gone', function () {

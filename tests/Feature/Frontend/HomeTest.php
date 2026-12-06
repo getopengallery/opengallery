@@ -26,6 +26,16 @@ describe('a guest', function () {
         'private' => [Visibility::Private, false],
     ]);
 
+    it('keeps the query string in the links to the other pages of the albums and of the collections', function () {
+        Album::factory()->count(25)->visibility(Visibility::Public)->create();
+        Album::factory()->count(25)->collection()->visibility(Visibility::Public)->create();
+
+        $response = $this->get(route('home', ['collections' => 2, 'tag' => 'x']))->assertOk();
+
+        expect($response->viewData('albums')->nextPageUrl())->toContain('collections=2', 'tag=x', 'page=2')
+            ->and($response->viewData('collections')->previousPageUrl())->toContain('tag=x');
+    });
+
     it('sees an album cover kept around the chosen spot, and the plain cover without a choice', function () {
         Storage::fake('gallery');
         $album = Album::factory()->visibility(Visibility::Public)->create();
