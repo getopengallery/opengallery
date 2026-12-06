@@ -11,15 +11,20 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
+    /** SQLite rebuilds `albums` here; foreign keys must be off (impossible inside a transaction) or rows pointing at albums are deleted. */
+    public $withinTransaction = false;
+
     public function up(): void
     {
-        Schema::table('albums', function (Blueprint $table) {
-            $table->dropForeign(['owner_id']);
-        });
+        Schema::withoutForeignKeyConstraints(function () {
+            Schema::table('albums', function (Blueprint $table) {
+                $table->dropForeign(['owner_id']);
+            });
 
-        Schema::table('albums', function (Blueprint $table) {
-            $table->foreignId('owner_id')->nullable()->change();
-            $table->foreign('owner_id')->references('id')->on('users')->nullOnDelete();
+            Schema::table('albums', function (Blueprint $table) {
+                $table->foreignId('owner_id')->nullable()->change();
+                $table->foreign('owner_id')->references('id')->on('users')->nullOnDelete();
+            });
         });
     }
 

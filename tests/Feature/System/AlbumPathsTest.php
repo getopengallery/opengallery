@@ -175,12 +175,12 @@ it('reads the albums above a list in one go, however many albums and however dee
     $photo = Photo::factory()->inAlbum($second)->create();
 
     expect(countQueries(fn () => Album::find($second->id)->path()))->toBe(2)
-        ->and($paths($photo->fresh()))->toBe(3);
+        ->and($paths($photo->fresh()))->toBe(2);
 
     $deep = collect(range(1, 5))->map(fn () => albumChain(9))->last()[8];
 
     expect(countQueries(fn () => Album::find($deep->id)->path()))->toBe(2)
-        ->and($paths(photoInEveryAlbum()))->toBe(3);
+        ->and($paths(photoInEveryAlbum()))->toBe(2);
 });
 
 it('reads level by level for the whole list where the tree paths cannot help', function () {

@@ -26,37 +26,58 @@ use Illuminate\Support\Str;
  * An album left owning no photos, but with members, turns into a collection
  * in place: same id, slug, share link, guests, collaborators and password. An
  * album that owns photos and also had members gets a companion collection
- * with a copy of its settings, shares, collaborators and tags (not its guests:
- * their links are single-use hashes) for the photos it only referenced.
+ * inside it, with a copy of its settings, shares, collaborators and tags (not
+ * its guests: their links are single-use hashes) for the photos it only
+ * referenced. The album's share link opens the companion too
+ * (Album::COMPANION_TOKEN_SUFFIX), so links sent earlier still show every photo.
  *
  * Photos in no album at all move to their uploader's "Unsorted uploads". The
  * migration stops with an error, and the schema stays as it is, if a photo is
  * left without an album or a membership is unaccounted for. It can be run
  * again after it stopped halfway. Files are moved by the next migration.
+ *
+ * Not run in one transaction: on SQLite, changing `photos` rebuilds the table,
+ * and only with foreign keys off (which SQLite ignores inside a transaction)
+ * does dropping the old table leave the rows that point at photos alone.
  */
 return new class extends Migration
 {
     private const CHUNK = 500;
 
+    public $withinTransaction = false;
+
     public function up(): void
     {
-        if (! Schema::hasTable('album_photo')) {
-            return;
-        }
-
         if (function_exists('set_time_limit')) {
             @set_time_limit(0);
         }
 
-        $this->addSchema();
-        $this->convert();
+        if (Schema::hasTable('album_photo')) {
+            Schema::withoutForeignKeyConstraints(fn () => $this->addSchema());
+            $this->convert();
 
-        Schema::drop('album_photo');
+            Schema::drop('album_photo');
+        }
 
-        Schema::table('photos', fn (Blueprint $table) => $table->foreignId('album_id')->nullable(false)->change());
+        // Also when an earlier run stopped right after dropping album_photo.
+        if ($this->albumIdIsNullable()) {
+            Schema::withoutForeignKeyConstraints(fn () => Schema::table('photos', fn (Blueprint $table) => $table->foreignId('album_id')->nullable(false)->change()));
+        }
+    }
+
+    private function albumIdIsNullable(): bool
+    {
+        $column = collect(Schema::getColumns('photos'))->firstWhere('name', 'album_id');
+
+        return $column !== null && $column['nullable'];
     }
 
     public function down(): void
+    {
+        Schema::withoutForeignKeyConstraints(fn () => $this->restoreSchema());
+    }
+
+    private function restoreSchema(): void
     {
         Schema::create('album_photo', function (Blueprint $table) {
             $table->foreignId('album_id')->constrained()->cascadeOnDelete();
@@ -139,11 +160,18 @@ return new class extends Migration
             throw new RuntimeException('Some photos are in no album after the migration; nothing was removed. Fix the data and run it again.');
         }
 
+        // Each membership must survive in the same album (turned collection) or in its companion.
         $missing = DB::table('album_photo')
             ->join('photos', 'photos.id', '=', 'album_photo.photo_id')
-            ->where('album_photo.album_id', '!=', DB::raw('photos.album_id'))
+            ->whereColumn('album_photo.album_id', '!=', 'photos.album_id')
             ->whereNotExists(fn ($query) => $query->from('collection_photo')
-                ->whereColumn('collection_photo.photo_id', 'album_photo.photo_id'))
+                ->whereColumn('collection_photo.photo_id', 'album_photo.photo_id')
+                ->where(fn ($in) => $in
+                    ->whereColumn('collection_photo.album_id', 'album_photo.album_id')
+                    ->orWhereIn('collection_photo.album_id', fn ($companions) => $companions->from('albums as companions')
+                        ->select('companions.id')
+                        ->whereColumn('companions.parent_id', 'album_photo.album_id')
+                        ->where('companions.kind', 'collection'))))
             ->whereExists(fn ($query) => $query->from('albums')
                 ->whereColumn('albums.id', 'album_photo.album_id')
                 ->whereNull('albums.system_album'))
@@ -226,11 +254,12 @@ return new class extends Migration
     {
         $inboxes = [];
 
-        DB::table('photos')->whereNull('album_id')->orderBy('id')->each(function ($photo) use (&$inboxes) {
+        // By id, not by page: each update takes the photo out of the query.
+        DB::table('photos')->whereNull('album_id')->eachById(function ($photo) use (&$inboxes) {
             $inboxes[$photo->uploader_id ?? 0] ??= $this->inboxFor($photo->uploader_id);
 
             DB::table('photos')->where('id', $photo->id)->update(['album_id' => $inboxes[$photo->uploader_id ?? 0]]);
-        });
+        }, self::CHUNK);
     }
 
     private function inboxFor(?int $ownerId): int
@@ -288,11 +317,15 @@ return new class extends Migration
                 $companionId = $this->createCompanion($albumId);
 
                 DB::table('collection_photo')->where('album_id', $albumId)->update(['album_id' => $companionId]);
+
+                DB::table('albums')->where('id', $companionId)->update([
+                    'cover_photo_id' => DB::table('collection_photo')->where('album_id', $companionId)->orderBy('sort_order')->orderBy('photo_id')->value('photo_id'),
+                ]);
             });
         }
 
         // An album's cover must be one of its own photos.
-        DB::table('albums')->where('kind', 'album')->whereNotNull('cover_photo_id')->orderBy('id')->each(function ($album) {
+        DB::table('albums')->where('kind', 'album')->whereNotNull('cover_photo_id')->eachById(function ($album) {
             $owned = DB::table('photos')->where('id', $album->cover_photo_id)->where('album_id', $album->id)->exists();
 
             if (! $owned) {
@@ -300,7 +333,7 @@ return new class extends Migration
                     'cover_photo_id' => DB::table('photos')->where('album_id', $album->id)->whereNull('deleted_at')->orderBy('sort_order')->orderBy('id')->value('id'),
                 ]);
             }
-        });
+        }, self::CHUNK);
     }
 
     private function createCompanion(int $albumId): int
@@ -308,13 +341,15 @@ return new class extends Migration
         $album = (array) DB::table('albums')->where('id', $albumId)->first();
 
         $companion = array_intersect_key($album, array_flip([
-            'parent_id', 'owner_id', 'created_by', 'description', 'visibility', 'password', 'access_expires_at',
+            'owner_id', 'created_by', 'description', 'visibility', 'password', 'access_expires_at',
             'allow_downloads', 'tags_apply_to_sub_albums', 'photo_order', 'sort_order',
         ])) + [
+            // Inside the album, so its page still leads to these photos.
+            'parent_id' => $albumId,
             'title' => $album['title'].' ('.__('Collection').')',
             'slug' => Str::slug($album['title']).'-'.Str::lower(Str::random(6)),
             'kind' => 'collection',
-            'share_token' => $album['visibility'] === 'unlisted' ? Str::random(40) : null,
+            'share_token' => $album['share_token'] !== null ? $album['share_token'].Album::COMPANION_TOKEN_SUFFIX : null,
             'created_at' => now(),
             'updated_at' => now(),
         ];

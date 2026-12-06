@@ -586,10 +586,10 @@ describe('for upload-only staff', function () {
         $chip = fn (): array => collect(FilterBar::chips($page->instance()->getTable()))->firstWhere('name', 'albums');
         $albums = $chip();
 
-        // The chip lists albums and collections in one list, so it does not count photos per album.
+        // Each album counts the photos it owns and, for a collection, the photos it shows.
         expect($albums['options'])->toBe([
-            (string) $own->id => ['label' => 'Camp', 'count' => null],
-            (string) $public->id => ['label' => 'Open day', 'count' => null],
+            (string) $own->id => ['label' => 'Camp', 'count' => 2],
+            (string) $public->id => ['label' => 'Open day', 'count' => 1],
         ])->and($albums['limited'])->toBeFalse();
 
         // Neither a filter in the URL nor the search gives away an album they may not list.

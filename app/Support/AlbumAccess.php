@@ -44,6 +44,10 @@ class AlbumAccess
 
     public static function canView(?User $user, Album $album): bool
     {
+        if ($album->isSwitchedOff()) {
+            return false;
+        }
+
         // Direct access through roles costs several queries, so it is only looked up if nothing else lets them in.
         return ($user !== null && $user->id === $album->owner_id)
             || ((! $album->hasPassword() || self::passwordEntered($album)) && self::reachable($user, $album))
@@ -74,6 +78,12 @@ class AlbumAccess
             && $album->hasPassword()
             && self::reachable($user, $album)
             && ! self::passwordEntered($album);
+    }
+
+    /** @return list<int> albums whose share link was opened in this session (the link may have changed since) */
+    public static function unlockedIds(): array
+    {
+        return array_map('intval', array_keys((array) session(self::LINKS, [])));
     }
 
     public static function unlock(Album $album): void

@@ -117,6 +117,18 @@ class Photo extends Model implements HasMedia
      */
     public function containingAlbums(): Collection
     {
+        // One query for both when neither is loaded yet (every thumbnail MediaController serves asks this).
+        if (! $this->relationLoaded('album') && ! $this->relationLoaded('collections') && $this->exists) {
+            $albums = Album::withTrashed()->sharingPaths()
+                ->where(fn (Builder $query) => $query
+                    ->whereKey($this->album_id)
+                    ->orWhereIn('id', DB::table('collection_photo')->select('album_id')->where('photo_id', $this->id)))
+                ->get();
+
+            $this->setRelation('album', $albums->firstWhere('id', $this->album_id));
+            $this->setRelation('collections', $albums->reject(fn (Album $album) => $album->id === $this->album_id)->values());
+        }
+
         return (new Collection([$this->album]))->filter()->concat($this->collections)->unique('id')->values();
     }
 
@@ -142,10 +154,10 @@ class Photo extends Model implements HasMedia
         return $this->belongsToMany(Tag::class)->using(PhotoTag::class);
     }
 
-    /** @return Collection<int, Album> the album and collections it is in that are not in the trash */
+    /** @return Collection<int, Album> the album and collections it is in that are not in the trash (nor switched off) */
     public function activeAlbums(): Collection
     {
-        return $this->containingAlbums()->reject(fn (Album $album) => $album->trashed())->values();
+        return $this->containingAlbums()->reject(fn (Album $album) => $album->trashed() || $album->isSwitchedOff())->values();
     }
 
     /** @return HasMany<Album, $this> albums that use this photo as their cover */

@@ -130,17 +130,17 @@ describe('a photo file', function () {
 
         $this->actingAs($member)->get($url)->assertOk();
 
-        // The media item, the photo, its album and collections, the folder of the file and the person's roles.
-        expect(DB::getQueryLog())->toHaveCount(6);
+        // The media item, the photo, its album and collections in one go, the folder of the file and the person's roles.
+        expect(DB::getQueryLog())->toHaveCount(5);
     })->with([Visibility::Public, Visibility::Registered]);
 
-    it('costs a guest five queries', function () {
+    it('costs a guest four queries', function () {
         $url = route('media.show', [galleryPhoto(Album::factory()->visibility(Visibility::Public)->create())->original(), 'thumb']);
         DB::enableQueryLog();
 
         $this->get($url)->assertOk();
 
-        expect(DB::getQueryLog())->toHaveCount(5);
+        expect(DB::getQueryLog())->toHaveCount(4);
     });
 });
 

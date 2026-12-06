@@ -54,7 +54,8 @@ class PhotoInfolist
                                     ->url(fn (Photo $record, mixed $state): ?string => AlbumResource::editUrlFor($record->collections->find($state)))
                                     ->listWithLineBreaks()
                                     ->bulleted(fn (Photo $record) => $record->collections->count() > 1)
-                                    ->placeholder(__('In no collection')),
+                                    ->placeholder(__('In no collection'))
+                                    ->visible(fn (): bool => SiteSettings::collectionsEnabled()),
                                 self::coverOfEntry(),
                                 TextEntry::make('tag_names')
                                     ->label(__('Tags'))

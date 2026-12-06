@@ -38,8 +38,24 @@ return new class extends Migration
         });
     }
 
+    /** Back to the dated folders, where the earlier version (without photos.album_id) looks for them. */
     public function down(): void
     {
-        // The media library looks for files in the album folders only; moving them back would lose every photo.
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(0);
+        }
+
+        $generator = app(MediaPathGenerator::class);
+
+        /** @var class-string<Media> $model */
+        $model = config('media-library.media_model', Media::class);
+
+        $model::query()->where('model_type', Photo::class)->lazyById(200)->each(function (Media $media) use ($generator) {
+            $albumId = $generator->albumIdOf($media);
+
+            if ($albumId !== null) {
+                MediaFolders::moveBackToDatedFolder($media, $albumId);
+            }
+        });
     }
 };

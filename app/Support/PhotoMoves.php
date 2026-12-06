@@ -72,6 +72,14 @@ class PhotoMoves
                 throw $e;
             }
 
+            // Inside a caller's transaction (deleting an album or an account), a later
+            // rollback puts album_id back: the files must follow, or they cannot be found.
+            if ($photos->isNotEmpty() && DB::transactionLevel() > 0) {
+                DB::afterRollBack(fn () => $photos->each(fn (Photo $photo) => $photo->media->each(
+                    fn ($media) => rescue(fn () => MediaFolders::moveToAlbumFolder($media, $photo->album_id, $album->id)),
+                )));
+            }
+
             foreach ($photos as $photo) {
                 $leftCovers[$photo->album_id][] = $photo->id;
             }

@@ -21,6 +21,13 @@ class CollectionPhoto extends Pivot
 
     protected static function booted(): void
     {
+        // Linked without a position (e.g. from the photo's Collections field): last, not first, in a hand-sorted collection.
+        static::creating(function (CollectionPhoto $link) {
+            if (! $link->sort_order) {
+                $link->sort_order = (int) static::query()->where('album_id', $link->album_id)->max('sort_order') + 1;
+            }
+        });
+
         static::created(function (CollectionPhoto $link) {
             // One query: only a collection without a cover takes the first photo added.
             Album::withTrashed()->whereKey($link->album_id)->whereNull('cover_photo_id')->update(['cover_photo_id' => $link->photo_id]);

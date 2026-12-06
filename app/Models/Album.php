@@ -251,6 +251,18 @@ class Album extends Model
     }
 
     /**
+     * Ending of the share token of a collection the albums migration split off an
+     * unlisted album (its "companion", inside it): the album's share link opens it too.
+     */
+    public const COMPANION_TOKEN_SUFFIX = '-c';
+
+    /** A collection while collections are switched off (Settings → Photos): nobody may open it, owners and staff included. */
+    public function isSwitchedOff(): bool
+    {
+        return $this->isCollection() && ! SiteSettings::collectionsEnabled();
+    }
+
+    /**
      * The photos shown in this album, in its photo order: those it owns, or, for
      * a collection, those it refers to. Both are queries on `photos`.
      *
@@ -420,7 +432,8 @@ class Album extends Model
     public function removePhotos(Collection $photos): array
     {
         if ($this->isCollection()) {
-            $here = $photos->filter(fn (Photo $photo) => $this->collectedPhotos()->whereKey($photo->id)->exists());
+            $present = $this->photos()->whereKey($photos->modelKeys())->pluck('photos.id')->all();
+            $here = $photos->filter(fn (Photo $photo) => in_array($photo->id, $present));
             $this->detachPhotos($here->modelKeys());
             ActivityLog::photosRemoved($this, $here->count());
 
@@ -573,7 +586,7 @@ class Album extends Model
      */
     public function isVisibleTo(?User $user): bool
     {
-        if ($this->isCollection() && ! SiteSettings::collectionsEnabled()) {
+        if ($this->isSwitchedOff()) {
             return false;
         }
 

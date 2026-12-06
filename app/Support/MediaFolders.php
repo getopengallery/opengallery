@@ -34,6 +34,21 @@ class MediaFolders
     }
 
     /**
+     * Moves the files of a media item from the folder of album $albumId back
+     * into its dated folder (rolling back the migration to album folders).
+     *
+     * @return int number of files moved
+     */
+    public static function moveBackToDatedFolder(Media $media, int $albumId): int
+    {
+        $generator = app(MediaPathGenerator::class);
+        $moved = self::moveFolder($media, $generator->albumBasePath($media, $albumId), $generator->datedBasePath($media));
+        self::removeEmptyFolders($media, [$generator->albumFolder($albumId)]);
+
+        return $moved;
+    }
+
+    /**
      * Moves the files of a media item into the folder of album $toAlbumId,
      * from wherever they are: the folder of album $fromAlbumId, the dated
      * folder or the flat one. Safe to run again, see moveFolder().

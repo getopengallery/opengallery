@@ -67,7 +67,8 @@ class AccountDeletion
     /**
      * Deletes the user with their albums, collections and the photos those
      * albums own, permanently ("Unsorted uploads" included, "Page images"
-     * kept for the pages). Their uploads in other people's albums stay there,
+     * kept for the pages). Photos other people's collections show move to the
+     * "Unsorted uploads" of that collection's owner. Their uploads in other people's albums stay there,
      * collaborators keep their uploads in their own "Unsorted uploads", and
      * other people's albums inside theirs move up a level.
      */
@@ -80,6 +81,23 @@ class AccountDeletion
             AlbumCollaboration::keepCollaboratorUploads($albumIds);
 
             $photoIds = AlbumDeletion::photosOwnedBy($albumIds);
+
+            // Photos that other people's collections still show stay, as they used to stay in
+            // other people's albums: in the "Unsorted uploads" of that collection's owner.
+            $shownTo = DB::table('collection_photo')
+                ->join('albums', 'albums.id', '=', 'collection_photo.album_id')
+                ->whereIn('collection_photo.photo_id', $photoIds)
+                ->whereNotIn('collection_photo.album_id', $albumIds)
+                ->whereNotNull('albums.owner_id')
+                ->pluck('albums.owner_id', 'collection_photo.photo_id');
+
+            foreach ($shownTo->mapToGroups(fn ($ownerId, $photoId) => [$ownerId => (int) $photoId]) as $ownerId => $kept) {
+                $inbox = Album::inbox(User::findOrFail($ownerId));
+                $inbox->addPhotos($kept->all());
+                ActivityLog::photosAdded($inbox, $kept->count());
+            }
+
+            $photoIds = array_values(array_diff($photoIds, $shownTo->keys()->map(fn ($id) => (int) $id)->all()));
 
             Album::withTrashed()->whereIn('parent_id', $albumIds)->whereKeyNot($albumIds)->get()
                 ->each(fn (Album $child) => $child->update(['parent_id' => self::survivingAncestor($child->parent_id, $albumIds)]));

@@ -67,7 +67,7 @@ class AlbumController extends Controller
             ->latest();
 
         return view('albums.index', [
-            'albums' => $listed(AlbumKind::Album)->paginate(24),
+            'albums' => $listed(AlbumKind::Album)->paginate(24)->withQueryString(),
             'collections' => $listed(AlbumKind::Collection)->paginate(24, pageName: 'collections')->withQueryString(),
             'search' => '',
         ]);
@@ -124,7 +124,12 @@ class AlbumController extends Controller
 
         $album->load(['owner', 'parent']);
 
-        $inside = fn (AlbumKind $kind, string $page) => $album->children()->listableFor($request->user())->where('albums.kind', $kind->value)
+        // Unlisted ones inside it are listed too once their share link was opened in this session.
+        $unlocked = $album->children()->whereIn('albums.id', AlbumAccess::unlockedIds())->get()
+            ->filter(fn (Album $child) => AlbumAccess::canView($request->user(), $child))->modelKeys();
+        $inside = fn (AlbumKind $kind, string $page) => $album->children()
+            ->where(fn ($query) => $query->listableFor($request->user())->orWhereIn('albums.id', $unlocked))
+            ->where('albums.kind', $kind->value)
             ->withPhotoCount()->with('coverPhoto.media')->paginate(24, pageName: $page)->withQueryString();
         $children = $inside(AlbumKind::Album, 'albums');
         $collectionChildren = $inside(AlbumKind::Collection, 'collections');
@@ -279,12 +284,20 @@ class AlbumController extends Controller
     public function shared(Request $request, string $token): View|Response
     {
         $album = Album::where('share_token', $token)->firstOrFail();
+        abort_if($album->isSwitchedOff(), 404);
 
         if ($album->accessExpired()) {
             return response()->view('albums.expired', compact('album'), 410);
         }
 
         AlbumAccess::unlock($album);
+
+        // Photos an album only referenced before collections existed moved to a companion collection inside it.
+        $companion = Album::where('share_token', $token.Album::COMPANION_TOKEN_SUFFIX)->where('parent_id', $album->id)->first();
+
+        if ($companion !== null) {
+            AlbumAccess::unlock($companion);
+        }
 
         return $this->show($request, $album, $token);
     }
@@ -298,6 +311,7 @@ class AlbumController extends Controller
     public function sharedCover(Request $request, string $token): SymfonyResponse
     {
         $album = Album::where('share_token', $token)->firstOrFail();
+        abort_if($album->isSwitchedOff(), 404);
 
         abort_if($album->accessExpired(), 404);
 

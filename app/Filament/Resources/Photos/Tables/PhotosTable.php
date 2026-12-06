@@ -109,7 +109,9 @@ class PhotosTable
     {
         return SelectFilter::make('albums')
             ->label(__('Album'))
-            ->options(fn (): array => Album::query()->listableFor(auth()->user())->orderBy('title')->pluck('title', 'id')->all())
+            // Options, counts and search come from the owner album relationship (FilterBar adds the collections' counts);
+            // the filter itself also finds photos a collection shows.
+            ->relationship('album', 'title', fn (Builder $query) => $query->listableFor(auth()->user()))
             ->query(fn (Builder $query, array $data) => $query->when(
                 filled($data['values'] ?? $data['value'] ?? null),
                 fn (Builder $query) => $query->inAlbums((array) ($data['values'] ?? $data['value'])),
@@ -165,7 +167,7 @@ class PhotosTable
             BulkAction::make('newCollection')
                 ->label(__('New collection from selection'))
                 ->icon(Heroicon::OutlinedFolderPlus)
-                ->visible(fn (): bool => AlbumResource::canCreate())
+                ->visible(fn (): bool => SiteSettings::collectionsEnabled() && AlbumResource::canCreate())
                 ->modalHeading(__('New collection from selection'))
                 ->schema([
                     TextInput::make('title')
@@ -395,6 +397,7 @@ class PhotosTable
 
         return Album::query()
             ->when($kind, fn (Builder $query) => $query->where('kind', $kind))
+            ->when(! SiteSettings::collectionsEnabled(), fn (Builder $query) => $query->where('kind', AlbumKind::Album))
             ->get()
             ->filter(fn (Album $album) => $user->can($ability, $album))
             ->tap(AlbumPaths::share(...))

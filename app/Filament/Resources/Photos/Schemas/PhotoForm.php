@@ -9,6 +9,7 @@ use App\Models\Album;
 use App\Models\Photo;
 use App\Support\AlbumCollaboration;
 use App\Support\Licensing;
+use App\Support\SiteSettings;
 use Closure;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
@@ -71,6 +72,7 @@ class PhotoForm
                                     ->getOptionLabelsUsing(fn (array $values, ?Photo $record): array => self::albumLabels($record, AlbumKind::Collection, $values))
                                     ->searchable()
                                     ->rule(fn (?Photo $record) => self::albumChangesAllowed($record, AlbumKind::Collection))
+                                    ->visible(fn (): bool => SiteSettings::collectionsEnabled())
                                     ->helperText(__('The photo also appears in every collection listed here and can be seen by anyone who can see one of them.')),
                                 PhotoInfolist::coverOfEntry(),
                                 TagPicker::make('tag_names'),
@@ -196,7 +198,7 @@ class PhotoForm
 
             foreach (Album::withTrashed()->whereKey(array_diff($selected, $current))->get() as $album) {
                 // With only a collaborator role, own uploads only: adding a photo publishes it there.
-                if (! $user->can('upload', $album) || ($record && ! AlbumCollaboration::mayAddPhoto($album, $record, $user))) {
+                if ($album->kind !== $kind || ! $user->can('upload', $album) || ($record && ! AlbumCollaboration::mayAddPhoto($album, $record, $user))) {
                     // Someone else's album is not named.
                     $user->can('view', $album)
                         ? $fail(__('You cannot add photos to ":album".', ['album' => $album->title]))
