@@ -8,6 +8,7 @@ use App\Models\ActivityEvent;
 use App\Models\Setting;
 use App\Support\Locales;
 use App\Support\SiteSettings;
+use App\Support\WebApp;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -153,4 +154,72 @@ it('reads the stored settings once while saving, however many fields the page ha
     // Reading the settings again after the save (SiteSettings::apply()) is the only full read.
     expect($queries->filter(fn (string $query) => $query === 'select "value", "key" from "settings"'))->toHaveCount(1)
         ->and($queries->filter(fn (string $query) => str_starts_with($query, 'delete from "cache"')))->toHaveCount(1);
+});
+
+it('makes square icons from an uploaded app icon', function () {
+    Livewire::test(GeneralSettings::class)
+        ->set('data.app_icon', UploadedFile::fake()->image('icon.png', 800, 600))
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $manifest = $this->get(route('web-app.manifest'))->json();
+    $icon = $this->get(WebApp::iconUrl(512));
+
+    expect(collect($manifest['icons'])->pluck('src')->unique()->values()->all())
+        ->toBe([WebApp::iconUrl(192), WebApp::iconUrl(512)])
+        ->and(collect($manifest['icons'])->pluck('purpose')->unique()->all())->toBe(['any']);
+    $icon->assertOk()->assertHeader('Content-Type', 'image/png');
+    expect(getimagesizefromstring($icon->streamedContent())[0])->toBe(512)
+        ->and(getimagesizefromstring($icon->streamedContent())[1])->toBe(512);
+});
+
+it('forgets the generated icons when the app icon is removed', function () {
+    Storage::disk('local')->put('branding/icon.png', UploadedFile::fake()->image('icon.png', 600, 600)->getContent());
+    Setting::put(SiteSettings::APP_ICON, 'branding/icon.png');
+    $url = WebApp::iconUrl(192);
+    $this->get($url)->assertOk();
+
+    Livewire::test(GeneralSettings::class)->set('data.app_icon', null)->call('save')->assertHasNoErrors();
+
+    expect(Storage::disk('local')->allFiles('branding'))->toBe([])
+        ->and(WebApp::iconUrl(192))->toBe(asset('web-app/icon-192.png'));
+    $this->get($url)->assertNotFound();
+});
+
+it('saves the search engine settings and adds the verification tags', function () {
+    Livewire::test(GeneralSettings::class)
+        ->assertSee('User-agent: GPTBot')
+        ->set('data.block_ai_crawlers', false)
+        ->set('data.robots_extra', "User-agent: Example-Bot\nDisallow: /")
+        ->assertDontSee('User-agent: GPTBot')
+        ->assertSee('User-agent: Example-Bot')
+        ->set('data.description', 'Our family photos.')
+        ->set('data.google_verification', '<meta name="google-site-verification" content="abc123_XYZ" />')
+        ->set('data.bing_verification', 'BING42')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect(SiteSettings::description())->toBe('Our family photos.')
+        ->and(SiteSettings::blocksAiCrawlers())->toBeFalse()
+        ->and(SiteSettings::robotsExtra())->toBe("User-agent: Example-Bot\nDisallow: /")
+        ->and(SiteSettings::googleVerification())->toBe('abc123_XYZ');
+
+    $this->get(route('home'))
+        ->assertSee('<meta name="google-site-verification" content="abc123_XYZ">', false)
+        ->assertSee('<meta name="msvalidate.01" content="BING42">', false)
+        ->assertSee('<meta property="og:description" content="Our family photos.">', false);
+});
+
+it('keeps the verification codes while search engines are turned off', function () {
+    Setting::put(SiteSettings::GOOGLE_VERIFICATION, 'abc123');
+    Setting::put(SiteSettings::BING_VERIFICATION, 'BING42');
+
+    Livewire::test(GeneralSettings::class)
+        ->set('data.search_indexing', false)
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect(SiteSettings::searchIndexing())->toBeFalse()
+        ->and(SiteSettings::googleVerification())->toBe('abc123')
+        ->and(SiteSettings::bingVerification())->toBe('BING42');
 });
