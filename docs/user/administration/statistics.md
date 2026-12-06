@@ -45,7 +45,7 @@ The photos whose originals were downloaded most often in the period.
 ![The disk space section with the largest albums and uploaders](../../assets/statistics-disk-space.webp)
 
 - **In total**, split into the **originals**, the **generated sizes** (the smaller versions the site shows) and what **compression** saved. Photos in the trash are included.
-- **Largest albums**: a photo that is in several albums counts for each of them, so the albums add up to more than the total.
+- **Largest albums**: each photo counts for the album it belongs to. Collections store no photos and are not listed.
 - **By uploader**: who uploaded how much.
 
 Two notes can appear:

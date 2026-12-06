@@ -4,13 +4,24 @@ order: 10
 
 # Albums
 
-Albums hold your photos. They can be nested, so an album can contain other albums, and the same photo can be in several albums at once without being copied.
+Albums hold your photos. They can be nested, so an album can contain other albums. Every photo belongs to exactly one album, the album that stores its files. To show the same photo in more places without copying it, use [collections](#collections).
 
 Albums are managed under **Gallery → Albums** in the admin. To create albums you need the permission "Create albums". You can always edit, share and delete albums you own, and invite others to [work on them with you](sharing.md#working-on-an-album-together).
 
+## Collections
+
+A collection looks and works like an album for visitors: it has a title, a cover, visibility, a share link, a password, guests and collaborators, and it shows photos. The difference is that a collection stores no photos of its own. It only shows photos that belong to albums, so one photo can appear in any number of collections while its files stay in one place. Use a collection for a "best of", a theme across years or a selection for a client.
+
+- Collections have their own entry in the admin menu, **Collections**, next to **Albums**, with the same list, trash and edit page. **New collection** in the Collections list, in the media library (see [Working with several photos](photos.md#working-with-several-photos)) or on your "My albums" page on the site creates one.
+- You cannot upload photos into a collection. Upload them to an album and add them to the collection from there; in the collection's **Photos** section, **Add photos** only offers photos that already exist.
+- A collection can be inside an album ("Collections in ..." on the album's page), but an album cannot be inside a collection, and nothing can be created inside a collection.
+- Adding a photo to a collection does not move it. Removing it from a collection only takes it off the list; the photo stays in its album and in its other collections. Deleting a collection never deletes photos.
+- Anyone who can see a photo's album, or one of the collections that show it, can see the photo (see [Sharing albums](sharing.md)).
+- Collections can be switched off for the whole site: see [Site settings](../administration/settings.md#albums). While off, collections disappear from the admin, the site and the media library, and their links, share links and guest links stop working. Nothing is deleted; switching them on again brings everything back.
+
 ## The albums list
 
-People with the permission "See every album", "Edit every album" or "Delete every album" see every album here. Everyone else sees the albums they own and the albums they work on as a [collaborator](sharing.md#working-on-an-album-together); albums only shared with them are opened on the site.
+This list shows albums only; collections are in their own list under **Collections**. People with the permission "See every album", "Edit every album" or "Delete every album" see every album here. Everyone else sees the albums they own and the albums they work on as a [collaborator](sharing.md#working-on-an-album-together); albums only shared with them are opened on the site.
 
 The list shows albums as a tree: albums inside another album appear indented below it, with the number of photos and albums they contain. Sorting by another column or searching switches to a flat list that shows each album's full path.
 
@@ -28,14 +39,14 @@ Search the list by title, or filter it by **Visibility**, **Owner** (only shown 
 
 ## Creating an album
 
-Click **New album** in the albums list or **New album** on your "My albums" page on the site. The page has the same cards as an album's edit page. Fill in:
+Click **New album** in the albums list or **New album** on your "My albums" page on the site. The page has the same cards as an album's edit page, and the same applies to a collection (**New collection**), except where noted below. Fill in:
 
 - **Title** and an optional **Description**, both shown on the site.
 - **Tags**: labels that help people find the album and its photos. With **Also apply these tags to sub-albums**, the albums inside it get them too. See [Tags](tags.md).
-- **Inside album**: choose a parent album, or leave it at "None (top level)". You can choose your own albums; with "Edit every album", any album.
+- **Inside album**: choose a parent album, or leave it at "None (top level)". You can choose your own albums; with "Edit every album", any album. Collections are never offered: nothing sits inside a collection.
 - **Owner**: the person the album belongs to. Only shown to people with "Edit every album", who can give an album to someone else; everyone else always creates albums as themselves.
 - **Visibility & sharing**: who may see the album. See [Sharing albums](sharing.md).
-- **Photos**: choose the first photos from the library or upload new ones. You can add more later. The chosen photos are listed here; the cross on a photo removes it. With more than 10, page controls like those of the other photo grids appear below the list: 50 photos per page unless you choose 10, 25 or 100, and where there is little room, such as on a phone, just **Previous**, **Next** and the number per page. All photos stay chosen, whichever page you are on.
+- **Photos**: choose the first photos from the library or upload new ones (for a collection, only from the library). Photos that belong to another album move into a new album; a collection only shows them. You can add more later. The chosen photos are listed here; the cross on a photo removes it. With more than 10, page controls like those of the other photo grids appear below the list: 50 photos per page unless you choose 10, 25 or 100, and where there is little room, such as on a phone, just **Previous**, **Next** and the number per page. All photos stay chosen, whichever page you are on.
 - **Sort photos by**: see [Photo order](#photo-order).
 - **Cover**: the photo shown on the album's tile, and the part of it to show (see [The cover](#the-cover)). Without a cover, the first photo is used.
 - **Collaborators**: people and groups who work on the album with you, with their role (see [Working on an album together](sharing.md#working-on-an-album-together)).
@@ -44,26 +55,26 @@ Click **New album** in the albums list or **New album** on your "My albums" page
 
 Open the album and scroll to the **Photos** section below the form. Click **Add photos** to open the media picker. On the site, people who may add photos to an album see an **Add photos** button at the top of the album's page, which opens the album here with the picker already open. In the picker you can:
 
-- drop new photos, or whole folders of photos, on the upload area (or browse for them). They are uploaded straight into this album and selected for you;
+- drop new photos, or whole folders of photos, on the upload area (or browse for them). They are uploaded straight into this album and selected for you (a collection has no upload area);
 - choose photos that are already in the library. The picker has the same filter chips as the media library (see [Finding photos](photos.md#finding-photos)). The chip **Hide photos already in this album** is on when the picker opens; click its cross or the chip to see every photo. Next to it are **Album**, **Uploaded by** and **Taken**; the others, such as **Uploaded**, tags, license, shape and file name, are under **+ More filters**. The number of results and **Reset all** are at the right end of the row. On a phone a chip opens as a sheet from the bottom.
 
 The upload area lists the file types and the largest size this gallery accepts (see [Site settings](../administration/settings.md#uploads)).
 
 You can upload thousands of photos in one go. A progress bar shows how many photos and how much data are done. The grid stays still while you upload, and the new photos appear in it, already selected, when the upload has finished. If the connection drops for a moment, the upload carries on where it stopped. Files that could not be added (for example, a file that is not a photo) are listed with the reason when the upload ends. Keep the window open until the upload is done; if you switch to another admin page meanwhile, you are asked to confirm, because leaving stops the upload; **Cancel** stops it, and photos already uploaded are kept.
 
-Click **Add to album** to add the selected photos from the library. Photos you uploaded are already in the album, even if you close the picker without clicking it. To add photos you need the permission "Upload photos" and must be allowed to edit the album. Collaborators use this same section with what their role allows; see [Working on an album together](sharing.md#working-on-an-album-together).
+Click **Add to album** to add the selected photos from the library. A photo from another album **moves** into this album, and its files with it, so it is no longer in the album it came from; use a [collection](#collections) to show a photo without moving it. In a collection the button reads **Add to collection** and the photos stay where they are. Photos you uploaded are already in the album, even if you close the picker without clicking it. To add photos you need the permission "Upload photos" and must be allowed to edit the album. Collaborators use this same section with what their role allows; see [Working on an album together](sharing.md#working-on-an-album-together).
 
 ![Adding photos to an album](../../assets/albums-add-photos.webp)
 
-Photos you upload in the picker of a new album (before it is created) or when choosing a cover are kept in your private album "Unsorted uploads" until they join an album (see [System albums](#system-albums)). They leave it as soon as they are added to another album, wherever you do that: in an album, in the media library or in the photo's own form.
+Photos you upload in the picker of a new album (before it is created) or when choosing a cover are kept in your private album "Unsorted uploads" until they are moved into an album (see [System albums](#system-albums)). They leave it as soon as they are added to another album, wherever you do that: in an album, in the media library or in the photo's own form.
 
 ## Managing the photos of an album
 
 In the **Photos** section, click photos to select them, or use **Select all**, which then turns into "N selected · Select all · ×"; the cross clears the selection. The button in the corner of each photo opens it in the media library. A **Cover** badge marks the album's cover. With photos selected, open the **Actions** menu, left of **Select all**, and choose:
 
 - **Use as cover**: select exactly one photo to make it the album cover.
-- **Remove from album**: the photos stay in the media library and in their other albums. A photo that is only in this album is kept; move it to the trash instead if you want it gone.
-- **Move to trash**: removes the photos from every album they are in. You can restore them from the trash in **Media**. See [Photos and the media library](photos.md#the-trash).
+- **Remove from album**: the photos move to the "Unsorted uploads" of the person who uploaded them (see [System albums](#system-albums)) and stay in the media library and in their collections. Move them to the trash instead if you want them gone. In a collection the action reads **Remove from collection** and only takes the photos off the list.
+- **Move to trash** (albums only): moves the photos to the trash and hides them on the site. You can restore them from the trash in **Media**. See [Photos and the media library](photos.md#the-trash).
 
 ![The Photos section of an album with one photo selected](../../assets/albums-photos-section.webp)
 
@@ -84,7 +95,7 @@ Top-level albums are shown on the home page in a fixed order, and albums inside 
 
 ## The cover
 
-Choose the cover in the **Cover** section with **Choose cover**, or select a photo in the Photos section and choose **Use as cover** from the **Actions** menu. If you choose a photo from elsewhere in the library, it is added to this album too, so visitors can see it. When the cover photo is removed or moved to the trash, the album automatically gets a new one.
+Choose the cover in the **Cover** section with **Choose cover**, or select a photo in the Photos section and choose **Use as cover** from the **Actions** menu. If you choose a photo from elsewhere in the library, it is added to this album too (moved into it, or, in a collection, shown in it), so visitors can see it. When the cover photo is removed or moved to the trash, the album automatically gets a new one.
 
 ### Setting the focus point
 
@@ -103,16 +114,16 @@ Themes show the cover in different shapes, so a photo is sometimes cut. The focu
 **Move to trash** (at the top of the album's page, or in the row's menu in the albums list) moves an album to the trash. Albums in the trash are hidden on the site. While the trash holds albums, a trash can button with their number (**Trash**) appears above the albums list. It opens the trash, where each album has **Restore** and **Delete permanently**, also for several selected albums at once. **Back to Albums** returns to the list. Restoring and deleting need the same right: you own the album, or you have the permission "Delete every album".
 
 - Albums inside it go to the trash with it. Restoring the album brings them back too, except albums that were already in the trash before.
-- Photos stay visible as long as they are in at least one album that is not in the trash. Photos that are only in this album (or in albums inside it) are hidden on the site until you restore it. The confirmation says how many albums and photos this concerns.
+- The photos an album owns (and those of albums inside it) are hidden on the site until you restore it, unless a collection that is not in the trash shows them. The confirmation says how many albums and photos this concerns. Moving a collection to the trash hides only the collection.
 - In the media library, such photos show **Not on the site** on their tile, and in the list their albums are marked "(in the trash)".
 - Clicking an album in the trash opens its page read-only: you can look at its settings and photos, but change nothing until you restore it.
-- **Delete permanently** removes the album for good. Albums inside it move up one level. The confirmation says how many photos are in no other album: by default they move to the album owner's "Unsorted uploads" (see [System albums](#system-albums)), so nothing is lost. Tick **Delete these photos permanently instead** to remove them too; photos used on a page are always kept. Photos uploaded by the album's collaborators are never deleted this way: they move to the uploader's own "Unsorted uploads". Deleting several albums at once works the same way.
+- **Delete permanently** removes the album for good. Albums inside it move up one level. The confirmation says how many photos the album owns: by default they move to the album owner's "Unsorted uploads" (see [System albums](#system-albums)), so nothing is lost. Tick **Delete these photos permanently instead** to remove them too; photos used on a page or shown in another collection are always kept. Deleting a collection only removes the collection. Photos uploaded by the album's collaborators are never deleted this way: they move to the uploader's own "Unsorted uploads". Deleting several albums at once works the same way.
 
 ## System albums
 
 Everyone who uploads photos gets two private albums of their own, created when they are first needed:
 
-- **Unsorted uploads**: photos uploaded in the media picker before they were added to an album. They leave it as soon as they are added to another album.
+- **Unsorted uploads**: photos uploaded without choosing an album, in the media picker or the media library, and photos that were taken out of an album. They leave it as soon as they are moved into another album.
 - **Page images**: photos uploaded while writing pages. They are shown on those pages even though this album is private. See [Pages](pages.md).
 
-Both appear among your own albums in the albums list in the admin, so you can sort your unsorted uploads from there; others only see them with the permission "See every album". On your "My albums" page on the site, "Page images" is listed among your own albums, while "Unsorted uploads" sits in the first row next to the Favorites tile (see [My albums](../members-and-visitors/the-site.md#my-albums)). Like Favorites, it is only shown while it holds photos. When an administrator deletes your account and gives your albums to someone else, the photos in these two albums join that person's own "Unsorted uploads" and "Page images". If a system album is moved to the trash, it is restored automatically the next time it is needed.
+Both appear among your own albums in the albums list in the admin, so you can sort your unsorted uploads from there; others only see them with the permission "See every album". On your "My albums" page on the site, "Page images" is listed among your own albums, while "Unsorted uploads" sits in the first row next to the Favorites tile (see [My albums](../members-and-visitors/the-site.md#my-albums)). Like Favorites, it is only shown while it holds photos; the same goes for the home page, where an empty "Unsorted uploads" is hidden. When an administrator deletes your account and gives your albums to someone else, the photos in these two albums join that person's own "Unsorted uploads" and "Page images". If a system album is moved to the trash, it is restored automatically the next time it is needed.

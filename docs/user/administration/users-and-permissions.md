@@ -43,7 +43,7 @@ People who register on the site themselves get the role "user". If you want to h
 - By default that is you. Search for anyone else by typing at least 2 characters of their name or e-mail address; up to 20 matches are listed. The people being deleted cannot be chosen.
 - Clear the field ("Nobody") to move their albums to the trash instead. Albums in the trash have no owner; when you restore one, give it an **Owner** in the album's settings.
 
-The same applies when you delete several users at once: all their albums go to the one new owner, or to the trash. Their "Unsorted uploads" and "Page images" are merged into the new owner's own (see [System albums](../content/albums.md#system-albums)). Without a new owner, "Unsorted uploads" goes to the trash like their other albums, while "Page images" stays where it is without an owner, because its photos are shown on pages.
+Collections they own are treated like albums. The same applies when you delete several users at once: all their albums go to the one new owner, or to the trash. Their "Unsorted uploads" and "Page images" are merged into the new owner's own (see [System albums](../content/albums.md#system-albums)). Without a new owner, "Unsorted uploads" goes to the trash like their other albums, while "Page images" stays where it is without an owner, because its photos are shown on pages.
 
 People can also delete their own account in their profile. There, albums they own are deleted with the account if they confirm it (see [Deleting your account](../members-and-visitors/profile.md#deleting-your-account)).
 

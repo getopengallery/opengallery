@@ -9,8 +9,8 @@ The tables OpenGallery creates, what each column means and how the models relate
 ## Overview
 
 - A **user** owns **albums**, belongs to **groups** and has **roles**.
-- An **album** has a parent album, many **photos** (through `album_photo`), is shared with users (`album_user`) and groups (`album_group`), and can have collaborators (`album_collaborators`, `album_group_collaborators`).
-- A **photo** has one original file and its conversions in the **media** table, and is in one or more albums.
+- An **album** has a parent album, owns many **photos** (`photos.album_id`), is shared with users (`album_user`) and groups (`album_group`), and can have collaborators (`album_collaborators`, `album_group_collaborators`). An album row is either an album or a **collection** (`albums.kind`): a collection owns no photos and shows photos of albums through `collection_photo`.
+- A **photo** has one original file and its conversions in the **media** table, belongs to exactly one album (its files are in that album's folder) and can be shown in any number of collections.
 - **Tags** are linked to albums (`album_tag`) and photos (`photo_tag`).
 - A **license** (`licenses`) can be given to many photos (`photos.license_id`).
 - **Pages**, **settings** and **activity events** stand on their own.
@@ -21,6 +21,7 @@ The tables OpenGallery creates, what each column means and how the models relate
 
 | Column | Meaning |
 | --- | --- |
+| `kind` | `App\Enums\AlbumKind` value: `album` (default) or `collection`. A collection owns no photos and files and shows photos through `collection_photo`; everything else (visibility, share link, password, guests, collaborators, tags, cover) is the same. An album cannot sit inside a collection, a collection can sit inside an album; the admin forms only offer albums as parent. |
 | `parent_id` | Parent album, or null for a top-level album. `App\Support\AlbumDeletion` moves children to the deleted album's parent first; the `nullOnDelete` key is only a safety net. |
 | `owner_id` | Owner (`users.id`), nullable. Deleting the user only clears it (`nullOnDelete`); `App\Support\AccountDeletion` decides beforehand what happens to the albums (see [Deleting users](access-model.md#deleting-users)). Albums without an owner are reachable by staff only. |
 | `created_by` | Who created the album (`users.id`), nullable, `nullOnDelete`, set on create and not fillable. Lets someone delete a sub-album they created through a collaborator role, because `owner_id` is the parent's owner. |
@@ -39,7 +40,7 @@ The tables OpenGallery creates, what each column means and how the models relate
 | `tree_path` | Position in the whole tree, maintained by `Album::refreshTreePath()`; never set by hand. Only a hint for which albums above to read together (`Album::idsInTreePath()`); `parent_id` decides what the parent is |
 | `deleted_at` | Trash |
 
-Relations: `owner()`, `parent()`, `children()` (ordered by `sort_order`), `photos()`, `coverPhoto()`, `sharedUsers()`, `sharedGroups()`, `collaborators()`, `collaboratorGroups()`.
+Relations: `owner()`, `parent()`, `children()` (ordered by `sort_order`), `photos()`, `ownedPhotos()`, `collectedPhotos()`, `coverPhoto()`, `sharedUsers()`, `sharedGroups()`, `collaborators()`, `collaboratorGroups()`.
 
 Every person can have two **system albums**, created on demand by `Album::inbox(User)` ("Unsorted uploads") and `Album::pageImages(User)` ("Page images"). `system_album` (`inbox`, `page-images` or null) marks them, with a unique index on `owner_id` + `system_album`; a trashed system album is restored when it is needed again. Before migration `2026_11_14_215133_give_everyone_their_own_system_albums` there was one of each for the whole site (slugs `unsorted-uploads`, `page-images`); the migration moved other people's photos into their own.
 
@@ -47,6 +48,8 @@ Every person can have two **system albums**, created on demand by `Album::inbox(
 
 | Column | Meaning |
 | --- | --- |
+| `album_id` | The album that owns the photo, NOT NULL, `restrictOnDelete`, indexed with `sort_order`. Its files are stored in that album's folder (see [Media library](../internals/media-library.md#where-files-are-stored)). Never a collection (`AddPhotoToAlbum` and `PhotoMoves` refuse them). Change it only with `Photo::moveToAlbum()` or `Album::addPhotos()`, which move the files too. |
+| `sort_order` | Position in the album with manual order (`PhotoOrder::Manual`) |
 | `uploader_id` | Who uploaded it; null after that user is deleted |
 | `title`, `description` | Shown on the site |
 | `license_id` | The photo's license (`licenses.id`), nullable; restricts deleting the license (`restrictOnDelete`) |
@@ -55,13 +58,28 @@ Every person can have two **system albums**, created on demand by `Album::inbox(
 | `exif` | Camera data read on upload (JSON) |
 | `deleted_at` | Trash |
 
-Relations: `albums()` (including trashed albums; the albums it loads read the albums above them together for their `path()`, see `Album::scopeSharingPaths()`), `activeAlbums()` (a collection without them), `coverOf()` (albums using it as cover), `uploader()`, `license()`. `original()` returns the file (`Photo::COLLECTION`, `original`).
+Relations: `album()` (the owner, trashed included; the albums it loads read the albums above them together for their `path()`, see `Album::scopeSharingPaths()`), `collections()` (trashed included), `containingAlbums()` (the album first, then the collections; one query when neither is loaded), `activeAlbums()` (`containingAlbums()` without trashed albums and without collections that are switched off), `coverOf()` (albums using it as cover), `uploader()`, `license()`. `original()` returns the file (`Photo::COLLECTION`, `original`).
 
-### `album_photo` (pivot `App\Models\Pivots\AlbumPhoto`)
+### `collection_photo` (pivot `App\Models\Pivots\CollectionPhoto`)
 
-`album_id`, `photo_id` (primary key together), `sort_order` (position in the album with manual order), `created_at`. Both foreign keys cascade on delete. To keep every photo in at least one album, delete albums permanently only through `App\Support\AlbumDeletion::forceDelete()` (used by the admin's "Delete permanently" actions): photos left in no album move to "Unsorted uploads", or are deleted on request unless a page uses them (`Page::usedPhotoIds()`).
+`album_id` (the collection), `photo_id` (primary key together), `sort_order` (position in the collection with manual order), `created_at`. Both foreign keys cascade on delete, so deleting a collection or a photo only removes links. It replaces the old `album_photo` table, which the migration `2026_12_06_100000_move_photos_into_one_album_and_add_collections` converts and drops (see [Upgrade from many-to-many albums](#upgrade-from-many-to-many-albums)). The pivot gives a collection without a cover its first photo, passes the cover on when its photo leaves, puts a link added without a position last, and logs changes from the photo's side ("Collections: +Best of 2026") to the activity log.
 
-Add photos with `Album::addPhotos()` (no log entry; uploads are logged per batch, other callers log `photosAdded()`; several photos are attached through `App\Models\Pivots\AlbumPhotoBatch`, see [Many photos at once](../internals/media-library.md#many-photos-at-once)) or `$photo->albums()->attach()` (logged as "Albums: +X" through the pivot). Remove several photos from one album with `Album::removePhotos()`, which keeps every photo in at least one album and logs once (`Album::detachPhotos()` is the same without the rule and the log entry); with `moveLastCopies: true` a photo in no other album moves to its uploader's "Unsorted uploads" instead of staying. Covers are kept valid by the pivot and by `Photo` model events.
+Photos and albums:
+
+- `Album::photos()` returns the photos shown in the album: `ownedPhotos()` (a `HasMany` on `photos.album_id`, ordered by `photos.sort_order`) for an album, `collectedPhotos()` (a `BelongsToMany` through `collection_photo`, ordered by `collection_photo.sort_order`) for a collection. `PhotoOrder::orderBy(collection: true)` picks the column.
+- `Album::addPhotos()` on an album **moves** the photos into it (`App\Support\PhotoMoves::move()`, files included, no log entry; uploads are logged per batch, other callers log `photosAdded()`); on a collection it links them. `Album::detachPhotos()` only unlinks (collections); `Album::removePhotos()` unlinks from a collection and, for an album, moves the photos to their uploader's "Unsorted uploads" (the album owner's if the uploader is gone), logging once. Photos with nobody to receive them stay and are counted as kept.
+- `$photo->collections()->attach()` links a photo to collections from the photo's side (logged as "Collections: +X"). `$photo->moveToAlbum($album)` changes its album.
+- `Album::scopeWithPhotoCount()` adds `photos_count` for either kind (trash excluded); use it instead of `withCount('photos')`.
+- Delete albums permanently only through `App\Support\AlbumDeletion::forceDelete()` (the admin's "Delete permanently" actions) and users through `App\Support\AccountDeletion`: `photos.album_id` is `restrictOnDelete`, so the database refuses to delete an album that still owns photos. The photos it owns move to "Unsorted uploads", or are deleted on request unless a page uses them (`Page::usedPhotoIds()`) or another collection shows them. Deleting a collection only removes links.
+
+### Upgrade from many-to-many albums
+
+Two migrations convert existing installs; both can be run again after they stopped halfway.
+
+- `2026_12_06_100000_move_photos_into_one_album_and_add_collections` runs outside a transaction (`$withinTransaction = false`) with foreign keys off, because SQLite rebuilds `photos` when its columns change. It adds `albums.kind`, `photos.album_id` and `photos.sort_order` and `collection_photo`, then converts: the owner of a photo in several albums is the first of a real album before a system album, a live album before a trashed one, the album it was added to first, the lowest id; its other memberships in real albums become `collection_photo` rows; memberships in system albums are dropped. A photo in no album moves to its uploader's "Unsorted uploads". An album left owning nothing (and with no sub-albums) becomes a collection in place, keeping its id, slug, share link, guests, collaborators and password. An album that owns photos and also had members gets a **companion collection** inside it (title "{album} (Collection)", shares, collaborators and tags copied, cover = first photo, share token = the album's token plus `Album::COMPANION_TOKEN_SUFFIX` (`-c`)); `AlbumController::shared()` unlocks the companion when the album's link is opened. The migration refuses, and keeps `album_photo`, if any membership would be lost or a photo is left without an album.
+- `2026_12_06_100100_move_media_into_album_folders` moves the files of every photo into its album's folder (`MediaFolders::moveToAlbumFolder()`, a few hundred rows at a time). Its `down()` moves them back to the dated folders. An update's backup covers the database only, so this is the migration to read before a release (see [Updates](../internals/updates.md)).
+
+Both are tested on SQLite (`tests/Feature/System/MigrationsTest.php`, on a file database with real foreign keys); they have not been run on MySQL or MariaDB.
 
 ### `photo_favorites`
 
