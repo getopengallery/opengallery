@@ -13,12 +13,14 @@ use App\Support\PhotoUploads;
 use App\Support\StorageQuota;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 use Throwable;
 
 /**
- * Creates a Photo in $album from a local file: extracts EXIF, compresses
- * the file when that is on (PhotoCompression), stores it via media library (which generates thumb/preview conversions)
- * and sets the album cover if it has none yet.
+ * Creates a Photo owned by $album from a local file: extracts EXIF, compresses
+ * the file when that is on (PhotoCompression), stores it in the album's folder via the
+ * media library (which generates thumb/preview conversions) and sets the album cover if
+ * it has none yet. Collections own no photos, so they are refused.
  */
 class AddPhotoToAlbum
 {
@@ -31,6 +33,10 @@ class AddPhotoToAlbum
 
     public function handle(Album $album, string $path, string $originalName, ?User $uploader = null): Photo
     {
+        if ($album->isCollection()) {
+            throw new InvalidArgumentException('Photos are uploaded to an album; a collection only refers to them.');
+        }
+
         $exif = $this->readExif($path);
 
         // Stored turned (EXIF orientation 6 or 8, e.g. phones held upright): width and height as shown.
@@ -55,6 +61,7 @@ class AddPhotoToAlbum
 
         // In the trash until it is ready, so no grid shows it without its images.
         $photo = new Photo([
+            'album_id' => $album->id,
             'uploader_id' => $uploader?->id,
             'license_id' => Licensing::forNewPhoto(),
             'title' => pathinfo($originalName, PATHINFO_FILENAME),
@@ -63,6 +70,7 @@ class AddPhotoToAlbum
             'height' => $height,
             'exif' => $exif ?: null,
         ]);
+        $photo->sort_order = (int) Photo::withTrashed()->where('album_id', $album->id)->max('sort_order') + 1;
         $photo->forceFill([$photo->getDeletedAtColumn() => now()])->save();
 
         // A PHP timeout or out-of-memory error skips the catch below, but must not leave half a photo either.
@@ -86,8 +94,8 @@ class AddPhotoToAlbum
                 // Writes first: on SQLite a transaction that reads first cannot wait for the write lock.
                 $photo->restoreQuietly();
 
-                // Also makes it the album cover if the album has none yet.
-                $album->addPhotos($photo);
+                // The first photo is the cover of an album that has none yet.
+                Album::withTrashed()->whereKey($album->id)->whereNull('cover_photo_id')->update(['cover_photo_id' => $photo->id]);
             });
         } catch (Throwable $e) {
             $unfinished = null;

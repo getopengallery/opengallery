@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\AlbumKind;
 use App\Enums\Visibility;
 use App\Models\Album;
 use App\Models\User;
@@ -20,6 +21,12 @@ class AlbumFactory extends Factory
             'description' => fake()->optional()->sentence(),
             'visibility' => Visibility::Private,
         ];
+    }
+
+    /** Refers to photos owned by albums instead of owning them. */
+    public function collection(): static
+    {
+        return $this->state(['kind' => AlbumKind::Collection]);
     }
 
     public function visibility(Visibility $visibility): static

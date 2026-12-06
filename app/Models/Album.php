@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AlbumKind;
 use App\Enums\CollaboratorRole;
 use App\Enums\Permission;
 use App\Enums\PhotoOrder;
@@ -9,15 +10,15 @@ use App\Enums\Visibility;
 use App\Models\Pivots\AlbumCollaborator;
 use App\Models\Pivots\AlbumGroup;
 use App\Models\Pivots\AlbumGroupCollaborator;
-use App\Models\Pivots\AlbumPhoto;
-use App\Models\Pivots\AlbumPhotoBatch;
 use App\Models\Pivots\AlbumTag;
 use App\Models\Pivots\AlbumUser;
+use App\Models\Pivots\CollectionPhoto;
 use App\Support\ActivityLog;
 use App\Support\AlbumCollaboration;
 use App\Support\AlbumPaths;
 use App\Support\FocusPoint;
 use App\Support\FocusPointCast;
+use App\Support\PhotoMoves;
 use App\Support\RequestMemo;
 use App\Support\SiteSettings;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -34,7 +35,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-#[Fillable(['parent_id', 'owner_id', 'title', 'slug', 'description', 'visibility', 'cover_photo_id', 'cover_focus', 'sort_order', 'photo_order', 'password', 'access_expires_at', 'allow_downloads', 'tags_apply_to_sub_albums'])]
+#[Fillable(['kind', 'parent_id', 'owner_id', 'title', 'slug', 'description', 'visibility', 'cover_photo_id', 'cover_focus', 'sort_order', 'photo_order', 'password', 'access_expires_at', 'allow_downloads', 'tags_apply_to_sub_albums'])]
 #[Hidden(['password'])]
 class Album extends Model
 {
@@ -50,6 +51,7 @@ class Album extends Model
     protected function casts(): array
     {
         return [
+            'kind' => AlbumKind::class,
             'visibility' => Visibility::class,
             'photo_order' => PhotoOrder::class,
             'password' => 'hashed',
@@ -84,8 +86,6 @@ class Album extends Model
                 $album->collaborators()->detach($album->owner_id);
             }
         });
-
-        static::saved(AlbumPhotoBatch::forget(...));
 
         // Keep the tree position (for listing albums under their parents) up to date.
         static::saved(fn (Album $album) => $album->refreshTreePath());
@@ -245,16 +245,69 @@ class Album extends Model
         return $this->hasMany(Album::class, 'parent_id')->orderBy('sort_order');
     }
 
-    /** @return BelongsToMany<Photo, $this> photos in this album, in album order */
-    public function photos(): BelongsToMany
+    public function isCollection(): bool
+    {
+        return $this->kind === AlbumKind::Collection;
+    }
+
+    /**
+     * The photos shown in this album, in its photo order: those it owns, or, for
+     * a collection, those it refers to. Both are queries on `photos`.
+     *
+     * @return HasMany<Photo, $this>|BelongsToMany<Photo, $this>
+     */
+    public function photos(): HasMany|BelongsToMany
+    {
+        return $this->isCollection() ? $this->collectedPhotos() : $this->ownedPhotos();
+    }
+
+    /**
+     * Photos stored in this album (`photos.album_id`): their files live in its folder.
+     *
+     * @return HasMany<Photo, $this>
+     */
+    public function ownedPhotos(): HasMany
     {
         [$column, $direction] = ($this->photo_order ?? PhotoOrder::Manual)->orderBy();
 
-        return $this->belongsToMany(Photo::class)
-            ->using(AlbumPhoto::class)
+        return $this->hasMany(Photo::class)
+            ->chaperone('album')
+            ->orderBy($column, $direction)
+            ->orderBy('photos.id');
+    }
+
+    /**
+     * Photos this collection refers to, owned by albums.
+     *
+     * @return BelongsToMany<Photo, $this>
+     */
+    public function collectedPhotos(): BelongsToMany
+    {
+        [$column, $direction] = ($this->photo_order ?? PhotoOrder::Manual)->orderBy(collection: true);
+
+        return $this->belongsToMany(Photo::class, 'collection_photo', 'album_id', 'photo_id')
+            ->using(CollectionPhoto::class)
             ->withPivot('sort_order')
             ->orderBy($column, $direction)
             ->orderBy('photos.id');
+    }
+
+    /**
+     * Adds a `photos_count` column: the photos in each album, trash excluded,
+     * owned or collected, whichever the row is.
+     *
+     * @param  Builder<Album>  $query
+     */
+    public function scopeWithPhotoCount(Builder $query): void
+    {
+        $owned = Photo::query()->selectRaw('count(*)')->whereColumn('photos.album_id', 'albums.id')->toSql();
+        $collected = DB::table('collection_photo')->selectRaw('count(*)')
+            ->join('photos', 'photos.id', '=', 'collection_photo.photo_id')
+            ->whereNull('photos.deleted_at')
+            ->whereColumn('collection_photo.album_id', 'albums.id')
+            ->toSql();
+
+        $query->addSelect(DB::raw("(({$owned}) + ({$collected})) as photos_count"));
     }
 
     /**
@@ -306,66 +359,80 @@ class Album extends Model
         return $album;
     }
 
-    /** Adds photos at the end of this album (no activity entry; uploads are logged per batch). */
+    /**
+     * Puts photos in this album, at the end (no activity entry; uploads are logged
+     * per batch). An album takes the photos over: they move here, files included,
+     * and leave the album that owned them. A collection refers to them as well.
+     *
+     * @param  Photo|list<Photo|int>  $photos
+     */
     public function addPhotos(Photo|array $photos): void
     {
         $ids = $photos instanceof Photo ? [$photos->id] : array_map(fn ($p) => $p instanceof Photo ? $p->id : (int) $p, $photos);
+
+        if (! $this->isCollection()) {
+            PhotoMoves::move($this, $ids);
+
+            return;
+        }
+
         $present = array_map(
-            fn (array $chunk) => $this->photos()->whereIntegerInRaw('photos.id', $chunk)->pluck('photos.id')->all(),
+            fn (array $chunk) => $this->collectedPhotos()->whereIntegerInRaw('photos.id', $chunk)->pluck('photos.id')->all(),
             array_chunk($ids, 1000),
         );
         $ids = array_values(array_diff($ids, ...$present));
-        $next = (int) $this->photos()->max('album_photo.sort_order');
+        $next = (int) $this->collectedPhotos()->max('collection_photo.sort_order');
 
-        // Photos leave "Unsorted uploads" through the pivot (AlbumPhoto::created).
-        AlbumPhotoBatch::attach($this, $ids, $next + 1);
+        foreach ($ids as $index => $photoId) {
+            $this->collectedPhotos()->attach($photoId, ['sort_order' => $next + 1 + $index]);
+        }
     }
 
     /**
-     * Takes these photos out of this album, whatever other albums they are in
-     * (no activity entry). Covers are passed on through the pivot (AlbumPhoto::deleted).
+     * Takes photos out of this collection (no activity entry). The photos stay
+     * where they are; the cover is passed on through the pivot (CollectionPhoto::deleted).
      *
      * @param  list<int>  $photoIds
      */
     public function detachPhotos(array $photoIds): void
     {
-        AlbumPhotoBatch::detach($this, $photoIds);
+        if ($photoIds !== [] && $this->isCollection()) {
+            $this->collectedPhotos()->detach($photoIds);
+        }
     }
 
     /**
-     * Takes photos out of this album, except photos that are in no other
-     * album: every photo stays in at least one album (move it to the trash
-     * to remove it). Logged once for the album ("removed 3 photos from Camp").
-     * Photos that are not in this album are ignored.
+     * Takes photos out of this album or collection, never trashing them.
+     * Logged once ("removed 3 photos from Camp").
      *
-     * With $moveLastCopies (collaborators, who may not trash photos) a photo in no other
-     * album moves to the "Unsorted uploads" of its uploader, or of the album's owner if
-     * the uploader is gone, so it can leave this album and still stays in one.
+     * From a collection they are only taken out of the list. An album owns its
+     * photos, so they move to the "Unsorted uploads" of their uploader instead
+     * (or of the album's owner if the uploader is gone); photos for which
+     * nobody can be found stay. Photos that are not here are ignored.
      *
      * @param  Collection<int, Photo>  $photos
-     * @return array{removed: int, kept: int} how many were removed, and how many kept because this is their only album
+     * @return array{removed: int, kept: int} how many were removed, and how many stayed because they have no one to wait for
      */
-    public function removePhotos(Collection $photos, bool $moveLastCopies = false): array
+    public function removePhotos(Collection $photos): array
     {
-        [$removable, $kept] = $photos->load('albums')
-            ->filter(fn (Photo $photo) => $photo->albums->contains($this))
-            ->partition(fn (Photo $photo) => $photo->albums->count() > 1);
+        if ($this->isCollection()) {
+            $here = $photos->filter(fn (Photo $photo) => $this->collectedPhotos()->whereKey($photo->id)->exists());
+            $this->detachPhotos($here->modelKeys());
+            ActivityLog::photosRemoved($this, $here->count());
 
-        if ($moveLastCopies && $kept->isNotEmpty()) {
-            $kept->load('uploader');
-            [$movable, $kept] = $kept->partition(fn (Photo $photo) => ($photo->uploader ?? $this->owner) !== null);
-
-            foreach ($movable->groupBy(fn (Photo $photo) => ($photo->uploader ?? $this->owner)->id) as $photosOfOnePerson) {
-                self::inbox($photosOfOnePerson->first()->uploader ?? $this->owner)->addPhotos($photosOfOnePerson->modelKeys());
-            }
-
-            $removable = $removable->concat($movable);
+            return ['removed' => $here->count(), 'kept' => 0];
         }
 
-        $this->detachPhotos($removable->modelKeys());
-        ActivityLog::photosRemoved($this, $removable->count());
+        $here = $photos->filter(fn (Photo $photo) => $photo->album_id === $this->id)->load('uploader');
+        [$movable, $kept] = $here->partition(fn (Photo $photo) => ($photo->uploader ?? $this->owner) !== null);
 
-        return ['removed' => $removable->count(), 'kept' => $kept->count()];
+        foreach ($movable->groupBy(fn (Photo $photo) => ($photo->uploader ?? $this->owner)->id) as $photosOfOnePerson) {
+            self::inbox($photosOfOnePerson->first()->uploader ?? $this->owner)->addPhotos($photosOfOnePerson->modelKeys());
+        }
+
+        ActivityLog::photosRemoved($this, $movable->count());
+
+        return ['removed' => $movable->count(), 'kept' => $kept->count()];
     }
 
     /** If this album's cover is $photoId, switch to its next photo (or none). */
@@ -373,7 +440,6 @@ class Album extends Model
     {
         if ($this->cover_photo_id === $photoId) {
             $this->updateQuietly(['cover_photo_id' => $this->photos()->whereKeyNot($photoId)->value('photos.id')]);
-            AlbumPhotoBatch::forget($this);
         }
     }
 

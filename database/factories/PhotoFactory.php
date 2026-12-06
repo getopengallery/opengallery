@@ -11,15 +11,26 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class PhotoFactory extends Factory
 {
-    /** Puts the photo into $album (photos can be in several albums). */
+    /** Stores the photo in $album, which owns it. */
     public function inAlbum(Album $album): static
     {
-        return $this->afterCreating(fn (Photo $photo) => $album->addPhotos($photo));
+        return $this->state(['album_id' => $album->id])->afterCreating(function (Photo $photo) use ($album) {
+            if ($album->cover_photo_id === null) {
+                $album->updateQuietly(['cover_photo_id' => $photo->id]);
+            }
+        });
+    }
+
+    /** Also lists the photo in $collection, which only refers to it. */
+    public function inCollection(Album $collection): static
+    {
+        return $this->afterCreating(fn (Photo $photo) => $collection->addPhotos($photo));
     }
 
     public function definition(): array
     {
         return [
+            'album_id' => Album::factory(),
             'title' => fake()->words(2, true),
         ];
     }
