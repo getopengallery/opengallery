@@ -101,6 +101,9 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::SCRIPTS_AFTER, fn () => view('filament.partials.script', ['entry' => 'resources/js/admin/page.js']))
             // Background jobs while System → Background jobs is "AJAX".
             ->renderHook(PanelsRenderHook::SCRIPTS_AFTER, fn () => view('partials.background-jobs'))
+            // Settings and System start folded, also in browsers that remembered the old default; Documentation last.
+            ->renderHook(PanelsRenderHook::SIDEBAR_NAV_START, fn () => view('filament.partials.sidebar-start'))
+            ->renderHook(PanelsRenderHook::SIDEBAR_NAV_END, fn () => view('filament.partials.sidebar-end'))
             // The installed version, for people who manage the site.
             ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn () => view('filament.partials.app-version'))
             // Filter chips above tables that use FilterBar, in place of Filament's filter panel and "Active filters" row.

@@ -3,14 +3,12 @@
 namespace App\Filament\Pages;
 
 use App\Enums\Permission;
-use App\Filament\Navigation\NavigationGroup;
 use App\Support\Documentation as Docs;
 use BackedEnum;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
 use Livewire\Attributes\Url;
-use UnitEnum;
 
 /**
  * Renders the Markdown documentation from `/docs` inside the admin. Open to
@@ -30,9 +28,8 @@ class Documentation extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;
 
-    protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Help;
-
-    protected static ?int $navigationSort = 1;
+    /** Not in a group: the sidebar shows it on its own at the end (filament.partials.sidebar-end). */
+    protected static bool $shouldRegisterNavigation = false;
 
     /** Doc key: path below `/docs` without `.md`. Each doc opened gets a browser history entry. */
     #[Url(history: true)]
