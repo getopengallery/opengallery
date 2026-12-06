@@ -1736,5 +1736,7 @@
     "This extension needs OpenGallery :version or later. This site runs :current.": "Diese Erweiterung braucht OpenGallery :version oder neuer. Diese Seite läuft mit :current.",
     "This plugin needs a newer OpenGallery version.": "Dieses Plugin braucht eine neuere OpenGallery-Version.",
     "This theme needs a newer OpenGallery version.": "Dieses Theme braucht eine neuere OpenGallery-Version.",
-    "Users & visitors": "Benutzer & Besucher"
+    "Users & visitors": "Benutzer & Besucher",
+    ":from – :until": ":from – :until",
+    "Choose a start date on or before the end date, neither in the future and at most ten years apart.": "Wähle ein Startdatum am oder vor dem Enddatum, beide nicht in der Zukunft und höchstens zehn Jahre auseinander."
 }

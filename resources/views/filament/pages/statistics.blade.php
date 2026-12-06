@@ -7,7 +7,7 @@
         ! $level->logsVisits() => __('The activity log records logins but not album views or downloads (Settings → Activity log), so only logins are counted.'),
         default => null,
     };
-    $retentionNote = $period->value > $retentionDays
+    $retentionNote = $period->start->lt(\Carbon\CarbonImmutable::today()->subDays($retentionDays - 1))
         ? __('The activity log keeps entries for :days days, so older visits are no longer counted.', ['days' => $retentionDays])
         : null;
     $figure = fn (int $value) => Number::format($value);
@@ -23,10 +23,24 @@
     <div class="og-stats-range">
         <x-filament::tabs :label="__('Period')">
             @foreach ($ranges as $range)
-                <x-filament::tabs.item :active="$period === $range" wire:click="setRange({{ $range->value }})">{{ $range->getLabel() }}</x-filament::tabs.item>
+                <x-filament::tabs.item :active="$preset === $range" wire:click="setRange({{ $range->value }})">{{ $range->getLabel() }}</x-filament::tabs.item>
             @endforeach
         </x-filament::tabs>
+
+        <div class="og-stats-dates">
+            <label class="og-filter-field">
+                <span>{{ __('From') }}</span>
+                <x-filament::input.wrapper :valid="! $invalidDates"><x-filament::input type="date" wire:model.live="from" :max="$today" /></x-filament::input.wrapper>
+            </label>
+            <label class="og-filter-field">
+                <span>{{ __('To') }}</span>
+                <x-filament::input.wrapper :valid="! $invalidDates"><x-filament::input type="date" wire:model.live="until" :max="$today" /></x-filament::input.wrapper>
+            </label>
+        </div>
     </div>
+    @if ($invalidDates)
+        <p class="og-muted og-calendar-note" role="alert">{{ __('Choose a start date on or before the end date, neither in the future and at most ten years apart.') }}</p>
+    @endif
 
     {{-- Visits --}}
     <x-filament::section :heading="__('Visits')" :description="__('Each visitor counts once per album, photo and day. Logins count every time.')">

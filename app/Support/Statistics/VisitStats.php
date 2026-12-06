@@ -4,7 +4,6 @@ namespace App\Support\Statistics;
 
 use App\Enums\ActivityType;
 use App\Enums\Permission;
-use App\Enums\StatisticsRange;
 use App\Models\ActivityEvent;
 use App\Models\Album;
 use App\Models\Photo;
@@ -37,9 +36,9 @@ class VisitStats
      *
      * @return list<array{start: CarbonImmutable, memberViews: int, guestViews: int, logins: int, downloads: int}>
      */
-    public static function series(StatisticsRange $range): array
+    public static function series(StatisticsPeriod $range): array
     {
-        return self::bucketed(self::daily($range->start()), $range->buckets(), fn (CarbonImmutable $day) => $range->bucketOf($day));
+        return self::bucketed(self::daily($range->start, $range->after()), $range->buckets(), fn (CarbonImmutable $day) => $range->bucketOf($day));
     }
 
     /**
@@ -53,7 +52,7 @@ class VisitStats
         $start = CarbonImmutable::today()->startOfWeek(CarbonImmutable::MONDAY)->subWeeks($weeks - 1);
         $buckets = array_map(fn (int $week) => $start->addWeeks($week), range(0, $weeks - 1));
 
-        return self::bucketed(self::daily($start), $buckets, fn (CarbonImmutable $day) => $day->startOfWeek(CarbonImmutable::MONDAY));
+        return self::bucketed(self::daily($start, CarbonImmutable::tomorrow()), $buckets, fn (CarbonImmutable $day) => $day->startOfWeek(CarbonImmutable::MONDAY));
     }
 
     /**
@@ -61,7 +60,7 @@ class VisitStats
      *
      * @return array{views: int, guestViews: int, logins: int, downloads: int}
      */
-    public static function totals(StatisticsRange $range): array
+    public static function totals(StatisticsPeriod $range): array
     {
         $totals = ['views' => 0, 'guestViews' => 0, 'logins' => 0, 'downloads' => 0];
 
@@ -142,12 +141,14 @@ class VisitStats
      *
      * @return Collection<int, object{album: Album, views: int, downloads: int}>
      */
-    public static function topAlbums(StatisticsRange $range, User $viewer, int $limit = 10): Collection
+    public static function topAlbums(StatisticsPeriod $range, User $viewer, int $limit = 10): Collection
     {
-        $start = $range->start();
-        $counts = Cache::remember("statistics.album-visits.{$range->value}.{$start->toDateString()}", self::CACHE_SECONDS, fn () => ActivityEvent::query()
+        $start = $range->start;
+        $after = $range->after();
+        $counts = Cache::remember("statistics.album-visits.{$range->key()}", self::CACHE_SECONDS, fn () => ActivityEvent::query()
             ->whereIn('type', [ActivityType::AlbumView, ActivityType::ZipDownload])
             ->where('created_at', '>=', $start)
+            ->where('created_at', '<', $after)
             ->whereNotNull('album_id')
             ->selectRaw('album_id, type, COUNT(*) as n')
             ->groupBy('album_id', 'type')
@@ -181,9 +182,10 @@ class VisitStats
      *
      * @return array{count: int, albums: \Illuminate\Database\Eloquent\Collection<int, Album>}
      */
-    public static function unopenedAlbums(StatisticsRange $range, int $limit = 10): array
+    public static function unopenedAlbums(StatisticsPeriod $range, int $limit = 10): array
     {
-        $start = $range->start();
+        $start = $range->start;
+        $after = $range->after();
 
         $query = fn () => Album::query()
             ->whereNull('system_album')
@@ -191,10 +193,11 @@ class VisitStats
             ->whereNotIn('id', ActivityEvent::query()
                 ->where('type', ActivityType::AlbumView)
                 ->where('created_at', '>=', $start)
+                ->where('created_at', '<', $after)
                 ->whereNotNull('album_id')
                 ->select('album_id'));
 
-        $ids = Cache::remember("statistics.unopened.{$range->value}.{$start->toDateString()}", self::CACHE_SECONDS, fn () => [
+        $ids = Cache::remember("statistics.unopened.{$range->key()}", self::CACHE_SECONDS, fn () => [
             'count' => $query()->count(),
             'ids' => $query()->withPhotoCount()->orderByDesc('photos_count')->limit($limit)->pluck('id')->all(),
         ]);
@@ -210,12 +213,14 @@ class VisitStats
      *
      * @return Collection<int, object{photo: Photo, downloads: int}>
      */
-    public static function topDownloads(StatisticsRange $range, int $limit = 10): Collection
+    public static function topDownloads(StatisticsPeriod $range, int $limit = 10): Collection
     {
-        $start = $range->start();
-        $rows = Cache::remember("statistics.photo-downloads.{$range->value}.{$start->toDateString()}.{$limit}", self::CACHE_SECONDS, fn () => ActivityEvent::query()
+        $start = $range->start;
+        $after = $range->after();
+        $rows = Cache::remember("statistics.photo-downloads.{$range->key()}.{$limit}", self::CACHE_SECONDS, fn () => ActivityEvent::query()
             ->where('type', ActivityType::PhotoDownload)
             ->where('created_at', '>=', $start)
+            ->where('created_at', '<', $after)
             ->where('subject_type', (new Photo)->getMorphClass())
             ->selectRaw('subject_id, COUNT(*) as n')
             ->groupBy('subject_id')
@@ -235,14 +240,15 @@ class VisitStats
     }
 
     /**
-     * Entries per day, type and guest/member since $start, cached.
+     * Entries per day, type and guest/member from $start until before $after, cached.
      *
      * @return list<array{day: string, type: string, guest: bool, n: int}>
      */
-    private static function daily(CarbonImmutable $start): array
+    private static function daily(CarbonImmutable $start, CarbonImmutable $after): array
     {
-        return Cache::remember("statistics.daily.{$start->toDateString()}", self::CACHE_SECONDS, fn () => ActivityEvent::query()
+        return Cache::remember("statistics.daily.{$start->toDateString()}.{$after->toDateString()}", self::CACHE_SECONDS, fn () => ActivityEvent::query()
             ->where('created_at', '>=', $start)
+            ->where('created_at', '<', $after)
             ->whereIn('type', ActivityType::visits())
             ->selectRaw('DATE(created_at) as day, type, CASE WHEN user_id IS NULL THEN 1 ELSE 0 END as guest, COUNT(*) as n')
             ->groupBy('day', 'type', 'guest')

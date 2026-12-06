@@ -271,7 +271,9 @@ a.og-ledger-item:hover .og-ledger-label { color: inherit; }
 .og-trend-bar.is-downloads, .og-swatch.is-downloads { background: rgb(var(--og-primary) / 0.6); }
 .og-trend-chart.is-dense { gap: 2px; }
 .og-trend-chart.is-dense .og-trend-bar { border-radius: 2px 2px 0 0; }
-.og-stats-range { margin-bottom: 1.5rem; }
+.og-stats-range { margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; align-items: end; gap: 1rem 1.5rem; }
+.og-stats-range > .fi-tabs { margin-inline: 0; }
+.og-stats-dates { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-inline-start: auto; }
 .og-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
 .og-stats-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 1rem 1.5rem; }
 .og-stats-figure { display: flex; flex-direction: column; gap: 0.125rem; }
@@ -938,7 +940,7 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
 .dark .og-filter-pill:not(.is-active) { border-color: var(--gray-700); color: var(--gray-200); }
 .og-filter-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0 0.375rem; }
 .og-filter-field { display: flex; flex-direction: column; gap: 0.25rem; padding: 0 0.375rem; font-size: 0.8125rem; font-weight: 500; color: var(--gray-600); }
-.og-filter-dates .og-filter-field { padding: 0; }
+.og-filter-dates .og-filter-field, .og-stats-dates .og-filter-field { padding: 0; }
 .dark .og-filter-field { color: var(--gray-300); }
 .og-filter-popover-footer, .og-filter-backdrop, .og-filter-popover-header .og-filter-close { display: none; }
 

@@ -37,7 +37,7 @@ class PopularAlbums extends DashboardWidget
         $viewer = static::viewer();
 
         return [
-            'rows' => VisitStats::topAlbums(StatisticsRange::Month, $viewer, 5),
+            'rows' => VisitStats::topAlbums(StatisticsRange::Month->period(), $viewer, 5),
             'more' => Statistics::canAccess() ? Statistics::getUrl() : null,
             'url' => AlbumResource::openUrlFor(...),
         ];
