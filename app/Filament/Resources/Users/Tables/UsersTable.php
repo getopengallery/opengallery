@@ -10,6 +10,7 @@ use App\Filament\Tables\Columns\UserAvatarColumn;
 use App\Filament\Tables\EmptyState;
 use App\Filament\Tables\FilterBar;
 use App\Filament\Tables\Filters\DateRangeFilter;
+use App\Filament\Tables\MediaGrid;
 use App\Models\Group;
 use App\Models\Role;
 use App\Models\User;
@@ -120,6 +121,7 @@ class UsersTable
                         ->schema(fn (Collection $records): array => UserDeletionForm::schema($records->modelKeys()))
                         ->using(fn (Collection $records, array $data) => $records->each(fn (User $record) => UserDeletionForm::delete($record, $data))),
                 ]),
+                ...MediaGrid::selectionActions(acrossPages: true),
             ])
             ->tap(fn (Table $table) => EmptyState::apply($table, __('No users yet'), null, Heroicon::OutlinedUsers));
     }

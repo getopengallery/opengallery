@@ -12,9 +12,12 @@ use App\Filament\Resources\Roles\RelationManagers\HoldersRelationManager;
 use App\Filament\Tables\Columns\UserStackColumn;
 use App\Filament\Tables\EmptyState;
 use App\Filament\Tables\FilterBar;
+use App\Filament\Tables\MediaGrid;
 use App\Models\Role;
 use BackedEnum;
+use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
@@ -117,6 +120,12 @@ class RoleResource extends Resource
                     ->iconButton()
                     ->hidden(fn (Role $record) => self::isBuiltIn($record)),
             ])
+            ->toolbarActions([
+                BulkActionGroup::make([DeleteBulkAction::make()]),
+                ...MediaGrid::selectionActions(acrossPages: true),
+            ])
+            // Built-in roles are never deleted, so they cannot be selected either.
+            ->checkIfRecordIsSelectableUsing(fn (Role $record): bool => ! self::isBuiltIn($record))
             ->tap(fn (Table $table) => EmptyState::apply($table, __('No roles yet'), null, Heroicon::OutlinedShieldCheck));
     }
 

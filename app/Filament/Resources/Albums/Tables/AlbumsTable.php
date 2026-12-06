@@ -12,6 +12,7 @@ use App\Filament\Resources\Users\UserResource;
 use App\Filament\Tables\EmptyState;
 use App\Filament\Tables\FilterBar;
 use App\Filament\Tables\Filters\DateRangeFilter;
+use App\Filament\Tables\MediaGrid;
 use App\Filament\Trash\ListTrashedRecords;
 use App\Filament\Trash\TrashActions;
 use App\Models\Album;
@@ -138,6 +139,7 @@ class AlbumsTable
                         // Collaborators with only the Albums section never trash albums in bulk.
                         ->visible(fn (): bool => auth()->user()->can(Permission::AccessAdmin->value)),
                 ]),
+                ...MediaGrid::selectionActions(acrossPages: true),
             ])
             ->when(! $trash, fn (Table $table) => EmptyState::apply(
                 $table,

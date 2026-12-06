@@ -6,6 +6,7 @@ use App\Filament\Actions\OpenOnSiteAction;
 use App\Filament\Resources\Pages\PageResource;
 use App\Filament\Tables\EmptyState;
 use App\Filament\Tables\FilterBar;
+use App\Filament\Tables\MediaGrid;
 use App\Models\Page;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -62,6 +63,7 @@ class PagesTable
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),
+                ...MediaGrid::selectionActions(acrossPages: true),
             ])
             ->tap(fn (Table $table) => EmptyState::apply(
                 $table,
