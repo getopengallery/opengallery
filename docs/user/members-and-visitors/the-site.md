@@ -111,7 +111,7 @@ Liking a photo gives you no extra rights to it: you cannot edit or download it b
 
 With the [Face tagging](../administration/face-tagging.md) plugin, your account can be linked to a person on the photos. An **Images of you** tile then appears next to Favorites on **My albums**, as soon as there is a photo of you that you may see. It shows those photos, newest first. Only you see this album, and it gives you no access to anything you could not already see.
 
-![The Images of you tile next to Favorites on My albums](../../assets/face-tagging-images-of-you.webp) <!-- TODO: screenshot of the Images of you tile (use no real people's faces) -->
+![The Images of you tile next to Favorites on My albums](../../assets/face-tagging-images-of-you.webp)
 
 ## Installing the site as an app
 
