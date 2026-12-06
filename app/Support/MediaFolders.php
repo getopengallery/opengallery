@@ -7,9 +7,10 @@ use League\Flysystem\Local\LocalFilesystemAdapter;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
- * Housekeeping for the dated folder layout (MediaPathGenerator): moving files
- * stored in the old `{prefix}/{id}/` folders and removing year and month
- * folders that are left empty.
+ * Housekeeping for the album folder layout (MediaPathGenerator): moving files
+ * into the folder of the album that owns the photo, from the dated and flat
+ * layouts of earlier versions or from another album, and removing folders
+ * that are left empty.
  */
 class MediaFolders
 {
@@ -18,13 +19,8 @@ class MediaFolders
 
     /**
      * Moves the files of a media item from `{prefix}/{id}/` into its dated
-     * folder, original, conversions and responsive images alike. Safe to run
-     * again: files already moved are skipped, a file whose target exists stays
-     * where it is, and nothing happens when the old folder is gone.
-     *
-     * Only the files directly in the old folder and those in its own
-     * subfolders are moved: without a prefix the folder of media 2026 is also
-     * the year folder `2026/`, whose month folders must stay put.
+     * folder (the layout before albums owned files). Used by the migration
+     * that introduced it; see moveFolder() for the rules.
      *
      * @return int number of files moved
      */
@@ -32,12 +28,55 @@ class MediaFolders
     {
         $generator = app(MediaPathGenerator::class);
         $from = $generator->legacyBasePath($media);
-        $to = $generator->basePath($media);
+        $to = $generator->datedBasePath($media);
 
-        if ($from === $to) {
-            return 0;
+        return $from === $to ? 0 : self::moveFolder($media, $from, $to);
+    }
+
+    /**
+     * Moves the files of a media item into the folder of album $toAlbumId,
+     * from wherever they are: the folder of album $fromAlbumId, the dated
+     * folder or the flat one. Safe to run again, see moveFolder().
+     *
+     * @return int number of files moved
+     */
+    public static function moveToAlbumFolder(Media $media, int $toAlbumId, ?int $fromAlbumId = null): int
+    {
+        $generator = app(MediaPathGenerator::class);
+        $to = $generator->albumBasePath($media, $toAlbumId);
+        $sources = array_unique(array_filter([
+            $fromAlbumId !== null ? $generator->albumBasePath($media, $fromAlbumId) : null,
+            $generator->datedBasePath($media),
+            $generator->legacyBasePath($media),
+        ]));
+
+        $moved = 0;
+
+        foreach ($sources as $from) {
+            if ($from !== $to) {
+                $moved += self::moveFolder($media, $from, $to);
+            }
         }
 
+        if ($fromAlbumId !== null && $fromAlbumId !== $toAlbumId) {
+            self::removeEmptyFolders($media, [$generator->albumFolder($fromAlbumId)]);
+        }
+
+        return $moved;
+    }
+
+    /**
+     * Moves the files of a media item from folder $from into $to, original,
+     * conversions and responsive images alike. Safe to run again: files
+     * already moved are skipped, a file whose target exists stays where it
+     * is, and nothing happens when the old folder is gone.
+     *
+     * Only the files directly in the old folder and those in its own
+     * subfolders are moved: without a prefix the flat folder of media 2026 is
+     * also the year folder `2026/`, whose month folders must stay put.
+     */
+    private static function moveFolder(Media $media, string $from, string $to): int
+    {
         $moved = 0;
 
         foreach (self::disksOf($media) as $diskName) {
@@ -66,17 +105,31 @@ class MediaFolders
     }
 
     /**
-     * Removes the month and year folders above the media item once nothing
-     * else is in them (after the media library removed its own folder).
+     * Removes the folders above the media item once nothing else is in them
+     * (after the media library removed its own folder): the album's folder, or
+     * the month and year folders of the dated layout.
      */
     public static function removeEmptyParents(Media $media): void
     {
-        $month = dirname(app(MediaPathGenerator::class)->basePath($media));
+        $generator = app(MediaPathGenerator::class);
+        $albumId = $generator->albumIdOf($media);
+
+        if ($albumId !== null) {
+            self::removeEmptyFolders($media, [$generator->albumFolder($albumId)]);
+
+            return;
+        }
+
+        $month = dirname($generator->basePath($media));
         $year = dirname($month);
         $prefix = (string) config('media-library.prefix', '');
 
-        $folders = array_filter([$month, $year], fn (string $folder) => $folder !== '.' && $folder !== '' && $folder !== $prefix);
+        self::removeEmptyFolders($media, array_filter([$month, $year], fn (string $folder) => $folder !== '.' && $folder !== '' && $folder !== $prefix));
+    }
 
+    /** @param  list<string>  $folders */
+    private static function removeEmptyFolders(Media $media, array $folders): void
+    {
         foreach (self::disksOf($media) as $diskName) {
             self::removeEmpty($diskName, $folders);
         }
