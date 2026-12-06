@@ -291,7 +291,7 @@ class Album extends Model
     /**
      * Photos this collection refers to, owned by albums.
      *
-     * @return BelongsToMany<Photo, $this>
+     * @return BelongsToMany<Photo, $this, CollectionPhoto>
      */
     public function collectedPhotos(): BelongsToMany
     {

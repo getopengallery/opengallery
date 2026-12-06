@@ -98,7 +98,7 @@ class Photo extends Model implements HasMedia
     /**
      * Collections that refer to this photo. Includes collections in the trash.
      *
-     * @return BelongsToMany<Album, $this>
+     * @return BelongsToMany<Album, $this, CollectionPhoto>
      */
     public function collections(): BelongsToMany
     {
@@ -129,7 +129,7 @@ class Photo extends Model implements HasMedia
             $this->setRelation('collections', $albums->reject(fn (Album $album) => $album->id === $this->album_id)->values());
         }
 
-        return (new Collection([$this->album]))->filter()->concat($this->collections)->unique('id')->values();
+        return (new Collection(array_filter([$this->album])))->concat($this->collections)->unique('id')->values();
     }
 
     /**

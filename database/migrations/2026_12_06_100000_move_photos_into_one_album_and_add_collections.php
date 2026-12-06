@@ -189,7 +189,7 @@ return new class extends Migration
      * and copies its other memberships in real albums to collection_photo
      * (still under the old album id, see sortOutAlbums()).
      *
-     * @param  Collection<int, object>  $albums
+     * @param  Collection<array-key, stdClass>  $albums
      * @param  array<string, int>  $links
      */
     private function assignOwners($albums, array &$links): void
@@ -202,51 +202,58 @@ return new class extends Migration
             ->cursor();
 
         $group = [];
-        $flush = function () use (&$group, $albums, &$links): void {
-            if ($group === []) {
-                return;
-            }
-
-            usort($group, fn ($a, $b) => [
-                $albums[$a->album_id]->system_album !== null,
-                $albums[$a->album_id]->deleted_at !== null,
-                (string) $a->created_at,
-                $a->album_id,
-            ] <=> [
-                $albums[$b->album_id]->system_album !== null,
-                $albums[$b->album_id]->deleted_at !== null,
-                (string) $b->created_at,
-                $b->album_id,
-            ]);
-
-            $owner = array_shift($group);
-
-            DB::table('photos')->where('id', $owner->photo_id)->update(['album_id' => $owner->album_id, 'sort_order' => $owner->sort_order]);
-            $links['owners']++;
-
-            foreach ($group as $link) {
-                if ($albums[$link->album_id]->system_album !== null) {
-                    $links['dropped']++;
-
-                    continue;
-                }
-
-                DB::table('collection_photo')->insertOrIgnore((array) $link);
-                $links['collections']++;
-            }
-
-            $group = [];
-        };
 
         foreach ($rows as $row) {
             if ($group !== [] && $group[0]->photo_id !== $row->photo_id) {
-                $flush();
+                $this->ownOnePhoto($group, $albums, $links);
+                $group = [];
             }
 
             $group[] = $row;
         }
 
-        $flush();
+        if ($group !== []) {
+            $this->ownOnePhoto($group, $albums, $links);
+        }
+    }
+
+    /**
+     * The first real, live album of one photo's links (oldest first) becomes its owner;
+     * its other real albums become collection links.
+     *
+     * @param  non-empty-list<object>  $group
+     * @param  Collection<array-key, stdClass>  $albums
+     * @param  array<string, int>  $links
+     */
+    private function ownOnePhoto(array $group, Collection $albums, array &$links): void
+    {
+        usort($group, fn ($a, $b) => [
+            $albums[$a->album_id]->system_album !== null,
+            $albums[$a->album_id]->deleted_at !== null,
+            (string) $a->created_at,
+            $a->album_id,
+        ] <=> [
+            $albums[$b->album_id]->system_album !== null,
+            $albums[$b->album_id]->deleted_at !== null,
+            (string) $b->created_at,
+            $b->album_id,
+        ]);
+
+        $owner = array_shift($group);
+
+        DB::table('photos')->where('id', $owner->photo_id)->update(['album_id' => $owner->album_id, 'sort_order' => $owner->sort_order]);
+        $links['owners']++;
+
+        foreach ($group as $link) {
+            if ($albums[$link->album_id]->system_album !== null) {
+                $links['dropped']++;
+
+                continue;
+            }
+
+            DB::table('collection_photo')->insertOrIgnore((array) $link);
+            $links['collections']++;
+        }
     }
 
     /** Photos that were in no album (they should not exist) wait in their uploader's "Unsorted uploads". */
@@ -293,7 +300,7 @@ return new class extends Migration
      * own photos and kept members hand the members to a companion collection.
      * Covers of albums that point at photos owned elsewhere are reset.
      *
-     * @param  Collection<int, object>  $albums
+     * @param  Collection<array-key, stdClass>  $albums
      */
     private function sortOutAlbums($albums): void
     {
