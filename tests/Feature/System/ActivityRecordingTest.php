@@ -274,6 +274,8 @@ describe('bulk actions and ordering', function () {
         $camp = Album::factory()->create(['title' => 'Camp']);
         $best = Album::factory()->create(['title' => 'Best of']);
         $photos = collect(['Lake', 'Hill', 'Tree'])->map(fn ($name) => galleryPhoto($camp, name: $name, width: 60, height: 40));
+        // Removed photos land in the "Unsorted uploads" of their owner; making it is not what is looked at here.
+        Album::inbox($best->owner);
         $this->before = (int) ActivityEvent::max('id');
 
         Livewire::test(ListPhotos::class)
@@ -281,11 +283,11 @@ describe('bulk actions and ordering', function () {
             ->callAction(TestAction::make('addToAlbum')->table()->bulk(), ['album_id' => $best->id]);
         Livewire::test(ListPhotos::class)
             ->selectTableRecords($photos->pluck('id')->all())
-            ->callAction(TestAction::make('removeFromAlbum')->table()->bulk(), ['album_id' => $camp->id]);
+            ->callAction(TestAction::make('removeFromAlbum')->table()->bulk(), ['album_id' => $best->id]);
 
         expect(newEntries()->map->summary()->all())->toBe([
             'Ada added 3 photos to Best of',
-            'Ada removed 3 photos from Camp',
+            'Ada removed 3 photos from Best of',
         ]);
     });
 

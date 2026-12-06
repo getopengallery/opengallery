@@ -507,14 +507,20 @@ describe('photos and albums beyond a single role', function () {
         expect(collect($photos)->filter(fn (Photo $photo) => in_array($photo->id, $visible, true))->keys()->all())->toBe($expected);
     });
 
-    it('lets only people who manage all of a photo\'s albums move it to the trash', function () {
+    it('lets only people who manage the album that owns a photo edit it or move it to the trash, not those who show it in a collection', function () {
         $helper = uploadOnlyStaff();
-        $mine = Album::factory()->for($helper, 'owner')->create();
-        $photo = galleryPhoto(Album::factory()->create(), name: 'Lake.jpg', width: 300, height: 200);
-        $mine->addPhotos($photo);
+        $mine = Album::factory()->collection()->for($helper, 'owner')->create();
+        $theirs = galleryPhoto(Album::factory()->create(), name: 'Lake.jpg', width: 300, height: 200);
+        $mine->addPhotos($theirs);
 
-        expect($helper->can('update', $photo))->toBeTrue()
-            ->and($helper->can('delete', $photo))->toBeFalse();
+        $ownAlbum = Album::factory()->for($helper, 'owner')->create();
+        $own = galleryPhoto($ownAlbum, name: 'Own.jpg', width: 300, height: 200);
+        Album::factory()->collection()->create()->addPhotos($own);
+
+        expect($helper->can('update', $theirs))->toBeFalse()
+            ->and($helper->can('delete', $theirs))->toBeFalse()
+            ->and($helper->can('update', $own))->toBeTrue()
+            ->and($helper->can('delete', $own))->toBeTrue();
     });
 
     it('matches who may edit a photo', function (Closure $person, bool $reusable) {

@@ -189,11 +189,12 @@ describe('for people who may not use it fully', function () {
         $own = Album::factory()->for($helper, 'owner')->create(['title' => 'Camp']);
         galleryPhoto($own, $helper, 'One.jpg');
         // Visible to them, but not theirs to put into another album.
-        galleryPhoto(Album::factory()->visibility(Visibility::Public)->create(['title' => 'Open day']), name: 'Two.jpg');
+        $stranger = User::factory()->create(['name' => 'Open Day Guest']);
+        galleryPhoto(Album::factory()->visibility(Visibility::Public)->create(['title' => 'Open day']), $stranger, 'Two.jpg');
 
-        $options = Livewire::test(MediaPicker::class, ['key' => 'k', 'uploadTo' => 'inbox'])->instance()->filterOptions('albums');
+        $options = Livewire::test(MediaPicker::class, ['key' => 'k', 'uploadTo' => 'inbox'])->instance()->filterOptions('uploader');
 
-        expect($options)->toContain('Camp', '<span class="og-filter-option-count">1</span>')->not->toContain('Open day');
+        expect($options)->toContain($helper->name, '<span class="og-filter-option-count">1</span>')->not->toContain('Open Day Guest');
     });
 
     it('keeps the picker of a collaborator to this album and their own uploads', function () {

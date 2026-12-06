@@ -40,8 +40,10 @@ class PhotoMoves
         $leftCovers = [];
 
         foreach (array_chunk(array_values(array_unique($photoIds)), self::CHUNK) as $chunk) {
+            // In the order given: that is the order they take in the album.
+            $order = array_flip($chunk);
             $photos = Photo::withTrashed()->whereIntegerInRaw('id', $chunk)->where('album_id', '!=', $album->id)
-                ->with('media')->orderBy('id')->get();
+                ->with('media')->get()->sortBy(fn (Photo $photo) => $order[$photo->id])->values();
 
             $done = [];
 

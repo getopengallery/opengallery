@@ -19,8 +19,8 @@ it('gives everyone their own "Unsorted uploads" and "Page images"', function (st
     $this->actingAs($ben);
     $bens = Photo::find(uploadPhotoInChunks($target, 'ben.jpg')->assertOk()->json('photo'));
 
-    expect($annas->albums->sole())->owner_id->toBe($anna->id)->system_album->toBe($target)
-        ->and($bens->albums->sole())->owner_id->toBe($ben->id)->system_album->toBe($target);
+    expect($annas->album)->owner_id->toBe($anna->id)->system_album->toBe($target)
+        ->and($bens->album)->owner_id->toBe($ben->id)->system_album->toBe($target);
 })->with([Album::INBOX, Album::PAGE_IMAGES]);
 
 it('uses the "Unsorted uploads" a parallel upload has just created', function () {

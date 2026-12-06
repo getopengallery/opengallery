@@ -3,6 +3,7 @@
 namespace Tests\Support;
 
 use App\Enums\ActivityType;
+use App\Enums\AlbumKind;
 use App\Enums\CollaboratorRole;
 use App\Enums\Role;
 use App\Enums\Visibility;
@@ -176,16 +177,20 @@ final class PerformanceGallery
         $first = (int) DB::table('photos')->max('id') + 1;
         $photos = [];
         $media = [];
-        $pivots = [];
+        $links = [];
         $sortable = $this->albums->reject(fn (Album $album) => $album->is($this->topAlbum))->values();
+
+        $collection = $this->album('Showcase', null, $this->admin, Visibility::Public, 203);
+        $collection->update(['kind' => AlbumKind::Collection]);
 
         for ($i = 0; $i < $this->photos; $i++) {
             $id = $first + $i;
             $this->photoIds[] = $id;
             [$width, $height] = [[4032, 3024], [3024, 4032], [6000, 4000], [5472, 3078]][$i % 4];
             $created = $start->copy()->addMinutes($i * 280 * (int) (2000 / $this->photos));
+            $album = $i < $this->topAlbumPhotos ? $this->topAlbum : $sortable[$i % $sortable->count()];
             $photos[] = [
-                'id' => $id, 'uploader_id' => $uploaders[$i % 3], 'title' => "Photo {$i} by the lake", 'description' => $i % 5 === 0 ? 'Early in the morning.' : null,
+                'id' => $id, 'album_id' => $album->id, 'sort_order' => $i, 'uploader_id' => $uploaders[$i % 3], 'title' => "Photo {$i} by the lake", 'description' => $i % 5 === 0 ? 'Early in the morning.' : null,
                 'taken_at' => $created->copy()->subDays(3), 'width' => $width, 'height' => $height,
                 'exif' => json_encode(['Make' => 'FUJIFILM', 'Model' => 'X-T'.($i % 5), 'FNumber' => '28/10', 'ISOSpeedRatings' => 200, 'ExposureTime' => '1/250', 'FocalLength' => '350/10', 'LensModel' => 'XF35mmF2 R WR', 'DateTimeOriginal' => '2025:10:24 09:30:00']),
                 'created_at' => $created, 'updated_at' => $created,
@@ -198,21 +203,21 @@ final class PerformanceGallery
                 'generated_conversions' => json_encode(['preview' => true, 'thumb' => true, 'small' => true]), 'responsive_images' => '[]',
                 'order_column' => 1, 'created_at' => $created, 'updated_at' => $created,
             ];
-            $album = $i < $this->topAlbumPhotos ? $this->topAlbum : $sortable[$i % $sortable->count()];
-            $pivots[] = ['album_id' => $album->id, 'photo_id' => $id, 'sort_order' => $i, 'created_at' => $created];
 
-            if ($i % 7 === 0 && ! $album->is($this->deepAlbum)) {
-                $pivots[] = ['album_id' => $this->deepAlbum->id, 'photo_id' => $id, 'sort_order' => $i, 'created_at' => $created];
+            if ($i % 7 === 0) {
+                $links[] = ['album_id' => $collection->id, 'photo_id' => $id, 'sort_order' => $i, 'created_at' => $created];
             }
         }
 
         $this->insert('photos', $photos);
         $this->insert('media', $media);
-        $this->insert('album_photo', $pivots);
+        $this->insert('collection_photo', $links);
 
-        foreach (collect($pivots)->unique('album_id') as $pivot) {
-            if ($pivot['album_id'] % 3 !== 0) {
-                DB::table('albums')->where('id', $pivot['album_id'])->update(['cover_photo_id' => $pivot['photo_id']]);
+        $covers = [...array_map(fn (array $photo): array => [$photo['album_id'], $photo['id']], $photos), ...array_map(fn (array $link): array => [$link['album_id'], $link['photo_id']], $links)];
+
+        foreach (collect($covers)->unique(0) as [$albumId, $photoId]) {
+            if ($albumId % 3 !== 0) {
+                DB::table('albums')->where('id', $albumId)->update(['cover_photo_id' => $photoId]);
             }
         }
 

@@ -17,8 +17,8 @@ use Illuminate\Support\Facades\Event;
 
 /**
  * What $work leaves behind: the links, covers, tags and activity entries in
- * the database, the pivot events it fired (in order, with the photo's albums
- * and, when added, the album's cover as a listener sees them), its result and the class
+ * the database, the pivot events it fired (in order, with the photo's owner
+ * album and collections and, when added, the album's cover as a listener sees them), its result and the class
  * of an exception it ends with. Everything is rolled back, so two ways of
  * doing the same thing can be compared. Freeze the time first.
  *
@@ -43,7 +43,10 @@ function outcomeOf(Closure $work): array
                 $entry['cover'] = DB::table('albums')->where('id', $entry['keys']['album_id'])->value('cover_photo_id');
             }
 
-            $entry['albums'] = DB::table('album_photo')->where('photo_id', $entry['keys']['photo_id'])->orderBy('album_id')->pluck('album_id')->all();
+            $entry['albums'] = [
+                DB::table('photos')->where('id', $entry['keys']['photo_id'])->value('album_id'),
+                ...DB::table('collection_photo')->where('photo_id', $entry['keys']['photo_id'])->orderBy('album_id')->pluck('album_id')->all(),
+            ];
         }
 
         $events[] = $entry;
@@ -69,9 +72,9 @@ function outcomeOf(Closure $work): array
         return [
             'result' => $result,
             'exception' => $exception,
-            'links' => $rows('album_photo', ['album_id', 'photo_id', 'sort_order'], 'album_id', 'photo_id'),
+            'links' => $rows('collection_photo', ['album_id', 'photo_id', 'sort_order'], 'album_id', 'photo_id'),
             'albums' => $rows('albums', ['id', 'title', 'owner_id', 'system_album', 'cover_photo_id', 'updated_at', 'deleted_at'], 'id'),
-            'photos' => $rows('photos', ['id', 'uploader_id', 'title', 'deleted_at'], 'id'),
+            'photos' => $rows('photos', ['id', 'album_id', 'sort_order', 'uploader_id', 'title', 'deleted_at'], 'id'),
             'tags' => $rows('tags', ['name', 'normalized', 'search_key', 'created_by'], 'normalized'),
             'photo_tags' => DB::table('photo_tag')->join('tags', 'tags.id', '=', 'photo_tag.tag_id')->orderBy('photo_id')->orderBy('normalized')->get(['photo_id', 'normalized'])->map(fn (object $row) => (array) $row)->all(),
             'activity' => ActivityEvent::query()->orderBy('id')->get()->map(fn (ActivityEvent $entry) => $entry->only(['type', 'user_id', 'album_id', 'subject_type', 'subject_id', 'properties']))->all(),
@@ -84,11 +87,12 @@ function outcomeOf(Closure $work): array
 }
 
 /**
- * Albums and photos in a random state that is always the same for $seed:
- * photos in several albums and orders, albums with any cover or none, two
- * people's "Unsorted uploads", "Page images", trashed photos and albums.
+ * Albums, collections and photos in a random state that is always the same for
+ * $seed: every photo owned by one album (any order), listed in some
+ * collections, albums and collections with any cover or none, two people's
+ * "Unsorted uploads", "Page images", trashed photos and albums.
  *
- * @return array{albums: list<Album>, photos: list<Photo>, random: Closure(int, int): int}
+ * @return array{albums: list<Album>, collections: list<Album>, photos: list<Photo>, random: Closure(int, int): int}
  */
 function randomGallery(int $seed): array
 {
@@ -104,18 +108,24 @@ function randomGallery(int $seed): array
         Album::inbox($ben),
         Album::pageImages($anna),
     ];
+    $collections = [
+        Album::factory()->collection()->for($anna, 'owner')->create(['photo_order' => 'manual']),
+        Album::factory()->collection()->for($ben, 'owner')->create(['photo_order' => 'title_desc']),
+    ];
 
     $photos = [];
     for ($i = 0; $i < 8; $i++) {
         $photos[] = $photo = Photo::factory()->create([
+            'album_id' => $albums[$random(0, 5)]->id,
+            'sort_order' => $random(0, 6),
             'title' => 'Photo '.$random(1, 9),
             'taken_at' => $random(0, 2) === 0 ? null : now()->startOfDay()->subDays($random(1, 5)),
             'uploader_id' => [null, $anna->id, $ben->id][$random(0, 2)],
         ]);
 
-        foreach ($albums as $album) {
+        foreach ($collections as $collection) {
             if ($random(0, 2) === 0) {
-                DB::table('album_photo')->insert(['album_id' => $album->id, 'photo_id' => $photo->id, 'sort_order' => $random(0, 6)]);
+                DB::table('collection_photo')->insert(['album_id' => $collection->id, 'photo_id' => $photo->id, 'sort_order' => $random(0, 6)]);
             }
         }
 
@@ -125,26 +135,42 @@ function randomGallery(int $seed): array
         }
     }
 
-    foreach ($albums as $album) {
-        $inAlbum = DB::table('album_photo')->where('album_id', $album->id)->orderBy('photo_id')->pluck('photo_id')->all();
+    foreach ([...$albums, ...$collections] as $album) {
+        $inAlbum = $album->isCollection()
+            ? DB::table('collection_photo')->where('album_id', $album->id)->orderBy('photo_id')->pluck('photo_id')->all()
+            : DB::table('photos')->where('album_id', $album->id)->orderBy('id')->pluck('id')->all();
         $cover = $inAlbum !== [] && $random(0, 2) > 0 ? $inAlbum[$random(0, count($inAlbum) - 1)] : null;
         DB::table('albums')->where('id', $album->id)->update(['cover_photo_id' => $cover, 'deleted_at' => $random(0, 7) === 0 ? now() : null]);
     }
 
     mt_srand();
 
-    return ['albums' => array_map(fn (Album $album) => Album::withTrashed()->find($album->id), $albums), 'photos' => array_map(fn (Photo $photo) => Photo::withTrashed()->find($photo->id), $photos), 'random' => $random];
+    return [
+        'albums' => array_map(fn (Album $album) => Album::withTrashed()->find($album->id), $albums),
+        'collections' => array_map(fn (Album $album) => Album::withTrashed()->find($album->id), $collections),
+        'photos' => array_map(fn (Photo $photo) => Photo::withTrashed()->find($photo->id), $photos),
+        'random' => $random,
+    ];
 }
 
 /**
- * What Album::addPhotos() does, photo by photo.
+ * What Album::addPhotos() does, photo by photo: a collection refers to each
+ * one, an album takes each one over.
  *
  * @param  list<int>  $ids
  */
 function addPhotosOneByOne(Album $album, array $ids): void
 {
+    if (! $album->isCollection()) {
+        foreach (array_unique($ids) as $id) {
+            Photo::withTrashed()->findOrFail($id)->moveToAlbum($album);
+        }
+
+        return;
+    }
+
     $ids = array_values(array_diff($ids, $album->photos()->pluck('photos.id')->all()));
-    $next = (int) $album->photos()->max('album_photo.sort_order');
+    $next = (int) $album->photos()->max('collection_photo.sort_order');
 
     foreach ($ids as $i => $id) {
         $album->photos()->attach($id, ['sort_order' => $next + $i + 1]);
@@ -152,32 +178,32 @@ function addPhotosOneByOne(Album $album, array $ids): void
 }
 
 /**
- * What Album::removePhotos() does, with the plain relationship.
+ * What Album::removePhotos() does, photo by photo: a collection lets go of
+ * them, an album sends each to the "Unsorted uploads" of its uploader.
  *
  * @param  Collection<int, Photo>  $photos
  * @return array{removed: int, kept: int}
  */
-function removePhotosOneByOne(Album $album, Collection $photos, bool $moveLastCopies): array
+function removePhotosOneByOne(Album $album, Collection $photos): array
 {
-    [$removable, $kept] = $photos->load('albums')
-        ->filter(fn (Photo $photo) => $photo->albums->contains($album))
-        ->partition(fn (Photo $photo) => $photo->albums->count() > 1);
+    if ($album->isCollection()) {
+        $removable = $photos->filter(fn (Photo $photo) => $album->photos()->whereKey($photo->id)->exists());
+        $album->photos()->detach($removable->modelKeys());
+        ActivityLog::photosRemoved($album, $removable->count());
 
-    if ($moveLastCopies && $kept->isNotEmpty()) {
-        $kept->load('uploader');
-        [$movable, $kept] = $kept->partition(fn (Photo $photo) => ($photo->uploader ?? $album->owner) !== null);
-
-        foreach ($movable->groupBy(fn (Photo $photo) => ($photo->uploader ?? $album->owner)->id) as $photosOfOnePerson) {
-            addPhotosOneByOne(Album::inbox($photosOfOnePerson->first()->uploader ?? $album->owner), $photosOfOnePerson->modelKeys());
-        }
-
-        $removable = $removable->concat($movable);
+        return ['removed' => $removable->count(), 'kept' => 0];
     }
 
-    $album->photos()->detach($removable->modelKeys());
-    ActivityLog::photosRemoved($album, $removable->count());
+    $here = $photos->filter(fn (Photo $photo) => $photo->album_id === $album->id)->load('uploader');
+    [$movable, $kept] = $here->partition(fn (Photo $photo) => ($photo->uploader ?? $album->owner) !== null);
 
-    return ['removed' => $removable->count(), 'kept' => $kept->count()];
+    foreach ($movable as $photo) {
+        $photo->moveToAlbum(Album::inbox($photo->uploader ?? $album->owner));
+    }
+
+    ActivityLog::photosRemoved($album, $movable->count());
+
+    return ['removed' => $movable->count(), 'kept' => $kept->count()];
 }
 
 /**

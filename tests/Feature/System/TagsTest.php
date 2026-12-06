@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\AlbumKind;
 use App\Enums\CollaboratorRole;
 use App\Enums\Role;
 use App\Enums\Visibility;
@@ -160,11 +161,10 @@ describe('bulk tagging', function () {
 describe('what a viewer sees', function () {
     it('shows a photo only the tags of albums the viewer may open', function () {
         $viewer = User::factory()->create();
-        $public = tagged(Album::factory()->visibility(Visibility::Public)->create(), 'Open');
+        $public = tagged(Album::factory()->collection()->visibility(Visibility::Public)->create(), 'Open');
         $private = tagged(Album::factory()->visibility(Visibility::Private)->create(), 'Secret');
-        $photo = Photo::factory()->create();
+        $photo = Photo::factory()->inAlbum($private)->create();
         $public->addPhotos($photo);
-        $private->addPhotos($photo);
 
         expect(Tagging::inheritedNames($photo, $viewer))->toBe(['Open']);
     });
@@ -188,8 +188,9 @@ describe('what a viewer sees', function () {
         $other = albumChain(3, ['tags_apply_to_sub_albums' => true]);
         $chain[5]->update(['tags_apply_to_sub_albums' => false]);
         Album::all()->each(fn (Album $album) => tagged($album, sprintf('tag %04d', $album->id)));
-        $photo = Photo::factory()->create();
-        $photo->albums()->attach([$chain[7]->id, $other[1]->id]);
+        $photo = Photo::factory()->inAlbum($chain[7])->create();
+        $other[1]->update(['kind' => AlbumKind::Collection]);
+        $photo->collections()->attach($other[1]);
         $change($chain, $other);
 
         $tagsOf = fn (array $own, array $above): array => Album::query()->get()
@@ -225,8 +226,9 @@ describe('what a viewer sees', function () {
         $admin->can('anything');
         $count = function (int $levels, int $chains) use ($admin): array {
             $albums = collect(range(1, $chains))->map(fn () => albumChain($levels, ['tags_apply_to_sub_albums' => true])[$levels - 1]);
-            $photo = Photo::factory()->create();
-            $photo->albums()->attach($albums);
+            $photo = Photo::factory()->inAlbum($albums[0])->create();
+            $albums->skip(1)->each(fn (Album $album) => $album->update(['kind' => AlbumKind::Collection]));
+            $photo->collections()->attach($albums->skip(1)->pluck('id')->all());
             Tagging::inheritedNames($photo, $admin);
 
             return [countQueries(fn () => Tagging::namesFromParents($albums[0], $admin)), countQueries(fn () => Tagging::inheritedNames($photo, $admin))];

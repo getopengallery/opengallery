@@ -486,7 +486,7 @@ describe('the lightbox', function () {
         $user->favoritePhotos()->attach($liked);
 
         $items = $this->actingAs($user)
-            ->getJson(route('albums.photos', $liked->albums()->first()))
+            ->getJson(route('albums.photos', $liked->album))
             ->assertOk()
             ->json('items');
 
@@ -509,7 +509,7 @@ describe('the lightbox', function () {
 describe('downloads', function () {
     it('keeps downloads from visitors while the switch is off, even where the album allows them', function () {
         $photo = downloadablePhotoInPublicAlbum();
-        $album = $photo->albums()->first();
+        $album = $photo->album;
 
         expect(SiteSettings::downloadsEnabled())->toBeFalse();
         $this->get(route('media.show', [$photo->original(), 'preview']))->assertOk();
@@ -546,7 +546,7 @@ describe('downloads', function () {
         $photos[4]->delete();
 
         foreach ([5, 3, 2, 0, 4, 1] as $position => $index) {
-            DB::table('album_photo')->where('photo_id', $photos[$index]->id)->update(['sort_order' => $position]);
+            DB::table('photos')->where('id', $photos[$index]->id)->update(['sort_order' => $position]);
         }
 
         expect(zipEntries($this->get(route('albums.download', $album)), sorted: false))->toBe(['wood.jpg', 'lake.jpg', 'lake (1).jpg', 'hill.jpg']);

@@ -216,19 +216,18 @@ describe('disk space', function () {
         $this->freezeTime();
         $ada = User::factory()->create(['name' => 'Ada']);
         $camp = Album::factory()->create(['title' => 'Camp']);
-        $bestOf = Album::factory()->create(['title' => 'Best of']);
+        $bestOf = Album::factory()->collection()->create(['title' => 'Best of']);
         photoWithStoredSizes($camp, 1000, ['thumb' => 100, 'preview' => 200], beforeCompression: 1500, compressed: true, uploader: $ada);
         $pending = photoWithStoredSizes($camp, 2000);
-        $pending->albums()->attach($bestOf);
-        $trashed = photoWithStoredSizes($bestOf, 500, ['thumb' => 50], compressed: true, uploader: $ada);
+        $pending->collections()->attach($bestOf);
+        $trashed = photoWithStoredSizes($camp, 500, ['thumb' => 50], compressed: true, uploader: $ada);
         $trashed->delete();
 
         expect(LibraryStats::storage())->toBe(['originals' => 3500, 'generated' => 350, 'total' => 3850, 'photos' => 3, 'saved' => 500, 'unknownSavings' => 1, 'pendingSizes' => 1])
             ->and(LibraryStats::totals()['bytes'])->toBe(3850)
-            // A photo in two albums counts for both, and photos in the trash for none.
+            // A photo counts for the album that owns it, not for the collections that show it, and photos in the trash for none.
             ->and(LibraryStats::storageByAlbum())->toBe([
                 ['id' => $camp->id, 'title' => 'Camp', 'photos' => 2, 'bytes' => 3300],
-                ['id' => $bestOf->id, 'title' => 'Best of', 'photos' => 1, 'bytes' => 2000],
             ])
             ->and(LibraryStats::storageByUploader())->toBe([
                 ['id' => null, 'name' => null, 'photos' => 1, 'bytes' => 2000],

@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\AddPhotoToAlbum;
+use App\Enums\AlbumKind;
 use App\Enums\Visibility;
 use App\Models\Album;
 use App\Models\Photo;
@@ -24,10 +25,10 @@ function galleryPhoto(Album $album, ?User $uploader = null, string $name = 'Phot
     return app(AddPhotoToAlbum::class)->handle($album, $path, $name, $uploader);
 }
 
-/** The "Albums" select of the photo form on the edit page $page, in the state the page is in now. */
-function albumSelectOf(Testable $page): Select
+/** The "Album" select (the owner album) of the photo form on the edit page $page, in the state the page is in now. */
+function albumSelectOf(Testable $page, string $name = 'album_id'): Select
 {
-    return $page->instance()->form->getComponent(fn ($component) => $component instanceof Select && $component->getName() === 'albums');
+    return $page->instance()->form->getComponent(fn ($component) => $component instanceof Select && $component->getName() === $name);
 }
 
 /**
@@ -80,7 +81,7 @@ function downloadablePhotoInPublicAlbum(): Photo
  */
 function downloadLightboxItem(Photo $photo): array
 {
-    return PhotoGridItems::from($photo->albums()->first()->photos()->get())[0]['lightbox'];
+    return PhotoGridItems::from($photo->album->photos()->get())[0]['lightbox'];
 }
 
 /**
@@ -160,14 +161,39 @@ function storedOriginal(Photo $photo): string
 /** Moves the files of $media back into the folder `{prefix}/{id}/` the media library used before the dated layout; returns that folder. */
 function moveToLegacyFolder(Media $media): string
 {
-    $generator = app(MediaPathGenerator::class);
-    $disk = Storage::disk($media->disk);
-    $dated = $generator->basePath($media);
-    $legacy = $generator->legacyBasePath($media);
+    return moveMediaFolder($media, app(MediaPathGenerator::class)->legacyBasePath($media));
+}
 
-    foreach ($disk->allFiles($dated) as $file) {
-        $disk->move($file, $legacy.substr($file, strlen($dated)));
+/** Moves the files of $media into the dated folder `{prefix}/{year}/{month}/{id}/` of the layout before albums owned files; returns that folder. */
+function moveToDatedLayout(Media $media): string
+{
+    return moveMediaFolder($media, app(MediaPathGenerator::class)->datedBasePath($media));
+}
+
+/** Moves every file of $media from the folder it is in now to $target; returns $target. */
+function moveMediaFolder(Media $media, string $target): string
+{
+    $disk = Storage::disk($media->disk);
+    $current = app(MediaPathGenerator::class)->basePath($media);
+
+    foreach ($disk->allFiles($current) as $file) {
+        $disk->move($file, $target.substr($file, strlen($current)));
     }
 
-    return $legacy;
+    return $target;
+}
+
+/**
+ * A photo owned by the first of $albums and listed in the others, which are made collections.
+ *
+ * @param  list<Album>  $albums
+ * @param  array<string, mixed>  $attributes
+ */
+function photoInAlbums(array $albums, array $attributes = []): Photo
+{
+    $owner = array_shift($albums);
+    $ids = array_map(fn (Album $album) => $album->id, $albums);
+    Album::withTrashed()->whereKey($ids)->update(['kind' => AlbumKind::Collection->value]);
+
+    return tap(Photo::factory()->inAlbum($owner)->create($attributes), fn (Photo $photo) => $photo->collections()->attach($ids));
 }

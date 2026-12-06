@@ -88,11 +88,10 @@ describe('searching by tag', function () {
         $album = tagged(frontendPublicAlbum(), 'Dog');
         $photo = Photo::factory()->inAlbum($album)->create();
         $other = frontendPublicAlbum();
-        $other->addPhotos($photo);
 
         expect(foundPhotos($this->get(route('home', ['q' => 'dog']))))->toBe([$photo->id]);
 
-        $album->photos()->detach($photo);
+        $other->addPhotos($photo);
 
         expect(foundPhotos($this->get(route('home', ['q' => 'dog']))))->toBe([]);
     });

@@ -82,7 +82,7 @@ describe('the heart', function () {
         $this->get(route('media.show', ['media' => $media, 'download' => 1]))->assertNotFound();
         expect($user->can('update', $photo))->toBeFalse()
             ->and($user->can('delete', $photo))->toBeFalse()
-            ->and($photo->albums()->count())->toBe(1);
+            ->and($photo->containingAlbums()->count())->toBe(1);
     });
 });
 
@@ -225,10 +225,10 @@ describe('a mixed list of favourites', function () {
         expect(favoriteTitles($user, 2))->toBe([$photos[3]->title, $photos[1]->title, $photos[0]->title, $photos[2]->title, $photos[4]->title]);
     });
 
-    it('shows a photo that is in several open albums once', function () {
+    it('shows a photo that is in several open collections once', function () {
         $user = User::factory()->create();
         $photo = favoriteInSituation('a private and a public album', $user);
-        Album::factory()->count(2)->visibility(Visibility::Public)->create()->each(fn (Album $album) => $album->addPhotos($photo));
+        Album::factory()->count(2)->collection()->visibility(Visibility::Public)->create()->each(fn (Album $album) => $album->addPhotos($photo));
         $user->favoritePhotos()->attach($photo);
 
         expect(favoriteTitles($user))->toHaveCount(1);
@@ -301,7 +301,7 @@ describe('a plugin that decides through the Gate', function () {
         ]);
 
         Gate::before(fn (User $user, string $ability, array $arguments) => $ability === 'update' && ($arguments[0] ?? null) instanceof Photo
-            ? $arguments[0]->albums->contains(fn (Album $album) => $album->trashed()) ?: null
+            ? $arguments[0]->containingAlbums()->contains(fn (Album $album) => $album->trashed()) ?: null
             : null);
 
         expect(favoriteTitles($user))->toBe(['a trashed public album']);
@@ -387,7 +387,7 @@ describe('what the Favorites page costs', function () {
             ->and($media)->toBe(1)
             ->and(Favorites::ids($this->user))->toHaveCount(13)
             ->and($loaded)->toHaveCount(5)
-            ->and($page->getCollection()->every(fn (Photo $photo) => $photo->relationLoaded('media') && $photo->relationLoaded('albums')))->toBeTrue();
+            ->and($page->getCollection()->every(fn (Photo $photo) => $photo->relationLoaded('media') && $photo->relationLoaded('album')))->toBeTrue();
     });
 
     it('asks for photos that no open album shows in portions', function () {
