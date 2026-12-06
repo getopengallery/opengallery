@@ -3,6 +3,7 @@
 use App\Models\Album;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -160,7 +161,7 @@ return new class extends Migration
      * and copies its other memberships in real albums to collection_photo
      * (still under the old album id, see sortOutAlbums()).
      *
-     * @param  Illuminate\Support\Collection<int, object>  $albums
+     * @param  Collection<int, object>  $albums
      * @param  array<string, int>  $links
      */
     private function assignOwners($albums, array &$links): void
@@ -259,11 +260,11 @@ return new class extends Migration
     }
 
     /**
-     * Albums that kept members but own nothing become collections; albums that
+     * Albums that kept members but own nothing (and have no sub-albums) become collections; albums that
      * own photos and kept members hand the members to a companion collection.
      * Covers of albums that point at photos owned elsewhere are reset.
      *
-     * @param  Illuminate\Support\Collection<int, object>  $albums
+     * @param  Collection<int, object>  $albums
      */
     private function sortOutAlbums($albums): void
     {
@@ -272,7 +273,8 @@ return new class extends Migration
         foreach ($memberAlbums as $albumId) {
             $owns = DB::table('photos')->where('album_id', $albumId)->exists();
 
-            if (! $owns) {
+            // An album with sub-albums stays an album (nothing sits inside a collection): its members go to a companion.
+            if (! $owns && ! DB::table('albums')->where('parent_id', $albumId)->exists()) {
                 DB::table('albums')->where('id', $albumId)->update(['kind' => 'collection']);
 
                 continue;

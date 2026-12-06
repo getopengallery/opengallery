@@ -11,6 +11,7 @@ use App\Filament\Forms\Components\MediaPickerField;
 use App\Filament\Forms\Components\PeopleAndGroupsSelect;
 use App\Filament\Forms\Components\TagPicker;
 use App\Filament\Resources\Albums\Pages\CreateAlbum;
+use App\Filament\Resources\Collections\Pages\CreateCollection;
 use App\Models\Album;
 use App\Support\AlbumCollaboration;
 use App\Support\AlbumSettings;
@@ -114,7 +115,9 @@ class AlbumForm
                     ->placeholder(__('None (top level)'))
                     // Only albums the person may edit (and the current parent), so nobody
                     // sees other people's album titles or nests into their albums.
+                    // Nothing sits inside a collection, so only albums are offered.
                     ->relationship('parent', 'title', fn (Builder $query, ?Album $record) => $query
+                        ->where('kind', AlbumKind::Album->value)
                         ->when($record, fn (Builder $q) => $q->whereKeyNot($record->selfAndDescendantIds()))
                         ->unless(auth()->user()->can(Permission::EditAnyAlbum->value), fn (Builder $q) => $q->where(fn (Builder $mine) => $mine
                             ->where('owner_id', auth()->id())
@@ -320,7 +323,7 @@ class AlbumForm
     /** Whether the form is for a collection: an existing one, or the create page opened from the Collections list. */
     private static function isCollection(?Album $record, mixed $livewire): bool
     {
-        return $record?->isCollection() ?? ($livewire->kind ?? null) === AlbumKind::Collection->value;
+        return $record?->isCollection() ?? $livewire instanceof CreateCollection;
     }
 
     private static function is(mixed $state, Visibility $expected): bool

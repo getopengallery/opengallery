@@ -2,12 +2,12 @@
 
 namespace App\Filament\Resources\Albums\Tables;
 
-use App\Enums\AlbumKind;
 use App\Enums\Permission;
 use App\Enums\Visibility;
 use App\Filament\Actions\OpenOnSiteAction;
 use App\Filament\Resources\Albums\AlbumResource;
 use App\Filament\Resources\Albums\Schemas\AlbumDeletionForm;
+use App\Filament\Resources\Collections\CollectionResource;
 use App\Filament\Resources\Users\UserResource;
 use App\Filament\Tables\EmptyState;
 use App\Filament\Tables\FilterBar;
@@ -45,6 +45,8 @@ class AlbumsTable
     public static function configure(Table $table): Table
     {
         $trash = $table->getLivewire() instanceof ListTrashedRecords;
+        $resource = $table->getLivewire()::getResource();
+        $collections = $resource === CollectionResource::class;
 
         return $table
             ->defaultSort('tree_path')
@@ -57,7 +59,7 @@ class AlbumsTable
             ->modifyQueryUsing(fn ($query) => $query->with(['parent' => fn ($query) => $query->sharingPaths(), 'owner' => fn ($query) => $query->withManageChecks()])->withPhotoCount()->withCount('children'))
             ->columns([
                 TextColumn::make('title')
-                    ->label(__('Album'))
+                    ->label($collections ? __('Collection') : __('Album'))
                     ->searchable()
                     ->sortable(query: fn ($query, string $direction) => $query->orderBy('title', $direction))
                     ->html()
@@ -68,11 +70,6 @@ class AlbumsTable
                         $record->parent === null => self::counts($record),
                         default => __('In :album, :counts', ['album' => $record->parent->path(), 'counts' => self::counts($record)]),
                     }),
-                TextColumn::make('kind')
-                    ->label(__('Type'))
-                    ->badge()
-                    ->color(fn (Album $record): string => $record->isCollection() ? 'info' : 'gray')
-                    ->toggleable(),
                 TextColumn::make('visibility')
                     ->badge()
                     ->icon(fn (Album $record) => $record->hasPassword() ? Heroicon::LockClosed : null)
@@ -104,9 +101,6 @@ class AlbumsTable
             ])
             ->tap(fn (Table $table) => FilterBar::configure($table, primary: ['visibility', 'owner', 'changed']))
             ->filters([
-                SelectFilter::make('kind')
-                    ->label(__('Type'))
-                    ->options(AlbumKind::class),
                 SelectFilter::make('visibility')
                     ->options(Visibility::class)
                     ->multiple(),
@@ -147,10 +141,10 @@ class AlbumsTable
             ])
             ->when(! $trash, fn (Table $table) => EmptyState::apply(
                 $table,
-                __('No albums yet'),
-                __('Albums hold your photos and decide who can see them.'),
-                Heroicon::OutlinedPhoto,
-                [CreateAction::make()->icon(Heroicon::OutlinedFolderPlus)->url(AlbumResource::getUrl('create'))->visible(fn (): bool => AlbumResource::canCreate())],
+                $collections ? __('No collections yet') : __('No albums yet'),
+                $collections ? __('Collections group photos from your albums without moving them.') : __('Albums hold your photos and decide who can see them.'),
+                $collections ? Heroicon::OutlinedRectangleGroup : Heroicon::OutlinedPhoto,
+                [CreateAction::make()->icon(Heroicon::OutlinedFolderPlus)->url($resource::getUrl('create'))->visible(fn (): bool => $resource::canCreate())],
             ));
     }
 
@@ -162,7 +156,7 @@ class AlbumsTable
             ->icon(Heroicon::OutlinedFolderPlus)
             ->color('gray')
             ->url(fn (Album $record) => AlbumResource::getUrl('create', ['parent' => $record->id]))
-            ->visible(fn (Album $record): bool => ! $record->trashed()
+            ->visible(fn (Album $record): bool => ! $record->trashed() && ! $record->isCollection()
                 && (AlbumResource::canCreate() || auth()->user()->can('createSubAlbum', $record)));
     }
 

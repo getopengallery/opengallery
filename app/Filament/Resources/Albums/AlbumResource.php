@@ -12,10 +12,10 @@ use App\Filament\Resources\Albums\Pages\ListTrashedAlbums;
 use App\Filament\Resources\Albums\RelationManagers\PhotosRelationManager;
 use App\Filament\Resources\Albums\Schemas\AlbumForm;
 use App\Filament\Resources\Albums\Tables\AlbumsTable;
+use App\Filament\Resources\Collections\CollectionResource;
 use App\Models\Album;
 use App\Support\AlbumCollaboration;
 use BackedEnum;
-use Filament\Navigation\NavigationItem;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -51,26 +51,6 @@ class AlbumResource extends Resource
     public static function getNavigationLabel(): string
     {
         return __('Albums');
-    }
-
-    /** Collections are albums of another kind: their own entry opens the list filtered to them. */
-    public static function getNavigationItems(): array
-    {
-        $collectionsOnly = fn (): bool => request()->query('filters.kind.value', data_get(request()->query('filters'), 'kind.value')) === AlbumKind::Collection->value;
-
-        return [
-            ...array_map(
-                fn (NavigationItem $item) => $item->url(static::getUrl('index', ['filters' => ['kind' => ['value' => AlbumKind::Album->value]]]))->isActiveWhen(fn (): bool => $item->getUrl() !== null && request()->routeIs(static::getRouteBaseName().'.*') && ! $collectionsOnly()),
-                parent::getNavigationItems(),
-            ),
-            NavigationItem::make(__('Collections'))
-                ->group(static::getNavigationGroup())
-                ->icon(Heroicon::OutlinedRectangleStack)
-                ->sort(static::getNavigationSort() + 1)
-                ->url(static::getUrl('index', ['filters' => ['kind' => ['value' => AlbumKind::Collection->value]]]))
-                ->isActiveWhen(fn (): bool => request()->routeIs(static::getRouteBaseName().'.index') && $collectionsOnly())
-                ->visible(static::canViewAny()),
-        ];
     }
 
     /** @return list<string> */
@@ -157,10 +137,28 @@ class AlbumResource extends Resource
         ];
     }
 
-    /** The list, edit links and search only reach albums the person manages or works on. */
+    /** The list, edit links and search only reach albums the person manages or works on. Collections have their own resource. */
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->workableBy(auth()->user());
+        return parent::getEloquentQuery()->workableBy(auth()->user())->where('albums.kind', static::kind()->value);
+    }
+
+    /** What this resource lists; CollectionResource lists the other kind. */
+    protected static function kind(): AlbumKind
+    {
+        return AlbumKind::Album;
+    }
+
+    /** A collection's pages live in CollectionResource, whichever resource the link is built from. */
+    public static function getUrl(?string $name = null, array $parameters = [], bool $isAbsolute = true, ?string $panel = null, ?Model $tenant = null, bool $shouldGuessMissingParameters = false, ?string $configuration = null): string
+    {
+        $record = $parameters['record'] ?? null;
+
+        if (static::class === self::class && $record instanceof Album && $record->isCollection()) {
+            return CollectionResource::getUrl($name, $parameters, $isAbsolute, $panel, $tenant, $shouldGuessMissingParameters, $configuration);
+        }
+
+        return parent::getUrl($name, $parameters, $isAbsolute, $panel, $tenant, $shouldGuessMissingParameters, $configuration);
     }
 
     /**

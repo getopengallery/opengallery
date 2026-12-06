@@ -1705,6 +1705,8 @@
     "In a collection": "In einer Sammlung",
     "Adding a photo to an album moves it there; adding it to a collection only links it.": "Ein Foto zu einem Album hinzuzufügen verschiebt es dorthin; zu einer Sammlung hinzugefügt wird es nur verknüpft.",
     "New collection from selection": "Neue Sammlung aus der Auswahl",
-    "Create collection": "Sammlung erstellen",
-    "New collection": "Neue Sammlung"
+    "collection": "Sammlung",
+    "collections": "Sammlungen",
+    "No collections yet": "Noch keine Sammlungen",
+    "Collections group photos from your albums without moving them.": "Sammlungen fassen Fotos aus deinen Alben zusammen, ohne sie zu verschieben."
 }
