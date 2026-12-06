@@ -178,7 +178,7 @@ describe('the menu', function () {
         preg_match_all('/<a\b[^>]*>/', $html, $anchors);
         $anchors = collect($anchors[0]);
 
-        $albums = $anchors->first(fn (string $tag): bool => str_contains($tag, 'href="'.AlbumResource::getUrl('index', ['filters' => ['kind' => ['value' => 'album']]]).'"'));
+        $albums = $anchors->first(fn (string $tag): bool => str_contains($tag, 'href="'.AlbumResource::getUrl().'"'));
         $viewSite = $anchors->first(fn (string $tag): bool => str_contains($tag, 'href="'.route('home').'"'));
 
         expect($albums)->not->toBeNull()->toContain('wire:navigate');

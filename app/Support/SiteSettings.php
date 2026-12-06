@@ -64,6 +64,9 @@ class SiteSettings
 
     public const PUBLIC_ALBUMS = 'access.public_albums';
 
+    /** Collections (albums that only refer to photos) exist on the site and in the admin. On by default. */
+    public const COLLECTIONS = 'albums.collections';
+
     /** People who sign up themselves wait for an administrator's approval (AccountApproval). */
     public const REQUIRE_APPROVAL = 'access.require_approval';
 
@@ -246,6 +249,7 @@ class SiteSettings
             'gallery.default_locale' => self::storedLocale(),
             'gallery.registration_enabled' => (bool) Setting::get(self::REGISTRATION, config('gallery.registration_enabled')),
             'gallery.public_albums_enabled' => (bool) Setting::get(self::PUBLIC_ALBUMS, config('gallery.public_albums_enabled')),
+            'gallery.collections_enabled' => (bool) Setting::get(self::COLLECTIONS, config('gallery.collections_enabled')),
         ]);
 
         $level = self::storedActivityLevel();
@@ -527,6 +531,11 @@ class SiteSettings
     public static function publicAlbumsEnabled(): bool
     {
         return (bool) config('gallery.public_albums_enabled');
+    }
+
+    public static function collectionsEnabled(): bool
+    {
+        return (bool) config('gallery.collections_enabled');
     }
 
     public static function requiresApproval(): bool

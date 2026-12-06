@@ -17,7 +17,9 @@
                     <a href="{{ \App\Filament\Resources\Albums\AlbumResource::getUrl() }}" class="og-btn-secondary">{{ __('Manage albums') }}</a>
                 @endif
                 @if ($createsAlbums)
-                    <a href="{{ \App\Filament\Resources\Collections\CollectionResource::getUrl('create') }}" class="og-btn-secondary">{{ __('New collection') }}</a>
+                    @if (\App\Support\SiteSettings::collectionsEnabled())
+                        <a href="{{ \App\Filament\Resources\Collections\CollectionResource::getUrl('create') }}" class="og-btn-secondary">{{ __('New collection') }}</a>
+                    @endif
                     <a href="{{ \App\Filament\Resources\Albums\AlbumResource::getUrl('create') }}" class="og-btn-primary">{{ __('New album') }}</a>
                 @endif
             </div>

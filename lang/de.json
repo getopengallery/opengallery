@@ -142,6 +142,8 @@
     "All photos you have access to. A photo can be in several albums.": "Alle Fotos, auf die du Zugriff hast. Ein Foto kann in mehreren Alben sein.",
     "Allow downloads": "Downloads erlauben",
     "Allow people to create accounts": "Erstellen von Konten erlauben",
+    "Allow collections": "Sammlungen erlauben",
+    "Collections group photos from your albums without moving them. When off, collections are hidden in the admin and on the site and their links stop working. Nothing is deleted: turn it on again to get them back.": "Sammlungen fassen Fotos aus deinen Alben zusammen, ohne sie zu verschieben. Wenn aus, sind Sammlungen im Admin-Bereich und auf der Website ausgeblendet und ihre Links funktionieren nicht mehr. Nichts wird gelöscht: Schalte die Option wieder ein, um sie zurückzubekommen.",
     "Already have one?": "Schon ein Konto?",
     "Also changes the order of albums.": "Ändert auch die Reihenfolge der Alben.",
     "An account has been set up for you at :site.": "Bei :site wurde ein Konto für dich angelegt.",

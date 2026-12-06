@@ -573,6 +573,10 @@ class Album extends Model
      */
     public function isVisibleTo(?User $user): bool
     {
+        if ($this->isCollection() && ! SiteSettings::collectionsEnabled()) {
+            return false;
+        }
+
         // After the end date only direct access remains. (A password, if set,
         // is checked on top of this per session: see App\Support\AlbumAccess.)
         $isOpen = ! $this->accessExpired() && match ($this->visibility) {
@@ -672,6 +676,10 @@ class Album extends Model
      */
     public function scopeListableFor(Builder $query, ?User $user, bool $withCollaborations = true): void
     {
+        if (! SiteSettings::collectionsEnabled()) {
+            $query->where($query->qualifyColumn('kind'), '!=', AlbumKind::Collection->value);
+        }
+
         if ($user?->can(Permission::ViewAnyAlbum->value)) {
             return;
         }

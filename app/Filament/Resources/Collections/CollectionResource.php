@@ -8,6 +8,7 @@ use App\Filament\Resources\Collections\Pages\CreateCollection;
 use App\Filament\Resources\Collections\Pages\EditCollection;
 use App\Filament\Resources\Collections\Pages\ListCollections;
 use App\Filament\Resources\Collections\Pages\ListTrashedCollections;
+use App\Support\SiteSettings;
 use BackedEnum;
 use Filament\Support\Icons\Heroicon;
 
@@ -23,6 +24,11 @@ class CollectionResource extends AlbumResource
     protected static ?int $navigationSort = 2;
 
     protected static ?string $slug = 'collections';
+
+    public static function canAccess(): bool
+    {
+        return SiteSettings::collectionsEnabled() && parent::canAccess();
+    }
 
     protected static function kind(): AlbumKind
     {
