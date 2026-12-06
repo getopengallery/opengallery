@@ -55,6 +55,8 @@ class AlbumsTable
             ->reorderable('tree_path', fn () => ! $trash && auth()->user()->can(Permission::EditAnyAlbum->value))
             ->reorderRecordsTriggerAction(fn (Action $action, bool $isReordering) => $action
                 ->button()
+                // admin.css moves it to the right end of the toolbar, after the search.
+                ->extraAttributes(['class' => 'og-reorder-trigger'])
                 ->label($isReordering ? __('Done') : __('Change order'))
                 ->icon($isReordering ? Heroicon::OutlinedCheck : Heroicon::OutlinedArrowsUpDown))
             ->modifyQueryUsing(fn ($query) => $query->with(['parent' => fn ($query) => $query->sharingPaths(), 'owner' => fn ($query) => $query->withManageChecks()])->withPhotoCount()->withCount('children'))
