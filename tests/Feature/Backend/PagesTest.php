@@ -13,6 +13,7 @@ use App\Models\Album;
 use App\Models\Page;
 use App\Models\Photo;
 use App\Models\User;
+use App\Support\AccountDeletion;
 use Filament\Actions\Testing\TestAction;
 use Filament\Forms\Components\Field;
 use Filament\Forms\Components\Select;
@@ -59,6 +60,39 @@ describe('as an admin', function () {
             ->assertHasNoErrors();
 
         expect(Page::sole()->slug)->toBe('about-us');
+    });
+
+    it('records the logged-in admin as the author of a page they create', function () {
+        Livewire::test(CreatePage::class)
+            ->set('data.title', 'Imprint')
+            ->set('data.body', '<p>Who we are.</p>')
+            ->call('create')
+            ->assertHasNoErrors();
+
+        expect(Page::sole()->author_id)->toBe(auth()->id());
+    });
+
+    it('shows who wrote each page in the list, finds pages by author name, and says Unknown without one', function () {
+        $author = User::factory()->create(['name' => 'Wilma Writer']);
+        $written = Page::factory()->create(['author_id' => $author->id]);
+        $orphan = Page::factory()->create();
+        $orphan->forceFill(['author_id' => null])->save();
+
+        Livewire::test(ListPages::class)
+            ->assertTableColumnStateSet('author.name', 'Wilma Writer', $written)
+            ->assertSee('Unknown')
+            ->searchTable('Wilma')
+            ->assertCanSeeTableRecords([$written])
+            ->assertCanNotSeeTableRecords([$orphan]);
+    });
+
+    it('keeps a page without an author when the author deletes their account', function () {
+        $author = User::factory()->create();
+        $page = Page::factory()->create(['author_id' => $author->id]);
+
+        AccountDeletion::deleteWithAllData($author);
+
+        expect($page->fresh()->author_id)->toBeNull();
     });
 
     it('shows a delete button with an icon on the page, and links to the site only while it is published', function () {
