@@ -1708,5 +1708,12 @@
     "collection": "Sammlung",
     "collections": "Sammlungen",
     "No collections yet": "Noch keine Sammlungen",
-    "Collections group photos from your albums without moving them.": "Sammlungen fassen Fotos aus deinen Alben zusammen, ohne sie zu verschieben."
+    "Collections group photos from your albums without moving them.": "Sammlungen fassen Fotos aus deinen Alben zusammen, ohne sie zu verschieben.",
+    "Edit collection": "Sammlung bearbeiten",
+    "Manage collection": "Sammlung verwalten",
+    "Collections in :album": "Sammlungen in :album",
+    "This collection has no photos yet.": "Diese Sammlung hat noch keine Fotos.",
+    "New collection": "Neue Sammlung",
+    "Your collections": "Deine Sammlungen",
+    "Collections shared with you": "Mit dir geteilte Sammlungen"
 }

@@ -17,6 +17,7 @@
                     <a href="{{ \App\Filament\Resources\Albums\AlbumResource::getUrl() }}" class="og-btn-secondary">{{ __('Manage albums') }}</a>
                 @endif
                 @if ($createsAlbums)
+                    <a href="{{ \App\Filament\Resources\Collections\CollectionResource::getUrl('create') }}" class="og-btn-secondary">{{ __('New collection') }}</a>
                     <a href="{{ \App\Filament\Resources\Albums\AlbumResource::getUrl('create') }}" class="og-btn-primary">{{ __('New album') }}</a>
                 @endif
             </div>
@@ -47,10 +48,18 @@
                 <x-block name="album-grid" :albums="$own" />
                 <div class="mt-14">{{ $own->links() }}</div>
             </section>
-        @elseif ($createsAlbums)
+        @elseif ($createsAlbums && $ownCollections->isEmpty())
             <x-block name="empty-state" :message="__('You don\'t have any albums of your own yet.')">
                 <a href="{{ \App\Filament\Resources\Albums\AlbumResource::getUrl('create') }}" class="og-btn-primary">{{ __('New album') }}</a>
             </x-block>
+        @endif
+
+        @if ($ownCollections->isNotEmpty())
+            <section aria-labelledby="own-collections">
+                <h2 id="own-collections" class="mb-5 text-title font-semibold">{{ __('Your collections') }}</h2>
+                <x-block name="album-grid" :albums="$ownCollections" />
+                <div class="mt-14">{{ $ownCollections->links() }}</div>
+            </section>
         @endif
 
         @if ($shared->isNotEmpty())
@@ -59,7 +68,17 @@
                 <x-block name="album-grid" :albums="$shared" />
                 <div class="mt-14">{{ $shared->links() }}</div>
             </section>
-        @elseif ($own->isEmpty() && ! $createsAlbums)
+        @endif
+
+        @if ($sharedCollections->isNotEmpty())
+            <section aria-labelledby="shared-collections">
+                <h2 id="shared-collections" class="mb-5 text-title font-semibold">{{ __('Collections shared with you') }}</h2>
+                <x-block name="album-grid" :albums="$sharedCollections" />
+                <div class="mt-14">{{ $sharedCollections->links() }}</div>
+            </section>
+        @endif
+
+        @if ($shared->isEmpty() && $sharedCollections->isEmpty() && $own->isEmpty() && $ownCollections->isEmpty() && ! $createsAlbums)
             <x-block name="empty-state" :message="__('Albums that are shared with you will appear here. Ask the people who run this gallery to share an album with you.')" />
         @endif
     </div>

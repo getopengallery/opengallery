@@ -1,4 +1,5 @@
 {{-- The albums at "/": search note, grid, empty state, matching photos. Shared with themes that override albums.index. --}}
+@php $collections ??= collect(); @endphp
 <div class="og-container">
     @if ($search !== '')
         <p class="mb-6 text-muted" role="status">
@@ -7,7 +8,7 @@
         </p>
     @endif
 
-    @if ($albums->isEmpty())
+    @if ($albums->isEmpty() && $collections->isEmpty())
         {{-- An empty search result is announced by the line above. --}}
         @if ($search === '')
             <x-block name="empty-state" :message="auth()->check()
@@ -23,13 +24,26 @@
             </x-block>
         @endif
     @else
-        <x-block name="album-grid" :albums="$albums" />
+        @if ($albums->isNotEmpty())
+            <x-block name="album-grid" :albums="$albums" />
 
-        <div class="mt-14">{{ $albums->links() }}</div>
+            <div class="mt-14">{{ $albums->links() }}</div>
+        @endif
+
+        @if ($collections->isNotEmpty())
+            <section aria-labelledby="collections" @class(['mt-14' => $albums->isNotEmpty()])>
+                <h2 id="collections" class="mb-5 text-title font-semibold">{{ __('Collections') }}</h2>
+                <x-block name="album-grid" :albums="$collections" />
+
+                @if ($collections instanceof \Illuminate\Contracts\Pagination\Paginator)
+                    <div class="mt-14">{{ $collections->links() }}</div>
+                @endif
+            </section>
+        @endif
     @endif
 
     @if (($photos ?? null)?->isNotEmpty())
-        <div @class(['mt-14' => $albums->isNotEmpty()])>
+        <div @class(['mt-14' => $albums->isNotEmpty() || $collections->isNotEmpty()])>
             <x-block name="search-photos" :photos="$photos" :query="$search" />
         </div>
     @endif
