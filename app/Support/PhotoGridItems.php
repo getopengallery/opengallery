@@ -126,7 +126,7 @@ class PhotoGridItems
 
     /**
      * Photos listed through an album (Album::photos()) know that album from
-     * the pivot; its "allow downloads" switch decides. The visitor is on the
+     * the collection pivot or the owner relation; its "allow downloads" switch decides. The visitor is on the
      * album's page, so they may see it; MediaController checks again.
      */
     private static function allowsDownloads(Photo $photo): bool
@@ -136,7 +136,7 @@ class PhotoGridItems
 
     private static function albumOf(?Photo $photo): ?Album
     {
-        $album = $photo?->pivot?->pivotParent ?? null;
+        $album = $photo?->pivot?->pivotParent ?? ($photo?->relationLoaded('album') ? $photo->album : null);
 
         return $album instanceof Album ? $album : null;
     }

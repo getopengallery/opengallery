@@ -29,7 +29,7 @@ class AlbumStats
         return Album::query()
             ->whereBelongsTo($user, 'owner')
             ->whereNull('system_album')
-            ->withCount('photos')
+            ->withPhotoCount()
             ->latest('updated_at')
             ->limit($limit)
             ->get();
@@ -42,7 +42,7 @@ class AlbumStats
      */
     public static function inbox(User $user): ?array
     {
-        $album = Album::query()->whereBelongsTo($user, 'owner')->where('system_album', Album::INBOX)->withCount('photos')->first();
+        $album = Album::query()->whereBelongsTo($user, 'owner')->where('system_album', Album::INBOX)->withPhotoCount()->first();
 
         return $album && $album->photos_count > 0 ? ['album' => $album, 'photos' => $album->photos_count] : null;
     }
@@ -59,7 +59,8 @@ class AlbumStats
             ->manageableBy($viewer)
             ->whereNull('system_album')
             ->where(fn (Builder $q) => $q
-                ->whereDoesntHave('photos')
+                ->whereDoesntHave('ownedPhotos')
+                ->whereDoesntHave('collectedPhotos')
                 ->orWhereNull('cover_photo_id')
                 ->orWhere(fn (Builder $expiring) => $expiring
                     ->where('visibility', '!=', Visibility::Private)
@@ -67,7 +68,7 @@ class AlbumStats
                     ->where('access_expires_at', '<=', now()->addDays(self::EXPIRY_WARNING_DAYS))));
 
         return [
-            'albums' => (clone $query)->with('owner')->withCount('photos')->latest('updated_at')->limit($limit)->get(),
+            'albums' => (clone $query)->with('owner')->withPhotoCount()->latest('updated_at')->limit($limit)->get(),
             'total' => $query->count(),
         ];
     }

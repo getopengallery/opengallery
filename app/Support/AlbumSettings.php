@@ -62,7 +62,8 @@ class AlbumSettings
             ->whereKey($photoId)
             ->where(fn ($query) => $query
                 ->where('uploader_id', $editor->id)
-                ->orWhereHas('albums', fn ($albums) => $albums->whereKey($album->id)))
+                ->orWhere('photos.album_id', $album->id)
+                ->orWhereIn('photos.id', DB::table('collection_photo')->select('photo_id')->where('album_id', $album->id)))
             ->exists();
     }
 

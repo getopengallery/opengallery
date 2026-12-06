@@ -74,7 +74,7 @@ class Favorites
         $pageIds = collect($ids)->forPage($page, $perPage)->all();
 
         return new LengthAwarePaginator(
-            $pageIds === [] ? new Collection : self::newestFirst($user)->with(['media', 'albums'])->whereIntegerInRaw('photos.id', $pageIds)->get(),
+            $pageIds === [] ? new Collection : self::newestFirst($user)->with(['media', 'album', 'collections'])->whereIntegerInRaw('photos.id', $pageIds)->get(),
             count($ids),
             $perPage,
             $page,
@@ -105,17 +105,20 @@ class Favorites
 
         $albumIds = [];
         $distinctAlbumIds = [];
-        $photosInAlbums = $user->favoritePhotos()
-            ->join('album_photo', 'album_photo.photo_id', '=', 'photos.id')
+        $owners = $user->favoritePhotos()->toBase()->select(['photos.id as photo_id', 'photos.album_id']);
+        $collected = $user->favoritePhotos()
+            ->join('collection_photo', 'collection_photo.photo_id', '=', 'photos.id')
             ->toBase()
-            ->select(['album_photo.photo_id', 'album_photo.album_id']);
+            ->select(['collection_photo.photo_id', 'collection_photo.album_id']);
 
-        foreach ($photosInAlbums->cursor() as $row) {
-            $albumIds[(int) $row->photo_id][] = (int) $row->album_id;
-            $distinctAlbumIds[(int) $row->album_id] = true;
+        foreach ([$owners, $collected] as $rows) {
+            foreach ($rows->cursor() as $row) {
+                $albumIds[(int) $row->photo_id][] = (int) $row->album_id;
+                $distinctAlbumIds[(int) $row->album_id] = true;
+            }
         }
 
-        // Like Photo::albums(), which the right to edit a photo looks at: with albums in the trash. Those show no photos.
+        // Like Photo::album(), which the right to edit a photo looks at: with albums in the trash. Those show no photos.
         $albums = Album::withTrashed()->whereIntegerInRaw('albums.id', array_keys($distinctAlbumIds))->get()->keyBy('id');
         $open = $albums->filter(fn (Album $album) => ! $album->trashed() && AlbumAccess::canView($user, $album))->all();
 
@@ -124,8 +127,10 @@ class Favorites
 
         foreach (array_chunk($undecided, self::CHUNK) as $chunk) {
             foreach ($user->favoritePhotos()->whereIntegerInRaw('photos.id', $chunk)->get() as $photo) {
-                $ofPhoto = array_map(fn (int $id) => $albums->get($id), $albumIds[$photo->id] ?? []);
-                $photo->setRelation('albums', new Collection(array_values(array_filter($ofPhoto))));
+                $photo->setRelation('album', $albums->get($photo->album_id));
+                $photo->setRelation('collections', new Collection(array_values(array_filter(
+                    array_map(fn (int $id) => $id === $photo->album_id ? null : $albums->get($id), $albumIds[$photo->id] ?? []),
+                ))));
 
                 if ($user->can('update', $photo)) {
                     unset($hidden[$photo->id]);

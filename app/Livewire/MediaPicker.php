@@ -160,7 +160,7 @@ class MediaPicker extends Component implements HasActions, HasSchemas, HasTable
     {
         // The same filter chips as the media library; the album scope toggle comes first.
         return FilterBar::configure($table, primary: ['scope', 'albums', 'uploader', 'taken'])
-            ->query($this->availablePhotos()->with(['media', 'albums']))
+            ->query($this->availablePhotos()->with(['media', 'album']))
             ->defaultSort('created_at', 'desc')
             // Smaller pages than the library: the picker sits in a modal.
             ->tap(fn (Table $table) => MediaGrid::configure($table, ['openable' => false, 'single' => ! $this->multiple], perPage: 25))
@@ -171,8 +171,8 @@ class MediaPicker extends Component implements HasActions, HasSchemas, HasTable
                     ->default()
                     ->visible(fn () => $this->scope !== null)
                     ->query(fn (Builder $query) => $query->where(fn (Builder $q) => ($this->scope === 'only'
-                        ? $q->whereHas('albums', fn (Builder $a) => $a->whereKey($this->scopeAlbumId))
-                        : $q->whereDoesntHave('albums', fn (Builder $a) => $a->whereKey($this->scopeAlbumId)))
+                        ? $q->inAlbums([$this->scopeAlbumId])
+                        : $q->whereNot(fn (Builder $in) => $in->inAlbums([$this->scopeAlbumId])))
                         // Fresh uploads stay visible whatever the album filter says.
                         ->orWhereIn('photos.id', $this->justUploaded))),
                 ...($this->limitToAlbumId === null ? [PhotosTable::albumFilter(), PhotosTable::uploaderFilter()] : []),
@@ -204,7 +204,7 @@ class MediaPicker extends Component implements HasActions, HasSchemas, HasTable
 
             return Photo::query()->where(fn (Builder $query) => $query
                 ->where('photos.uploader_id', $user->id)
-                ->orWhereHas('albums', fn (Builder $albums) => $albums->whereKey($album->id)));
+                ->orWhere(fn (Builder $in) => $in->inAlbums([$album->id])));
         }
 
         // Albums only take photos the person may edit; pages may show any photo they can see.

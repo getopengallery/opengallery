@@ -57,7 +57,7 @@ class AlbumController extends Controller
             ->listableFor($request->user())
             ->whereNull('parent_id')
             ->with('coverPhoto.media')
-            ->withCount('photos')
+            ->withPhotoCount()
             ->orderBy('sort_order')
             ->latest()
             ->paginate(24);
@@ -69,7 +69,7 @@ class AlbumController extends Controller
     public function mine(Request $request): View
     {
         $user = $request->user();
-        $query = fn () => Album::query()->with('coverPhoto.media')->withCount('photos')->latest('updated_at');
+        $query = fn () => Album::query()->with('coverPhoto.media')->withPhotoCount()->latest('updated_at');
 
         // "Unsorted uploads" is pinned next to Favorites instead, and only while it holds photos.
         $own = $query()->whereBelongsTo($user, 'owner')
@@ -113,7 +113,7 @@ class AlbumController extends Controller
 
         $album->load(['owner', 'parent']);
 
-        $children = $album->children()->listableFor($request->user())->withCount('photos')->with('coverPhoto.media')
+        $children = $album->children()->listableFor($request->user())->withPhotoCount()->with('coverPhoto.media')
             ->paginate(24, pageName: 'albums')->withQueryString();
         $photos = $album->photos()->with('media')->paginate(self::PHOTOS_PER_PAGE)->withQueryString();
 

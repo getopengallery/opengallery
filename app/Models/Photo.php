@@ -218,6 +218,20 @@ class Photo extends Model implements HasMedia
     }
 
     /**
+     * Photos an album owns or a collection refers to, among the given albums
+     * (ids or a query selecting ids).
+     *
+     * @param  Builder<Photo>  $query
+     * @param  mixed  $albumIds  list of ids, or a query selecting album ids
+     */
+    public function scopeInAlbums(Builder $query, mixed $albumIds): void
+    {
+        $query->where(fn (Builder $q) => $q
+            ->whereIn($q->qualifyColumn('album_id'), $albumIds)
+            ->orWhereIn($q->qualifyColumn('id'), DB::table('collection_photo')->select('photo_id')->whereIn('album_id', $albumIds)));
+    }
+
+    /**
      * Width divided by height, as the photo is shown (upright). 1.5 while
      * the size is unknown. Grids use it to keep each photo's shape.
      */

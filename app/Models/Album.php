@@ -307,6 +307,10 @@ class Album extends Model
             ->whereColumn('collection_photo.album_id', 'albums.id')
             ->toSql();
 
+        if ($query->getQuery()->columns === null) {
+            $query->select('albums.*');
+        }
+
         $query->addSelect(DB::raw("(({$owned}) + ({$collected})) as photos_count"));
     }
 

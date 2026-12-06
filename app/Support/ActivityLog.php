@@ -75,7 +75,7 @@ class ActivityLog
         User::class => [Group::class => 'groups', Role::class => 'roles', Album::class => 'shared albums'],
         Role::class => [Permission::class => 'permissions', User::class => 'users'],
         // Album → Photo is deliberately missing: uploads are logged once per batch.
-        Photo::class => [Album::class => 'albums', Tag::class => 'tags'],
+        Photo::class => [Album::class => 'collections', Tag::class => 'tags'],
     ];
 
     /** Labels for pivots that link the same two models as another relation, by [pivot, parent]. */
