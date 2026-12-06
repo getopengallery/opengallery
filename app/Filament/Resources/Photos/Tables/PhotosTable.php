@@ -206,7 +206,8 @@ class PhotosTable
         return [
             ImageColumn::make('thumbnail')
                 ->label('')
-                ->state(fn (Photo $record) => $record->mediaUrl('thumb'))
+                // The small size is plenty for a 64px cell, even on high-density screens.
+                ->state(fn (Photo $record) => $record->mediaUrl('small'))
                 ->imageHeight(48)
                 ->imageWidth(64)
                 ->extraImgAttributes(['class' => 'og-thumb', 'loading' => 'lazy']),
