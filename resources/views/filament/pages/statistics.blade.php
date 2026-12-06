@@ -133,7 +133,7 @@
                     <li class="og-muted">{{ __('No photos yet.') }}</li>
                 @endforelse
             </ol>
-            <p class="og-note">{{ __('A photo in several albums counts for each of them.') }}</p>
+            <p class="og-note">{{ __('Each photo counts for the album that stores its files, not for collections.') }}</p>
 
             <h3 class="og-subheading">{{ __('By uploader') }}</h3>
             <ol class="og-list">

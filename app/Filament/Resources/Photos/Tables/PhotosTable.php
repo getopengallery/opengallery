@@ -94,7 +94,7 @@ class PhotosTable
             ->when(! $trash, fn (Table $table) => EmptyState::apply(
                 $table,
                 __('No photos yet'),
-                __('Upload photos here or in an album. A photo can be in several albums.'),
+                __('Upload photos here or in an album. Each photo is in one album and can also appear in collections.'),
                 Heroicon::OutlinedPhoto,
                 [Action::make('upload')
                     ->label(__('Upload photos'))
