@@ -74,7 +74,7 @@ it('can be run again without duplicating anything, keeping changed tags and fill
 
     $forest = Album::where('title', 'Forest trails')->sole();
     Tagging::sync($forest, ['Changed'], $forest->owner);
-    $forest->photos()->detach();
+    $forest->ownedPhotos()->forceDelete();
 
     $this->seed(DemoSeeder::class);
 

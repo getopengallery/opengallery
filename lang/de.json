@@ -1689,5 +1689,22 @@
     "signed in with a recovery code": "hat sich mit einem Wiederherstellungscode angemeldet",
     "entered a wrong sign-in code for": "hat einen falschen Anmeldecode eingegeben für",
     "Turn off two-factor sign-in for :name?": "Zwei-Faktor-Anmeldung für :name ausschalten?",
-    "For people who lost their phone and their recovery codes. Make sure it is really them asking: their password alone then signs them in. They are told about it.": "Für Personen, die ihr Handy und ihre Wiederherstellungscodes verloren haben. Stelle sicher, dass wirklich sie darum bitten: Danach meldet ihr Passwort allein sie an. Sie werden darüber benachrichtigt."
+    "For people who lost their phone and their recovery codes. Make sure it is really them asking: their password alone then signs them in. They are told about it.": "Für Personen, die ihr Handy und ihre Wiederherstellungscodes verloren haben. Stelle sicher, dass wirklich sie darum bitten: Danach meldet ihr Passwort allein sie an. Sie werden darüber benachrichtigt.",
+    "Collection": "Sammlung",
+    "Collections": "Sammlungen",
+    "The photos stay where they are and appear in this collection too.": "Die Fotos bleiben, wo sie sind, und erscheinen zusätzlich in dieser Sammlung.",
+    "Photos from other albums move into this album, files included. Use a collection to show photos without moving them.": "Fotos aus anderen Alben wandern samt Dateien in dieses Album. Mit einer Sammlung zeigst du Fotos, ohne sie zu verschieben.",
+    "Add to collection": "Zur Sammlung hinzufügen",
+    "Remove from collection": "Aus der Sammlung entfernen",
+    "The photos stay in the media library and in their albums.": "Die Fotos bleiben in der Mediathek und in ihren Alben.",
+    "The photos move to the \"Unsorted uploads\" of the person who uploaded them. They stay in the media library and in their collections.": "Die Fotos wandern in die „Unsortierten Uploads“ der Person, die sie hochgeladen hat. Sie bleiben in der Mediathek und in ihren Sammlungen.",
+    "This collection has no photos yet": "Diese Sammlung hat noch keine Fotos",
+    "Stores its photos. Every photo belongs to exactly one album.": "Speichert seine Fotos. Jedes Foto gehört zu genau einem Album.",
+    "Groups photos from your albums without moving them.": "Fasst Fotos aus deinen Alben zusammen, ohne sie zu verschieben.",
+    "The album that stores this photo. Changing it moves the photo and its files to the other album.": "Das Album, in dem dieses Foto gespeichert ist. Ein anderes Album verschiebt das Foto samt Dateien dorthin.",
+    "The photo also appears in every collection listed here and can be seen by anyone who can see one of them.": "Das Foto erscheint auch in jeder hier genannten Sammlung und ist für alle sichtbar, die eine davon sehen können.",
+    "In no collection": "In keiner Sammlung",
+    "In a collection": "In einer Sammlung",
+    "Adding a photo to an album moves it there; adding it to a collection only links it.": "Ein Foto zu einem Album hinzuzufügen verschiebt es dorthin; zu einer Sammlung hinzugefügt wird es nur verknüpft.",
+    "New collection from selection": "Neue Sammlung aus der Auswahl"
 }
