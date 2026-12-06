@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Albums\Pages;
 
+use App\Enums\AlbumKind;
 use App\Enums\Permission;
 use App\Filament\Resources\Albums\AlbumResource;
 use App\Filament\Tables\Concerns\LoadsFilterOptions;
@@ -23,8 +24,17 @@ class ListAlbums extends ListRecords
     {
         return [
             TrashActions::open(AlbumResource::class),
-            CreateAction::make()->icon(Heroicon::OutlinedFolderPlus),
+            // Opened from the Collections entry (list filtered to collections): "New" makes a collection.
+            CreateAction::make()
+                ->icon(Heroicon::OutlinedFolderPlus)
+                ->label(fn (): string => $this->showsCollections() ? __('New collection') : __('New album'))
+                ->url(fn (): string => AlbumResource::getUrl('create', $this->showsCollections() ? ['kind' => AlbumKind::Collection->value] : [])),
         ];
+    }
+
+    private function showsCollections(): bool
+    {
+        return ($this->tableFilters['kind']['value'] ?? null) === AlbumKind::Collection->value;
     }
 
     /**

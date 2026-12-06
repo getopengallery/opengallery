@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Albums\Pages;
 
+use App\Enums\AlbumKind;
 use App\Enums\CollaboratorRole;
 use App\Enums\Permission;
 use App\Enums\Visibility;
@@ -34,6 +35,10 @@ class CreateAlbum extends CreateRecord
     #[Locked]
     public ?int $sharedParentId = null;
 
+    /** "album", or "collection" when opened from the Collections list (?kind=collection). */
+    #[Locked]
+    public string $kind = 'album';
+
     /** @var list<int> */
     private array $photoIds = [];
 
@@ -44,6 +49,8 @@ class CreateAlbum extends CreateRecord
         if ($parent && ! auth()->user()->can('update', $parent) && auth()->user()->can('createSubAlbum', $parent)) {
             $this->sharedParentId = $parent->id;
         }
+
+        $this->kind = request()->query('kind') === AlbumKind::Collection->value ? AlbumKind::Collection->value : AlbumKind::Album->value;
 
         parent::mount();
     }
@@ -73,7 +80,7 @@ class CreateAlbum extends CreateRecord
     {
         return $this->createsInsideSharedAlbum()
             ? __('New album inside :album', ['album' => $this->sharedParent()?->title])
-            : parent::getTitle();
+            : ($this->kind === AlbumKind::Collection->value ? __('Create collection') : parent::getTitle());
     }
 
     /** The parent, while the person may still create albums in it through their role. */
@@ -109,6 +116,7 @@ class CreateAlbum extends CreateRecord
         $cover = filled($data['cover_photo_id'] ?? null) ? $visible([(int) $data['cover_photo_id']])[0] ?? null : null;
 
         $data['cover_photo_id'] = $cover;
+        $data['kind'] = $this->kind;
         unset($data['photo_ids']);
 
         if (! auth()->user()->can(Permission::EditAnyAlbum->value)) {

@@ -1699,12 +1699,12 @@
     "The photos stay in the media library and in their albums.": "Die Fotos bleiben in der Mediathek und in ihren Alben.",
     "The photos move to the \"Unsorted uploads\" of the person who uploaded them. They stay in the media library and in their collections.": "Die Fotos wandern in die „Unsortierten Uploads“ der Person, die sie hochgeladen hat. Sie bleiben in der Mediathek und in ihren Sammlungen.",
     "This collection has no photos yet": "Diese Sammlung hat noch keine Fotos",
-    "Stores its photos. Every photo belongs to exactly one album.": "Speichert seine Fotos. Jedes Foto gehört zu genau einem Album.",
-    "Groups photos from your albums without moving them.": "Fasst Fotos aus deinen Alben zusammen, ohne sie zu verschieben.",
     "The album that stores this photo. Changing it moves the photo and its files to the other album.": "Das Album, in dem dieses Foto gespeichert ist. Ein anderes Album verschiebt das Foto samt Dateien dorthin.",
     "The photo also appears in every collection listed here and can be seen by anyone who can see one of them.": "Das Foto erscheint auch in jeder hier genannten Sammlung und ist für alle sichtbar, die eine davon sehen können.",
     "In no collection": "In keiner Sammlung",
     "In a collection": "In einer Sammlung",
     "Adding a photo to an album moves it there; adding it to a collection only links it.": "Ein Foto zu einem Album hinzuzufügen verschiebt es dorthin; zu einer Sammlung hinzugefügt wird es nur verknüpft.",
-    "New collection from selection": "Neue Sammlung aus der Auswahl"
+    "New collection from selection": "Neue Sammlung aus der Auswahl",
+    "Create collection": "Sammlung erstellen",
+    "New collection": "Neue Sammlung"
 }

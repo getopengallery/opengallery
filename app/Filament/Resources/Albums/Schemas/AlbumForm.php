@@ -93,18 +93,6 @@ class AlbumForm
         return Section::make(__('Album'))->extraAttributes(['class' => 'og-album-card'])
             ->columns(2)
             ->schema([
-                // Chosen once: an album owns its photos and files, a collection only shows photos owned by albums.
-                Radio::make('kind')
-                    ->label(__('Type'))
-                    ->options(AlbumKind::class)
-                    ->descriptions([
-                        AlbumKind::Album->value => __('Stores its photos. Every photo belongs to exactly one album.'),
-                        AlbumKind::Collection->value => __('Groups photos from your albums without moving them.'),
-                    ])
-                    ->default(AlbumKind::Album->value)
-                    ->required()
-                    ->visible(fn (?Album $record): bool => $record === null)
-                    ->columnSpanFull(),
                 TextInput::make('title')
                     ->required()
                     ->maxLength(255)
@@ -175,7 +163,7 @@ class AlbumForm
                     ->emptyText(fn (?Album $record) => $record ? __('No cover yet.') : __('No cover chosen. The first photo is used.'))
                     ->scopeAlbum(fn (?Album $record) => $record?->id, 'only')
                     ->limitToAlbum(fn (?Album $record) => AlbumCollaboration::pickerAlbumId($record, auth()->user()))
-                    ->uploadTo(fn (?Album $record) => AlbumCollaboration::pickerAlbumId($record, auth()->user()) ? 'album:'.$record->id : 'inbox')
+                    ->uploadTo(fn (?Album $record, mixed $livewire) => self::isCollection($record, $livewire) ? null : (AlbumCollaboration::pickerAlbumId($record, auth()->user()) ? 'album:'.$record->id : 'inbox'))
                     ->helperText(fn (?Album $record) => match (true) {
                         ! self::editsSettings($record) => null,
                         AlbumCollaboration::pickerAlbumId($record, auth()->user()) !== null => __('Choose a photo from this album or one of your own uploads. Your own upload joins the album.'),
@@ -322,10 +310,17 @@ class AlbumForm
                     ->hiddenLabel()
                     ->multiple()
                     ->chooseLabel(__('Add photos'))
-                    ->confirmLabel(__('Add to album'))
+                    ->confirmLabel(fn (mixed $livewire) => self::isCollection(null, $livewire) ? __('Add to collection') : __('Add to album'))
                     ->pickerHeading(__('Add photos from the library'))
-                    ->uploadTo('inbox'),
+                    // A collection owns no files: upload to an album first, then add the photos here.
+                    ->uploadTo(fn (mixed $livewire) => self::isCollection(null, $livewire) ? null : 'inbox'),
             ]);
+    }
+
+    /** Whether the form is for a collection: an existing one, or the create page opened from the Collections list. */
+    private static function isCollection(?Album $record, mixed $livewire): bool
+    {
+        return $record?->isCollection() ?? ($livewire->kind ?? null) === AlbumKind::Collection->value;
     }
 
     private static function is(mixed $state, Visibility $expected): bool

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Albums;
 
+use App\Enums\AlbumKind;
 use App\Enums\Permission;
 use App\Filament\Navigation\NavigationGroup;
 use App\Filament\Resources\Albums\Pages\CreateAlbum;
@@ -14,6 +15,7 @@ use App\Filament\Resources\Albums\Tables\AlbumsTable;
 use App\Models\Album;
 use App\Support\AlbumCollaboration;
 use BackedEnum;
+use Filament\Navigation\NavigationItem;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -49,6 +51,26 @@ class AlbumResource extends Resource
     public static function getNavigationLabel(): string
     {
         return __('Albums');
+    }
+
+    /** Collections are albums of another kind: their own entry opens the list filtered to them. */
+    public static function getNavigationItems(): array
+    {
+        $collectionsOnly = fn (): bool => request()->query('filters.kind.value', data_get(request()->query('filters'), 'kind.value')) === AlbumKind::Collection->value;
+
+        return [
+            ...array_map(
+                fn (NavigationItem $item) => $item->url(static::getUrl('index', ['filters' => ['kind' => ['value' => AlbumKind::Album->value]]]))->isActiveWhen(fn (): bool => $item->getUrl() !== null && request()->routeIs(static::getRouteBaseName().'.*') && ! $collectionsOnly()),
+                parent::getNavigationItems(),
+            ),
+            NavigationItem::make(__('Collections'))
+                ->group(static::getNavigationGroup())
+                ->icon(Heroicon::OutlinedRectangleStack)
+                ->sort(static::getNavigationSort() + 1)
+                ->url(static::getUrl('index', ['filters' => ['kind' => ['value' => AlbumKind::Collection->value]]]))
+                ->isActiveWhen(fn (): bool => request()->routeIs(static::getRouteBaseName().'.index') && $collectionsOnly())
+                ->visible(static::canViewAny()),
+        ];
     }
 
     /** @return list<string> */
