@@ -30,11 +30,14 @@ enum PhotoOrder: string implements HasLabel
         };
     }
 
-    /** @return array{0: string, 1: 'asc'|'desc'} column (on photos or the pivot) and direction */
-    public function orderBy(): array
+    /**
+     * @param  bool  $collection  the photos are read through a collection, whose own order is in the pivot
+     * @return array{0: string, 1: 'asc'|'desc'} column (on photos or the pivot) and direction
+     */
+    public function orderBy(bool $collection = false): array
     {
         return match ($this) {
-            self::Manual => ['album_photo.sort_order', 'asc'],
+            self::Manual => [$collection ? 'collection_photo.sort_order' : 'photos.sort_order', 'asc'],
             self::TakenAsc => ['photos.taken_at', 'asc'],
             self::TakenDesc => ['photos.taken_at', 'desc'],
             self::UploadedAsc => ['photos.created_at', 'asc'],

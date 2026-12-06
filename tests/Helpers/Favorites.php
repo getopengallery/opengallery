@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\AlbumKind;
 use App\Enums\CollaboratorRole;
 use App\Enums\Visibility;
 use App\Models\Album;
@@ -120,12 +121,17 @@ function favoriteInSituation(string $situation, User $user): Photo
         'a private and a public album' => [$album(Visibility::Private), $album(Visibility::Public)],
         'two private albums' => [$album(Visibility::Private), $album(Visibility::Private)],
         'a private and a trashed public album' => [$album(Visibility::Private), $trashed($album(Visibility::Public))],
-        'a private and their own trashed album' => [$album(Visibility::Private), $trashed($own())],
+        'a private and their own trashed album' => [$trashed($own()), $album(Visibility::Private)],
     };
 
     $uploader = str_starts_with($situation, 'their upload') || str_ends_with($situation, 'uploaded by them') ? $user->id : null;
-    $photo = Photo::factory()->create(['title' => $situation, 'uploader_id' => $uploader]);
-    $photo->albums()->attach(array_column($albums, 'id'));
+    // The first album owns the photo and the others refer to it; a photo "in no album" waits in a private album of its uploader.
+    $owner = array_shift($albums) ?? ($uploader ? Album::inbox($user) : Album::factory()->visibility(Visibility::Private)->create());
+    $photo = Photo::factory()->create(['title' => $situation, 'uploader_id' => $uploader, 'album_id' => $owner->id]);
+    foreach ($albums as $collection) {
+        $collection->update(['kind' => AlbumKind::Collection]);
+        $collection->addPhotos($photo);
+    }
 
     if (str_starts_with($situation, 'the trash')) {
         $photo->delete();

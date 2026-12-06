@@ -32,7 +32,7 @@ class AlbumDeletionForm
             ->diff($albumIds)
             ->unique()
             ->values();
-        $hidden = Photo::query()->whereKey(AlbumDeletion::photosOnlyIn([...$albumIds, ...$inside]))->count();
+        $hidden = Photo::query()->whereKey(AlbumDeletion::photosOwnedBy([...$albumIds, ...$inside]))->count();
 
         return collect([
             match (true) {
@@ -55,7 +55,7 @@ class AlbumDeletionForm
      */
     public static function schema(array $albumIds): array
     {
-        $count = count(AlbumDeletion::photosOnlyIn($albumIds));
+        $count = count(AlbumDeletion::photosOwnedBy($albumIds));
 
         if ($count === 0) {
             return [];

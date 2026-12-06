@@ -385,8 +385,9 @@ class Tagging
      */
     public static function inheritedNames(Photo $photo, User $user): array
     {
-        $albums = DB::table('album_photo')->join('albums', 'albums.id', '=', 'album_photo.album_id')
-            ->where('album_photo.photo_id', $photo->id)
+        $albums = DB::table('albums')
+            ->where(fn ($query) => $query->where('albums.id', $photo->album_id)
+                ->orWhereIn('albums.id', DB::table('collection_photo')->select('album_id')->where('photo_id', $photo->id)))
             ->get(['albums.id', 'albums.parent_id', 'albums.tree_path']);
 
         return self::namesFrom($albums->map(fn (object $album) => (int) $album->id)->all(), self::idsAbove($albums), $user);
@@ -535,7 +536,8 @@ class Tagging
     {
         $albums = self::openAlbums($user);
 
-        $photosInAlbums = DB::table('album_photo')->select('photo_id')->whereIn('album_id', $albums);
+        $photosInAlbums = DB::table('photos')->select('id')->whereIn('album_id', $albums)
+            ->union(DB::table('collection_photo')->select('photo_id')->whereIn('album_id', $albums));
         $ownPhotos = DB::table('photos')->select('id')->where('uploader_id', $user->id);
 
         $query->where(fn (Builder $tags) => $tags

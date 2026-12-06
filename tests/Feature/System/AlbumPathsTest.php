@@ -17,7 +17,7 @@ it('shows the same paths in a list as climbing from each album', function (Closu
     $top = Album::factory()->create(['title' => 'On its own']);
     $change($chain, $other, $sibling, $top);
 
-    $albums = photoInEveryAlbum()->albums;
+    $albums = photoInEveryAlbum()->containingAlbums();
 
     expect($albums)->not->toBeEmpty()
         ->and($albums->map(fn (Album $album) => $album->path())->all())->toBe($albums->map(climbedPath(...))->all());
@@ -67,7 +67,7 @@ it('ends the path below an album in the trash, but not at the album itself', fun
 it('follows changes to other albums made in the same request', function (Closure $change) {
     $chain = albumChain(4);
     $other = Album::factory()->create(['title' => 'Other']);
-    $albums = photoInEveryAlbum()->albums->keyBy('id');
+    $albums = photoInEveryAlbum()->containingAlbums()->keyBy('id');
 
     expect($albums[$chain[2]->id]->path())->toBe('Level 1 › Level 2 › Level 3');
     $change($chain, $other);
@@ -85,7 +85,7 @@ it('follows changes to other albums made in the same request', function (Closure
 
 it('follows a change that is rolled back', function () {
     $chain = albumChain(3);
-    $albums = photoInEveryAlbum()->albums->keyBy('id');
+    $albums = photoInEveryAlbum()->containingAlbums()->keyBy('id');
 
     DB::beginTransaction();
     $chain[0]->update(['title' => 'Never saved']);
@@ -98,7 +98,7 @@ it('follows a change that is rolled back', function () {
 it('follows an album brought back from the trash', function () {
     $chain = albumChain(3);
     $chain[0]->delete();
-    $albums = photoInEveryAlbum()->albums->keyBy('id');
+    $albums = photoInEveryAlbum()->containingAlbums()->keyBy('id');
     $albums[$chain[1]->id]->path();
 
     $chain[0]->restore();
@@ -109,7 +109,7 @@ it('follows an album brought back from the trash', function () {
 it('keeps parents that are already loaded', function () {
     $chain = albumChain(4);
     $inMemory = (new Album)->forceFill(['title' => 'In memory', 'parent_id' => $chain[0]->id]);
-    $albums = photoInEveryAlbum()->albums->keyBy('id');
+    $albums = photoInEveryAlbum()->containingAlbums()->keyBy('id');
 
     $albums[$chain[3]->id]->setRelation('parent', $inMemory);
     $albums[$chain[2]->id]->setRelation('parent', null);
@@ -132,7 +132,7 @@ it('loads the parents it shows, for whoever reads them next', function () {
 
 it('works for albums that are not saved, not saved yet or only partly read', function () {
     [, $second, $third] = albumChain(3);
-    $listed = photoInEveryAlbum()->albums->firstWhere('id', $third->id);
+    $listed = photoInEveryAlbum()->containingAlbums()->firstWhere('id', $third->id);
     $listed->parent_id = null;
     $moving = Album::find($third->id);
     $moving->parent_id = Album::factory()->create(['title' => 'Other'])->id;
@@ -150,7 +150,7 @@ it('works for albums that are not saved, not saved yet or only partly read', fun
 it('is the same for a listed album that was copied, stored or changed since', function () {
     $chain = albumChain(3);
     $other = Album::factory()->create(['title' => 'Other']);
-    $listed = fn (): Album => photoInEveryAlbum()->albums->firstWhere('id', $chain[2]->id);
+    $listed = fn (): Album => photoInEveryAlbum()->containingAlbums()->firstWhere('id', $chain[2]->id);
     $moved = $listed();
     $moved->parent_id = $other->id;
 
@@ -160,19 +160,19 @@ it('is the same for a listed album that was copied, stored or changed since', fu
         ->and($moved->path())->toBe('Other › Level 3');
 });
 
-it('names the albums of a photo in the order of the photo\'s albums', function () {
+it('names the owner album of a photo first, then its collections', function () {
     [$first, $second] = albumChain(2);
-    $photo = Photo::factory()->create();
-    $photo->albums()->attach([$second->id, $first->id]);
+    $photo = Photo::factory()->inAlbum($second)->create();
+    $photo->collections()->attach($first);
 
-    expect($photo->fresh()->albumPaths())->toBe($photo->fresh()->albums->map(climbedPath(...))->all());
+    expect($photo->fresh()->albumPaths())->toBe($photo->fresh()->containingAlbums()->map(climbedPath(...))->all())
+        ->and($photo->fresh()->albumPaths())->toBe(['Level 1 › Level 2', 'Level 1']);
 });
 
 it('reads the albums above a list in one go, however many albums and however deep', function () {
     [, $second] = albumChain(2);
-    $paths = fn (Photo $photo): int => countQueries(fn () => $photo->albums->map(fn (Album $album) => $album->path()));
-    $photo = Photo::factory()->create();
-    $photo->albums()->attach($second);
+    $paths = fn (Photo $photo): int => countQueries(fn () => $photo->containingAlbums()->map(fn (Album $album) => $album->path()));
+    $photo = Photo::factory()->inAlbum($second)->create();
 
     expect(countQueries(fn () => Album::find($second->id)->path()))->toBe(2)
         ->and($paths($photo->fresh()))->toBe(2);
@@ -189,7 +189,7 @@ it('reads level by level for the whole list where the tree paths cannot help', f
     $photo = photoInEveryAlbum();
 
     // The albums, then at most one level after the other.
-    expect(countQueries(fn () => $photo->albums->map(fn (Album $album) => $album->path())))->toBeLessThanOrEqual(6);
+    expect(countQueries(fn () => $photo->containingAlbums()->map(fn (Album $album) => $album->path())))->toBeLessThanOrEqual(6);
 });
 
 it('names the albums above an album by their parents, whatever the tree path says', function (Closure $change) {

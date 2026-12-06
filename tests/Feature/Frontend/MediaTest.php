@@ -31,6 +31,21 @@ describe('a photo file', function () {
         $this->actingAs($private->owner)->get(route('media.show', $hidden))->assertOk();
     });
 
+    it('is served through a public collection that lists the photo of a private album, until the collection is trashed', function () {
+        $private = Album::factory()->visibility(Visibility::Private)->create();
+        $photo = galleryPhoto($private, name: 'Holiday Beach.jpg', width: 800, height: 600);
+        $media = $photo->getFirstMedia(Photo::COLLECTION);
+        $collection = Album::factory()->collection()->visibility(Visibility::Public)->create();
+
+        $this->get(route('media.show', [$media, 'thumb']))->assertNotFound();
+
+        $collection->addPhotos($photo);
+        $this->get(route('media.show', [$media, 'thumb']))->assertOk();
+
+        $collection->delete();
+        $this->get(route('media.show', [$media, 'thumb']))->assertNotFound();
+    });
+
     it('has an address for a generated conversion and none before it exists', function () {
         $uploaded = galleryPhoto(Album::factory()->create(), name: 'Holiday Beach.jpg', width: 800, height: 600);
         $withoutFile = Photo::factory()->create();
@@ -115,17 +130,17 @@ describe('a photo file', function () {
 
         $this->actingAs($member)->get($url)->assertOk();
 
-        // The media item, the photo, its albums and the person's roles.
-        expect(DB::getQueryLog())->toHaveCount(4);
+        // The media item, the photo, its album and collections in one go, the folder of the file and the person's roles.
+        expect(DB::getQueryLog())->toHaveCount(5);
     })->with([Visibility::Public, Visibility::Registered]);
 
-    it('costs a guest three queries', function () {
+    it('costs a guest four queries', function () {
         $url = route('media.show', [galleryPhoto(Album::factory()->visibility(Visibility::Public)->create())->original(), 'thumb']);
         DB::enableQueryLog();
 
         $this->get($url)->assertOk();
 
-        expect(DB::getQueryLog())->toHaveCount(3);
+        expect(DB::getQueryLog())->toHaveCount(4);
     });
 });
 
@@ -156,7 +171,7 @@ describe('downloading originals', function () {
 
     it('always lets people who may edit the photo download it, even while downloads are off', function () {
         $photo = downloadablePhotoInPublicAlbum();
-        $album = $photo->albums()->first();
+        $album = $photo->album;
 
         expect(SiteSettings::downloadsEnabled())->toBeFalse();
         $this->actingAs($album->owner)

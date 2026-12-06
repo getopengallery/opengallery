@@ -229,14 +229,32 @@ parameters:
 			path: app/Filament/Resources/Albums/Tables/AlbumsTable.php
 
 		-
+			message: '#^Call to an undefined static method Filament\\Tables\\Contracts\\HasTable\:\:getResource\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Filament/Resources/Albums/Tables/AlbumsTable.php
+
+		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:each\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\|string\)\: mixed, Closure\(App\\Models\\Album\)\: bool given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Filament/Resources/Albums/Tables/AlbumsTable.php
 
 		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$album_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Filament/Resources/Photos/Pages/EditPhoto.php
+
+		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$title\.$#'
 			identifier: property.notFound
+			count: 1
+			path: app/Filament/Resources/Photos/Pages/EditPhoto.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:moveToAlbum\(\)\.$#'
+			identifier: method.notFound
 			count: 1
 			path: app/Filament/Resources/Photos/Pages/EditPhoto.php
 
@@ -271,13 +289,7 @@ parameters:
 			path: app/Filament/Resources/Photos/PhotoResource.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>albums" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Filament/Resources/Photos/Schemas/PhotoForm.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$albums\.$#'
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$collections\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Filament/Resources/Photos/Tables/PhotoBulkActions.php
@@ -285,7 +297,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 3
+			count: 1
 			path: app/Filament/Resources/Photos/Tables/PhotoBulkActions.php
 
 		-
@@ -308,6 +320,12 @@ parameters:
 
 		-
 			message: '#^Call to an undefined method Filament\\Tables\\Contracts\\HasTable\:\:usesGridLayout\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Resources/Photos/Tables/PhotosTable.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:inAlbums\(\)\.$#'
 			identifier: method.notFound
 			count: 1
 			path: app/Filament/Resources/Photos/Tables/PhotosTable.php
@@ -469,6 +487,12 @@ parameters:
 			path: app/Http/Controllers/WebAppController.php
 
 		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:inAlbums\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Livewire/MediaPicker.php
+
+		-
 			message: '#^Parameter \#1 \$photos of method App\\Livewire\\MediaPicker\:\:pick\(\) expects list\<App\\Models\\Photo\>, array\<Illuminate\\Database\\Eloquent\\Model\> given\.$#'
 			identifier: argument.type
 			count: 1
@@ -512,12 +536,6 @@ parameters:
 
 		-
 			message: '#^Method App\\Models\\Album\:\:descendants\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Album\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\Album\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Album.php
-
-		-
-			message: '#^Method App\\Models\\Album\:\:photos\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Photo, \$this\(App\\Models\\Album\), Illuminate\\Database\\Eloquent\\Relations\\Pivot, ''pivot''\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Photo, \$this\(App\\Models\\Album\), App\\Models\\Pivots\\AlbumPhoto, ''pivot''\>\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Models/Album.php
@@ -583,28 +601,10 @@ parameters:
 			path: app/Models/Photo.php
 
 		-
-			message: '#^Method App\\Models\\Photo\:\:albums\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Album, \$this\(App\\Models\\Photo\), Illuminate\\Database\\Eloquent\\Relations\\Pivot, ''pivot''\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Album, \$this\(App\\Models\\Photo\), App\\Models\\Pivots\\AlbumPhoto, ''pivot''\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Photo.php
-
-		-
 			message: '#^Method App\\Models\\Photo\:\:tags\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Tag, \$this\(App\\Models\\Photo\), Illuminate\\Database\\Eloquent\\Relations\\Pivot, ''pivot''\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Tag, \$this\(App\\Models\\Photo\), App\\Models\\Pivots\\PhotoTag, ''pivot''\>\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Models/Photo.php
-
-		-
-			message: '#^Offset int on non\-empty\-array\<int, array\<string, mixed\>\> in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.offset
-			count: 1
-			path: app/Models/Pivots/AlbumPhotoBatch.php
-
-		-
-			message: '#^Parameter \#2 \$values of method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Photo\>\:\:whereIntegerNotInRaw\(\) expects array\<string, mixed\>\|Illuminate\\Contracts\\Support\\Arrayable\<\(int\|string\), mixed\>, list\<int\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/Pivots/AlbumPhotoBatch.php
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Support\\Collection\:\:modelKeys\(\)\.$#'

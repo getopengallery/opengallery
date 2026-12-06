@@ -90,8 +90,7 @@ class LibraryStats
     {
         return Cache::remember("statistics.storage-albums.{$limit}", self::CACHE_SECONDS, fn () => self::originals()
             ->join('photos', 'photos.id', '=', 'media.model_id')
-            ->join('album_photo', 'album_photo.photo_id', '=', 'photos.id')
-            ->join('albums', 'albums.id', '=', 'album_photo.album_id')
+            ->join('albums', 'albums.id', '=', 'photos.album_id')
             ->whereNull('photos.deleted_at')
             ->whereNull('albums.deleted_at')
             ->whereNull('albums.system_album')

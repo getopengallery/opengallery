@@ -26,7 +26,7 @@ class ListPhotos extends ListRecords
 
     public function getSubheading(): ?string
     {
-        return __('All photos you have access to. A photo can be in several albums.');
+        return __('All photos you have access to. Each photo is in one album and can also appear in collections.');
     }
 
     /** The resource query includes the trash (for the view page and search); the list does not. */

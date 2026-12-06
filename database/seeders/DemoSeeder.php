@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Actions\AddPhotoToAlbum;
 use App\Enums\ActivityType;
+use App\Enums\AlbumKind;
 use App\Enums\PhotoOrder;
 use App\Enums\Role;
 use App\Enums\Visibility;
@@ -256,6 +257,7 @@ class DemoSeeder extends Seeder
             if (! $album) {
                 $album = Album::create([
                     'owner_id' => $owner->id,
+                    'kind' => $key === 'best' ? AlbumKind::Collection : AlbumKind::Album,
                     'parent_id' => $parent?->id,
                     'title' => $spec['title'],
                     'description' => $spec['description'],
@@ -341,7 +343,7 @@ class DemoSeeder extends Seeder
             $ids = $album->photos()->pluck('photos.id')->all();
             $dragged = array_reverse(array_splice($ids, -4));
             foreach ([...$dragged, ...$ids] as $position => $id) {
-                DB::table('album_photo')->where('album_id', $album->id)->where('photo_id', $id)->update(['sort_order' => $position + 1]);
+                DB::table('photos')->where('id', $id)->update(['sort_order' => $position + 1]);
             }
             ActivityLog::photosReordered($album);
         }
@@ -370,7 +372,7 @@ class DemoSeeder extends Seeder
             $this->at(40, 21);
             $this->actingAs($this->users['admin']);
             $candidates = Photo::query()
-                ->whereHas('albums', fn ($query) => $query->whereIn('albums.id', collect(['landscapes', 'mountains', 'coast', 'forest', 'city'])->map(fn ($key) => $this->albums[$key]->id)))
+                ->inAlbums(collect(['landscapes', 'mountains', 'coast', 'forest', 'city'])->map(fn ($key) => $this->albums[$key]->id)->all())
                 ->orderBy('id')
                 ->pluck('id');
             // Spread 14 picks evenly over those albums.

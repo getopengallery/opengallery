@@ -57,7 +57,7 @@ class PhotoRenaming
      */
     public static function titles(Collection $photos, string $pattern, int $start = 1, int $digits = 1): array
     {
-        $photos->loadMissing(['media', 'albums', 'uploader']);
+        $photos->loadMissing(['media', 'album', 'uploader']);
         $titles = [];
         $number = $start;
 
@@ -103,11 +103,9 @@ class PhotoRenaming
         return Str::limit($title, self::MAX_LENGTH, '');
     }
 
-    /** The album named in {album}: its first own album, the uploader's "Unsorted uploads" only if it is in no other. */
+    /** The album named in {album}: the one that owns the photo. */
     private static function albumOf(Photo $photo): ?Album
     {
-        $albums = $photo->activeAlbums()->sortBy('id');
-
-        return $albums->first(fn (Album $album) => ! $album->isSystem()) ?? $albums->first();
+        return $photo->album;
     }
 }

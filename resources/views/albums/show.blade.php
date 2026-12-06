@@ -4,6 +4,7 @@
     @php
         // Shortcuts into the admin for people who manage this album (the admin is where albums are edited).
         $user = auth()->user();
+        $isCollection = $album->isCollection();
         $managesAlbum = $user?->can(\App\Enums\Permission::AccessAdmin->value) && $user->can('update', $album);
         // Collaborators work on the album on the same admin page, with what their role allows.
         $worksHere = ! $managesAlbum && $album->collaboratorRole($user) !== null;
@@ -22,6 +23,9 @@
 
         <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
             <div class="max-w-2xl">
+                @if ($isCollection)
+                    <p class="mb-1 text-caption text-muted">{{ __('Collection') }}</p>
+                @endif
                 <h1 class="text-heading font-semibold">{{ $album->title }}</h1>
                 @if ($album->description)
                     <p class="mt-3 text-muted">{{ $album->description }}</p>
@@ -42,10 +46,10 @@
                             <a href="{{ \App\Filament\Resources\Albums\RelationManagers\PhotosRelationManager::addPhotosUrl($album) }}" class="og-btn-primary">{{ __('Add photos') }}</a>
                         @endif
                         @if ($managesAlbum)
-                            <a href="{{ \App\Filament\Resources\Albums\AlbumResource::getUrl('edit', ['record' => $album]) }}" class="og-btn-secondary">{{ __('Edit album') }}</a>
+                            <a href="{{ \App\Filament\Resources\Albums\AlbumResource::getUrl('edit', ['record' => $album]) }}" class="og-btn-secondary">{{ $isCollection ? __('Edit collection') : __('Edit album') }}</a>
                         @endif
                         @if ($worksHere)
-                            <a href="{{ \App\Filament\Resources\Albums\AlbumResource::getUrl('edit', ['record' => $album]) }}" class="og-btn-secondary">{{ __('Manage album') }}</a>
+                            <a href="{{ \App\Filament\Resources\Albums\AlbumResource::getUrl('edit', ['record' => $album]) }}" class="og-btn-secondary">{{ $isCollection ? __('Manage collection') : __('Manage album') }}</a>
                         @endif
                         @if ($downloadsAll)
                             <a href="{{ route('albums.download', $album) }}" class="og-btn-secondary" download>{{ __('Download all') }}</a>
@@ -83,9 +87,17 @@
             </section>
         @endif
 
+        @if ($collectionChildren->isNotEmpty())
+            <section aria-labelledby="sub-collections">
+                <h2 id="sub-collections" class="mb-5 text-title font-semibold">{{ __('Collections in :album', ['album' => $album->title]) }}</h2>
+                <x-block name="album-grid" :albums="$collectionChildren" />
+                <div class="mt-14">{{ $collectionChildren->links() }}</div>
+            </section>
+        @endif
+
         @if ($photos->isEmpty())
-            @if ($children->isEmpty())
-                <x-block name="empty-state" :message="__('This album has no photos yet.')" />
+            @if ($children->isEmpty() && $collectionChildren->isEmpty())
+                <x-block name="empty-state" :message="$isCollection ? __('This collection has no photos yet.') : __('This album has no photos yet.')" />
             @endif
         @else
             <section aria-label="{{ __('Photos') }}">

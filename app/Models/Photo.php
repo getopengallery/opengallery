@@ -3,8 +3,9 @@
 namespace App\Models;
 
 use App\Enums\Permission;
-use App\Models\Pivots\AlbumPhoto;
+use App\Models\Pivots\CollectionPhoto;
 use App\Models\Pivots\PhotoTag;
+use App\Support\PhotoMoves;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -24,7 +25,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * Metadata row for one image. The binary itself (plus thumbnails) is managed
  * by spatie/laravel-medialibrary in the "original" collection.
  */
-#[Fillable(['uploader_id', 'license_id', 'title', 'description', 'taken_at', 'width', 'height', 'exif'])]
+#[Fillable(['album_id', 'uploader_id', 'license_id', 'title', 'description', 'taken_at', 'width', 'height', 'exif'])]
 class Photo extends Model implements HasMedia
 {
     use HasFactory, InteractsWithMedia, SoftDeletes;
@@ -84,18 +85,62 @@ class Photo extends Model implements HasMedia
     }
 
     /**
-     * Albums this photo is in (a photo can be in several). Includes albums in
-     * the trash, so the admin can still show them.
+     * The album that owns this photo: its file is stored in that album's
+     * folder. Includes an album in the trash, so the admin can still show it.
      *
-     * @return BelongsToMany<Album, $this>
+     * @return BelongsTo<Album, $this>
      */
-    public function albums(): BelongsToMany
+    public function album(): BelongsTo
     {
-        return $this->belongsToMany(Album::class)
-            ->using(AlbumPhoto::class)
+        return $this->belongsTo(Album::class)->withTrashed()->sharingPaths();
+    }
+
+    /**
+     * Collections that refer to this photo. Includes collections in the trash.
+     *
+     * @return BelongsToMany<Album, $this, CollectionPhoto>
+     */
+    public function collections(): BelongsToMany
+    {
+        return $this->belongsToMany(Album::class, 'collection_photo', 'photo_id', 'album_id')
+            ->using(CollectionPhoto::class)
             ->withPivot('sort_order')
             ->withTrashed()
             ->sharingPaths();
+    }
+
+    /**
+     * The album that owns this photo and the collections that refer to it,
+     * trashed ones included: everywhere it can be seen from.
+     *
+     * @return Collection<int, Album>
+     */
+    public function containingAlbums(): Collection
+    {
+        // One query for both when neither is loaded yet (every thumbnail MediaController serves asks this).
+        if (! $this->relationLoaded('album') && ! $this->relationLoaded('collections') && $this->exists) {
+            $albums = Album::withTrashed()->sharingPaths()
+                ->where(fn (Builder $query) => $query
+                    ->whereKey($this->album_id)
+                    ->orWhereIn('id', DB::table('collection_photo')->select('album_id')->where('photo_id', $this->id)))
+                ->get();
+
+            $this->setRelation('album', $albums->firstWhere('id', $this->album_id));
+            $this->setRelation('collections', $albums->reject(fn (Album $album) => $album->id === $this->album_id)->values());
+        }
+
+        return (new Collection(array_filter([$this->album])))->concat($this->collections)->unique('id')->values();
+    }
+
+    /**
+     * Moves this photo into another album, files included.
+     *
+     * @see PhotoMoves::move()
+     */
+    public function moveToAlbum(Album $album): void
+    {
+        PhotoMoves::move($album, [$this->id]);
+        $this->refresh();
     }
 
     /**
@@ -109,10 +154,10 @@ class Photo extends Model implements HasMedia
         return $this->belongsToMany(Tag::class)->using(PhotoTag::class);
     }
 
-    /** @return Collection<int, Album> albums that are not in the trash */
+    /** @return Collection<int, Album> the album and collections it is in that are not in the trash (nor switched off) */
     public function activeAlbums(): Collection
     {
-        return $this->albums->reject(fn (Album $album) => $album->trashed())->values();
+        return $this->containingAlbums()->reject(fn (Album $album) => $album->trashed() || $album->isSwitchedOff())->values();
     }
 
     /** @return HasMany<Album, $this> albums that use this photo as their cover */
@@ -123,7 +168,8 @@ class Photo extends Model implements HasMedia
 
     /**
      * Photos $user may see in the media library: everything for staff who may
-     * view any album, otherwise photos in albums they can see plus their own uploads.
+     * view any album, otherwise photos in albums or collections they can see
+     * plus their own uploads.
      *
      * @param  Builder<Photo>  $query
      */
@@ -133,23 +179,23 @@ class Photo extends Model implements HasMedia
             return;
         }
 
-        // The albums they may list are worked out once (like albums(), trashed ones count), then their
-        // photos are looked up through album_photo: no correlated query for every photo in the library.
-        // Collaborator roles do not count: they give access on the site, not photos to reuse in the admin.
-        $listableAlbums = Album::withTrashed()->listableFor($user, false)->select('albums.id');
+        // The albums they may list are worked out once (trashed ones count). Collaborator roles do not
+        // count: they give access on the site, not photos to reuse in the admin.
+        $listable = Album::withTrashed()->listableFor($user, false)->select('albums.id');
 
         $query->where(fn (Builder $q) => $q
             ->where($q->qualifyColumn('uploader_id'), $user->id)
-            ->orWhereIn($q->qualifyColumn('id'), DB::table('album_photo')->select('photo_id')->whereIn('album_id', $listableAlbums)));
+            ->orWhereIn($q->qualifyColumn('album_id'), $listable)
+            ->orWhereIn($q->qualifyColumn('id'), DB::table('collection_photo')->select('photo_id')->whereIn('album_id', $listable)));
     }
 
     /**
-     * Photos $user may add to an album or make its cover: the ones they may
-     * already edit (PhotoPolicy::update() in SQL). Being able to see a photo is
-     * not enough, or anyone with a view of a restricted album could copy its
-     * photos into their own public album and gain the original file and edit
-     * rights through it. Pages are different: a photo placed on one is only
-     * shown there (Page::unusablePhotoIds()).
+     * Photos $user may add to an album or collection or make a cover: the ones
+     * they may already edit (PhotoPolicy::update() in SQL). Being able to see a
+     * photo is not enough, or anyone with a view of a restricted album could
+     * copy its photos into their own public collection and gain the original
+     * file and edit rights through it. Pages are different: a photo placed on
+     * one is only shown there (Page::unusablePhotoIds()).
      *
      * @param  Builder<Photo>  $query
      */
@@ -163,27 +209,38 @@ class Photo extends Model implements HasMedia
 
         $query->where(fn (Builder $q) => $q
             ->where($q->qualifyColumn('uploader_id'), $user->id)
-            ->orWhereIn($q->qualifyColumn('id'), DB::table('album_photo')->select('photo_id')->whereIn('album_id', $ownAlbums)));
+            ->orWhereIn($q->qualifyColumn('album_id'), $ownAlbums));
     }
 
     /**
      * Photos $user may move to the trash, restore or delete permanently
-     * (PhotoPolicy::delete() in SQL): their own uploads, and photos all of
-     * whose albums (trashed ones included) they may edit. Trashed photos are
-     * only listed for these people.
+     * (PhotoPolicy::delete() in SQL): their own uploads, and photos in an album
+     * they may edit (trashed ones included). Trashed photos are only listed for
+     * these people.
      *
      * @param  Builder<Photo>  $query
      */
     public function scopeTrashableBy(Builder $query, User $user): void
     {
-        $editsEveryAlbum = $user->can(Permission::EditAnyAlbum->value);
-
         $query->where(fn (Builder $q) => $q
             ->where($q->qualifyColumn('uploader_id'), $user->id)
-            ->orWhere(fn (Builder $managed) => $managed
-                ->whereHas('albums')
-                ->unless($editsEveryAlbum, fn (Builder $mine) => $mine->whereDoesntHave('albums', fn (Builder $album) => $album
-                    ->where(fn (Builder $other) => $other->whereNull('albums.owner_id')->orWhere('albums.owner_id', '!=', $user->id))))));
+            ->orWhere(fn (Builder $managed) => $user->can(Permission::EditAnyAlbum->value)
+                ? $managed->whereNotNull($managed->qualifyColumn('album_id'))
+                : $managed->whereIn($managed->qualifyColumn('album_id'), Album::withTrashed()->where('owner_id', $user->id)->select('albums.id'))));
+    }
+
+    /**
+     * Photos an album owns or a collection refers to, among the given albums
+     * (ids or a query selecting ids).
+     *
+     * @param  Builder<Photo>  $query
+     * @param  mixed  $albumIds  list of ids, or a query selecting album ids
+     */
+    public function scopeInAlbums(Builder $query, mixed $albumIds): void
+    {
+        $query->where(fn (Builder $q) => $q
+            ->whereIn($q->qualifyColumn('album_id'), $albumIds)
+            ->orWhereIn($q->qualifyColumn('id'), DB::table('collection_photo')->select('photo_id')->whereIn('album_id', $albumIds)));
     }
 
     /**
@@ -230,17 +287,17 @@ class Photo extends Model implements HasMedia
         ];
     }
 
-    /** @return list<string> e.g. ["Summer camp 2026 › Day 3", "Best of 2026"] */
+    /** @return list<string> the album first, then its collections, e.g. ["Summer camp 2026 › Day 3", "Best of 2026"] */
     public function albumPaths(): array
     {
-        return $this->albums->map(fn (Album $album) => $album->path())->values()->all();
+        return $this->containingAlbums()->map(fn (Album $album) => $album->path())->values()->all();
     }
 
     protected static function booted(): void
     {
         // Keep album covers pointing at a photo that is actually visible.
-        static::deleted(fn (Photo $photo) => $photo->albums->each(fn (Album $album) => $album->releaseCover($photo->id)));
-        static::restored(fn (Photo $photo) => $photo->albums
+        static::deleted(fn (Photo $photo) => $photo->containingAlbums()->each(fn (Album $album) => $album->releaseCover($photo->id)));
+        static::restored(fn (Photo $photo) => $photo->containingAlbums()
             ->filter(fn (Album $album) => $album->cover_photo_id === null)
             ->each(fn (Album $album) => $album->updateQuietly(['cover_photo_id' => $photo->id])));
     }

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Albums\Pages;
 
+use App\Enums\AlbumKind;
 use App\Enums\CollaboratorRole;
 use App\Enums\Permission;
 use App\Enums\Visibility;
@@ -59,6 +60,12 @@ class CreateAlbum extends CreateRecord
         abort_unless($this->sharedParent() !== null, 403);
     }
 
+    /** What this page creates; CreateCollection makes collections. */
+    protected function kind(): AlbumKind
+    {
+        return AlbumKind::Album;
+    }
+
     public function createsInsideSharedAlbum(): bool
     {
         return $this->sharedParentId !== null;
@@ -109,6 +116,7 @@ class CreateAlbum extends CreateRecord
         $cover = filled($data['cover_photo_id'] ?? null) ? $visible([(int) $data['cover_photo_id']])[0] ?? null : null;
 
         $data['cover_photo_id'] = $cover;
+        $data['kind'] = $this->kind();
         unset($data['photo_ids']);
 
         if (! auth()->user()->can(Permission::EditAnyAlbum->value)) {

@@ -120,7 +120,7 @@ A cron job that is set up always works, whichever option is chosen.
 
 ## Where photos are stored
 
-Uploaded photos are kept in `storage/app/gallery`, which cannot be reached from the web. Inside it, each photo has its own folder under the year and month it was uploaded, for example `2026/12/135`. Albums are not folders: a photo can be in several albums, and albums exist only in the database. When a photo is deleted, its year and month folders are removed once they are empty. Every image is delivered through the gallery, which first checks that the visitor may see it. Logos, profile pictures and theme images are kept in `storage/app/private` the same way.
+Uploaded photos are kept in `storage/app/gallery`, which cannot be reached from the web. Inside it, each album has a folder with the photos it owns, for example `albums/12/135` for the photo 135 of the album 12. Every photo belongs to one album, and its files move with it when you move it to another album. Collections store no files, and nesting albums does not nest folders. When a photo is deleted, or moved to another album, the album's folder is removed once it is empty. Every image is delivered through the gallery, which first checks that the visitor may see it. Logos, profile pictures and theme images are kept in `storage/app/private` the same way.
 
 A visitor's browser keeps the photos it was shown for a day. After that it asks whether a photo changed, and only a changed photo is sent again; the gallery checks access each time. Photos are never kept in shared caches (for example a proxy in front of your host).
 
@@ -204,7 +204,7 @@ Super administrators can install a new version under **System → Updates**:
 4. Visitors then see a "Back in a moment" page for a few minutes while the database is backed up, the files are replaced and the database is updated.
 5. You return to **System → Updates**, which shows the result.
 
-Updating from an earlier version moves your existing photo files into year and month folders during the database step; this can take a little longer with many photos. If any step fails, the previous files and database are put back automatically and the page says what went wrong. Your photos, your server configuration file, your own themes and plugins, and files you added to `public` are never replaced. If you close the page during the update, the gallery restores itself after about 20 minutes, when the next visitor opens it.
+Updating from a version before collections changes how photos belong to albums and moves your existing photo files into album folders during the database step (see [Upgrading to the version with collections](#upgrading-to-the-version-with-collections)); this can take a little longer with many photos. If any step fails, the previous files and database are put back automatically and the page says what went wrong. Your photos, your server configuration file, your own themes and plugins, and files you added to `public` are never replaced. If you close the page during the update, the gallery restores itself after about 20 minutes, when the next visitor opens it.
 
 The button is not offered when the server cannot update safely, and the page says why. Common reasons are files the web server may not change, too little disk space, or a `public` folder that was moved out of the project. Then upgrade by hand as described below.
 
@@ -227,3 +227,14 @@ If a message says the previous version could not be restored, keep the "Back in 
    There is no browser setup for upgrades. Without a console, run the command once as a one-off cron job in your hosting panel. An installed gallery never shows the setup again.
 
 Upgrading keeps the permissions you changed for the built-in roles (admin, moderator, uploader and user) under **Users & access → Roles**. When a new version adds a permission to a built-in role (for example "Open the admin area" for uploaders), the role gets it once; nothing is ever taken away from a role. If you deleted a built-in role, the installer creates it again with its standard permissions.
+
+### Upgrading to the version with collections
+
+Earlier versions let a photo be in several albums at once. From this version on, every photo belongs to exactly one album, and showing a photo in more places is done with [collections](../content/albums.md#collections). The first database update after upgrading converts your existing albums automatically:
+
+- A photo in several albums stays in the album it was added to first (a real album before "Unsorted uploads"). Its other albums are not lost: where an album only referenced a photo, the photo now appears in a collection. An album that held only such photos simply becomes a collection, with the same address, share link, password and people. An album that has photos of its own as well gets a collection inside it, named after the album with "(Collection)" added, which holds the other photos. It is shared like the album, and the album's share link opens it too.
+- A photo that was in no album moves to its uploader's "Unsorted uploads".
+- The photo files move into one folder per album (see [Where photos are stored](#where-photos-are-stored)). With many photos this takes a while, and it can be run again if it was interrupted.
+- If any album membership cannot be kept, the update stops with an error and changes nothing that matters; your old album links stay in the database until it succeeds.
+
+Make your own backup of the database and the `storage` folder first: the update's own backup covers the database but not the moved photo files. Collections can be switched off afterwards under **Settings → Photos** (see [Site settings](../administration/settings.md#albums)).

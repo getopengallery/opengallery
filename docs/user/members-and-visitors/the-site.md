@@ -21,9 +21,9 @@ On small screens the links are collected behind a menu button. In that menu, you
 
 ## The home page
 
-The home page lists the top-level albums the visitor may see, 24 per page, with their cover and number of photos. Albums inside other albums are listed on their parent album's page instead.
+The home page lists the top-level albums the visitor may see, 24 per page, with their cover and number of photos. Top-level [collections](../content/albums.md#collections) follow in their own **Collections** section below, with their own page controls. Albums and collections inside other albums are listed on their parent album's page instead. An empty "Unsorted uploads" is not listed. While collections are switched off in the [site settings](../administration/settings.md#albums), no collections are shown anywhere.
 
-The search field at the top finds albums by title, description or [tag](../content/tags.md), also albums inside other albums. While tagging is on it also finds photos by tag, shown below the albums. It only finds what the visitor could also reach by clicking through the lists: an album inside an album they may not see stays out of the results. **Show all albums** goes back to the full list.
+The search field at the top finds albums and collections by title, description or [tag](../content/tags.md), also albums inside other albums. While tagging is on it also finds photos by tag, shown below the albums. It only finds what the visitor could also reach by clicking through the lists: an album inside an album they may not see stays out of the results. **Show all albums** goes back to the full list.
 
 What visitors who are not logged in see depends on the [site settings](../administration/settings.md#access):
 
@@ -34,7 +34,7 @@ What visitors who are not logged in see depends on the [site settings](../admini
 
 ## Albums and photos
 
-An album's page shows its title and description, the albums inside it that the visitor may see (24 per page), and its photos in the album's photo order, 60 per page.
+An album's page shows its title and description, the albums and, in a separate **Collections in ...** section, the collections inside it that the visitor may see (24 per page each), and its photos in the album's photo order, 60 per page.
 
 When downloads are turned on for the site and an album lets visitors download photos, everyone who may open it also sees **Download all**, which downloads all its photos as one zip file. People who manage the album also see buttons at the top of its page: **Add photos** (with the permission "Upload photos") opens the album in the admin with the photo picker already open, **Edit album** opens its settings, and for unlisted albums **Copy link** copies the link to send. Visitors never see these buttons.
 
@@ -91,11 +91,11 @@ After logging in, people land on **My albums**, or on the page they were trying 
 
 ## My albums
 
-**My albums** shows the albums you own and, under **Shared with you**, albums that were shared with you or one of your groups, and albums you [work on as a collaborator](../content/sharing.md#working-on-an-album-together), with your role. Each part shows 24 albums per page.
+**My albums** shows the albums you own and, under **Shared with you**, albums that were shared with you or one of your groups, and albums you [work on as a collaborator](../content/sharing.md#working-on-an-album-together), with your role. Your [collections](../content/albums.md#collections) follow under **Your collections** and the ones shared with you under **Collections shared with you**. Each part shows 24 per page.
 
 Your private [system albums](../content/albums.md#system-albums) are treated differently. "Page images" is listed among your own albums. "Unsorted uploads" is not: it sits in the first row next to the [Favorites](#favorites) tile, and, like Favorites, is only shown while it holds photos, so an empty one is hidden.
 
-People who may create albums and open the admin area also see a **New album** button here, which opens the album form in the admin. The same button appears on the home page while it lists no albums.
+People who may create albums and open the admin area also see a **New album** button here, which opens the album form in the admin, and while collections are on a **New collection** button. The same button appears on the home page while it lists no albums.
 
 People who cannot create albums only see the albums shared with them. Until there are any, the page explains that shared albums will appear there.
 

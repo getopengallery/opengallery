@@ -5,6 +5,7 @@ namespace App\Filament\Tables;
 use App\Filament\Tables\Concerns\LoadsFilterOptions;
 use App\Filament\Tables\Filters\DateRangeFilter;
 use App\Filament\Tables\Filters\TextFilter;
+use App\Models\Photo;
 use App\Support\DateFormat;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Enums\FiltersLayout;
@@ -361,6 +362,16 @@ class FilterBar
                 ->pluck('og_count', 'og_key'),
             default => collect(),
         };
+
+        // A photo is also in the collections that show it (Photo::scopeInAlbums()). Collections own no photos, so the keys never overlap.
+        if ($relationship instanceof BelongsTo && $base->getModel() instanceof Photo && $relationship->getRelationName() === 'album') {
+            $rows = $rows->union(DB::table('collection_photo')
+                ->whereIn('photo_id', $base->toBase()->select($base->getModel()->getQualifiedKeyName()))
+                ->groupBy('album_id')
+                ->select('album_id as og_key')
+                ->selectRaw('count(*) as og_count')
+                ->pluck('og_count', 'og_key'));
+        }
 
         return $rows->mapWithKeys(fn ($count, $key): array => [(string) $key => (int) $count])->all();
     }

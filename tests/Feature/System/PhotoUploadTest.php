@@ -5,7 +5,6 @@ use App\Enums\CollaboratorRole;
 use App\Enums\Role;
 use App\Models\Album;
 use App\Models\Photo;
-use App\Models\Pivots\AlbumPhoto;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\PhotoCannotBeProcessed;
@@ -92,7 +91,7 @@ it('leaves no photo behind when its images cannot be stored', function () {
     $album = Album::factory()->create();
     $path = tempnam(sys_get_temp_dir(), 'og').'.jpg';
     file_put_contents($path, UploadedFile::fake()->image('x.jpg', 40, 30)->getContent());
-    AlbumPhoto::creating(fn () => throw new RuntimeException('Disk full'));
+    Media::creating(fn () => throw new RuntimeException('Disk full'));
 
     expect(fn () => app(AddPhotoToAlbum::class)->handle($album, $path, 'x.jpg'))->toThrow(RuntimeException::class);
 

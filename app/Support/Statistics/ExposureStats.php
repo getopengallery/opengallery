@@ -5,8 +5,8 @@ namespace App\Support\Statistics;
 use App\Enums\Visibility;
 use App\Models\Album;
 use App\Models\AlbumGuest;
+use App\Models\Photo;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Who can reach what: albums by visibility, and how much anonymous
@@ -59,12 +59,7 @@ class ExposureStats
                 'publicAlbums' => $publicAlbums,
                 'openAlbums' => $open()->count(),
                 'lockedOpenAlbums' => $open()->whereNotNull('password')->count(),
-                'openPhotos' => DB::table('album_photo')
-                    ->join('photos', 'photos.id', '=', 'album_photo.photo_id')
-                    ->whereNull('photos.deleted_at')
-                    ->whereIn('album_photo.album_id', $openUnlocked()->select('albums.id'))
-                    ->distinct()
-                    ->count('album_photo.photo_id'),
+                'openPhotos' => Photo::query()->inAlbums($openUnlocked()->select('albums.id'))->count(),
                 'guests' => AlbumGuest::query()->whereHas('album', fn ($query) => $query->whereNull('system_album'))->count(),
                 'guestAlbums' => AlbumGuest::query()->whereHas('album', fn ($query) => $query->whereNull('system_album'))->distinct()->count('album_id'),
             ];

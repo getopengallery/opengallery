@@ -7,6 +7,7 @@ use App\Enums\Visibility;
 use App\Filament\Actions\OpenOnSiteAction;
 use App\Filament\Resources\Albums\AlbumResource;
 use App\Filament\Resources\Albums\Schemas\AlbumDeletionForm;
+use App\Filament\Resources\Collections\CollectionResource;
 use App\Filament\Resources\Users\UserResource;
 use App\Filament\Tables\EmptyState;
 use App\Filament\Tables\FilterBar;
@@ -44,6 +45,8 @@ class AlbumsTable
     public static function configure(Table $table): Table
     {
         $trash = $table->getLivewire() instanceof ListTrashedRecords;
+        $resource = $table->getLivewire()::getResource();
+        $collections = $resource === CollectionResource::class;
 
         return $table
             ->defaultSort('tree_path')
@@ -53,10 +56,10 @@ class AlbumsTable
                 ->button()
                 ->label($isReordering ? __('Done') : __('Change order'))
                 ->icon($isReordering ? Heroicon::OutlinedCheck : Heroicon::OutlinedArrowsUpDown))
-            ->modifyQueryUsing(fn ($query) => $query->with(['parent' => fn ($query) => $query->sharingPaths(), 'owner' => fn ($query) => $query->withManageChecks()])->withCount(['photos', 'children']))
+            ->modifyQueryUsing(fn ($query) => $query->with(['parent' => fn ($query) => $query->sharingPaths(), 'owner' => fn ($query) => $query->withManageChecks()])->withPhotoCount()->withCount('children'))
             ->columns([
                 TextColumn::make('title')
-                    ->label(__('Album'))
+                    ->label($collections ? __('Collection') : __('Album'))
                     ->searchable()
                     ->sortable(query: fn ($query, string $direction) => $query->orderBy('title', $direction))
                     ->html()
@@ -138,10 +141,10 @@ class AlbumsTable
             ])
             ->when(! $trash, fn (Table $table) => EmptyState::apply(
                 $table,
-                __('No albums yet'),
-                __('Albums hold your photos and decide who can see them.'),
-                Heroicon::OutlinedPhoto,
-                [CreateAction::make()->icon(Heroicon::OutlinedFolderPlus)->url(AlbumResource::getUrl('create'))->visible(fn (): bool => AlbumResource::canCreate())],
+                $collections ? __('No collections yet') : __('No albums yet'),
+                $collections ? __('Collections group photos from your albums without moving them.') : __('Albums hold your photos and decide who can see them.'),
+                $collections ? Heroicon::OutlinedRectangleGroup : Heroicon::OutlinedPhoto,
+                [CreateAction::make()->icon(Heroicon::OutlinedFolderPlus)->url($resource::getUrl('create'))->visible(fn (): bool => $resource::canCreate())],
             ));
     }
 
@@ -153,7 +156,7 @@ class AlbumsTable
             ->icon(Heroicon::OutlinedFolderPlus)
             ->color('gray')
             ->url(fn (Album $record) => AlbumResource::getUrl('create', ['parent' => $record->id]))
-            ->visible(fn (Album $record): bool => ! $record->trashed()
+            ->visible(fn (Album $record): bool => ! $record->trashed() && ! $record->isCollection()
                 && (AlbumResource::canCreate() || auth()->user()->can('createSubAlbum', $record)));
     }
 

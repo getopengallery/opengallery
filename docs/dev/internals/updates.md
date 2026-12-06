@@ -42,7 +42,7 @@ If the way back fails too, the phase becomes `stuck`: the site stays offline rat
 - Every step must be safe to run again after an interruption.
 - A path that must survive an update belongs in `ReleasePlan`. Today these are `.env`, `storage`, `bootstrap/cache`, SQLite files, an existing `public/.htaccess`, files added to `public`, themes and plugins that are not in the release, and bundled ones with a newer installed version.
 - `DatabaseBackup` only touches tables that OpenGallery's or a plugin's migrations create, recognised from `Schema::create` and `Schema::rename` with a literal name. A database on shared hosting may hold other applications' tables. A plugin that builds table names at runtime is not backed up.
-- Migrations need no `down()` for this: a failed update restores the backup. The backup covers the database only, never files. A migration that moves files, like `move_media_into_year_month_folders` (photo files into `{year}/{month}/` folders, see [Media library](media-library.md#where-files-are-stored)), is therefore not undone by a rollback: write it to be safe to run again (skip what is already moved, never overwrite a target, skip missing files) and work in batches.
+- Migrations need no `down()` for this: a failed update restores the backup. The backup covers the database only, never files. A migration that moves files, like `move_media_into_album_folders` (photo files into `albums/{album id}/` folders, with a `down()` that moves them back, see [Media library](media-library.md#where-files-are-stored)), is therefore not undone by a rollback: write it to be safe to run again (skip what is already moved, never overwrite a target, skip missing files) and work in batches.
 
 ## Signing releases
 

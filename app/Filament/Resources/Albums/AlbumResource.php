@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Albums;
 
+use App\Enums\AlbumKind;
 use App\Enums\Permission;
 use App\Filament\Navigation\NavigationGroup;
 use App\Filament\Resources\Albums\Pages\CreateAlbum;
@@ -11,6 +12,7 @@ use App\Filament\Resources\Albums\Pages\ListTrashedAlbums;
 use App\Filament\Resources\Albums\RelationManagers\PhotosRelationManager;
 use App\Filament\Resources\Albums\Schemas\AlbumForm;
 use App\Filament\Resources\Albums\Tables\AlbumsTable;
+use App\Filament\Resources\Collections\CollectionResource;
 use App\Models\Album;
 use App\Support\AlbumCollaboration;
 use BackedEnum;
@@ -135,10 +137,28 @@ class AlbumResource extends Resource
         ];
     }
 
-    /** The list, edit links and search only reach albums the person manages or works on. */
+    /** The list, edit links and search only reach albums the person manages or works on. Collections have their own resource. */
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->workableBy(auth()->user());
+        return parent::getEloquentQuery()->workableBy(auth()->user())->where('albums.kind', static::kind()->value);
+    }
+
+    /** What this resource lists; CollectionResource lists the other kind. */
+    protected static function kind(): AlbumKind
+    {
+        return AlbumKind::Album;
+    }
+
+    /** A collection's pages live in CollectionResource, whichever resource the link is built from. */
+    public static function getUrl(?string $name = null, array $parameters = [], bool $isAbsolute = true, ?string $panel = null, ?Model $tenant = null, bool $shouldGuessMissingParameters = false, ?string $configuration = null): string
+    {
+        $record = $parameters['record'] ?? null;
+
+        if (static::class === self::class && $record instanceof Album && $record->isCollection()) {
+            return CollectionResource::getUrl($name, $parameters, $isAbsolute, $panel, $tenant, $shouldGuessMissingParameters, $configuration);
+        }
+
+        return parent::getUrl($name, $parameters, $isAbsolute, $panel, $tenant, $shouldGuessMissingParameters, $configuration);
     }
 
     /**

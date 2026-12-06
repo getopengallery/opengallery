@@ -867,20 +867,23 @@ describe('the photos section', function () {
         expect($target->photos()->pluck('photos.id')->all())->toBe([$mine->id]);
     });
 
-    it('removes photos from the album but keeps photos that are in no other album', function () {
+    it('moves photos removed from the album to "Unsorted uploads" of the album\'s owner, and keeps them in their collections', function () {
         $admin = actingAsRole();
         $album = Album::factory()->create(['title' => 'Camp']);
         $shared = galleryPhoto($album, name: 'Shared.jpg');
-        Album::factory()->create()->addPhotos($shared);
-        $only = galleryPhoto($album, name: 'Only.jpg');
+        $collection = Album::factory()->collection()->create();
+        $collection->addPhotos($shared);
+        $other = galleryPhoto($album, name: 'Other.jpg');
 
         albumPhotosSection($album)
-            ->selectTableRecords([$shared->id, $only->id])
+            ->selectTableRecords([$shared->id, $other->id])
             ->callAction(TestAction::make('removeFromAlbum')->table()->bulk())
-            ->assertNotified('1 photo removed from Camp');
+            ->assertNotified('2 photos removed from Camp');
 
-        expect($album->photos()->pluck('photos.id')->all())->toBe([$only->id])
-            ->and(ActivityEvent::where('type', ActivityType::PhotosRemoved)->sole()->summary())->toBe("{$admin->name} removed 1 photo from Camp");
+        expect($album->photos()->count())->toBe(0)
+            ->and(Album::inbox($album->owner)->photos()->pluck('photos.id')->sort()->values()->all())->toBe([$shared->id, $other->id])
+            ->and($collection->photos()->pluck('photos.id')->all())->toBe([$shared->id])
+            ->and(ActivityEvent::where('type', ActivityType::PhotosRemoved)->sole()->summary())->toBe("{$admin->name} removed 2 photos from Camp");
     });
 
     it('lets a contributor remove their own upload without trashing it, and leaves out other people\'s', function () {
@@ -897,7 +900,7 @@ describe('the photos section', function () {
 
         expect($album->photos()->pluck('photos.id')->all())->toBe([$others->id])
             ->and($own->fresh()->trashed())->toBeFalse()
-            ->and($own->fresh()->albums->pluck('id')->all())->toBe([Album::inbox($contributor)->id]);
+            ->and($own->fresh()->album_id)->toBe(Album::inbox($contributor)->id);
     });
 
     it('lets an organizer remove someone else\'s photo', function () {
@@ -910,7 +913,7 @@ describe('the photos section', function () {
             ->callAction(TestAction::make('removeFromAlbum')->table()->bulk());
 
         expect($album->photos()->count())->toBe(0)
-            ->and($others->fresh()->albums->pluck('id')->all())->toBe([Album::inbox($album->owner)->id]);
+            ->and($others->fresh()->album_id)->toBe(Album::inbox($album->owner)->id);
     });
 
     it('refuses reordering below Editor', function () {
@@ -946,7 +949,7 @@ describe('the photos section', function () {
             ->assertNotified('1 photo is in Camp');
 
         expect($target)->toBe("album:{$album->id}")
-            ->and(Photo::find($photoId)->albums()->pluck('albums.id')->all())->toBe([$album->id])
+            ->and(Photo::find($photoId)->album_id)->toBe($album->id)
             ->and(Album::inbox($admin)->photos()->count())->toBe(0)
             ->and(ActivityEvent::where('type', ActivityType::PhotosAdded)->exists())->toBeFalse();
     });
@@ -963,7 +966,7 @@ describe('the photos section', function () {
         albumPhotosSection($album)->call('addPickedPhotos', $uploaded);
 
         expect($album->photos()->pluck('photos.id')->all())->toBe($uploaded)
-            ->and(Photo::find($uploaded[0])->albums()->pluck('slug')->all())->toBe([$album->slug]);
+            ->and(Photo::find($uploaded[0])->album_id)->toBe($album->id);
     });
 });
 
@@ -987,7 +990,7 @@ describe('the create page', function () {
         $album = Album::where('title', 'Best of 2026')->sole();
         expect($album->photos()->pluck('photos.id')->all())->toBe([$second->id, $first->id, $uploaded->id, $cover->id])
             ->and($album->cover_photo_id)->toBe($cover->id)
-            ->and($uploaded->albums()->pluck('slug')->all())->toBe([$album->slug]); // left "Unsorted uploads"
+            ->and($uploaded->fresh()->album_id)->toBe($album->id); // left "Unsorted uploads"
     });
 
     it('creates an album with the focus point of its cover', function () {
@@ -1138,8 +1141,8 @@ describe('sub-albums', function () {
             ->callAction(TestAction::make('forceDelete')->table($subAlbum), ['delete_photos' => true]);
 
         expect(Album::withTrashed()->find($subAlbum->id))->toBeNull()
-            ->and($ownersPhoto->fresh()->albums->pluck('id')->all())->toBe([Album::inbox($album->owner)->id])
-            ->and($ownUpload->fresh()->albums->pluck('id')->all())->toBe([Album::inbox($creator)->id]);
+            ->and($ownersPhoto->fresh()->album_id)->toBe(Album::inbox($album->owner)->id)
+            ->and($ownUpload->fresh()->album_id)->toBe(Album::inbox($creator)->id);
     });
 });
 
@@ -1237,30 +1240,31 @@ describe('the trash', function () {
 });
 
 describe('deleting permanently', function () {
-    it('moves sub-albums up and photos in no other album to "Unsorted uploads" by default', function () {
+    it('moves sub-albums up and the photos it owns to "Unsorted uploads" by default, keeping those in collections listed', function () {
         actingAsRole();
         $camp = Album::factory()->create(['title' => 'Camp']);
         $day = tap(Album::factory()->create(['title' => 'Day 3', 'parent_id' => $camp->id]))->delete();
         $evening = Album::factory()->create(['title' => 'Evening', 'parent_id' => $day->id]);
         $onlyHere = Photo::factory()->inAlbum($day)->create();
-        $alsoElsewhere = Photo::factory()->inAlbum($day)->inAlbum($camp)->create();
+        $inCollection = Photo::factory()->inAlbum($day)->inCollection($collection = Album::factory()->collection()->create())->create();
 
         $page = Livewire::test(EditAlbum::class, ['record' => $day->getRouteKey()])
             ->mountAction(ForceDeleteAction::class);
         $notice = collect($page->instance()->getSchema('mountedActionSchema0')->getFlatComponents())
             ->first(fn ($component) => $component instanceof Text)
             ->getContent();
-        expect($notice)->toBe('1 photo is in no other album. It moves to "Unsorted uploads".');
+        expect($notice)->toBe('2 photos are in no other album. They move to "Unsorted uploads".');
 
         $page->callMountedAction()->assertHasNoFormErrors();
 
         expect(Album::withTrashed()->find($day->id))->toBeNull()
             ->and($evening->fresh())->parent_id->toBe($camp->id)
             ->and($evening->fresh()->depth())->toBe(1)
-            ->and($onlyHere->fresh()->albums->pluck('system_album')->all())->toBe([Album::INBOX])
-            ->and($alsoElsewhere->fresh()->albums->modelKeys())->toBe([$camp->id])
+            ->and($onlyHere->fresh()->album->system_album)->toBe(Album::INBOX)
+            ->and($inCollection->fresh()->album->system_album)->toBe(Album::INBOX)
+            ->and($collection->photos()->pluck('photos.id')->all())->toBe([$inCollection->id])
             // They go to the deleted album's owner, not to the person deleting it.
-            ->and(Album::inbox($day->owner)->photos()->count())->toBe(1);
+            ->and(Album::inbox($day->owner)->photos()->count())->toBe(2);
     });
 
     it('deletes those photos instead when asked, except photos used on a page', function () {
@@ -1275,14 +1279,14 @@ describe('deleting permanently', function () {
             ->assertHasNoFormErrors();
 
         expect(Photo::withTrashed()->find($onlyHere->id))->toBeNull()
-            ->and($onPage->fresh()->albums->pluck('system_album')->all())->toBe([Album::INBOX]);
+            ->and($onPage->fresh()->album->system_album)->toBe(Album::INBOX);
     });
 
     it('deletes nested albums together in bulk', function () {
         actingAsRole();
         $parent = tap(Album::factory()->create())->delete();
         $child = tap(Album::factory()->create(['parent_id' => $parent->id]))->delete();
-        $photo = Photo::factory()->inAlbum($parent)->inAlbum($child)->create();
+        $photo = Photo::factory()->inAlbum($child)->create();
 
         Livewire::test(ListTrashedAlbums::class)
             ->selectTableRecords([$child->id, $parent->id])
@@ -1290,7 +1294,7 @@ describe('deleting permanently', function () {
             ->assertHasNoFormErrors();
 
         expect(Album::withTrashed()->whereKey([$parent->id, $child->id])->exists())->toBeFalse()
-            ->and($photo->fresh()->albums->pluck('system_album')->all())->toBe([Album::INBOX]);
+            ->and($photo->fresh()->album->system_album)->toBe(Album::INBOX);
     });
 
     it('lets only people who may delete an album restore or delete it permanently', function () {

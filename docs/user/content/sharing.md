@@ -4,9 +4,9 @@ order: 30
 
 # Sharing albums
 
-Every album has its own visibility, and the photos inside an album can be seen by everyone who can see the album. A photo that is in several albums can be seen by anyone who can see at least one of them.
+Every album has its own visibility, and the photos inside an album can be seen by everyone who can see the album. Everything on this page applies to [collections](albums.md#collections) too. A photo can be seen by anyone who can see its album or at least one of the collections that show it, so putting a photo in a public collection makes that photo public, even if its album is private. For that reason you can only add photos you may edit yourself to a collection.
 
-Visibility and sharing are set in the **Visibility & sharing** section when you create or edit an album.
+Visibility and sharing are set in the **Visibility & sharing** section when you create or edit an album or collection.
 
 ![Visibility and sharing settings of an album](../../assets/sharing-settings.webp)
 
@@ -43,7 +43,7 @@ The album opens at the share link's own address, so visitors can pass it on by c
 
 Share links keep working even when public albums are turned off for visitors.
 
-Each album has its own link. If you change the visibility from **Unlisted** to something else, the link stops working. Switching back to Unlisted creates a new link, so send it again. People who opened the old link lose access, even in a browser that is still open.
+Each album has its own link. If an album was split into an album and a collection when OpenGallery was upgraded to this version (see [Upgrading](../getting-started/installation.md#upgrading-to-the-version-with-collections)), opening the album's link also opens the collection inside it that holds its other photos, so links you sent earlier still show every photo. If you change the visibility from **Unlisted** to something else, the link stops working. Switching back to Unlisted creates a new link, so send it again. People who opened the old link lose access, even in a browser that is still open.
 
 ## Sharing with people and groups
 
@@ -128,9 +128,9 @@ The albums list shows the albums you work on, with **Your role**. On an album's 
 | **Leave album** | Yes | Yes | Yes |
 
 - **Add photos** opens the usual picker, which shows this album's photos and your own uploads. Its filters are limited to **Only photos in this album** (or **Hide photos already in this album**) and **Uploaded**, because the others would name other people's photos.
-- **Remove from album** keeps photos in their other albums. A photo in no other album moves to the "Unsorted uploads" of the person who uploaded it.
+- **Remove from album** moves the photos to the "Unsorted uploads" of the person who uploaded them; they stay in the collections that show them. In a collection, **Remove from collection** only takes them off the list.
 - **Add album inside** creates an album that belongs to the owner of the album it is in. It is private until the owner, staff or an Editor publishes it.
-- **A sub-album you created** can be moved to the trash, restored and deleted by you, whatever your role, as long as you still work on the album it is in. Deleting it never deletes photos: photos in no other album move to "Unsorted uploads", your own uploads to yours and the rest to the owner's.
+- **A sub-album you created** can be moved to the trash, restored and deleted by you, whatever your role, as long as you still work on the album it is in. Deleting it never deletes photos: the photos it owns move to "Unsorted uploads", your own uploads to yours and the rest to the owner's.
 - Editors with the permission "Invite collaborators" can search for people and groups to share with. Other Editors can see existing shares and remove them.
 - **Leave album** removes your own role. If you still have access through a group or a parent album, the page says so and names it. A role that only comes through a group or a parent album cannot be left here.
 

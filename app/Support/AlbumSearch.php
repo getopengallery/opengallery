@@ -56,7 +56,7 @@ class AlbumSearch
                     ->orWhereHas('tags', fn (Builder $tags) => $tags->whereKey($tagIds))
                     ->orWhereIntegerInRaw('albums.id', $inheriting)))
             ->with(['coverPhoto.media', 'parent'])
-            ->withCount('photos')
+            ->withPhotoCount()
             ->orderBy('tree_path')
             ->limit(self::MAX_MATCHES)
             ->get();
@@ -101,7 +101,8 @@ class AlbumSearch
             ->where(fn (Builder $q) => $q
                 ->whereHas('tags', fn (Builder $tags) => $tags->whereKey($tagIds))
                 ->orWhereIntegerInRaw('albums.id', $inheriting)
-                ->orWhereIn('albums.id', DB::table('album_photo')->select('album_id')->whereIn('photo_id', $ownTags)))
+                ->orWhereIn('albums.id', DB::table('photos')->select('album_id')->whereIn('id', $ownTags))
+                ->orWhereIn('albums.id', DB::table('collection_photo')->select('album_id')->whereIn('photo_id', $ownTags)))
             ->orderBy('tree_path')
             ->limit(self::MAX_MATCHES)
             ->get();
@@ -125,10 +126,10 @@ class AlbumSearch
         return Photo::query()
             ->with('media')
             ->where(fn (Builder $q) => $q
-                ->whereIn('photos.id', DB::table('album_photo')->select('photo_id')->whereIntegerInRaw('album_id', $taggedAlbumIds))
+                ->inAlbums($taggedAlbumIds)
                 ->orWhere(fn (Builder $own) => $own
                     ->whereIn('photos.id', $ownTags)
-                    ->whereIn('photos.id', DB::table('album_photo')->select('photo_id')->whereIntegerInRaw('album_id', $openIds))))
+                    ->inAlbums($openIds)))
             ->orderByDesc('photos.id')
             ->paginate(self::PHOTOS_PER_PAGE, pageName: 'photos')
             ->withQueryString();

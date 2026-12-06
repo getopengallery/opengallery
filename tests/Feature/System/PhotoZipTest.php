@@ -21,7 +21,7 @@ it('loads the photos of a zip a few at a time, in the given order', function () 
     foreach ($photos as $photo) {
         $found[] = $photo->id;
         $queries[] = count(DB::getQueryLog());
-        expect($photo->relationLoaded('media'))->toBeTrue()->and($photo->relationLoaded('albums'))->toBeTrue();
+        expect($photo->relationLoaded('media'))->toBeTrue()->and($photo->relationLoaded('album'))->toBeTrue();
     }
 
     // Photos, media and albums for every two of them, each only once the photos before are done.

@@ -196,12 +196,12 @@ class VisitStats
 
         $ids = Cache::remember("statistics.unopened.{$range->value}.{$start->toDateString()}", self::CACHE_SECONDS, fn () => [
             'count' => $query()->count(),
-            'ids' => $query()->withCount('photos')->orderByDesc('photos_count')->limit($limit)->pluck('id')->all(),
+            'ids' => $query()->withPhotoCount()->orderByDesc('photos_count')->limit($limit)->pluck('id')->all(),
         ]);
 
         return [
             'count' => $ids['count'],
-            'albums' => Album::whereKey($ids['ids'])->withCount('photos')->orderByDesc('photos_count')->get(),
+            'albums' => Album::whereKey($ids['ids'])->withPhotoCount()->orderByDesc('photos_count')->get(),
         ];
     }
 

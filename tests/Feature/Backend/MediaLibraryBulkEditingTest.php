@@ -62,9 +62,9 @@ describe('filters', function () {
             ->assertCanNotSeeTableRecords([$second]);
     });
 
-    it('narrows the library by date taken, shape, number of albums and file name', function () {
+    it('narrows the library by date taken, shape, membership in collections and file name', function () {
         $camp = Album::factory()->create();
-        $best = Album::factory()->create();
+        $best = Album::factory()->collection()->create();
         $wide = galleryPhoto($camp, name: 'Wide_shot.jpg', width: 300, height: 200);
         $wide->update(['taken_at' => '2024-05-10 12:00:00']);
         $tall = galleryPhoto($camp, name: 'Tall.jpg', width: 200, height: 300);
@@ -87,10 +87,10 @@ describe('filters', function () {
             ->assertCanSeeTableRecords([$square])
             ->assertCanNotSeeTableRecords([$wide, $tall])
             ->removeTableFilters()
-            ->filterTable('album_count', 'one')
+            ->filterTable('album_count', 'none')
             ->assertCanSeeTableRecords([$wide, $tall])
             ->assertCanNotSeeTableRecords([$square])
-            ->filterTable('album_count', 'several')
+            ->filterTable('album_count', 'any')
             ->assertCanSeeTableRecords([$square])
             ->assertCanNotSeeTableRecords([$wide, $tall])
             ->removeTableFilters()
@@ -164,28 +164,33 @@ describe('filters', function () {
         expect(array_keys($page->instance()->getTable()->getFilter('missing')->getOptions()))->toContain('license');
     });
 
-    it('narrows the library by several albums, by photos in no album and by the viewer\'s own favorites', function () {
+    it('narrows the library by several albums and collections, by photos in no collection and by the viewer\'s own favorites', function () {
         $camp = Album::factory()->create();
         $best = Album::factory()->create();
         $other = Album::factory()->create();
+        $set = Album::factory()->collection()->create();
         $inCamp = galleryPhoto($camp, name: 'Camp.jpg');
         $inBest = galleryPhoto($best, name: 'Best.jpg');
         $inOther = galleryPhoto($other, name: 'Other.jpg');
-        $orphan = Photo::factory()->create();
-        $this->admin->favoritePhotos()->attach([$inCamp->id, $orphan->id]);
+        $set->addPhotos($inOther);
+        $lone = Photo::factory()->create();
+        $this->admin->favoritePhotos()->attach([$inCamp->id, $lone->id]);
         User::factory()->create()->favoritePhotos()->attach($inBest);
 
         Livewire::test(ListPhotos::class)
             ->filterTable('albums', [$camp->id, $best->id])
             ->assertCanSeeTableRecords([$inCamp, $inBest])
-            ->assertCanNotSeeTableRecords([$inOther, $orphan])
+            ->assertCanNotSeeTableRecords([$inOther, $lone])
+            ->filterTable('albums', [$set->id])
+            ->assertCanSeeTableRecords([$inOther])
+            ->assertCanNotSeeTableRecords([$inCamp, $inBest, $lone])
             ->removeTableFilters()
             ->filterTable('album_count', 'none')
-            ->assertCanSeeTableRecords([$orphan])
-            ->assertCanNotSeeTableRecords([$inCamp, $inBest, $inOther])
+            ->assertCanSeeTableRecords([$inCamp, $inBest, $lone])
+            ->assertCanNotSeeTableRecords([$inOther])
             ->removeTableFilters()
             ->filterTable('favorites', ['isActive' => true])
-            ->assertCanSeeTableRecords([$inCamp, $orphan])
+            ->assertCanSeeTableRecords([$inCamp, $lone])
             ->assertCanNotSeeTableRecords([$inBest, $inOther]);
     });
 });
@@ -378,9 +383,9 @@ describe('changing the uploader', function () {
             ->assertNotified('2 photos now belong to '.$next->name);
 
         expect($unsorted->fresh()->uploader_id)->toBe($next->id)
-            ->and($unsorted->albums()->sole()->is(Album::inbox($next)))->toBeTrue()
+            ->and($unsorted->fresh()->album->is(Album::inbox($next)))->toBeTrue()
             ->and($inAlbum->fresh()->uploader_id)->toBe($next->id)
-            ->and($inAlbum->albums()->sole()->system_album)->toBeNull()
+            ->and($inAlbum->fresh()->album->system_album)->toBeNull()
             ->and(Album::inbox($previous)->photos()->count())->toBe(0);
     });
 
@@ -398,7 +403,7 @@ describe('changing the uploader', function () {
             ->callAction(TestAction::make('changeUploader')->table()->bulk(), ['uploader_id' => $next->id])
             ->assertNotified('4 photos now belong to '.$next->name);
 
-        expect(DB::table('album_photo')->where('album_id', Album::inbox($next)->id)->orderBy('sort_order')->pluck('photo_id', 'sort_order')->all())
+        expect(DB::table('photos')->where('album_id', Album::inbox($next)->id)->orderBy('sort_order')->pluck('id', 'sort_order')->all())
             // Newest first, like the table.
             ->toBe([1 => $present->id, 2 => $selected[3], 3 => $selected[1], 4 => $selected[2], 5 => $selected[0]])
             ->and(Album::inbox($next)->cover_photo_id)->toBe($present->id)
@@ -447,7 +452,7 @@ describe('removing from all albums', function () {
         $admin = actingAsRole(Role::Admin);
         $uploader = userWithRole(Role::Uploader);
         $camp = Album::factory()->create(['title' => 'Camp']);
-        $best = Album::factory()->create(['title' => 'Best of']);
+        $best = Album::factory()->collection()->create(['title' => 'Best of']);
         $selected = galleryPhoto($camp, $uploader, 'Selected.jpg');
         $best->addPhotos($selected);
         $orphan = Photo::factory()->inAlbum($camp)->create(['uploader_id' => null]);
@@ -460,12 +465,14 @@ describe('removing from all albums', function () {
             ->callAction(TestAction::make('removeFromAllAlbums')->table()->bulk())
             ->assertNotified('2 photos removed from all albums');
 
-        expect($selected->albums()->sole()->is(Album::inbox($uploader)))->toBeTrue()
-            ->and($orphan->albums()->sole()->is(Album::inbox($admin)))->toBeTrue()
+        // The collection logs the removal; leaving the album the photo is in is a move to "Unsorted uploads".
+        expect($selected->fresh()->album->is(Album::inbox($uploader)))->toBeTrue()
+            ->and($best->photos()->count())->toBe(0)
+            ->and($orphan->fresh()->album->is(Album::inbox($admin)))->toBeTrue()
             ->and($camp->fresh()->cover_photo_id)->toBe($staying->id)
             ->and($camp->photos()->pluck('photos.id')->all())->toBe([$staying->id])
             ->and(ActivityEvent::where('id', '>', $before)->where('type', ActivityType::PhotosRemoved)->where('subject_type', Album::class)->pluck('subject_id')->sort()->values()->all())
-            ->toBe([$camp->id, $best->id]);
+            ->toBe([$best->id]);
     });
 
     it('refuses photos the person may not move to the trash', function () {
@@ -474,16 +481,16 @@ describe('removing from all albums', function () {
         $mine = galleryPhoto(Album::factory()->for($helper, 'owner')->create(), $helper, 'Mine.jpg');
         $publicAlbum = Album::factory()->visibility(Visibility::Public)->create();
         $foreign = galleryPhoto($publicAlbum, name: 'Foreign.jpg');
-        $mineAlbum = $mine->albums()->sole();
+        $mineAlbum = $mine->album;
 
         Livewire::test(ListPhotos::class)
             ->selectTableRecords([$mine->id, $foreign->id])
             ->callAction(TestAction::make('removeFromAllAlbums')->table()->bulk())
             ->assertNotified('1 photo removed from all albums');
 
-        expect($mine->albums()->sole()->is(Album::inbox($helper)))->toBeTrue()
-            ->and($mine->albums()->pluck('albums.id')->all())->not->toContain($mineAlbum->id)
-            ->and($foreign->albums()->sole()->is($publicAlbum))->toBeTrue();
+        expect($mine->fresh()->album->is(Album::inbox($helper)))->toBeTrue()
+            ->and($mine->fresh()->album_id)->not->toBe($mineAlbum->id)
+            ->and($foreign->fresh()->album->is($publicAlbum))->toBeTrue();
     });
 });
 
@@ -559,12 +566,12 @@ describe('queries', function () {
         'adding a tag' => ['addTags', 1, fn (int $count) => [Photo::factory()->count($count)->inAlbum(Album::factory()->create())->create(), ['tags' => ['Lake']]]],
         'removing a tag' => ['removeTags', 1, fn (int $count) => [Photo::factory()->count($count)->inAlbum(Album::factory()->create())->create()->each(fn (Photo $photo) => tagged($photo, 'Lake')), ['tags' => ['Lake']]]],
         'adding to an album' => ['addToAlbum', 1, fn (int $count) => [Photo::factory()->count($count)->inAlbum(Album::factory()->create())->create(), ['album_id' => Album::factory()->create()->id]]],
-        'changing the uploader' => ['changeUploader', 3, function (int $count) {
+        'changing the uploader' => ['changeUploader', 2, function (int $count) {
             $previous = userWithRole(Role::Uploader);
 
             return [Photo::factory()->count($count)->inAlbum(Album::inbox($previous))->create(['uploader_id' => $previous->id]), ['uploader_id' => userWithRole(Role::Uploader)->id]];
         }],
-        'removing from all albums' => ['removeFromAllAlbums', 2, fn (int $count) => [Photo::factory()->count($count)->inAlbum(Album::factory()->create())->create(), []]],
+        'removing from all albums' => ['removeFromAllAlbums', 1, fn (int $count) => [Photo::factory()->count($count)->inAlbum(Album::factory()->create())->create(), []]],
         'setting the license' => ['setLicense', 1, function (int $count) {
             enableLicensing();
 

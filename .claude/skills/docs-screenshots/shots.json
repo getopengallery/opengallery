@@ -59,7 +59,7 @@
 
   "photos-media-grid": { "url": "/admin/media", "as": "admin@example.com", "steps": [{ "click": ".og-filter-chip:has-text('Album')" }, { "wait": 600 }] },
   "photos-edit": {
-    "url": "/admin/media/{php:App\\Models\\Photo::whereNotNull('exif')->whereHas('albums', fn ($q) => $q->where('title', 'Mountains'))->value('id')}/edit", "as": "admin@example.com",
+    "url": "/admin/media/{php:App\\Models\\Photo::whereNotNull('exif')->whereHas('album', fn ($q) => $q->where('title', 'Mountains'))->value('id')}/edit", "as": "admin@example.com",
     "php": "App\\Models\\Setting::put('licenses.enabled', true); App\\Models\\Setting::put('licenses.default', App\\Models\\License::where('name', 'CC BY 4.0')->value('id')); App\\Models\\Photo::whereNull('license_id')->update(['license_id' => App\\Models\\License::where('name', 'CC BY 4.0')->value('id')]);",
     "full_page": true
   },

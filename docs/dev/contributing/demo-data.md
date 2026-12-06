@@ -49,7 +49,7 @@ About 300 generated photos. Each album demonstrates a feature:
 | Editorial picks | Shared directly with two users |
 | Client preview: Harbour Hotel | Unlisted share link that expires 30 days after seeding |
 | Drafts | Private |
-| Best of 2026 | Photos reused from other albums (photos in several albums) |
+| Best of 2026 | A collection (`AlbumKind::Collection`) that shows photos of the other albums without owning any |
 
 The top-level albums have a custom order. "Unsorted uploads" holds a few fresh uploads, and "Page images" holds the photos used on the demo pages. Photos have a date taken and sample camera data, so the date sorts and the photo details work. The seeder prints the login list, the album password and the share link when it finishes.
 

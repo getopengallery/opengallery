@@ -17,10 +17,10 @@
     $openable ??= true;                 // false in the photo picker: stay in the modal
     $single ??= false;                  // true when only one photo can be chosen (cover)
     $compact ??= false;                 // picker: title on the photo, no card text below
-    $albums = $compact ? $record->albums->pluck('title')->implode(', ') : null;
+    $albums = $compact ? $record->containingAlbums()->pluck('title')->implode(', ') : null;
     $isCover = isset($coverId) && (int) $coverId === (int) $record->getKey();
     // Not in the trash itself, but every album it is in is: hidden on the site until one comes back.
-    $offSite = ! $record->trashed() && $record->albums->isNotEmpty() && $record->albums->every(fn ($album) => $album->trashed());
+    $offSite = ! $record->trashed() && $record->containingAlbums()->isNotEmpty() && $record->containingAlbums()->every(fn ($album) => $album->trashed());
 @endphp
 
 <div @class(['og-pick', 'is-compact' => $compact])

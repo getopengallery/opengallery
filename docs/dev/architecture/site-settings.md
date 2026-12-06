@@ -39,6 +39,7 @@ The site settings (pages of the cluster `App\Filament\Clusters\Settings\Settings
 | `ALBUM_GUESTS` | `access.album_guests` | `SiteSettings::albumGuestsEnabled()` (on by default; sharing restricted albums by e-mail with people without an account, see [Album guests](access-model.md#album-guests)) |
 | `ALBUM_GUEST_DAYS` | `access.album_guest_days` | `SiteSettings::albumGuestDays()` (30 by default, 0 = no limit, at most 3650; counted from when the guest was added) |
 | `DEFAULT_PHOTO_ORDER` | `albums.default_photo_order` | `config('gallery.default_photo_order')`, `SiteSettings::defaultPhotoOrder()` |
+| `COLLECTIONS` | `albums.collections` | `config('gallery.collections_enabled')` (env `GALLERY_COLLECTIONS`, on by default), `SiteSettings::collectionsEnabled()`. Off hides collections everywhere, see [Collections](access-model.md#collections-and-the-global-switch) |
 | `UPLOAD_MAX_MB` | `uploads.max_mb` | `config('gallery.max_upload_kb')` and `config('media-library.max_file_size')` |
 | `UPLOAD_TYPES` | `uploads.accepted_types` | `config('gallery.accepted_mime_types')`, `SiteSettings::uploadTypes()` |
 | `COMPRESSION_ENABLED` | `uploads.compression_enabled` | Main switch (off by default); `SiteSettings::compressionEnabled()` |

@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\ActivityType;
+use App\Enums\AlbumKind;
 use App\Enums\CollaboratorRole;
 use App\Enums\Permission;
 use App\Enums\Role;
@@ -25,6 +26,7 @@ use App\Support\Tagging;
 use Filament\Actions\Testing\TestAction;
 use Filament\Forms\Components\Select;
 use Filament\Tables\Enums\FiltersLayout;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\Str;
@@ -37,7 +39,7 @@ describe('for an administrator', function () {
 
     it('runs the same number of queries however many people uploaded the listed photos', function () {
         $album = Album::factory()->create();
-        $upload = fn (User $uploader) => $album->addPhotos(Photo::factory()->create(['uploader_id' => $uploader->id]));
+        $upload = fn (User $uploader) => Photo::factory()->inAlbum($album)->create(['uploader_id' => $uploader->id]);
         session(['media-layout' => ListPhotos::LIST]);
         $queries = fn () => countQueries(fn () => Livewire::test(ListPhotos::class, ['mediaLayout' => ListPhotos::LIST]));
         $upload(userWithRole(Role::Uploader));
@@ -218,9 +220,10 @@ describe('for an administrator', function () {
             ->and(Photo::where('license_id', packLicense('CC0 1.0')->id)->count())->toBe(4);
     });
 
-    it('adds and removes photos with bulk actions, keeping every photo in at least one album', function () {
+    it('moves photos into an album, links them into a collection and moves removed ones to "Unsorted uploads"', function () {
         $camp = Album::factory()->create(['title' => 'Camp']);
         $best = Album::factory()->create(['title' => 'Best of']);
+        $set = Album::factory()->collection()->create(['title' => 'Set']);
         [$a, $b] = [galleryPhoto($camp, name: 'A.jpg', width: 300, height: 200), galleryPhoto($camp, name: 'B.jpg', width: 300, height: 200)];
         $unsorted = Photo::factory()->inAlbum(Album::inbox($this->admin))->create(['uploader_id' => $this->admin->id]);
         $mine = Album::factory()->for($this->admin, 'owner')->create();
@@ -230,8 +233,17 @@ describe('for an administrator', function () {
             ->callAction(TestAction::make('addToAlbum')->table()->bulk(), ['album_id' => $best->id])
             ->assertNotified('1 photo added to Best of');
 
-        expect($a->albums()->pluck('title')->sort()->values()->all())->toBe(['Best of', 'Camp'])
-            ->and($best->fresh()->cover_photo_id)->toBe($a->id);
+        expect($a->fresh()->album_id)->toBe($best->id)
+            ->and($best->fresh()->cover_photo_id)->toBe($a->id)
+            ->and($camp->fresh()->cover_photo_id)->toBe($b->id);
+
+        Livewire::test(ListPhotos::class)
+            ->selectTableRecords([$b->id])
+            ->callAction(TestAction::make('addToAlbum')->table()->bulk(), ['album_id' => $set->id])
+            ->assertNotified('1 photo added to Set');
+
+        expect($b->fresh()->album_id)->toBe($camp->id)
+            ->and($set->photos()->pluck('photos.id')->all())->toBe([$b->id]);
 
         Livewire::test(ListPhotos::class)
             ->call('setLayout', ListPhotos::LIST)
@@ -240,16 +252,25 @@ describe('for an administrator', function () {
             ->selectTableRecords([$a->id, $b->id])
             ->callAction(TestAction::make('removeFromAlbum')->table()->bulk(), ['album_id' => $camp->id]);
 
-        expect($a->albums()->pluck('title')->all())->toBe(['Best of'])
-            ->and($b->albums()->pluck('title')->all())->toBe(['Camp'])
-            ->and($camp->fresh()->cover_photo_id)->toBe($b->id);
+        // A photo of another album is ignored; one of this album goes to the inbox of the album's owner, and stays in its collection.
+        expect($a->fresh()->album_id)->toBe($best->id)
+            ->and($b->fresh()->album_id)->toBe(Album::inbox($camp->owner)->id)
+            ->and($set->photos()->pluck('photos.id')->all())->toBe([$b->id])
+            ->and($camp->fresh()->cover_photo_id)->toBeNull();
+
+        Livewire::test(ListPhotos::class)
+            ->selectTableRecords([$b->id])
+            ->callAction(TestAction::make('removeFromAlbum')->table()->bulk(), ['album_id' => $set->id]);
+
+        expect($set->photos()->count())->toBe(0)
+            ->and($b->fresh()->album_id)->toBe(Album::inbox($camp->owner)->id);
 
         // Photos in "Unsorted uploads" leave it when they are added to an album.
         Livewire::test(ListPhotos::class)
             ->selectTableRecords([$unsorted->id])
             ->callAction(TestAction::make('addToAlbum')->table()->bulk(), ['album_id' => $mine->id]);
 
-        expect($unsorted->fresh()->albums->modelKeys())->toBe([$mine->id]);
+        expect($unsorted->fresh()->album_id)->toBe($mine->id);
     });
 
     it('filters the library like every admin list, by upload date too, and keeps the filters in the list layout', function () {
@@ -389,24 +410,80 @@ describe('for an administrator', function () {
         expect($event->subjectUrl())->toBe(PhotoResource::getUrl('edit', ['record' => $photo]));
     });
 
-    it('searches, names and adds every album in the photo form', function () {
+    it('offers and shows collections only while they are switched on', function () {
+        $best = Album::factory()->collection()->create(['title' => 'Best of']);
+        $photo = galleryPhoto(Album::factory()->create(['title' => 'Camp']), $this->admin);
+        $best->addPhotos($photo);
+        // The page of a photo in the trash: the infolist, not the form.
+        $trashed = galleryPhoto($photo->album, $this->admin);
+        $best->addPhotos($trashed);
+        $trashed->delete();
+        $newCollection = TestAction::make('newCollection')->table()->bulk();
+
+        Livewire::test(EditPhoto::class, ['record' => $photo->id])->assertFormFieldIsVisible('collections');
+        Livewire::test(ViewPhoto::class, ['record' => $trashed->id])->assertSee('Best of');
+        Livewire::test(ListPhotos::class)->call('setLayout', ListPhotos::LIST)->assertActionVisible($newCollection);
+
+        config(['gallery.collections_enabled' => false]);
+
+        Livewire::test(EditPhoto::class, ['record' => $photo->id])->assertFormFieldIsHidden('collections')->assertFormFieldIsVisible('album_id');
+        Livewire::test(ViewPhoto::class, ['record' => $trashed->id])->assertDontSee('Best of')->assertSee('Camp');
+        Livewire::test(ListPhotos::class)->call('setLayout', ListPhotos::LIST)->assertActionHidden($newCollection);
+    });
+
+    it('refuses a collection as the album of a photo with a form error', function () {
+        $camp = Album::factory()->create(['title' => 'Camp']);
+        $best = Album::factory()->collection()->create(['title' => 'Best of']);
+        $photo = galleryPhoto($camp, $this->admin);
+
+        Livewire::test(EditPhoto::class, ['record' => $photo->id])
+            ->set('data.album_id', $best->id)
+            ->call('save')
+            ->assertHasErrors(['data.album_id']);
+
+        expect($photo->fresh()->album_id)->toBe($camp->id)
+            ->and($best->photos()->count())->toBe(0);
+    });
+
+    it('puts a photo added to a collection in its form last in the collection', function () {
+        $best = Album::factory()->collection()->create(['title' => 'Best of']);
+        $camp = Album::factory()->create();
+        [$first, $second] = [galleryPhoto($camp, $this->admin), galleryPhoto($camp, $this->admin)];
+        $best->addPhotos($first);
+        DB::table('collection_photo')->where('album_id', $best->id)->update(['sort_order' => 5]);
+
+        Livewire::test(EditPhoto::class, ['record' => $second->id])
+            ->set('data.collections', [$best->id])
+            ->call('save')
+            ->assertHasNoErrors();
+
+        expect(DB::table('collection_photo')->where('album_id', $best->id)->orderBy('sort_order')->pluck('sort_order', 'photo_id')->all())->toBe([$first->id => 5, $second->id => 6]);
+    });
+
+    it('searches, names and sets the album and the collections in the photo form', function () {
         $secret = Album::factory()->create(['title' => 'Secret plans']);
+        $best = Album::factory()->collection()->create(['title' => 'Best of']);
         $photo = galleryPhoto(Album::factory()->create(['title' => 'Camp']), $this->admin);
 
         $page = Livewire::test(EditPhoto::class, ['record' => $photo->id])
-            ->set('data.albums', [$photo->albums->first()->id, $secret->id]);
+            ->set('data.album_id', $secret->id)
+            ->set('data.collections', [$best->id]);
 
         expect(albumSelectOf($page)->getSearchResults('secret'))->toBe([$secret->id => 'Secret plans'])
-            ->and(albumSelectOf($page)->getOptionLabels())->toHaveKey($secret->id, 'Secret plans');
+            ->and(albumSelectOf($page)->getOptionLabel())->toBe('Secret plans')
+            ->and(albumSelectOf($page, 'collections')->getSearchResults('best'))->toBe([$best->id => 'Best of'])
+            ->and(albumSelectOf($page, 'collections')->getSearchResults('secret'))->toBe([]);
 
         $page->call('save')->assertHasNoErrors();
 
-        expect($secret->photos()->count())->toBe(1);
+        expect($photo->fresh()->album_id)->toBe($secret->id)
+            ->and($secret->photos()->count())->toBe(1)
+            ->and($best->photos()->pluck('photos.id')->all())->toBe([$photo->id]);
     });
 
-    it('shows a photo in every album it is in, and to everyone who can see one of them', function () {
+    it('shows a photo in its album and every collection it is in, and to everyone who can see one of them', function () {
         $private = Album::factory()->create(['title' => 'Family only']);
-        $public = Album::factory()->visibility(Visibility::Public)->create(['title' => 'Best of']);
+        $public = Album::factory()->collection()->visibility(Visibility::Public)->create(['title' => 'Best of']);
         $photo = galleryPhoto($private, name: 'Lake.jpg', width: 300, height: 200);
         $public->addPhotos($photo);
         $thumb = route('media.show', [$photo->original(), 'thumb']);
@@ -459,7 +536,7 @@ describe('album paths and inherited tags', function () {
     it('runs the same number of queries however many albums there are and however deep they are nested', function (Role $role, Closure $work) {
         $user = actingAsRole($role);
         $chain = ['owner_id' => $user->id, 'tags_apply_to_sub_albums' => true];
-        $photoIn = fn (array $albums) => tap(Photo::factory()->create(['uploader_id' => $user->id]), fn (Photo $photo) => $photo->albums()->attach(array_column($albums, 'id')));
+        $photoIn = fn (array $albums) => photoInAlbums($albums, ['uploader_id' => $user->id]);
         session(['media-layout' => ListPhotos::LIST]);
         $queries = function (Photo $photo) use ($work): int {
             // Once before, for what is only worked out the first time.
@@ -482,8 +559,7 @@ describe('album paths and inherited tags', function () {
         $chain = ['visibility' => Visibility::Public, 'tags_apply_to_sub_albums' => true];
         $this->actingAs(uploadOnlyStaff());
         $queries = function (array $albums): int {
-            $photo = Photo::factory()->create();
-            $photo->albums()->attach(array_column($albums, 'id'));
+            $photo = photoInAlbums($albums);
             // "Cover of" is not what is counted here.
             $photo->coverOf()->update(['cover_photo_id' => null]);
             $work = fn () => Livewire::test(ViewPhoto::class, ['record' => $photo->getRouteKey()])->assertNoRedirect();
@@ -499,14 +575,13 @@ describe('album paths and inherited tags', function () {
     it('offers albums and names those of a photo with their full paths', function (Role $role) {
         $user = actingAsRole($role);
         $chain = albumChain(7, ['owner_id' => $user->id, 'visibility' => Visibility::Public]);
-        $photo = Photo::factory()->create(['uploader_id' => $user->id]);
-        $photo->albums()->attach($chain[6]);
+        $photo = Photo::factory()->inAlbum($chain[6])->create(['uploader_id' => $user->id]);
         $chain[6]->delete();
         $paths = collect($chain)->mapWithKeys(fn (Album $album) => [$album->id => climbedPath($album)]);
 
         Livewire::test(EditPhoto::class, ['record' => $photo->getRouteKey()])
-            ->assertFormFieldExists('albums', fn (Select $select): bool => $select->getOptions() === $paths->all()
-                && $select->getOptionLabels() === [$chain[6]->id => $paths->last()]);
+            ->assertFormFieldExists('album_id', fn (Select $select): bool => $select->getOptions() === $paths->all()
+                && $select->getOptionLabel() === $paths->last());
 
         $this->actingAs(uploadOnlyStaff());
         $chain[6]->fresh()->restore();
@@ -516,7 +591,7 @@ describe('album paths and inherited tags', function () {
     it('shows the tags from its albums on both photo pages, also after an album changed or access ended', function () {
         [$top,, $photo] = albumTree(true);
         $own = Photo::factory()->create(['uploader_id' => actingAsRole(Role::Uploader)->id]);
-        $own->albums()->attach($photo->albums);
+        $own->collections()->attach(Album::factory()->collection()->visibility(Visibility::Public)->create(['parent_id' => $photo->album_id]));
         $edit = Livewire::test(EditPhoto::class, ['record' => $own->getRouteKey()])->assertSee('From its albums: Family');
         $view = Livewire::test(ViewPhoto::class, ['record' => $photo->getRouteKey()])->assertNoRedirect()->assertSee('Family');
 
@@ -547,29 +622,31 @@ describe('for upload-only staff', function () {
         $this->get(PhotoResource::getUrl('view', ['record' => $hidden]))->assertNotFound();
     });
 
-    it('offers only albums they may list on the album chip, each with its photo count', function () {
+    it('offers only albums and collections they may list on the album chip', function () {
         $own = Album::factory()->for($this->helper, 'owner')->create(['title' => 'Camp']);
         $public = Album::factory()->visibility(Visibility::Public)->create(['title' => 'Open day']);
         $secret = Album::factory()->create(['title' => 'Secret plans']);
+        $collection = Album::factory()->collection()->create(['title' => 'Secret collection']);
         $first = galleryPhoto($own, $this->helper, 'One.jpg');
         $second = galleryPhoto($own, $this->helper, 'Two.jpg');
-        $secret->addPhotos($second);
+        $collection->addPhotos($second);
         galleryPhoto($public, name: 'Three.jpg');
         galleryPhoto($secret, name: 'Four.jpg');
 
         $page = Livewire::test(ListPhotos::class)->assertCanSeeTableRecords([$first, $second]);
-        $albums = collect(FilterBar::chips($page->instance()->getTable()))->firstWhere('name', 'albums');
+        $chip = fn (): array => collect(FilterBar::chips($page->instance()->getTable()))->firstWhere('name', 'albums');
+        $albums = $chip();
 
+        // Each album counts the photos it owns and, for a collection, the photos it shows.
         expect($albums['options'])->toBe([
             (string) $own->id => ['label' => 'Camp', 'count' => 2],
             (string) $public->id => ['label' => 'Open day', 'count' => 1],
         ])->and($albums['limited'])->toBeFalse();
-        expect($page->instance()->filterOptions('albums'))->toContain('Camp', 'Open day')->not->toContain('Secret plans');
 
         // Neither a filter in the URL nor the search gives away an album they may not list.
         $this->get(PhotoResource::getUrl('index', ['filters' => ['albums' => ['values' => [$secret->id]]]]))->assertOk()->assertDontSee('Secret plans');
         $page->filterTable('albums', [$secret->id]);
-        expect($page->instance()->filterOptions('albums'))->not->toContain('Secret plans');
+        expect(json_encode($chip()['options']))->not->toContain('Secret');
         $page->filterTable('albums', [$own->id])->assertCanSeeTableRecords([$first, $second]);
     });
 
@@ -580,29 +657,29 @@ describe('for upload-only staff', function () {
         $photo = galleryPhoto($from, $this->helper, 'Lake.jpg', 300, 200);
 
         $page = Livewire::test(EditPhoto::class, ['record' => $photo->id])
-            ->set('data.albums', [$from->id, $foreign->id])
+            ->set('data.album_id', $foreign->id)
             ->call('save')
-            ->assertHasErrors(['data.albums'])
+            ->assertHasErrors(['data.album_id'])
             ->assertDontSee('Not mine');
 
         expect(json_encode($page->errors()->toArray()))->not->toContain('Not mine')
-            ->and($photo->albums()->pluck('albums.id')->all())->toBe([$from->id]);
+            ->and($photo->fresh()->album_id)->toBe($from->id);
 
         Livewire::test(EditPhoto::class, ['record' => $photo->id])
             ->set('data.title', 'Sunset at the lake')
-            ->set('data.albums', [$to->id])
+            ->set('data.album_id', $to->id)
             ->set('data.tag_names', ['Sunset'])
             ->call('save')
             ->assertHasNoErrors();
 
         expect($photo->fresh()->title)->toBe('Sunset at the lake')
-            ->and($photo->albums()->pluck('albums.id')->all())->toBe([$to->id])
+            ->and($photo->fresh()->album_id)->toBe($to->id)
             ->and($from->fresh()->cover_photo_id)->toBeNull()
             ->and($to->fresh()->cover_photo_id)->toBe($photo->id)
             ->and(Tagging::namesOf($photo))->toBe(['Sunset']);
 
         $event = ActivityEvent::where('type', ActivityType::Updated)->where('subject_type', Photo::class)->sole();
-        expect($event->details())->toContain('Title: Lake → Sunset at the lake', 'Albums: +Best of, −Camp');
+        expect($event->details())->toContain('Title: Lake → Sunset at the lake');
     });
 
     it('searches and names only the albums the photo form offers, not other people\'s private ones', function () {
@@ -620,25 +697,25 @@ describe('for upload-only staff', function () {
             ->and(json_encode($select->getSearchResultsForJs('')))->not->toContain('Secret');
     });
 
-    it('names only the albums offered when the browser sends other ids, and keeps the photo\'s own albums', function () {
-        $own = Album::factory()->for($this->helper, 'owner')->create(['title' => 'Camp']);
+    it('names only the albums offered when the browser sends other ids, and keeps the photo\'s own album and collections', function () {
         $trashed = Album::factory()->for($this->helper, 'owner')->create(['title' => 'Old camp']);
-        $theirs = Album::factory()->create(['title' => 'Their album']);
-        $secret = Album::factory()->create(['title' => 'Secret plans']);
-        $photo = galleryPhoto($own, $this->helper);
-        $trashed->addPhotos($photo);
+        $theirs = Album::factory()->collection()->create(['title' => 'Their collection']);
+        $secret = Album::factory()->collection()->create(['title' => 'Secret plans']);
+        $photo = galleryPhoto($trashed, $this->helper);
         $theirs->addPhotos($photo);
         $trashed->delete();
 
         $page = Livewire::test(EditPhoto::class, ['record' => $photo->id])
-            ->set('data.albums', [$own->id, $trashed->id, $theirs->id, $secret->id]);
+            ->set('data.collections', [$theirs->id, $secret->id]);
 
-        expect(albumSelectOf($page)->getOptionLabels())->toBe([$own->id => 'Camp', $trashed->id => 'Old camp', $theirs->id => 'Their album'])
-            ->and(albumSelectOf($page)->getSearchResults('album'))->toBe([$theirs->id => 'Their album']);
+        expect(albumSelectOf($page)->getOptionLabel())->toBe('Old camp')
+            ->and(albumSelectOf($page, 'collections')->getOptionLabels())->toBe([$theirs->id => 'Their collection'])
+            ->and(albumSelectOf($page, 'collections')->getSearchResults('collection'))->toBe([$theirs->id => 'Their collection']);
 
-        $page->set('data.albums', [$own->id, $trashed->id, $theirs->id])->call('save')->assertHasNoErrors();
+        $page->set('data.collections', [$theirs->id])->call('save')->assertHasNoErrors();
 
-        expect($photo->albums()->pluck('albums.id')->sort()->values()->all())->toBe(collect([$own->id, $trashed->id, $theirs->id])->sort()->values()->all());
+        expect($photo->fresh()->album_id)->toBe($trashed->id)
+            ->and($photo->collections()->pluck('albums.id')->all())->toBe([$theirs->id]);
     });
 
     it('names an album they may see but not upload to in the error, and not one they may not see', function () {
@@ -648,14 +725,14 @@ describe('for upload-only staff', function () {
         $photo = galleryPhoto($own, $this->helper);
 
         $page = Livewire::test(EditPhoto::class, ['record' => $photo->id])
-            ->set('data.albums', [$own->id, $public->id])
+            ->set('data.album_id', $public->id)
             ->call('save')
-            ->assertHasErrors(['data.albums' => 'You cannot add photos to "Open day".']);
+            ->assertHasErrors(['data.album_id' => 'You cannot add photos to "Open day".']);
 
-        $page->set('data.albums', [$own->id, $secret->id])->call('save')->assertHasErrors(['data.albums']);
+        $page->set('data.album_id', $secret->id)->call('save')->assertHasErrors(['data.album_id']);
 
         expect(json_encode($page->errors()->toArray()))->not->toContain('Secret')
-            ->and($photo->albums()->pluck('albums.id')->all())->toBe([$own->id]);
+            ->and($photo->fresh()->album_id)->toBe($own->id);
     });
 
     it('lets them pick only from the licenses they may choose and refuses any other id', function () {
@@ -739,13 +816,13 @@ describe('for upload-only staff', function () {
             ->assertCanNotSeeTableRecords([$kept]);
     });
 
-    it('does not let them delete photos they may not manage or start an album from a selection', function () {
+    it('does not let them delete photos they may not manage or start a collection from a selection', function () {
         $photo = galleryPhoto(Album::factory()->visibility(Visibility::Public)->create(), name: 'Lake.jpg', width: 300, height: 200);
 
         Livewire::test(ListPhotos::class)
             ->call('setLayout', ListPhotos::LIST)
             ->assertActionHidden(TestAction::make('delete')->table($photo))
-            ->assertActionHidden(TestAction::make('newAlbum')->table()->bulk());
+            ->assertActionHidden(TestAction::make('newCollection')->table()->bulk());
         Livewire::test(EditPhoto::class, ['record' => $photo->id])->assertForbidden();
     });
 });
@@ -765,7 +842,7 @@ describe('for an uploader', function () {
         $photoId = uploadPhotoInChunks($target, 'tent.jpg')->assertOk()->json('photo');
 
         expect($target)->toBe("album:{$camp->id}")
-            ->and(Photo::find($photoId)->albums()->pluck('albums.id')->all())->toBe([$camp->id]);
+            ->and(Photo::find($photoId)->album_id)->toBe($camp->id);
     });
 
     it('uploads into "Unsorted uploads" unless an album is chosen', function () {
@@ -774,7 +851,7 @@ describe('for an uploader', function () {
         $photoId = uploadPhotoInChunks($target, 'tent.jpg')->assertOk()->json('photo');
 
         expect($target)->toBe('inbox')
-            ->and(Photo::find($photoId)->albums()->sole()->is(Album::inbox($this->uploader)))->toBeTrue();
+            ->and(Photo::find($photoId)->album->is(Album::inbox($this->uploader)))->toBeTrue();
     });
 
     it('opens "Upload photos" right away from the dashboard link', function () {
@@ -792,19 +869,21 @@ describe('for an uploader', function () {
             ->assertHasActionErrors(['target' => 'in']);
     });
 
-    it('creates a private album of their own from the selected photos and opens it', function () {
+    it('creates a private collection of their own from the selected photos and opens it', function () {
         $mine = Album::factory()->for($this->uploader, 'owner')->create();
         [$first, $second] = [galleryPhoto($mine, $this->uploader, 'First.jpg', 300, 200), galleryPhoto($mine, $this->uploader, 'Second.jpg', 300, 200)];
 
         $page = Livewire::test(ListPhotos::class)
             ->selectTableRecords([$first->id, $second->id])
-            ->callAction(TestAction::make('newAlbum')->table()->bulk(), data: ['title' => 'Best of'])
+            ->callAction(TestAction::make('newCollection')->table()->bulk(), data: ['title' => 'Best of'])
             ->assertHasNoFormErrors();
 
         $album = Album::where('title', 'Best of')->sole();
         $page->assertRedirect(AlbumResource::getUrl('edit', ['record' => $album]));
-        expect($album->owner_id)->toBe($this->uploader->id)
+        expect($album->kind)->toBe(AlbumKind::Collection)
+            ->and($album->owner_id)->toBe($this->uploader->id)
             ->and($album->visibility)->toBe(Visibility::Private)
+            ->and($first->fresh()->album_id)->toBe($mine->id)
             ->and($album->photos()->pluck('photos.id')->sort()->values()->all())->toBe([$first->id, $second->id])
             ->and(ActivityEvent::where('type', ActivityType::PhotosAdded)->sole()->summary())->toBe('Ada added 2 photos to Best of');
     });
@@ -865,10 +944,9 @@ describe('photos other people moved to the trash', function () {
     it('are listed for staff who may edit every album, like PhotoPolicy::delete()', function () {
         actingAsRole(Role::Admin);
 
-        // A photo in no album can only be restored by its uploader, even by staff.
+        // Every photo has an owner album, so staff who may edit every album can restore any trashed photo.
         Livewire::test(ListTrashedPhotos::class)
-            ->assertCanSeeTableRecords([$this->othersPhoto])
-            ->assertCanNotSeeTableRecords([$this->ownTrashed]);
+            ->assertCanSeeTableRecords([$this->othersPhoto, $this->ownTrashed]);
     });
 });
 
@@ -898,12 +976,12 @@ it('adds only own uploads to an album reached through a role, from the library a
 
     expect($target->photos()->pluck('photos.id')->all())->toBe([$mine->id]);
 
-    $target->photos()->detach();
+    $mine->moveToAlbum($own);
 
     Livewire::test(EditPhoto::class, ['record' => $notMine->getRouteKey()])
-        ->fillForm(['albums' => [$own->id, $target->id]])
+        ->fillForm(['album_id' => $target->id])
         ->call('save')
-        ->assertHasFormErrors(['albums']);
+        ->assertHasFormErrors(['album_id']);
 
     expect($target->photos()->count())->toBe(0);
 });

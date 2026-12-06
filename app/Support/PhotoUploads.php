@@ -71,7 +71,9 @@ class PhotoUploads
             $album = Album::find((int) substr($target, 6));
 
             // A collaborator role is enough on its own, without either of the two permissions.
+            // A collection owns no files: photos are uploaded to an album and added to the collection from there.
             return $album !== null
+                && ! $album->isCollection()
                 && ($usesAdmin || $album->collaboratorRole($user) !== null)
                 && $user->can('upload', $album);
         }

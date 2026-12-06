@@ -85,6 +85,22 @@ describe('who may open an album', function () {
 });
 
 describe('a share link', function () {
+    it('opens the companion collection of an album with the album\'s share link, and lists it inside the album', function () {
+        $album = Album::factory()->visibility(Visibility::Unlisted)->create(['title' => 'Our wedding']);
+        $companion = Album::factory()->collection()->visibility(Visibility::Unlisted)->create(['parent_id' => $album->id, 'title' => 'Our wedding (Collection)', 'share_token' => $album->share_token.Album::COMPANION_TOKEN_SUFFIX]);
+        $other = Album::factory()->collection()->visibility(Visibility::Unlisted)->create(['parent_id' => $album->id, 'title' => 'Hidden extras']);
+        $elsewhere = Album::factory()->collection()->visibility(Visibility::Unlisted)->create(['title' => 'Elsewhere', 'share_token' => $album->share_token.Album::COMPANION_TOKEN_SUFFIX.'x']);
+        $photo = galleryPhoto($album, name: 'Harbour.jpg');
+        $companion->addPhotos($photo);
+
+        $this->get(route('albums.show', $companion))->assertNotFound();
+
+        $this->get(route('albums.shared', $album->share_token))->assertOk()->assertSee('Our wedding (Collection)')->assertDontSee('Hidden extras');
+        $this->get(route('albums.show', $companion))->assertOk();
+        $this->get(route('albums.show', $other))->assertNotFound();
+        $this->get(route('albums.show', $elsewhere))->assertNotFound();
+    });
+
     it('opens an unlisted album without listing it, also while public albums are off', function (bool $publicAlbums) {
         applySiteSettings([SiteSettings::PUBLIC_ALBUMS => $publicAlbums]);
         $album = Album::factory()->visibility(Visibility::Unlisted)->create();
@@ -486,7 +502,7 @@ describe('the lightbox', function () {
         $user->favoritePhotos()->attach($liked);
 
         $items = $this->actingAs($user)
-            ->getJson(route('albums.photos', $liked->albums()->first()))
+            ->getJson(route('albums.photos', $liked->album))
             ->assertOk()
             ->json('items');
 
@@ -509,7 +525,7 @@ describe('the lightbox', function () {
 describe('downloads', function () {
     it('keeps downloads from visitors while the switch is off, even where the album allows them', function () {
         $photo = downloadablePhotoInPublicAlbum();
-        $album = $photo->albums()->first();
+        $album = $photo->album;
 
         expect(SiteSettings::downloadsEnabled())->toBeFalse();
         $this->get(route('media.show', [$photo->original(), 'preview']))->assertOk();
@@ -546,7 +562,7 @@ describe('downloads', function () {
         $photos[4]->delete();
 
         foreach ([5, 3, 2, 0, 4, 1] as $position => $index) {
-            DB::table('album_photo')->where('photo_id', $photos[$index]->id)->update(['sort_order' => $position]);
+            DB::table('photos')->where('id', $photos[$index]->id)->update(['sort_order' => $position]);
         }
 
         expect(zipEntries($this->get(route('albums.download', $album)), sorted: false))->toBe(['wood.jpg', 'lake.jpg', 'lake (1).jpg', 'hill.jpg']);

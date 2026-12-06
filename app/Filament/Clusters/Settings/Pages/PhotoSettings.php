@@ -26,6 +26,7 @@ use UnitEnum;
 class PhotoSettings extends SettingsPage
 {
     protected const FIELDS = [
+        'collections_enabled' => [SiteSettings::COLLECTIONS, 'Collections'],
         'default_photo_order' => [SiteSettings::DEFAULT_PHOTO_ORDER, 'Default photo order'],
         'upload_max_mb' => [SiteSettings::UPLOAD_MAX_MB, 'Largest photo'],
         'upload_types' => [SiteSettings::UPLOAD_TYPES, 'Accepted file types'],
@@ -61,6 +62,7 @@ class PhotoSettings extends SettingsPage
     protected function formValues(): array
     {
         return [
+            'collections_enabled' => SiteSettings::collectionsEnabled(),
             'default_photo_order' => SiteSettings::defaultPhotoOrder()->value,
             'upload_max_mb' => SiteSettings::maxUploadMb(),
             'upload_types' => $this->processableOnly(SiteSettings::uploadTypes()),
@@ -84,6 +86,9 @@ class PhotoSettings extends SettingsPage
         return [
             Section::make(__('Albums'))
                 ->schema([
+                    Toggle::make('collections_enabled')
+                        ->label(__('Allow collections'))
+                        ->helperText(__('Collections group photos from your albums without moving them. When off, collections are hidden in the admin and on the site and their links stop working. Nothing is deleted: turn it on again to get them back.')),
                     Select::make('default_photo_order')
                         ->label(__('Sort photos in new albums by'))
                         ->options(PhotoOrder::class)

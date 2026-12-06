@@ -35,7 +35,7 @@ class PhotoZip
     {
         return LazyCollection::make(function () use ($ids, $atOnce) {
             foreach ($ids->chunk($atOnce) as $chunk) {
-                $photos = Photo::query()->whereKey($chunk)->with(['media', 'albums'])->get()->keyBy('id');
+                $photos = Photo::query()->whereKey($chunk)->with(['media', 'album'])->get()->keyBy('id');
 
                 foreach ($chunk as $id) {
                     if ($photos->has($id)) {

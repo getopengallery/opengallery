@@ -89,6 +89,11 @@ class AlbumGuests
     /** The guest of $album whose link carries $token. */
     public static function findByToken(Album $album, string $token): ?AlbumGuest
     {
+        // A switched-off collection has no guests until collections are on again.
+        if ($album->isSwitchedOff()) {
+            return null;
+        }
+
         return $album->guests()->where('token', self::hash($token))->first();
     }
 

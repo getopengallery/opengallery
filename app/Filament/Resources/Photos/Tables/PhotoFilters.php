@@ -93,16 +93,14 @@ class PhotoFilters
                     fn (Builder $query) => $query->where(fn (Builder $query) => self::whereMissing($query, $data['values'])),
                 )),
             SelectFilter::make('album_count')
-                ->label(__('Number of albums'))
+                ->label(__('Collections'))
                 ->options([
-                    'none' => __('In no album'),
-                    'one' => __('In one album'),
-                    'several' => __('In several albums'),
+                    'none' => __('In no collection'),
+                    'any' => __('In a collection'),
                 ])
                 ->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
-                    'none' => $query->doesntHave('albums'),
-                    'one' => $query->has('albums', '=', 1),
-                    'several' => $query->has('albums', '>', 1),
+                    'none' => $query->doesntHave('collections'),
+                    'any' => $query->has('collections'),
                     default => $query,
                 }),
             Filter::make('favorites')

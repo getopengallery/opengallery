@@ -23,6 +23,7 @@ Moving between admin pages is quick: only the page changes, without reloading th
 | **Dashboard** | [Panels](../administration/dashboard.md) for what you may do: shortcuts, your albums and uploads, members, pages, site health, activity | Everyone in the admin; each panel needs its own permission |
 | **View site** | Opens the site in the same window | |
 | **Gallery → Albums** | [Albums](../content/albums.md) | Everyone in the admin (only their own albums without "See every album", "Edit every album" or "Delete every album") |
+| **Gallery → Collections** | [Collections](../content/albums.md#collections) | The same people, while [collections are on](../administration/settings.md#albums) |
 | **Gallery → Media** | [Photos and the media library](../content/photos.md) | Everyone in the admin; it lists the photos you may see |
 | **Gallery → Pages** | [Pages](../content/pages.md) | "Edit pages" |
 | **Gallery → Faces** | [Face tagging](../administration/face-tagging.md), while that plugin is on | [Who may use face tagging](../administration/face-tagging.md#access) |

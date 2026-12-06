@@ -74,7 +74,7 @@ class AlbumPolicy
 
     public function createSubAlbum(User $user, Album $album): bool
     {
-        return $album->acceptsContributions() && (
+        return ! $album->isCollection() && $album->acceptsContributions() && (
             ($user->can(Permission::CreateAlbums->value) && $this->update($user, $album))
             || $this->hasRole($user, $album, CollaboratorRole::Organizer)
         );

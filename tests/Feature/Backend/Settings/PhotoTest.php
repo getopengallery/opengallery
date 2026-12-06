@@ -219,3 +219,14 @@ describe('uploads', function () {
             ->assertHasFormErrors(['upload_max_mb' => 'min', 'upload_types' => 'required']);
     });
 });
+
+it('switches collections off and on', function () {
+    Livewire::test(PhotoSettings::class)
+        ->assertFormSet(['collections_enabled' => true])
+        ->fillForm(['collections_enabled' => false])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(SiteSettings::collectionsEnabled())->toBeFalse()
+        ->and(Setting::get(SiteSettings::COLLECTIONS))->toBeFalsy();
+});

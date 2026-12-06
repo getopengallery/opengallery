@@ -33,13 +33,13 @@ class PhotoPolicy
     public function update(User $user, Photo $photo): bool
     {
         return $user->id === $photo->uploader_id
-            || $photo->albums->contains(fn (Album $album) => $this->albums->update($user, $album));
+            || ($photo->album !== null && $this->albums->update($user, $photo->album));
     }
 
     public function delete(User $user, Photo $photo): bool
     {
         return $user->id === $photo->uploader_id
-            || ($photo->albums->isNotEmpty() && $photo->albums->every(fn (Album $album) => $this->albums->update($user, $album)));
+            || $this->update($user, $photo);
     }
 
     public function restore(User $user, Photo $photo): bool

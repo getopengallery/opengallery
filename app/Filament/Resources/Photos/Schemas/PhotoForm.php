@@ -2,12 +2,14 @@
 
 namespace App\Filament\Resources\Photos\Schemas;
 
+use App\Enums\AlbumKind;
 use App\Filament\Forms\Components\TagPicker;
 use App\Filament\Resources\Photos\Tables\PhotosTable;
 use App\Models\Album;
 use App\Models\Photo;
 use App\Support\AlbumCollaboration;
 use App\Support\Licensing;
+use App\Support\SiteSettings;
 use Closure;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
@@ -50,19 +52,28 @@ class PhotoForm
                         Section::make(__('Where it is'))
                             ->extraAttributes(['class' => 'og-fill'])
                             ->schema([
-                                Select::make('albums')
-                                    ->label(__('Albums'))
-                                    ->multiple()
-                                    ->relationship('albums', 'title')
-                                    ->options(fn (?Photo $record) => self::albumOptions($record))
-                                    // relationship() searches and names every album; nobody may see
-                                    // the titles of other people's albums here.
-                                    ->getSearchResultsUsing(fn (Select $component, ?string $search, ?Photo $record): array => self::searchAlbums($record, (string) $search, $component->getOptionsLimit()))
-                                    ->getOptionLabelsUsing(fn (array $values, ?Photo $record): array => self::albumLabels($record, $values))
+                                Select::make('album_id')
+                                    ->label(__('Album'))
+                                    ->options(fn (?Photo $record) => self::albumOptions($record, AlbumKind::Album))
+                                    ->getSearchResultsUsing(fn (Select $component, ?string $search, ?Photo $record): array => self::searchAlbums($record, AlbumKind::Album, (string) $search, $component->getOptionsLimit()))
+                                    ->getOptionLabelUsing(fn (mixed $value, ?Photo $record): ?string => self::albumLabels($record, AlbumKind::Album, [$value])[(int) $value] ?? null)
                                     ->searchable()
                                     ->required()
-                                    ->rule(fn (?Photo $record) => self::albumChangesAllowed($record))
-                                    ->helperText(__('The photo appears in every album listed here and can be seen by anyone who can see one of them.')),
+                                    ->rule(fn (?Photo $record) => self::albumChangesAllowed($record, AlbumKind::Album))
+                                    ->helperText(__('The album that stores this photo. Changing it moves the photo and its files to the other album.')),
+                                Select::make('collections')
+                                    ->label(__('Collections'))
+                                    ->multiple()
+                                    ->relationship('collections', 'title')
+                                    ->options(fn (?Photo $record) => self::albumOptions($record, AlbumKind::Collection))
+                                    // relationship() searches and names every collection; nobody may see
+                                    // the titles of other people's albums here.
+                                    ->getSearchResultsUsing(fn (Select $component, ?string $search, ?Photo $record): array => self::searchAlbums($record, AlbumKind::Collection, (string) $search, $component->getOptionsLimit()))
+                                    ->getOptionLabelsUsing(fn (array $values, ?Photo $record): array => self::albumLabels($record, AlbumKind::Collection, $values))
+                                    ->searchable()
+                                    ->rule(fn (?Photo $record) => self::albumChangesAllowed($record, AlbumKind::Collection))
+                                    ->visible(fn (): bool => SiteSettings::collectionsEnabled())
+                                    ->helperText(__('The photo also appears in every collection listed here and can be seen by anyone who can see one of them.')),
                                 PhotoInfolist::coverOfEntry(),
                                 TagPicker::make('tag_names'),
                                 self::licenseField(),
@@ -111,16 +122,30 @@ class PhotoForm
     }
 
     /**
-     * Albums the user may add to, plus the photo's current albums (shown even
-     * without rights, so they are not silently dropped).
+     * The photo's current albums of this kind: its album, or its collections.
+     *
+     * @return Collection<int, Album>
+     */
+    private static function current(?Photo $record, AlbumKind $kind): Collection
+    {
+        if ($record === null) {
+            return new Collection;
+        }
+
+        return $kind === AlbumKind::Album ? new Collection(array_filter([$record->album])) : $record->collections;
+    }
+
+    /**
+     * Albums (or collections) the user may add to, plus the photo's current
+     * ones (shown even without rights, so they are not silently dropped).
      *
      * @return array<int, string>
      */
-    private static function albumOptions(?Photo $record): array
+    private static function albumOptions(?Photo $record, AlbumKind $kind): array
     {
-        $options = PhotosTable::manageableAlbums('upload');
+        $options = PhotosTable::manageableAlbums('upload', $kind);
 
-        foreach ($record?->albums ?? [] as $album) {
+        foreach (self::current($record, $kind) as $album) {
             $options[$album->id] ??= $album->path();
         }
 
@@ -132,9 +157,9 @@ class PhotoForm
      *
      * @return array<int, string>
      */
-    private static function searchAlbums(?Photo $record, string $search, int $limit): array
+    private static function searchAlbums(?Photo $record, AlbumKind $kind, string $search, int $limit): array
     {
-        return collect(self::albumOptions($record))
+        return collect(self::albumOptions($record, $kind))
             ->filter(fn (string $path): bool => Str::contains($path, trim($search), ignoreCase: true))
             ->take($limit)
             ->all();
@@ -147,14 +172,15 @@ class PhotoForm
      * @param  array<mixed>  $ids
      * @return array<int, string>
      */
-    private static function albumLabels(?Photo $record, array $ids): array
+    private static function albumLabels(?Photo $record, AlbumKind $kind, array $ids): array
     {
         $ids = array_map('intval', $ids);
-        $current = $record?->albums->only($ids) ?? new Collection;
+        $current = self::current($record, $kind)->only($ids);
         $user = auth()->user();
 
         return Album::query()
             ->whereKey(array_diff($ids, $current->modelKeys()))
+            ->where('kind', $kind)
             ->get()
             ->filter(fn (Album $album): bool => $user->can('upload', $album))
             ->merge($current)
@@ -163,16 +189,16 @@ class PhotoForm
     }
 
     /** Added albums must allow uploading; removed albums must be ones the user manages. */
-    private static function albumChangesAllowed(?Photo $record): Closure
+    private static function albumChangesAllowed(?Photo $record, AlbumKind $kind): Closure
     {
-        return function (string $attribute, mixed $value, Closure $fail) use ($record) {
+        return function (string $attribute, mixed $value, Closure $fail) use ($record, $kind) {
             $user = auth()->user();
-            $selected = array_map('intval', (array) $value);
-            $current = $record?->albums->modelKeys() ?? [];
+            $selected = array_map('intval', array_filter((array) $value, 'filled'));
+            $current = self::current($record, $kind)->modelKeys();
 
             foreach (Album::withTrashed()->whereKey(array_diff($selected, $current))->get() as $album) {
                 // With only a collaborator role, own uploads only: adding a photo publishes it there.
-                if (! $user->can('upload', $album) || ($record && ! AlbumCollaboration::mayAddPhoto($album, $record, $user))) {
+                if ($album->kind !== $kind || ! $user->can('upload', $album) || ($record && ! AlbumCollaboration::mayAddPhoto($album, $record, $user))) {
                     // Someone else's album is not named.
                     $user->can('view', $album)
                         ? $fail(__('You cannot add photos to ":album".', ['album' => $album->title]))

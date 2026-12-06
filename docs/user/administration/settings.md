@@ -113,6 +113,7 @@ The symbols use the colours of the active theme. Messengers keep previews for a 
 
 ### Albums
 
+- **Allow collections**: on by default. [Collections](../content/albums.md#collections) show photos from your albums without moving them. When you turn this off, collections disappear everywhere: the **Collections** entry in the admin menu, the site's home page, album pages and "My albums", the media library (its Collections field and the **New collection from selection** action), and their share links, guest links and photos that are only shown through a collection stop working. Nothing is deleted, so turning it on again brings every collection back. Photos stay in their albums either way.
 - **Sort photos in new albums by**: the photo order that is preselected when someone creates an album. Each album can still choose its own order, and existing albums keep theirs. See [Albums](../content/albums.md#photo-order).
 
 ### Uploads

@@ -457,8 +457,8 @@ describe('as an admin', function () {
                 ->and($album->fresh()->trashed())->toBeFalse()
                 ->and($trashed->fresh()->owner_id)->toBe($this->admin->id)
                 // Their system albums are merged into the new owner's own.
-                ->and($unsorted->fresh()->albums->modelKeys())->toBe([Album::inbox($this->admin)->id])
-                ->and($onPage->fresh()->albums->modelKeys())->toBe([Album::pageImages($this->admin)->id])
+                ->and($unsorted->fresh()->album_id)->toBe(Album::inbox($this->admin)->id)
+                ->and($onPage->fresh()->album_id)->toBe(Album::pageImages($this->admin)->id)
                 ->and(Album::withTrashed()->where('owner_id', $this->admin->id)->whereNotNull('system_album')->count())->toBe(2);
         });
 

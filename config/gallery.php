@@ -38,6 +38,14 @@ return [
     'public_albums_enabled' => env('GALLERY_PUBLIC_ALBUMS', true),
 
     /*
+    | When false, collections are switched off: they disappear from the admin
+    | and the site and their link does not open. Nothing is deleted, so turning
+    | it on again brings them back. Changed in Admin → Settings → Photos.
+    */
+
+    'collections_enabled' => env('GALLERY_COLLECTIONS', true),
+
+    /*
     | Activity log for the admin dashboard (logins and album views). Stores no
     | IP addresses; guests are counted with a daily-rotating anonymous hash.
     | Entries older than the retention period are removed by the scheduler

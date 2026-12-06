@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AlbumKind;
 use App\Extensions\PinnedTiles;
 use App\Models\Album;
 use App\Models\Photo;
@@ -45,51 +46,63 @@ class AlbumController extends Controller
 
         if ($search !== '') {
             $results = new AlbumSearch($request->user(), $search);
+            $found = $results->albums();
+            [$collections, $albums] = $found->getCollection()->partition(fn (Album $album): bool => $album->isCollection());
 
             return view('albums.index', [
-                'albums' => $results->albums(),
+                'albums' => $found->setCollection($albums->values()),
+                'collections' => $collections->values(),
                 'photos' => $results->photos(),
                 'search' => $search,
             ]);
         }
 
-        $albums = Album::query()
+        $listed = fn (AlbumKind $kind) => Album::query()
             ->listableFor($request->user())
             ->whereNull('parent_id')
+            ->where('albums.kind', $kind->value)
+            // An empty "Unsorted uploads" stays hidden, as on My albums.
+            ->where(fn ($query) => $query->whereNull('system_album')->orWhere('system_album', '!=', Album::INBOX)->orWhereHas('ownedPhotos'))
             ->with('coverPhoto.media')
-            ->withCount('photos')
+            ->withPhotoCount()
             ->orderBy('sort_order')
-            ->latest()
-            ->paginate(24);
+            ->latest();
 
-        return view('albums.index', ['albums' => $albums, 'search' => '']);
+        return view('albums.index', [
+            'albums' => $listed(AlbumKind::Album)->paginate(24)->withQueryString(),
+            'collections' => $listed(AlbumKind::Collection)->paginate(24, pageName: 'collections')->withQueryString(),
+            'search' => '',
+        ]);
     }
 
     /** Albums the user owns, and albums shared with them or that they work on as a collaborator. */
     public function mine(Request $request): View
     {
         $user = $request->user();
-        $query = fn () => Album::query()->with('coverPhoto.media')->withCount('photos')->latest('updated_at');
+        $query = fn () => Album::query()->with('coverPhoto.media')->withPhotoCount()->latest('updated_at');
 
-        // "Unsorted uploads" is pinned next to Favorites instead, and only while it holds photos.
-        $own = $query()->whereBelongsTo($user, 'owner')
+        $ownedBy = fn (AlbumKind $kind, string $page) => $query()->whereBelongsTo($user, 'owner')->where('albums.kind', $kind->value)
             ->where(fn ($notInbox) => $notInbox->whereNull('system_album')->orWhere('system_album', '!=', Album::INBOX))
-            ->paginate(24, pageName: 'own')->withQueryString();
+            ->paginate(24, pageName: $page)->withQueryString();
+        // "Unsorted uploads" is pinned next to Favorites instead, and only while it holds photos.
         $inbox = $query()->whereBelongsTo($user, 'owner')->where('system_album', Album::INBOX)->first();
-        $shared = $query()
+        $sharedWith = fn (AlbumKind $kind, string $page) => $query()
+            ->where('albums.kind', $kind->value)
             ->where(fn ($notOwn) => $notOwn->whereNull('owner_id')->orWhere('owner_id', '!=', $user->id))
             ->where(fn ($q) => $q
                 ->whereHas('sharedUsers', fn ($u) => $u->whereKey($user->id))
                 ->orWhereHas('sharedGroups.users', fn ($u) => $u->whereKey($user->id))
                 ->orWhereIntegerInRaw('albums.id', AlbumCollaboration::albumIdsFor($user)))
-            ->paginate(24, pageName: 'shared')->withQueryString();
+            ->paginate(24, pageName: $page)->withQueryString();
 
         // Their private Favorites, once they liked a photo they can still see.
         $favorites = Favorites::enabledFor($user) ? Favorites::page($user, 1) : null;
 
         return view('albums.mine', [
-            'own' => $own,
-            'shared' => $shared,
+            'own' => $ownedBy(AlbumKind::Album, 'own'),
+            'ownCollections' => $ownedBy(AlbumKind::Collection, 'own-collections'),
+            'shared' => $sharedWith(AlbumKind::Album, 'shared'),
+            'sharedCollections' => $sharedWith(AlbumKind::Collection, 'shared-collections'),
             'favorites' => $favorites?->total() ? $favorites : null,
             'inbox' => $inbox?->photos_count ? $inbox : null,
             'tiles' => app(PinnedTiles::class)->for($user),
@@ -113,13 +126,20 @@ class AlbumController extends Controller
 
         $album->load(['owner', 'parent']);
 
-        $children = $album->children()->listableFor($request->user())->withCount('photos')->with('coverPhoto.media')
-            ->paginate(24, pageName: 'albums')->withQueryString();
+        // Unlisted ones inside it are listed too once their share link was opened in this session.
+        $unlocked = $album->children()->whereIn('albums.id', AlbumAccess::unlockedIds())->get()
+            ->filter(fn (Album $child) => AlbumAccess::canView($request->user(), $child))->modelKeys();
+        $inside = fn (AlbumKind $kind, string $page) => $album->children()
+            ->where(fn ($query) => $query->listableFor($request->user())->orWhereIn('albums.id', $unlocked))
+            ->where('albums.kind', $kind->value)
+            ->withPhotoCount()->with('coverPhoto.media')->paginate(24, pageName: $page)->withQueryString();
+        $children = $inside(AlbumKind::Album, 'albums');
+        $collectionChildren = $inside(AlbumKind::Collection, 'collections');
         $photos = $album->photos()->with('media')->paginate(self::PHOTOS_PER_PAGE)->withQueryString();
 
         $meta = PageMeta::album($album, $photos->total(), $shareToken);
 
-        return view('albums.show', compact('album', 'children', 'photos', 'meta'));
+        return view('albums.show', compact('album', 'children', 'collectionChildren', 'photos', 'meta'));
     }
 
     /**
@@ -266,12 +286,20 @@ class AlbumController extends Controller
     public function shared(Request $request, string $token): View|Response
     {
         $album = Album::where('share_token', $token)->firstOrFail();
+        abort_if($album->isSwitchedOff(), 404);
 
         if ($album->accessExpired()) {
             return response()->view('albums.expired', compact('album'), 410);
         }
 
         AlbumAccess::unlock($album);
+
+        // Photos an album only referenced before collections existed moved to a companion collection inside it.
+        $companion = Album::where('share_token', $token.Album::COMPANION_TOKEN_SUFFIX)->where('parent_id', $album->id)->first();
+
+        if ($companion !== null) {
+            AlbumAccess::unlock($companion);
+        }
 
         return $this->show($request, $album, $token);
     }
@@ -285,6 +313,7 @@ class AlbumController extends Controller
     public function sharedCover(Request $request, string $token): SymfonyResponse
     {
         $album = Album::where('share_token', $token)->firstOrFail();
+        abort_if($album->isSwitchedOff(), 404);
 
         abort_if($album->accessExpired(), 404);
 

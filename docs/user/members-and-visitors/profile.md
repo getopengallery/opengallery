@@ -81,7 +81,7 @@ If your gallery offers sign-in with other accounts (see [Plugins and sign-in](..
 
 ## Your photos
 
-If you uploaded photos, **Download my photos** downloads all of them (not those in the trash) as one zip file, in folders named after the albums they are in. Photos in several albums appear once, in the folder of their first album. Use it to keep a copy before deleting your account.
+If you uploaded photos, **Download my photos** downloads all of them (not those in the trash) as one zip file, in folders named after the albums they belong to. Use it to keep a copy before deleting your account.
 
 ## Deleting your account
 
@@ -91,10 +91,10 @@ If you own albums, the dialog lists them and your account is only deleted once y
 
 When you confirm, the following is deleted permanently, without going to the trash:
 
-- your albums;
-- the photos in them, unless they are also in someone else's album;
-- your "Unsorted uploads" and photos you uploaded that are in no album.
+- your albums and collections;
+- the photos in your albums, unless a collection of someone else shows them: those photos are kept and move to that person's "Unsorted uploads";
+- your "Unsorted uploads".
 
 Your "Page images" stay, because they are shown on pages.
 
-Albums of other people inside your albums are kept and move up a level. Photos you added to other people's albums stay there.
+Albums of other people inside your albums are kept and move up a level. Photos you added to other people's albums stay there, and so do your photos that other people's collections show.

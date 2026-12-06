@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\AlbumKind;
 use App\Enums\CollaboratorRole;
 use App\Enums\Role;
 use App\Enums\Visibility;
@@ -131,11 +132,13 @@ function climbedPath(Album $album): string
     return implode(' › ', $titles);
 }
 
-/** A photo in every album there is, so that its albums are read as one list. */
+/** A photo that every album there is contains (all but a new one that owns it are made collections), so that its albums are read as one list. */
 function photoInEveryAlbum(): Photo
 {
-    $photo = Photo::factory()->create();
-    Album::withTrashed()->get()->each(fn (Album $album) => $photo->albums()->attach($album));
+    $owner = Album::factory()->create();
+    Album::withTrashed()->whereKeyNot($owner->id)->update(['kind' => AlbumKind::Collection->value]);
+    $photo = Photo::factory()->create(['album_id' => $owner->id]);
+    $photo->collections()->attach(Album::withTrashed()->whereKeyNot($owner->id)->pluck('id')->all());
 
     return $photo->fresh();
 }

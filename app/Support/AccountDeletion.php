@@ -65,11 +65,12 @@ class AccountDeletion
     }
 
     /**
-     * Deletes the user with their albums and every photo left in no album
-     * because of it, permanently ("Unsorted uploads" included, "Page images"
-     * kept for the pages). Photos that are also in other people's albums stay
-     * there, collaborators keep their uploads in their own "Unsorted uploads",
-     * and other people's albums inside theirs move up a level.
+     * Deletes the user with their albums, collections and the photos those
+     * albums own, permanently ("Unsorted uploads" included, "Page images"
+     * kept for the pages). Photos other people's collections show move to the
+     * "Unsorted uploads" of that collection's owner. Their uploads in other people's albums stay there,
+     * collaborators keep their uploads in their own "Unsorted uploads", and
+     * other people's albums inside theirs move up a level.
      */
     public static function deleteWithAllData(User $user): void
     {
@@ -79,19 +80,32 @@ class AccountDeletion
             // What collaborators uploaded is theirs: it goes to their "Unsorted uploads".
             AlbumCollaboration::keepCollaboratorUploads($albumIds);
 
-            $photoIds = DB::table('album_photo')->whereIn('album_id', $albumIds)->pluck('photo_id')
-                ->merge(Photo::withTrashed()->where('uploader_id', $user->id)->pluck('id'))
-                ->unique()
-                ->all();
+            $photoIds = AlbumDeletion::photosOwnedBy($albumIds);
+
+            // Photos that other people's collections still show stay, as they used to stay in
+            // other people's albums: in the "Unsorted uploads" of that collection's owner.
+            $shownTo = DB::table('collection_photo')
+                ->join('albums', 'albums.id', '=', 'collection_photo.album_id')
+                ->whereIn('collection_photo.photo_id', $photoIds)
+                ->whereNotIn('collection_photo.album_id', $albumIds)
+                ->whereNotNull('albums.owner_id')
+                ->pluck('albums.owner_id', 'collection_photo.photo_id');
+
+            foreach ($shownTo->mapToGroups(fn ($ownerId, $photoId) => [$ownerId => (int) $photoId]) as $ownerId => $kept) {
+                $inbox = Album::inbox(User::findOrFail($ownerId));
+                $inbox->addPhotos($kept->all());
+                ActivityLog::photosAdded($inbox, $kept->count());
+            }
+
+            $photoIds = array_values(array_diff($photoIds, $shownTo->keys()->map(fn ($id) => (int) $id)->all()));
 
             Album::withTrashed()->whereIn('parent_id', $albumIds)->whereKeyNot($albumIds)->get()
                 ->each(fn (Album $child) => $child->update(['parent_id' => self::survivingAncestor($child->parent_id, $albumIds)]));
 
-            Album::withTrashed()->whereKey($albumIds)->get()->each->forceDelete();
+            // Photos go first: the database refuses to delete an album that still owns any.
+            Photo::withTrashed()->whereKey($photoIds)->get()->each->forceDelete();
 
-            Photo::withTrashed()->whereKey($photoIds)->with('albums')->get()
-                ->filter(fn (Photo $photo) => $photo->albums->isEmpty())
-                ->each->forceDelete();
+            Album::withTrashed()->whereKey($albumIds)->get()->each->forceDelete();
 
             $user->delete();
         }));
@@ -101,7 +115,7 @@ class AccountDeletion
     private static function mergeSystemAlbum(Album $album, User $newOwner): void
     {
         $target = $album->system_album === Album::INBOX ? Album::inbox($newOwner) : Album::pageImages($newOwner);
-        $photoIds = DB::table('album_photo')->where('album_id', $album->id)->orderBy('sort_order')->pluck('photo_id')->all();
+        $photoIds = DB::table('photos')->where('album_id', $album->id)->orderBy('sort_order')->pluck('id')->all();
 
         if ($photoIds !== []) {
             $target->addPhotos($photoIds);

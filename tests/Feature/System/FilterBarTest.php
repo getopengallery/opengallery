@@ -8,6 +8,7 @@ use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Filament\Tables\FilterBar;
 use App\Models\Album;
 use App\Models\Photo;
+use App\Models\Tag;
 use App\Models\User;
 use Filament\Forms\Components\TextInput;
 use Filament\Tables\Filters\Filter;
@@ -35,8 +36,8 @@ it('makes relationship filters and long option lists searchable, but not short s
     $table = Livewire::test(ListPhotos::class)->instance()->getTable();
     $chips = collect(FilterBar::chips($table))->keyBy('name');
 
-    // Albums and uploaders grow over time, so they are searchable even with one or two options.
-    expect($chips['albums']['searchable'])->toBeTrue()
+    // Tags and uploaders grow over time, so they are searchable even with one or two options.
+    expect($chips['tags']['searchable'])->toBeTrue()
         ->and($chips['uploader']['searchable'])->toBeTrue()
         ->and($chips['orientation']['searchable'])->toBeFalse()
         ->and($chips['favorites']['searchable'])->toBeFalse();
@@ -63,17 +64,20 @@ it('names a date range after a preset when it matches one, and writes out any ot
 ]);
 
 it('lists at most the most used related records, and always the selected one', function () {
-    $busy = Album::factory()->create(['title' => 'Busy']);
-    Photo::factory()->count(3)->inAlbum($busy)->create();
-    $quiet = Album::factory()->count(FilterBar::OPTION_LIMIT)->create();
-    $quiet->each(fn (Album $album) => Photo::factory()->inAlbum($album)->create());
+    $album = Album::factory()->create();
+    $busy = Tag::factory()->create(['name' => 'Busy']);
+    Photo::factory()->count(3)->inAlbum($album)->create()->each(fn (Photo $photo) => $photo->tags()->attach($busy));
+    $quiet = Tag::factory()->count(FilterBar::OPTION_LIMIT)->create();
+    $quiet->each(fn (Tag $tag) => Photo::factory()->inAlbum($album)->create()->tags()->attach($tag));
 
     $chip = fn (array $selected = []) => collect(FilterBar::chips(
-        Livewire::test(ListPhotos::class)->filterTable('albums', $selected)->instance()->getTable()
-    ))->firstWhere('name', 'albums');
+        Livewire::test(ListPhotos::class)->filterTable('tags', $selected)->instance()->getTable()
+    ))->firstWhere('name', 'tags');
 
+    // "Without tags" comes on top of the listed records.
     $limited = $chip();
-    $left = $quiet->first(fn (Album $album): bool => ! isset($limited['options'][(string) $album->id]));
+    $limited['options'] = array_diff_key($limited['options'], ['__empty' => 0]);
+    $left = $quiet->first(fn (Tag $tag): bool => ! isset($limited['options'][(string) $tag->id]));
 
     expect($limited['limited'])->toBeTrue()
         ->and($limited['options'])->toHaveCount(FilterBar::OPTION_LIMIT)
@@ -82,43 +86,44 @@ it('lists at most the most used related records, and always the selected one', f
 
     $selected = $chip([$left->id]);
 
-    expect($selected['options'])->toHaveCount(FilterBar::OPTION_LIMIT + 1)
-        ->and($selected['options'][(string) $left->id])->toBe(['label' => $left->title, 'count' => 1])
-        ->and($selected['summary'])->toBe($left->title);
+    expect(array_diff_key($selected['options'], ['__empty' => 0]))->toHaveCount(FilterBar::OPTION_LIMIT + 1)
+        ->and($selected['options'][(string) $left->id])->toBe(['label' => $left->name, 'count' => 1])
+        ->and($selected['summary'])->toBe($left->name);
 });
 
 it('counts only the rows of the table, so photos in the trash do not count', function () {
     $album = Album::factory()->create();
-    Photo::factory()->count(2)->inAlbum($album)->create();
-    Photo::factory()->inAlbum($album)->create()->delete();
+    $tag = Tag::factory()->create();
+    Photo::factory()->count(3)->inAlbum($album)->create()->each(fn (Photo $photo) => $photo->tags()->attach($tag))->last()->delete();
 
     $table = Livewire::test(ListPhotos::class)->instance()->getTable();
 
-    expect(collect(FilterBar::chips($table))->firstWhere('name', 'albums')['options'][(string) $album->id]['count'])->toBe(2);
+    expect(collect(FilterBar::chips($table))->firstWhere('name', 'tags')['options'][(string) $tag->id]['count'])->toBe(2);
 });
 
 it('counts and lists the choices of a chip only once it is opened', function () {
-    $album = Album::factory()->create(['title' => 'Sea']);
-    Photo::factory()->count(2)->inAlbum($album)->create();
+    $photo = Photo::factory()->inAlbum(Album::factory()->create())->create();
+    tagged($photo, 'Sea');
+    tagged(Photo::factory()->inAlbum($photo->album)->create(), 'Sea');
     $counted = fn (): int => collect(DB::getQueryLog())->filter(fn (array $query): bool => str_contains($query['query'], 'group by'))->count();
 
     DB::enableQueryLog();
     $this->get(PhotoResource::getUrl('index'))
         ->assertOk()
         ->assertSee('Loading choices…')
-        ->assertDontSee('tableFilters.albums.values', false);
+        ->assertDontSee('tableFilters.tags.values', false);
     expect($counted())->toBe(0);
 
     $page = Livewire::test(ListPhotos::class);
     DB::flushQueryLog();
-    $page->call('filterOptions', 'albums');
+    $page->call('filterOptions', 'tags');
     expect($counted())->toBe(1)
-        ->and($page->effects['returns'][0])->toContain('wire:model.live="tableFilters.albums.values"', '>Sea</span>', '<span class="og-filter-option-count">2</span>');
+        ->and($page->effects['returns'][0])->toContain('wire:model.live="tableFilters.tags.values"', '>Sea</span>', '<span class="og-filter-option-count">2</span>');
 });
 
 it('can tell that the choices are loading or could not be loaded, and leaves their place to the browser', function () {
     $html = $this->get(ListPhotos::getUrl())
-        ->assertSeeHtml('wire:ignore data-filter-options="albums"')
+        ->assertSeeHtml('wire:ignore data-filter-options="tags"')
         ->assertSee('Loading choices…')
         ->assertSee('The choices could not be loaded. Close this and open it again.')
         // On phones the "More filters" popover covers the page, so it closes with its own button.
@@ -133,18 +138,18 @@ it('can tell that the choices are loading or could not be loaded, and leaves the
 });
 
 it('shows the chosen value on a closed chip and keeps it among the loaded choices', function () {
-    $album = Album::factory()->create(['title' => 'Sea']);
-    $empty = Album::factory()->create(['title' => 'Mountains']);
-    Photo::factory()->inAlbum($album)->create();
+    $sea = Tag::factory()->create(['name' => 'Sea']);
+    $empty = Tag::factory()->create(['name' => 'Mountains']);
+    Photo::factory()->inAlbum(Album::factory()->create())->create()->tags()->attach($sea);
 
-    $page = Livewire::test(ListPhotos::class)->filterTable('albums', [$album->id, $empty->id]);
-    $chip = collect(FilterBar::chips($page->instance()->getTable(), lazy: true))->firstWhere('name', 'albums');
+    $page = Livewire::test(ListPhotos::class)->filterTable('tags', [$sea->id, $empty->id]);
+    $chip = collect(FilterBar::chips($page->instance()->getTable(), lazy: true))->firstWhere('name', 'tags');
 
     expect($chip['options'])->toBe([])
         ->and($chip['active'])->toBeTrue()
         ->and($chip['summary'])->toBe('Sea +1')
-        ->and($page->instance()->filterOptions('albums'))->toContain('>Sea</span>', '>Mountains</span>');
-    $this->get(PhotoResource::getUrl('index', ['filters' => ['albums' => ['values' => [$album->id, $empty->id]]]]))->assertSee('Sea +1');
+        ->and($page->instance()->filterOptions('tags'))->toContain('>Sea</span>', '>Mountains</span>');
+    $this->get(PhotoResource::getUrl('index', ['filters' => ['tags' => ['values' => [$sea->id, $empty->id]]]]))->assertSee('Sea +1');
 
     // The "none" option has its label too, without a record behind it.
     $page->resetTableFilters()->filterTable('tags', ['__empty']);
@@ -154,9 +159,9 @@ it('shows the chosen value on a closed chip and keeps it among the loaded choice
 });
 
 it('lists the same choices when a chip is opened as it did with the whole page', function (string $page, string $filter) {
-    $album = Album::factory()->create(['title' => 'Sea']);
-    Photo::factory()->inAlbum($album)->create(['uploader_id' => User::factory()->create()->id]);
-    Photo::factory()->inAlbum($album)->create()->delete();
+    $uploader = User::factory()->create();
+    $photo = tagged(Photo::factory()->inAlbum(Album::factory()->create())->create(['uploader_id' => $uploader->id]), 'Sea');
+    tagged(Photo::factory()->inAlbum($photo->album)->create(), 'Sea')->delete();
 
     $component = Livewire::test($page)->instance();
     $options = collect(FilterBar::chips($component->getTable()))->firstWhere('name', $filter)['options'];
@@ -165,9 +170,9 @@ it('lists the same choices when a chip is opened as it did with the whole page',
     expect($options)->not->toBe([])
         ->and(array_values(array_diff($labels[1], ['All'])))->toBe(array_map(fn (array $option): string => e($option['label']), array_values($options)));
 })->with([
-    'albums of photos' => [ListPhotos::class, 'albums'],
+    'tags of photos' => [ListPhotos::class, 'tags'],
     'uploaders of photos' => [ListPhotos::class, 'uploader'],
-    'albums of photos in the trash' => [ListTrashedPhotos::class, 'albums'],
+    'tags of photos in the trash' => [ListTrashedPhotos::class, 'tags'],
     'roles of people' => [ListUsers::class, 'roles'],
 ]);
 

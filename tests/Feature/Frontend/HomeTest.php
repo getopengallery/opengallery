@@ -5,6 +5,7 @@ use App\Enums\Visibility;
 use App\Extensions\ThemeManager;
 use App\Filament\Resources\Albums\AlbumResource;
 use App\Models\Album;
+use App\Models\Photo;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\SiteSettings;
@@ -24,6 +25,16 @@ describe('a guest', function () {
         'restricted' => [Visibility::Restricted, false],
         'private' => [Visibility::Private, false],
     ]);
+
+    it('keeps the query string in the links to the other pages of the albums and of the collections', function () {
+        Album::factory()->count(25)->visibility(Visibility::Public)->create();
+        Album::factory()->count(25)->collection()->visibility(Visibility::Public)->create();
+
+        $response = $this->get(route('home', ['collections' => 2, 'tag' => 'x']))->assertOk();
+
+        expect($response->viewData('albums')->nextPageUrl())->toContain('collections=2', 'tag=x', 'page=2')
+            ->and($response->viewData('collections')->previousPageUrl())->toContain('tag=x');
+    });
 
     it('sees an album cover kept around the chosen spot, and the plain cover without a choice', function () {
         Storage::fake('gallery');
@@ -118,4 +129,16 @@ describe('with public albums turned off', function () {
         $this->get(route('home'))->assertSee($album->title);
         $this->get(route('albums.show', $album))->assertOk();
     });
+});
+
+it('hides the own "Unsorted uploads" while it is empty, like My albums', function () {
+    $user = userWithRole(Role::User);
+    $inbox = Album::inbox($user);
+    $this->actingAs($user);
+
+    $this->get(route('home'))->assertDontSee(route('albums.show', $inbox));
+
+    Photo::factory()->inAlbum($inbox)->create();
+
+    $this->get(route('home'))->assertSee(route('albums.show', $inbox));
 });

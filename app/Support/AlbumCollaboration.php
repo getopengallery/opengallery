@@ -215,8 +215,8 @@ class AlbumCollaboration
 
     /**
      * Keeps uploads by collaborators when albums are deleted for good: photos
-     * that would be left in no album go to the "Unsorted uploads" of the
-     * person who uploaded them, if they hold a role on one of those albums.
+     * the albums own go to the "Unsorted uploads" of the person who uploaded
+     * them, if they hold a role on that album.
      * Call it before the albums are deleted, while the tree and roles exist.
      *
      * @param  list<int>  $albumIds
@@ -225,9 +225,9 @@ class AlbumCollaboration
     public static function keepCollaboratorUploads(array $albumIds): int
     {
         $photos = Photo::withTrashed()
-            ->whereKey(AlbumDeletion::photosOnlyIn($albumIds))
+            ->whereKey(AlbumDeletion::photosOwnedBy($albumIds))
             ->whereNotNull('uploader_id')
-            ->with(['uploader', 'albums'])
+            ->with(['uploader', 'album'])
             ->get();
 
         $moved = 0;
@@ -241,7 +241,7 @@ class AlbumCollaboration
 
             $roles = self::resolve($uploader->id, withTrashed: true)['roles'];
             $ids = $uploaded
-                ->filter(fn (Photo $photo) => $photo->albums->contains(fn (Album $album) => isset($roles[$album->id]) && $album->owner_id !== $uploader->id))
+                ->filter(fn (Photo $photo) => isset($roles[$photo->album_id]) && $photo->album->owner_id !== $uploader->id)
                 ->modelKeys();
 
             if ($ids !== []) {

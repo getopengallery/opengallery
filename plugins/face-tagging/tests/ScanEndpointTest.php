@@ -85,7 +85,8 @@ describe('the waiting list', function () {
         $inOpen = galleryPhoto($open, $other);
         $inLocked = galleryPhoto($locked, $other);
         $inBoth = galleryPhoto($locked, $other);
-        $open->addPhotos([$inBoth->id]);
+        // Owned by the locked album, but also shown in an open collection.
+        Album::factory()->collection()->visibility(Visibility::Public)->for($other, 'owner')->create()->addPhotos([$inBoth->id]);
         $inTrashed = galleryPhoto($trashed, $other);
         $trashed->delete();
 

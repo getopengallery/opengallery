@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Photos\Tables;
 
+use App\Enums\AlbumKind;
 use App\Enums\Permission;
 use App\Filament\Actions\ActionIcons;
 use App\Filament\Resources\Albums\AlbumResource;
@@ -93,7 +94,7 @@ class PhotosTable
             ->when(! $trash, fn (Table $table) => EmptyState::apply(
                 $table,
                 __('No photos yet'),
-                __('Upload photos here or in an album. A photo can be in several albums.'),
+                __('Upload photos here or in an album. Each photo is in one album and can also appear in collections.'),
                 Heroicon::OutlinedPhoto,
                 [Action::make('upload')
                     ->label(__('Upload photos'))
@@ -103,12 +104,18 @@ class PhotosTable
             ));
     }
 
-    /** Albums the photo is in (only albums the user can list). Shared with the media picker, which picks one album. */
+    /** Albums and collections the photo is in (only those the user can list). Shared with the media picker, which picks one. */
     public static function albumFilter(bool $multiple = false): SelectFilter
     {
         return SelectFilter::make('albums')
             ->label(__('Album'))
-            ->relationship('albums', 'title', fn (Builder $query) => $query->listableFor(auth()->user()))
+            // Options, counts and search come from the owner album relationship (FilterBar adds the collections' counts);
+            // the filter itself also finds photos a collection shows.
+            ->relationship('album', 'title', fn (Builder $query) => $query->listableFor(auth()->user()))
+            ->query(fn (Builder $query, array $data) => $query->when(
+                filled($data['values'] ?? $data['value'] ?? null),
+                fn (Builder $query) => $query->inAlbums((array) ($data['values'] ?? $data['value'])),
+            ))
             ->multiple($multiple)
             ->searchable()
             ->preload();
@@ -153,21 +160,22 @@ class PhotosTable
             BulkAction::make('addToAlbum')
                 ->label(__('Add to album'))
                 ->icon(Heroicon::OutlinedPlusCircle)
+                ->modalDescription(__('Adding a photo to an album moves it there; adding it to a collection only links it.'))
                 ->schema([self::albumSelect(__('Add to'), 'upload')])
                 ->action(fn (Collection $records, array $data) => self::addToAlbum($records, (int) $data['album_id']))
                 ->deselectRecordsAfterCompletion(),
-            BulkAction::make('newAlbum')
-                ->label(__('New album from selection'))
+            BulkAction::make('newCollection')
+                ->label(__('New collection from selection'))
                 ->icon(Heroicon::OutlinedFolderPlus)
-                ->visible(fn (): bool => AlbumResource::canCreate())
-                ->modalHeading(__('New album from selection'))
+                ->visible(fn (): bool => SiteSettings::collectionsEnabled() && AlbumResource::canCreate())
+                ->modalHeading(__('New collection from selection'))
                 ->schema([
                     TextInput::make('title')
                         ->label(__('Title'))
                         ->required()
                         ->maxLength(255),
                 ])
-                ->action(fn (Collection $records, array $data, Component $livewire) => self::newAlbum($records, $data['title'], $livewire)),
+                ->action(fn (Collection $records, array $data, Component $livewire) => self::newCollection($records, $data['title'], $livewire)),
             ActionIcons::remove(BulkAction::make('removeFromAlbum'))
                 ->label(__('Remove from album'))
                 ->schema([self::albumSelect(__('Remove from'), 'update')])
@@ -211,15 +219,19 @@ class PhotosTable
                 ->description(fn (Photo $record): ?string => ($name = $record->original()?->file_name) !== null ? Str::limit($name, self::TEXT_LIMIT) : null),
             TextColumn::make('albums')
                 ->label(__('Albums'))
-                // Album ids: each line is worded and linked on its own (formatStateUsing / url).
-                ->state(fn (Photo $record) => $record->albums->modelKeys() ?: null)
+                // The album that owns the photo first, then the collections it is in. Ids: each line is worded and linked on its own (formatStateUsing / url).
+                ->state(fn (Photo $record) => $record->containingAlbums()->modelKeys() ?: null)
                 // Albums in the trash are marked: a photo only in such albums is hidden on the site.
-                ->formatStateUsing(fn (Photo $record, mixed $state): string => Str::limit(AlbumResource::labelFor($record->albums->find($state)), self::TEXT_LIMIT))
-                ->tooltip(fn (Photo $record, mixed $state): ?string => self::tooltipIfCut(AlbumResource::labelFor($record->albums->find($state))))
-                ->url(fn (Photo $record, mixed $state): ?string => AlbumResource::editUrlFor($record->albums->find($state)))
+                ->formatStateUsing(fn (Photo $record, mixed $state): string => Str::limit(AlbumResource::labelFor($record->containingAlbums()->find($state)), self::TEXT_LIMIT))
+                ->tooltip(fn (Photo $record, mixed $state): ?string => self::tooltipIfCut(AlbumResource::labelFor($record->containingAlbums()->find($state))))
+                ->url(fn (Photo $record, mixed $state): ?string => AlbumResource::editUrlFor($record->containingAlbums()->find($state)))
                 // One badge per album, like every list cell; one under the other, since paths are long.
                 ->badge()
-                ->color(fn (Photo $record, mixed $state): string => $record->albums->find($state)?->trashed() ? 'gray' : 'primary')
+                ->color(fn (Photo $record, mixed $state): string => match (true) {
+                    $record->containingAlbums()->find($state)?->trashed() => 'gray',
+                    $record->containingAlbums()->find($state)?->isCollection() => 'info',
+                    default => 'primary',
+                })
                 ->listWithLineBreaks()
                 ->limitList(3)
                 ->expandableLimitedList()
@@ -304,9 +316,9 @@ class PhotosTable
         $refused = $photos->count() - count($addable);
 
         // Through the album, like its Photos section: added at the end, logged once for the album.
-        $added = $photos
+        $added = $photos->loadMissing(['album', 'collections'])
             ->filter(fn (Photo $photo) => in_array($photo->id, $addable, true))
-            ->reject(fn (Photo $photo) => $photo->albums->contains($album));
+            ->reject(fn (Photo $photo) => $photo->containingAlbums()->contains($album));
         $album->addPhotos($added->modelKeys());
         ActivityLog::photosAdded($album, $added->count());
 
@@ -318,12 +330,13 @@ class PhotosTable
     }
 
     /**
-     * Creates a private album owned by the current user with the selected
-     * photos (in the order shown), like the "New album" form, and opens it.
+     * Creates a private collection owned by the current user that links the
+     * selected photos (in the order shown), and opens it. A collection, not an
+     * album: an album would take the photos away from where they are.
      *
      * @param  Collection<int, Photo>  $photos
      */
-    private static function newAlbum(Collection $photos, string $title, Component $livewire): void
+    private static function newCollection(Collection $photos, string $title, Component $livewire): void
     {
         $user = auth()->user();
         abort_unless($user->can('create', Album::class), 403);
@@ -333,6 +346,7 @@ class PhotosTable
 
         $album = Album::create([
             'title' => $title,
+            'kind' => AlbumKind::Collection,
             'owner_id' => $user->id,
             'photo_order' => SiteSettings::defaultPhotoOrder(),
         ]);
@@ -372,20 +386,22 @@ class PhotosTable
     }
 
     /**
-     * Albums the current user may add photos to ("upload") or manage and so
-     * remove photos from ("update").
+     * Albums and collections (or only one kind) the current user may add
+     * photos to ("upload") or manage and so remove photos from ("update").
      *
      * @return array<int, string> album paths by id
      */
-    public static function manageableAlbums(string $ability = 'upload'): array
+    public static function manageableAlbums(string $ability = 'upload', ?AlbumKind $kind = null): array
     {
         $user = auth()->user();
 
         return Album::query()
+            ->when($kind, fn (Builder $query) => $query->where('kind', $kind))
+            ->when(! SiteSettings::collectionsEnabled(), fn (Builder $query) => $query->where('kind', AlbumKind::Album))
             ->get()
             ->filter(fn (Album $album) => $user->can($ability, $album))
             ->tap(AlbumPaths::share(...))
-            ->mapWithKeys(fn (Album $album) => [$album->id => $album->path()])
+            ->mapWithKeys(fn (Album $album) => [$album->id => $album->path().($kind === null && $album->isCollection() ? ' ('.__('Collection').')' : '')])
             ->sort()
             ->all();
     }
