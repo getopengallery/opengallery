@@ -27,7 +27,7 @@ use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\On;
 
 /**
- * The album's photos on its edit page: a grid with the same click-to-select
+ * The album's (or collection's) photos on its edit page: a grid with the same click-to-select
  * tiles as the media library. Photos are added from the library (picker
  * modal) or uploaded; they can be reordered, made the cover or removed.
  * Collaborators use the same section with what their role allows.
@@ -139,7 +139,7 @@ class PhotosRelationManager extends RelationManager
             // chosen order (by date or name) is applied by the relationship.
             ->reorderable('sort_order', fn () => $album->photo_order === PhotoOrder::Manual && $this->arrangesPhotos($album))
             ->description(fn () => $album->photo_order === PhotoOrder::Manual || ! $this->arrangesPhotos($album) ? null : __('Sorted by: :order. Choose "Manual" under "Sort photos by" to drag photos into order.', ['order' => $album->photo_order->getLabel()]))
-            ->modifyQueryUsing(fn ($query) => $query->with(['media', 'albums']))
+            ->modifyQueryUsing(fn ($query) => $query->with(['media', 'album']))
             ->tap(fn (Table $table) => MediaGrid::configure($table, ['coverId' => $album->cover_photo_id, 'openable' => $openable]))
             ->headerActions([
                 // One way in: the picker shows the library and takes new uploads,
@@ -151,9 +151,13 @@ class PhotosRelationManager extends RelationManager
                     ->modalHeading(__('Add photos'))
                     ->pickerKey('album-photos-'.$album->id)
                     ->multiple()
-                    ->confirmLabel(__('Add to album'))
+                    ->modalDescription($album->isCollection()
+                        ? __('The photos stay where they are and appear in this collection too.')
+                        : __('Photos from other albums move into this album, files included. Use a collection to show photos without moving them.'))
+                    ->confirmLabel($album->isCollection() ? __('Add to collection') : __('Add to album'))
                     ->scopeAlbum($album->id, 'exclude')
-                    ->uploadTo('album:'.$album->id)
+                    // A collection owns no files: upload to an album, then add the photos here.
+                    ->uploadTo($album->isCollection() ? null : 'album:'.$album->id)
                     ->limitToAlbum(AlbumCollaboration::pickerAlbumId($album, $user))
                     ->onPicked('$wire.call("addPickedPhotos", ids)'),
             ])
@@ -180,19 +184,19 @@ class PhotosRelationManager extends RelationManager
                         })
                         ->deselectRecordsAfterCompletion(),
                     ActionIcons::remove(BulkAction::make('removeFromAlbum'))
-                        ->label(__('Remove from album'))
+                        ->label($album->isCollection() ? __('Remove from collection') : __('Remove from album'))
                         ->visible(fn () => auth()->user()->can('update', $album) || auth()->user()->can('removePhotos', $album))
                         ->requiresConfirmation()
-                        ->modalDescription(fn () => AlbumCollaboration::worksThroughRole($album, auth()->user())
-                            ? __('Photos stay in their other albums. A photo in no other album moves to the "Unsorted uploads" of the person who uploaded it.')
-                            : __('The photos stay in the media library and in their other albums.'))
+                        ->modalDescription($album->isCollection()
+                            ? __('The photos stay in the media library and in their albums.')
+                            : __('The photos move to the "Unsorted uploads" of the person who uploaded them. They stay in the media library and in their collections.'))
                         ->action(fn (Collection $records) => $this->removeFromAlbum($album, $records))
                         ->deselectRecordsAfterCompletion(),
                     TrashActions::moveToTrashBulk()
                         ->modalDescription(__('The photos are removed from every album they are in. You can restore them from the trash in Media.'))
                         ->authorizeIndividualRecords('delete')
-                        // A role takes photos out of this album, never out of every album.
-                        ->visible(fn () => auth()->user()->can('update', $album)),
+                        // A role takes photos out of this album, never out of every album. A collection only refers to photos.
+                        ->visible(fn () => ! $album->isCollection() && auth()->user()->can('update', $album)),
                 ])
                     ->label(__('Actions'))
                     ->icon(Heroicon::OutlinedEllipsisVertical)
@@ -201,7 +205,7 @@ class PhotosRelationManager extends RelationManager
             ])
             ->tap(fn (Table $table) => EmptyState::apply(
                 $table,
-                __('This album has no photos yet'),
+                $album->isCollection() ? __('This collection has no photos yet') : __('This album has no photos yet'),
                 $editable ? __('Use "Add photos" to choose photos from the library or upload new ones.') : null,
                 Heroicon::OutlinedPhoto,
             ));
@@ -223,7 +227,7 @@ class PhotosRelationManager extends RelationManager
         $removable = $photos->filter(fn (Photo $photo) => $user->can('removePhotos', [$album, $photo]));
         $refused = $photos->count() - $removable->count();
 
-        PhotosTable::notifyRemoved($album, $album->removePhotos($removable, moveLastCopies: true));
+        PhotosTable::notifyRemoved($album, $album->removePhotos($removable));
 
         if ($refused > 0) {
             Notification::make()

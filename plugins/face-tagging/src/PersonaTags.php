@@ -61,7 +61,7 @@ class PersonaTags
     /** @param  list<int>  $photoIds */
     private static function syncChunk(array $photoIds, User $actor): void
     {
-        $photos = Photo::withTrashed()->with('albums')->findMany($photoIds)->keyBy('id');
+        $photos = Photo::withTrashed()->with(['album', 'collections'])->findMany($photoIds)->keyBy('id');
         $present = Face::query()
             ->whereIntegerInRaw('photo_id', $photoIds)
             ->whereNotNull('persona_id')

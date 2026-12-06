@@ -289,7 +289,7 @@ it('links a face to its photo only for people who may view the photo', function 
     [$open, $binned] = [faceTaggingPhoto($owner, Visibility::Public), faceTaggingPhoto($owner, Visibility::Public)];
     $faces = [faceTaggingFace($open), faceTaggingFace($binned)];
     // Still in the shared library, but only in an album in the trash.
-    $binned->albums->sole()->delete();
+    $binned->album->delete();
     $this->actingAs($me);
 
     Livewire::test(Faces::class)

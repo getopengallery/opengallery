@@ -23,7 +23,7 @@ class ImagesOfYouController extends Controller
         $pageIds = array_slice($ids, ($page - 1) * AlbumController::PHOTOS_PER_PAGE, AlbumController::PHOTOS_PER_PAGE);
 
         $photos = $pageIds === [] ? new Collection : Photo::query()
-            ->with(['media', 'albums'])
+            ->with(['media', 'album', 'collections'])
             ->whereKey($pageIds)
             ->get()
             ->sortBy(fn (Photo $photo): int => array_search($photo->id, $pageIds, true))

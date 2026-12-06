@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Albums\Schemas;
 
+use App\Enums\AlbumKind;
 use App\Enums\CollaboratorRole;
 use App\Enums\Permission;
 use App\Enums\PhotoOrder;
@@ -92,6 +93,18 @@ class AlbumForm
         return Section::make(__('Album'))->extraAttributes(['class' => 'og-album-card'])
             ->columns(2)
             ->schema([
+                // Chosen once: an album owns its photos and files, a collection only shows photos owned by albums.
+                Radio::make('kind')
+                    ->label(__('Type'))
+                    ->options(AlbumKind::class)
+                    ->descriptions([
+                        AlbumKind::Album->value => __('Stores its photos. Every photo belongs to exactly one album.'),
+                        AlbumKind::Collection->value => __('Groups photos from your albums without moving them.'),
+                    ])
+                    ->default(AlbumKind::Album->value)
+                    ->required()
+                    ->visible(fn (?Album $record): bool => $record === null)
+                    ->columnSpanFull(),
                 TextInput::make('title')
                     ->required()
                     ->maxLength(255)

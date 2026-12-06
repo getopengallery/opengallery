@@ -37,7 +37,7 @@ class ImagesOfYou
                 ->where('dismissed', false)
                 ->whereIn('persona_id', Persona::query()->where('user_id', $user->id)->select('id'))
                 ->select('photo_id'))
-            ->with('albums')
+            ->with(['album', 'collections'])
             ->orderByRaw('coalesce(taken_at, created_at) desc')
             ->orderByDesc('id');
         $open = [];

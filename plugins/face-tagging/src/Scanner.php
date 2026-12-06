@@ -49,7 +49,7 @@ class Scanner
 
         $photos->where(fn (Builder $loadable) => $loadable
             ->where('photos.uploader_id', $user->id)
-            ->orWhereIn('photos.id', DB::table('album_photo')->select('photo_id')->whereIn('album_id', $albums)));
+            ->orWhere(fn (Builder $inAlbums) => $inAlbums->inAlbums($albums)));
     }
 
     /**

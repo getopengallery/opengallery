@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Albums\Tables;
 
+use App\Enums\AlbumKind;
 use App\Enums\Permission;
 use App\Enums\Visibility;
 use App\Filament\Actions\OpenOnSiteAction;
@@ -67,6 +68,11 @@ class AlbumsTable
                         $record->parent === null => self::counts($record),
                         default => __('In :album, :counts', ['album' => $record->parent->path(), 'counts' => self::counts($record)]),
                     }),
+                TextColumn::make('kind')
+                    ->label(__('Type'))
+                    ->badge()
+                    ->color(fn (Album $record): string => $record->isCollection() ? 'info' : 'gray')
+                    ->toggleable(),
                 TextColumn::make('visibility')
                     ->badge()
                     ->icon(fn (Album $record) => $record->hasPassword() ? Heroicon::LockClosed : null)
@@ -98,6 +104,9 @@ class AlbumsTable
             ])
             ->tap(fn (Table $table) => FilterBar::configure($table, primary: ['visibility', 'owner', 'changed']))
             ->filters([
+                SelectFilter::make('kind')
+                    ->label(__('Type'))
+                    ->options(AlbumKind::class),
                 SelectFilter::make('visibility')
                     ->options(Visibility::class)
                     ->multiple(),

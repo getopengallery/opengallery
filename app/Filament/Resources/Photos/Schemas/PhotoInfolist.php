@@ -4,7 +4,6 @@ namespace App\Filament\Resources\Photos\Schemas;
 
 use App\Filament\Resources\Albums\AlbumResource;
 use App\Filament\Resources\Users\UserResource;
-use App\Models\Album;
 use App\Models\Photo;
 use App\Support\Licensing;
 use App\Support\PhotoExif;
@@ -42,15 +41,20 @@ class PhotoInfolist
                         Section::make(__('Where it is'))
                             ->extraAttributes(['class' => 'og-fill'])
                             ->schema([
-                                TextEntry::make('albums')
-                                    ->label(fn (Photo $record) => $record->albums->count() === 1 ? __('Album') : __('Albums'))
-                                    // Album ids: each line is worded and linked on its own (formatStateUsing / url).
-                                    ->state(fn (Photo $record) => $record->albums->modelKeys() ?: null)
-                                    ->formatStateUsing(fn (Photo $record, mixed $state): string => AlbumResource::labelFor($record->albums->find($state)))
-                                    ->url(fn (Photo $record, mixed $state): ?string => AlbumResource::editUrlFor($record->albums->find($state)))
+                                TextEntry::make('album')
+                                    ->label(__('Album'))
+                                    ->state(fn (Photo $record) => $record->album_id)
+                                    ->formatStateUsing(fn (Photo $record): string => AlbumResource::labelFor($record->album))
+                                    ->url(fn (Photo $record): ?string => AlbumResource::editUrlFor($record->album)),
+                                TextEntry::make('collections')
+                                    ->label(__('Collections'))
+                                    // Collection ids: each line is worded and linked on its own (formatStateUsing / url).
+                                    ->state(fn (Photo $record) => $record->collections->modelKeys() ?: null)
+                                    ->formatStateUsing(fn (Photo $record, mixed $state): string => AlbumResource::labelFor($record->collections->find($state)))
+                                    ->url(fn (Photo $record, mixed $state): ?string => AlbumResource::editUrlFor($record->collections->find($state)))
                                     ->listWithLineBreaks()
-                                    ->bulleted(fn (Photo $record) => $record->albums->count() > 1)
-                                    ->placeholder(__('In no album')),
+                                    ->bulleted(fn (Photo $record) => $record->collections->count() > 1)
+                                    ->placeholder(__('In no collection')),
                                 self::coverOfEntry(),
                                 TextEntry::make('tag_names')
                                     ->label(__('Tags'))

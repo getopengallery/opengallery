@@ -25,13 +25,12 @@ use Filament\Schemas\Components\Grid;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Spatie\Permission\Models\Permission as PermissionModel;
 
 /**
- * Bulk actions of the media library besides adding to and removing from one
- * album and the license (PhotosTable): tags, uploader, leaving every album,
+ * Bulk actions of the media library besides moving to an album, adding to and
+ * removing from a collection and the license (PhotosTable): tags, uploader, leaving every album,
  * zip download and renaming by pattern. Each acts only on the selected
  * photos the user may change and says how many were left out. Filament runs
  * bulk actions inside one activity-log batch, so field changes are counted
@@ -216,35 +215,26 @@ class PhotoBulkActions
             ->modalDescription(__('The photos leave every album they are in and move to their uploader\'s "Unsorted uploads", where only the uploader sees them.'))
             ->action(function (Collection $records): void {
                 $user = auth()->user();
-                $removable = $records->load(['albums', 'uploader'])->filter(fn (Photo $photo): bool => $user->can('delete', $photo));
+                $removable = $records->load(['album', 'collections', 'uploader'])->filter(fn (Photo $photo): bool => $user->can('delete', $photo));
 
-                // Into the uploader's "Unsorted uploads" first, so no photo is ever in no album.
-                $keep = [];
-
-                foreach ($removable->groupBy(fn (Photo $photo) => ($photo->uploader ?? $user)->id) as $photosOfOnePerson) {
-                    $inbox = Album::inbox($photosOfOnePerson->first()->uploader ?? $user);
-                    $inbox->addPhotos($photosOfOnePerson->modelKeys());
-
-                    foreach ($photosOfOnePerson as $photo) {
-                        $keep[$photo->id] = $inbox->id;
-                    }
-                }
-
-                // Then out of every other album, logged once per album. Covers move on through the pivot.
-                $byAlbum = [];
+                // Out of every collection, logged once per collection.
+                $byCollection = [];
 
                 foreach ($removable as $photo) {
-                    foreach ($photo->albums as $album) {
-                        if ($album->id !== $keep[$photo->id]) {
-                            $byAlbum[$album->id] ??= ['album' => $album, 'photos' => []];
-                            $byAlbum[$album->id]['photos'][] = $photo->id;
-                        }
+                    foreach ($photo->collections as $collection) {
+                        $byCollection[$collection->id] ??= ['album' => $collection, 'photos' => []];
+                        $byCollection[$collection->id]['photos'][] = $photo->id;
                     }
                 }
 
-                foreach ($byAlbum as ['album' => $album, 'photos' => $photoIds]) {
-                    $album->detachPhotos($photoIds);
-                    ActivityLog::photosRemoved($album, count($photoIds));
+                foreach ($byCollection as ['album' => $collection, 'photos' => $photoIds]) {
+                    $collection->detachPhotos($photoIds);
+                    ActivityLog::photosRemoved($collection, count($photoIds));
+                }
+
+                // The album that owns a photo cannot be left without taking the photo along: into the uploader's "Unsorted uploads".
+                foreach ($removable->groupBy(fn (Photo $photo) => ($photo->uploader ?? $user)->id) as $photosOfOnePerson) {
+                    Album::inbox($photosOfOnePerson->first()->uploader ?? $user)->addPhotos($photosOfOnePerson->modelKeys());
                 }
 
                 self::notify(
@@ -264,7 +254,7 @@ class PhotoBulkActions
             ->icon(Heroicon::OutlinedArrowDownTray)
             ->action(function (Collection $records, Component $livewire): void {
                 $user = auth()->user();
-                $records->load(['albums']);
+                $records->load(['album', 'collections']);
                 $downloadable = $records->filter(fn (Photo $photo): bool => AlbumAccess::canDownload($user, $photo));
                 $refused = $records->count() - $downloadable->count();
 
@@ -301,10 +291,9 @@ class PhotoBulkActions
         );
     }
 
-    /** @param Collection<int, Photo> $photos with their albums */
+    /** @param Collection<int, Photo> $photos with their album */
     private static function changeUploaderOf(Collection $photos, User $uploader): void
     {
-        $oldInboxes = [];
         $moving = [];
 
         try {
@@ -318,41 +307,14 @@ class PhotoBulkActions
                 ActivityLog::changedInBulk($photo);
 
                 // The previous uploader's private "Unsorted uploads" is no place for someone else's photo.
-                $oldInbox = $photo->albums->first(fn (Album $album) => $album->system_album === Album::INBOX && $album->owner_id === $previous);
-
-                if ($oldInbox) {
-                    $oldInboxes[$oldInbox->id] ??= $oldInbox;
-                    $moving[$photo->id] = $oldInbox->id;
+                if ($photo->album?->system_album === Album::INBOX && $photo->album->owner_id === $previous) {
+                    $moving[] = $photo->id;
                 }
             }
         } finally {
             // Also when changing one of the photos failed: those changed before it move.
             if ($moving !== []) {
-                self::moveToInbox(Album::inbox($uploader), $moving, $oldInboxes);
-            }
-        }
-    }
-
-    /**
-     * @param  array<int, int>  $moving  photo id => id of the "Unsorted uploads" it leaves
-     * @param  array<int, Album>  $oldInboxes
-     */
-    private static function moveToInbox(Album $inbox, array $moving, array $oldInboxes): void
-    {
-        try {
-            $inbox->addPhotos(array_keys($moving));
-        } finally {
-            // Only photos that did arrive leave the old one, so each stays in an album.
-            $arrived = DB::table('album_photo')->where('album_id', $inbox->id)
-                ->whereIntegerInRaw('photo_id', array_keys($moving))->pluck('photo_id')->flip()->all();
-            $byOldInbox = [];
-
-            foreach (array_intersect_key($moving, $arrived) as $photoId => $oldInboxId) {
-                $byOldInbox[$oldInboxId][] = $photoId;
-            }
-
-            foreach ($byOldInbox as $oldInboxId => $photoIds) {
-                $oldInboxes[$oldInboxId]->detachPhotos($photoIds);
+                Album::inbox($uploader)->addPhotos($moving);
             }
         }
     }
@@ -382,7 +344,7 @@ class PhotoBulkActions
     {
         $user = auth()->user();
 
-        return $photos->load('albums')->filter(fn (Photo $photo): bool => $user->can('update', $photo));
+        return $photos->load('album')->filter(fn (Photo $photo): bool => $user->can('update', $photo));
     }
 
     /** One message for the action: what was done, extra notes, and how many photos were left out. */

@@ -160,7 +160,7 @@ class MediaPicker extends Component implements HasActions, HasSchemas, HasTable
     {
         // The same filter chips as the media library; the album scope toggle comes first.
         return FilterBar::configure($table, primary: ['scope', 'albums', 'uploader', 'taken'])
-            ->query($this->availablePhotos()->with(['media', 'album']))
+            ->query($this->availablePhotos()->with(['media', 'album', 'collections']))
             ->defaultSort('created_at', 'desc')
             // Smaller pages than the library: the picker sits in a modal.
             ->tap(fn (Table $table) => MediaGrid::configure($table, ['openable' => false, 'single' => ! $this->multiple], perPage: 25))
