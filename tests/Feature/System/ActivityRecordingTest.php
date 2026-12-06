@@ -476,7 +476,7 @@ describe('logins and visits', function () {
         ActivityEvent::factory()->guestView()->for($quiet)->create();
         ActivityEvent::factory()->count(5)->guestView()->for($old)->create(['created_at' => now()->subDays(31)]);
 
-        expect(VisitStats::topAlbums(StatisticsRange::Month, userWithRole())->map(fn ($row) => [$row->album->id, $row->views])->all())
+        expect(VisitStats::topAlbums(StatisticsRange::Month->period(), userWithRole())->map(fn ($row) => [$row->album->id, $row->views])->all())
             ->toBe([[$popular->id, 3], [$quiet->id, 1]]);
     });
 
