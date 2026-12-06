@@ -10,6 +10,7 @@ use App\Filament\Actions\UploadExtensionAction;
 use App\Filament\Navigation\NavigationGroup;
 use App\Filament\Tables\EmptyState;
 use App\Filament\Tables\ExtensionsTable;
+use App\Filament\Tables\FilterBar;
 use App\Support\ActivityLog;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -78,7 +79,7 @@ class Themes extends Page implements HasTable
 
         return $table
             // The theme in use comes first, then the others by name.
-            ->records(fn (?string $search): array => collect(ExtensionsTable::records(
+            ->records(fn (?string $search, array $filters): array => collect(ExtensionsTable::records(
                 $themes->all(),
                 $search,
                 fn (Manifest $theme): array => [
@@ -90,6 +91,7 @@ class Themes extends Page implements HasTable
                         ->values()
                         ->all(),
                 ],
+                filters: $filters,
             ))->sortByDesc('active')->all())
             ->searchable()
             ->paginated(false)
@@ -119,6 +121,8 @@ class Themes extends Page implements HasTable
                     ->modalDescription(__('Visitors see the new look right away. Each theme keeps its own settings, so you can switch back at any time.'))
                     ->modalSubmitActionLabel(__('Activate'))
                     ->visible(fn (array $record): bool => ! $record['active'])
+                    ->disabled(fn (array $record): bool => ! $record['compatible'])
+                    ->tooltip(fn (array $record): ?string => $record['compatible'] ? null : ExtensionsTable::incompatibleReason($record))
                     ->action(fn (array $record) => $this->activate($record['slug'])),
                 // Marks the theme in use in the same place. Primary is the active
                 // theme's own colour here, since the admin follows the active theme.
@@ -139,6 +143,8 @@ class Themes extends Page implements HasTable
                     ->url(fn (array $record): ?string => $this->settingsUrl($record['slug']))
                     ->visible(fn (array $record): bool => $this->settingsUrl($record['slug']) !== null),
             ])
+            ->tap(fn (Table $table) => FilterBar::configure($table, primary: ['compatibility']))
+            ->filters([ExtensionsTable::compatibilityFilter()])
             ->tap(fn (Table $table) => EmptyState::apply($table, __('No themes are installed.'), null, Heroicon::OutlinedSwatch));
     }
 
@@ -158,6 +164,7 @@ class Themes extends Page implements HasTable
         abort_unless(static::canAccess(), 403);
 
         $themes = app(ThemeManager::class);
+        abort_if($themes->all()->get($slug)?->isCompatible() === false, 422, __('This theme needs a newer OpenGallery version.'));
         $themes->activate($slug);
         ActivityLog::extensionChanged(ActivityType::ThemeActivated, $themes->all()->get($slug)->name);
 

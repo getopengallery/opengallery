@@ -4,6 +4,7 @@ namespace App\Extensions;
 
 use App\Enums\Permission;
 use App\Models\User;
+use App\Support\AppVersion;
 use App\Support\ProductionCaches;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -212,6 +213,11 @@ class ExtensionInstaller
 
         if (! is_array($data) || ! is_string($data['name'] ?? null) || trim($data['name']) === '') {
             throw new ExtensionInstallFailed(__('The :file in the zip file is not valid: it needs at least a "name".', ['file' => $manifestFile]));
+        }
+
+        $required = Manifest::requirement($data['requires_opengallery'] ?? null);
+        if (! Manifest::supports($required)) {
+            throw new ExtensionInstallFailed(__('This extension needs OpenGallery :version or later. This site runs :current.', ['version' => $required, 'current' => AppVersion::current()]));
         }
     }
 

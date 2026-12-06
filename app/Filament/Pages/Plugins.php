@@ -94,6 +94,7 @@ class Plugins extends Page implements HasTable
                     'inactive' => ! $row['active'],
                     default => true,
                 },
+                $filters,
             ))
             ->searchable()
             ->paginated(false)
@@ -103,8 +104,13 @@ class Plugins extends Page implements HasTable
                 ...ExtensionsTable::columns(),
                 ToggleColumn::make('active')
                     ->label(__('Active'))
-                    ->disabled(fn (array $record): bool => $record['locked'])
-                    ->tooltip(fn (array $record): ?string => $record['locked'] ? __('Enabled in the server configuration') : null)
+                    // An incompatible plugin that is already on stays on and can be turned off.
+                    ->disabled(fn (array $record): bool => $record['locked'] || (! $record['active'] && ! $record['compatible']))
+                    ->tooltip(fn (array $record): ?string => match (true) {
+                        $record['locked'] => __('Enabled in the server configuration'),
+                        ! $record['active'] && ! $record['compatible'] => ExtensionsTable::incompatibleReason($record),
+                        default => null,
+                    })
                     ->updateStateUsing(function (array $record, mixed $state): void {
                         if ((bool) $state !== $record['active']) {
                             $this->toggle($record['slug']);
@@ -117,6 +123,7 @@ class Plugins extends Page implements HasTable
                     ->label(__('Status'))
                     ->placeholder(__('All'))
                     ->options(['active' => __('Active'), 'inactive' => __('Inactive')]),
+                ExtensionsTable::compatibilityFilter(),
             ])
             ->recordActions([
                 // Same target as the row; the icon shows which plugins have settings.
@@ -162,8 +169,9 @@ class Plugins extends Page implements HasTable
     }
 
     /**
-     * Turns these plugins on or off; ones already in that state, unknown or
-     * set in the server configuration are left alone.
+     * Turns these plugins on or off; ones already in that state, unknown,
+     * set in the server configuration or (when turning on) needing a newer
+     * OpenGallery version are left alone.
      *
      * @param  list<string>  $slugs
      */
@@ -175,10 +183,12 @@ class Plugins extends Page implements HasTable
 
         if (count($slugs) === 1) {
             abort_if($plugins->isEnabledByConfig($slugs[0]), 422, __('This plugin is enabled in the server configuration.'));
+            abort_if($enable && $plugins->all()->get($slugs[0])?->isCompatible() === false, 422, __('This plugin needs a newer OpenGallery version.'));
         }
 
         foreach ($slugs as $slug) {
-            if (! $plugins->all()->has($slug) || $plugins->isEnabledByConfig($slug) || $plugins->isEnabled($slug) === $enable) {
+            if (! $plugins->all()->has($slug) || $plugins->isEnabledByConfig($slug) || $plugins->isEnabled($slug) === $enable
+                || ($enable && ! $plugins->all()->get($slug)->isCompatible())) {
                 continue;
             }
 

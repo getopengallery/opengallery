@@ -2,6 +2,8 @@
 
 namespace App\Extensions;
 
+use App\Support\AppVersion;
+
 /**
  * Parsed theme.json / plugin.json.
  */
@@ -48,6 +50,41 @@ final readonly class Manifest
     public function get(string $key, mixed $default = null): mixed
     {
         return data_get($this->data, $key, $default);
+    }
+
+    /** Lowest OpenGallery version the extension works with ("requires_opengallery"), or null for any. */
+    public function requiredVersion(): ?string
+    {
+        return self::requirement($this->get('requires_opengallery'));
+    }
+
+    /** Whether this site's OpenGallery version is new enough for the extension. */
+    public function isCompatible(): bool
+    {
+        return self::supports($this->requiredVersion());
+    }
+
+    /** A manifest's "requires_opengallery" value as a version ("0.6" or "0.6.1"); anything else counts as none. */
+    public static function requirement(mixed $value): ?string
+    {
+        return is_string($value) && preg_match('/^\d+\.\d+(\.\d+)?$/', $value) === 1 ? $value : null;
+    }
+
+    /**
+     * Whether $version (this site's by default) is at least $required. A
+     * pre-release counts as its version (1.3.0-dev.4 as 1.3.0); development
+     * copies without a release number (the repository's "0.2.0-dev", "dev")
+     * meet every requirement, so extensions can be built against them.
+     */
+    public static function supports(?string $required, ?string $version = null): bool
+    {
+        $version ??= AppVersion::current();
+
+        if ($required === null || ! AppVersion::isRelease($version) || preg_match('/-dev$/', $version) === 1) {
+            return true;
+        }
+
+        return version_compare((string) preg_replace('/-.*$/', '', $version), $required, '>=');
     }
 
     /** The name to show, translated if theme.json / plugin.json gives a translation key. */

@@ -1726,5 +1726,14 @@
     "Has an end date": "Mit Enddatum",
     "Sharing ended": "Freigabe beendet",
     "No end date": "Ohne Enddatum",
-    "Without photos": "Ohne Fotos"
+    "Without photos": "Ohne Fotos",
+    "Requires": "Benötigt",
+    "OpenGallery :version or later": "OpenGallery :version oder neuer",
+    "Needs OpenGallery :version": "Braucht OpenGallery :version",
+    "Compatibility": "Kompatibilität",
+    "Compatible": "Kompatibel",
+    "Not compatible": "Nicht kompatibel",
+    "This extension needs OpenGallery :version or later. This site runs :current.": "Diese Erweiterung braucht OpenGallery :version oder neuer. Diese Seite läuft mit :current.",
+    "This plugin needs a newer OpenGallery version.": "Dieses Plugin braucht eine neuere OpenGallery-Version.",
+    "This theme needs a newer OpenGallery version.": "Dieses Theme braucht eine neuere OpenGallery-Version."
 }
