@@ -8,8 +8,10 @@ use App\Filament\Pages\Themes;
 use App\Filament\Pages\ThemeSettings;
 use App\Models\ActivityEvent;
 use App\Models\User;
+use App\Support\AppVersion;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Livewire\Livewire;
 
 describe('with the installed themes', function () {
@@ -37,6 +39,26 @@ describe('with the installed themes', function () {
         $page->callMountedAction()->assertRedirect(Themes::getUrl());
         expect(app(ThemeManager::class)->active()->slug)->toBe('scrapbook');
     });
+});
+
+it('will not activate a theme that needs a newer OpenGallery version', function () {
+    adminUseExtensionSandbox();
+    File::ensureDirectoryExists($this->root.'/themes/future');
+    File::put($this->root.'/themes/future/theme.json', '{"name": "Future", "requires_opengallery": "99.0"}');
+    $versionFile = tempnam(sys_get_temp_dir(), 'og-version-');
+    File::put($versionFile, '1.0.0');
+    AppVersion::useFile($versionFile);
+    actingAsRole(Role::Admin);
+
+    Livewire::test(Themes::class)
+        ->assertSee('Needs OpenGallery 99.0')
+        ->assertActionDisabled(TestAction::make('activate')->table('future'))
+        ->call('activate', 'future')->assertStatus(422);
+    expect(app(ThemeManager::class)->active()->slug)->toBe('default');
+
+    AppVersion::useFile(null);
+    File::delete($versionFile);
+    adminRemoveExtensionSandbox();
 });
 
 describe('uploading a theme', function () {

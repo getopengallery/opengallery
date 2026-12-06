@@ -5,7 +5,9 @@ use App\Enums\Role;
 use App\Extensions\PluginManager;
 use App\Filament\Pages\Plugins;
 use App\Models\ActivityEvent;
+use App\Support\AppVersion;
 use Filament\Actions\Testing\TestAction;
+use Illuminate\Support\Facades\File;
 use Livewire\Livewire;
 use Plugins\IdentityProviders\Filament\Settings as IdentityProviderSettings;
 
@@ -66,6 +68,58 @@ describe('as an admin', function () {
         expect(app(PluginManager::class)->isEnabled('identity-providers'))->toBeTrue();
 
         Livewire::test(Plugins::class)->call('toggle', 'identity-providers')->assertStatus(422);
+    });
+});
+
+describe('plugins that need a newer OpenGallery version', function () {
+    beforeEach(function () {
+        adminUseExtensionSandbox();
+        foreach (['future' => ['Too New', '99.0'], 'current' => ['Fits Fine', '0.1'], 'future-on' => ['Already On', '99.0']] as $slug => [$name, $requires]) {
+            File::ensureDirectoryExists($this->root.'/plugins/'.$slug);
+            File::put($this->root.'/plugins/'.$slug.'/plugin.json', '{"name": "'.$name.'", "requires_opengallery": "'.$requires.'"}');
+        }
+        $this->versionFile = tempnam(sys_get_temp_dir(), 'og-version-');
+        File::put($this->versionFile, '1.0.0');
+        AppVersion::useFile($this->versionFile);
+        app(PluginManager::class)->enable('future-on');
+        actingAsRole(Role::Admin);
+    });
+
+    afterEach(function () {
+        AppVersion::useFile(null);
+        File::delete($this->versionFile);
+        adminRemoveExtensionSandbox();
+    });
+
+    it('flags them, refuses to turn them on, skips them in bulk and lets an enabled one be turned off', function () {
+        $plugins = app(PluginManager::class);
+
+        Livewire::test(Plugins::class)
+            ->assertSee('Needs OpenGallery 99.0')
+            ->assertSee('OpenGallery 0.1 or later')
+            ->call('toggle', 'future')->assertStatus(422);
+        expect($plugins->isEnabled('future'))->toBeFalse();
+
+        Livewire::test(Plugins::class)
+            ->selectTableRecords(['future', 'current'])
+            ->callAction(TestAction::make('enable')->table()->bulk());
+        expect($plugins->isEnabled('future'))->toBeFalse()
+            ->and($plugins->isEnabled('current'))->toBeTrue();
+
+        // Already on: it keeps running, and can be turned off.
+        expect($plugins->isEnabled('future-on'))->toBeTrue();
+        Livewire::test(Plugins::class)->call('toggle', 'future-on');
+        expect($plugins->isEnabled('future-on'))->toBeFalse();
+    });
+
+    it('filters the list by compatibility', function () {
+        Livewire::test(Plugins::class)
+            ->filterTable('compatibility', 'incompatible')
+            ->assertSee('Too New')
+            ->assertDontSee('Fits Fine')
+            ->filterTable('compatibility', 'compatible')
+            ->assertSee('Fits Fine')
+            ->assertDontSee('Too New');
     });
 });
 
