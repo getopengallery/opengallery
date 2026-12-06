@@ -30,9 +30,9 @@ For each user you can set:
 - **Groups**: which albums shared with groups the user can see.
 - **Storage**: only shown while [storage limits](#storage-limits) are on.
 
-People who register on the site themselves get the role "user". If you want to hear about them, turn on the e-mail about new accounts in the [site settings](settings.md#access).
+People who register on the site themselves get the role "user". If you want to hear about them, turn on the e-mail about new accounts in the [site settings](settings.md#users--visitors).
 
-**Approving accounts**: while **New accounts need an administrator's approval** is on in the [site settings](settings.md#access), people who sign up wait until someone who manages users approves them. The number next to **Users** in the navigation shows how many are waiting, and the filter **Waiting for approval** lists them (their e-mail address is marked "Waiting for approval"). Click **Approve** in their row or at the top of their page, or select several people and approve them at once. Either way you are asked to confirm first. Those who were waiting are told by e-mail and can use the gallery right away; anyone else in the selection is not affected. The "waiting for approval" [notification](../members-and-visitors/notifications.md) is then marked as read for everyone who manages users.
+**Approving accounts**: while **New accounts need an administrator's approval** is on in the [site settings](settings.md#users--visitors), people who sign up wait until someone who manages users approves them. The number next to **Users** in the navigation shows how many are waiting, and the filter **Waiting for approval** lists them (their e-mail address is marked "Waiting for approval"). Click **Approve** in their row or at the top of their page, or select several people and approve them at once. Either way you are asked to confirm first. Those who were waiting are told by e-mail and can use the gallery right away; anyone else in the selection is not affected. The "waiting for approval" [notification](../members-and-visitors/notifications.md) is then marked as read for everyone who manages users.
 
 **Send password link** at the top of a user's page e-mails them a new link to choose a password, for example when an invitation expired or someone is locked out. Earlier links stop working; their current password keeps working until they choose a new one. The link does not turn off [two-factor sign-in](#two-factor-sign-in), so it does not help someone who lost their phone.
 
@@ -63,7 +63,7 @@ If someone is [blocked after too many codes](../members-and-visitors/the-site.md
 
 ### Storage limits
 
-With **Limit storage per user** turned on in the [site settings](settings.md#storage), every person may only store photos up to a limit. In a user's account (when adding or editing), the **Storage** section sets theirs:
+With **Limit storage per user** turned on in the [site settings](settings.md#storage-per-user), every person may only store photos up to a limit. In a user's account (when adding or editing), the **Storage** section sets theirs:
 
 ![The Storage section of a user's page](../../assets/users-storage.webp)
 
@@ -86,7 +86,7 @@ Open a role to tick its permissions. They are grouped like in the list below; **
 
 Below the form, **Users with this role** lists who has it: search for people to add them, or use **Remove role**.
 
-- The built-in roles keep their names and cannot be deleted. Roles you created yourself can be renamed and deleted.
+- The built-in roles keep their names and cannot be deleted. Roles you created yourself can be renamed and deleted, also several at once: select them in the list (built-in roles cannot be selected) and choose **Delete** from the bulk actions.
 - You can change the permissions of the built-in roles; upgrading OpenGallery keeps your changes and only adds permissions that are new in that version (see [Upgrading](../getting-started/installation.md#upgrading)). The table below shows the standard set.
 
 These roles are built in:

@@ -6,7 +6,7 @@ order: 40
 
 Pages are simple content pages, such as an imprint, a privacy policy or an "About us" page. They are managed under **Gallery → Pages** in the admin. You need the permission "Edit pages".
 
-The pages list can be searched by title and filtered by **Published** (published pages or drafts) and **Who can see it** (everyone or members only).
+The pages list shows each page's address, whether it is published or members only, its **Author** and when it was last changed. The author is the person who created the page; it shows "Unknown" for pages whose author's account has been deleted (and for pages created before authors were recorded), and links to the person's account if you may manage users. Search the list by title or author name and sort it by either, or filter it by **Published** (published pages or drafts) and **Who can see it** (everyone or members only).
 
 ## Writing a page
 

@@ -12,6 +12,8 @@ The admin area follows the active theme's colours and corner style too, includin
 
 The installed themes are listed like plugins, with their name and description, a preview of their colours, version and author (on a phone only the name and description). Exactly one theme is in use at a time: it is listed first and marked **Active**. Click **Activate** in another theme's row and confirm to use that one instead. Visitors see the new look right away; the theme that was active before is switched off and the page reloads, so the admin takes on the new colours too. Each theme keeps its own settings, so you can switch back at any time.
 
+A theme can say which OpenGallery version it needs. The **Requires** column then shows "OpenGallery 1.2 or later". When this site runs an older version, it shows a red "Needs OpenGallery 1.2" badge instead (hover over it to see which version the site runs), and the theme cannot be activated. Use the **Compatibility** filter above the list to show only compatible or only not compatible themes. A copy of OpenGallery that is a development build (its version ends in `-dev`) accepts every theme.
+
 A theme with settings has a gear icon in its row. Click the row (or the gear) to customize the theme. This works for inactive themes too, so you can prepare a theme before switching to it.
 
 ![The themes list with the colour previews, the Active mark, the Activate buttons and the gear icons](../../assets/themes-list.webp)
@@ -22,6 +24,7 @@ Click **Upload theme** at the top of the list and choose the theme's zip file. T
 
 - The folder name in the zip is the name the theme is installed under. If the zip has no folder, the name of the zip file is used.
 - To update a theme, upload the new version and turn on **Replace the installed version**. Its settings are kept.
+- A theme that needs a newer OpenGallery than this site runs is refused with "This extension needs OpenGallery :version or later. This site runs :current." (with the real version numbers).
 - Themes can contain code that runs on the server: only upload themes from sources you trust. Uploading needs the permission "Upload themes and plugins". The button is not there without it, or when uploads are turned off in the [server configuration](../getting-started/installation.md#the-server-configuration-file).
 - The zip may be at most 50 MB (less if your server limits uploads further) and must not hold more than 5,000 files. Zips with links or with files that would land outside the theme folder are refused.
 
@@ -73,7 +76,7 @@ Corners and Typeface start at "From the palette", so a palette like Experimental
 
 ### Landing page
 
-The landing page is shown to visitors who are not logged in while public albums are turned off and the [site settings](settings.md#access) choose "A landing page".
+The landing page is shown to visitors who are not logged in while public albums are turned off and the [site settings](settings.md#users--visitors) choose "A landing page".
 
 It can also open the home page while the albums are listed there, for example when public albums are on. The landing page then fills the top of the home page, its button **View albums** leads down to the album list, and the albums follow below it. Only the first page of the album list starts with it.
 

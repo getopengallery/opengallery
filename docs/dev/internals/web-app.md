@@ -4,7 +4,7 @@ order: 80
 
 # Installable app
 
-The site can be installed as an app (a progressive web app): browsers offer to add it to the home screen or to install it, and it then opens in its own window. Everything is in core and works on plain shared hosting: a manifest served by Laravel, static icons, and one static service worker file. Admins turn it off with **Allow installing the site as an app** in Admin → Settings (`SiteSettings::WEB_APP`, read with `App\Support\WebApp::enabled()`, on by default).
+The site can be installed as an app (a progressive web app): browsers offer to add it to the home screen or to install it, and it then opens in its own window. Everything is in core and works on plain shared hosting: a manifest served by Laravel, static icons, and one static service worker file. Admins turn it off with **Allow installing the site as an app** in Admin → Settings → General (`GeneralSettings`) (`SiteSettings::WEB_APP`, read with `App\Support\WebApp::enabled()`, on by default).
 
 ## Pieces
 

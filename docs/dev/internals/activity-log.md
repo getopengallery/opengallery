@@ -83,12 +83,12 @@ Chunked uploads finish one photo per request. Each drop in the photo picker has 
 
 ## Statistics and the dashboard
 
-The admin page `App\Filament\Pages\Statistics` (System → Statistics, slug `statistics`, view `resources/views/filament/pages/statistics.blade.php`) needs `Permission::ViewStatistics` (`view statistics`, group "Admin area"; admins have it through the seeder, moderators do not, super admins always). It is separate from `view activity`. The period is the public property `$range` (`#[Url]`, a value of `App\Enums\StatisticsRange`: 7, 30, 90 days or 12 months, bucketed by day, day, week and month) and `$calendar` switches the activity calendar. The page holds no queries; they live in `App\Support\Statistics`, all cached with `Cache::remember()` for `CACHE_SECONDS` (600) and site-wide, so no access decision is cached:
+The admin page `App\Filament\Pages\Statistics` (System → Statistics, slug `statistics`, view `resources/views/filament/pages/statistics.blade.php`) needs `Permission::ViewStatistics` (`view statistics`, group "Admin area"; admins have it through the seeder, moderators do not, super admins always). It is separate from `view activity`. The period is the public property `$range` (`#[Url]`, a value of `App\Enums\StatisticsRange`: 7, 30, 90 days or 12 months, bucketed by day, day, week and month), or the dates `$from` and `$until` (`#[Url]`, `Y-m-d`) which win while both make a valid period; `$calendar` switches the activity calendar. Everything is computed from an `App\Support\Statistics\StatisticsPeriod`: `StatisticsRange::period()` gives a ready-made one ending today, `StatisticsPeriod::custom($from, $until)` a chosen one or null when the dates are unreadable, reversed, in the future or `MAX_DAYS` (3660) or more apart. A period has `start`, `end` (both included), `bucket()` (`day` up to 31 days, `week` up to 120, otherwise `month`; the ready-made ones fix theirs) and `getLabel()`. The page holds no queries; they live in `App\Support\Statistics`, all cached with `Cache::remember()` for `CACHE_SECONDS` (600) and site-wide, so no access decision is cached:
 
 | Class | Provides |
 | --- | --- |
-| `VisitStats` | `series($range)` (views by members and guests, downloads and logins per bucket), `weeks($n)` (the dashboard's "Last week" figures), `totals($range)`, `calendar(MEMBERS or GUESTS, $weeks = 53)`, `topAlbums($range, $viewer, $limit)`, `unopenedAlbums($range)` and `topDownloads($range)` |
-| `LibraryStats` | `totals()` (counts of the library, without system albums), `storage()`, `storageByAlbum()`, `storageByUploader()` and `growth($range)`; sizes come from [`MediaSizes`](media-library.md#file-sizes) |
+| `VisitStats` | `series($period)` (views by members and guests, downloads and logins per bucket), `weeks($n)` (the dashboard's "Last week" figures), `totals($period)`, `calendar(MEMBERS or GUESTS, $weeks = 53)`, `topAlbums($period, $viewer, $limit)`, `unopenedAlbums($period)` and `topDownloads($period)`; every figure is bounded by the period's end date |
+| `LibraryStats` | `totals()` (counts of the library, without system albums), `storage()`, `storageByAlbum()`, `storageByUploader()` and `growth($period)`; sizes come from [`MediaSizes`](media-library.md#file-sizes) |
 | `MemberActivityStats` | `overview()` and `leastActive()` from `users.last_login_at` (`ACTIVE_DAYS` 7, 30 and 90, `INACTIVE_DAYS` 180) |
 | `ExposureStats` | `overview()`: what anonymous visitors can reach (open photos and albums, passwords, guest invitations, visibility, expired access); personal system albums and the trash are left out |
 
@@ -98,7 +98,7 @@ The activity widgets (`App\Filament\Widgets\LibraryOverview`, `ActivityTrends`, 
 
 - `LibraryStats::totals()`: the library figures. The storage figure includes the generated sizes and links to Statistics for people who may open it.
 - `VisitStats::weeks()`: last week's album views, downloads and logins against the week before; the widget links to Statistics ("All statistics") when `Statistics::canAccess()`.
-- `VisitStats::topAlbums($range, $viewer, $limit)`: the five most viewed albums of the last 30 days, with "Show all" linking to Statistics.
+- `VisitStats::topAlbums($period, $viewer, $limit)`: the five most viewed albums of the last 30 days, with "Show all" linking to Statistics.
 - `App\Support\Dashboard\ActivityStats::recent(User $viewer, $limit)`: without `view any album`, entries whose `album_id` or album or photo subject the viewer cannot list (`Album::listableFor()`, `Photo::visibleTo()`) are left out. The activity log resource itself is not filtered.
 
 `ActivityEvent::subjectUrl()` links users, groups and roles only for people who may open those resources. The other dashboard widgets are described in [Dashboard widgets](../extending/dashboard-widgets.md).

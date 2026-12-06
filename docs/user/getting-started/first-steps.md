@@ -26,7 +26,7 @@ All settings are described in [Site settings](../administration/settings.md).
 
 ## 3. Decide who may see the gallery
 
-Still in **Settings**, under **Access**:
+Still in **Settings**, on the **Users & visitors** page:
 
 - **Allow people to create accounts**: leave it on for an open community, turn it off for a family or club where you add every member yourself.
 - **Show public albums to visitors who are not logged in**: turn it off if nothing should be visible without logging in. Visitors then see a landing page or the login page instead.

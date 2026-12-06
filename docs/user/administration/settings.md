@@ -6,7 +6,7 @@ order: 10
 
 Site-wide settings are in the admin menu, with one page per topic. You need the permission "Change site settings". Every change is recorded in the activity log.
 
-- **Settings**: [General](#general), [App](#app), [Search engines](#search-engines), [Access](#access), [Photos](#photos), [Storage](#storage), [Tags](#tags), [Licenses](#licenses) and [E-mail](#e-mail).
+- **Settings**: [General](#general) (with the [app](#app) and [search engines](#search-engines) settings), [Users & visitors](#users--visitors) (with the [storage per user](#storage-per-user)), [Photos](#photos) (with [tags](#tags) and [licenses](#licenses)) and [E-mail](#e-mail). Each is one long page; older addresses such as `/admin/settings/tags` open the page that now holds the setting.
 - **System**: [Background jobs](#background-jobs) and [Updates](#updates). The [log settings](#activity-log) open with the **Log settings** button on the activity log.
 
 Each page has its own **Save** button and saves only that page. If you try to leave a page with changes you have not saved, the browser asks first. To find a setting, type its name in the search field at the top of the admin, for example "favicon".
@@ -43,7 +43,7 @@ How the site presents itself in the header, the browser tab and e-mails.
 
 See [Languages](languages.md) for what is translated and how each person picks their own language.
 
-## App
+### App
 
 Visitors can install the site as an app: on a phone they add it to the home screen, on a computer they install it from the browser's address bar or menu. It then opens in its own window without the browser's bars, with your app icon (see [Installing the site as an app](../members-and-visitors/the-site.md#installing-the-site-as-an-app)).
 
@@ -54,30 +54,30 @@ The browser bar of the app takes the header colour of the active theme, also in 
 
 Photos and pages are never stored on the device. Only the site's styles, the logo and a short "You are offline" page are kept, so the app shows that page instead of a browser error when there is no connection.
 
-## Search engines
+### Search engines
 
 How the site appears in search results (Google, Bing and others) and in the previews that messengers, chat apps and social networks show when someone shares a link.
 
-![The Search engines settings page](../../assets/settings-search-engines.webp)
+![The search engine settings on the General page](../../assets/settings-search-engines.webp)
 
-### Search results
+#### Search results
 
 - **Site description**: one or two sentences about the site, up to 300 characters. Search results and link previews show it below the site name for the start page, and for pages without text of their own.
 - **Let search engines list the site**: on by default. Search engines may then list the start page, public albums and published pages. They find them through a sitemap the gallery keeps up to date by itself; its address is shown below the switch. Unlisted albums, password-protected albums, albums for logged-in members and members-only pages are never listed, and their pages ask search engines not to keep them.
 
   Turn it off for a private site, for example a family gallery. Every page then asks search engines to stay away and the sitemap is gone. Link previews in messengers keep working.
 
-### Crawlers
+#### Crawlers
 
 - **Ask AI crawlers to stay away**: on by default, only shown while search engines may list the site. Normal search engines may still list the site, but the crawlers that collect photos and text for AI models (from OpenAI, Anthropic, Google, Apple, Meta, Perplexity and others) are asked not to. Well-behaved crawlers respect this; it cannot technically stop the others.
 - **Extra robots.txt rules**: optional lines added to the site's robots.txt as written, for example to keep out one more crawler. Most sites need nothing here.
 - **robots.txt**: shows the file crawlers read, as it will look with the choices above. It updates while you change them; the site uses it once you save.
 
-### Site verification
+#### Site verification
 
 - **Google Search Console verification code** and **Bing Webmaster Tools verification code**: only shown while search engines may list the site. To see how your site does in Google or Bing, add it in [Google Search Console](https://search.google.com/search-console) or [Bing Webmaster Tools](https://www.bing.com/webmasters). When they ask how to confirm that the site is yours, choose the HTML tag method and paste the tag they show (or only the code inside it) here, save, and then click "Verify" there. Afterwards, submit the sitemap address shown under **Search results**.
 
-### Link previews
+#### Link previews
 
 When someone shares the address of an album or a page, the preview shows its title, a short description and a photo:
 
@@ -89,7 +89,7 @@ When someone shares the address of an album or a page, the preview shows its tit
 
 The symbols use the colours of the active theme. Messengers keep previews for a while. After changing a cover or the description, a link shared earlier may still show the old preview.
 
-## Access
+## Users & visitors
 
 ### Accounts
 
@@ -108,6 +108,18 @@ The symbols use the colours of the active theme. Messengers keep previews for a 
 
 - **Allow sharing albums by e-mail with people without an account**: on by default. Albums shared with "Specific users & groups" can then be shared with e-mail addresses too. Those people, the guests, get a personal link and confirm each visit with a code sent to their e-mail address (see [Sharing with people without an account](../content/sharing.md#sharing-with-people-without-an-account)). The option to invite by e-mail only appears while [e-mail](#e-mail) works. Turning this off stops guests from opening albums; they get their access back when you turn it on again.
 - **Days guests keep access**: only shown while sharing by e-mail is on. Counted from when the guest was added; 30 by default, 0 means no limit, at most 3650.
+
+### Storage per user
+
+How much photo storage each person may use. See [Storage limits](users-and-permissions.md#storage-limits) for setting a limit for one person.
+
+![The Storage per user section](../../assets/settings-storage.webp)
+
+- **Limit storage per user**: off by default. While it is off, nobody is limited and the rest of this section is hidden.
+- **Default limit**: only shown while limits are on, required, in GB (between 1 and 1,000,000; 10 by default). It applies to everyone without a limit of their own, so changing it changes theirs too.
+
+1 GB here is 1024 × 1024 × 1024 bytes. What counts and what happens when a limit is reached is described under [Storage limits](users-and-permissions.md#storage-limits).
+
 
 ## Photos
 
@@ -165,44 +177,33 @@ Only photos uploaded after you save are compressed. Once compression is saved as
 - **Users can play a slideshow**: on by default. A play button in the photo viewer shows the photos one after another.
 - **Seconds per photo**: how long each photo stays in the slideshow, 5 by default, between 2 and 60. Only shown while the slideshow is on.
 
-## Storage
-
-How much photo storage each person may use. See [Storage limits](users-and-permissions.md#storage-limits) for setting a limit for one person.
-
-![The Storage settings page](../../assets/settings-storage.webp)
-
-- **Limit storage per user**: off by default. While it is off, nobody is limited and the rest of this page is hidden.
-- **Default limit**: only shown while limits are on, required, in GB (between 1 and 1,000,000; 10 by default). It applies to everyone without a limit of their own, so changing it changes theirs too.
-
-1 GB here is 1024 × 1024 × 1024 bytes. What counts and what happens when a limit is reached is described under [Storage limits](users-and-permissions.md#storage-limits).
-
-## Tags
+### Tags
 
 How people label albums and photos. See [Tags](../content/tags.md) for how tagging works.
 
-![The Tags settings page with its switches and predefined tags](../../assets/settings-tags.webp)
+![The tag settings with their switches and predefined tags](../../assets/settings-tags.webp)
 
 - **Use tags**: on by default. When off, the tag fields are hidden and the search ignores tags. Existing tags are kept and come back when you turn it on again.
 - **Allow new tags**: on by default. When off, people can only add predefined tags. Tags already on an album or photo stay.
 - **Suggest tags from everyone**: off by default. When on, everyone who tags sees every tag in use, which helps avoid several versions of the same tag. Tag names from private albums are then visible to them. When off, people see predefined tags, their own tags and tags on albums and photos they can open.
 - **Predefined tags**: tags offered to everyone, up to 200. Removing one here does not take it off albums and photos.
 
-## Licenses
+### Licenses
 
 Which license a photo carries, for example "CC BY 4.0" or "All rights reserved". See [Licenses](../content/licenses.md) for how people give photos a license and where it is shown.
 
-![The Licenses settings page with the default license and the licenses to choose from](../../assets/settings-licenses.webp)
+![The license settings with the default license and the licenses to choose from](../../assets/settings-licenses.webp)
 
 - **Use licenses**: off by default. When on, every new photo gets the default license, the photo page shows a **License** field and the photo information in the viewer shows the license. When off, licenses are hidden, but photos keep theirs and they come back when you turn it on again.
 - **Default license**: only shown while licenses are on, and required. New uploads get this license; photos uploaded before keep theirs, or stay without a license. Below the field you see the selected license's description in plain words and a **Read the license** link to its full text. The default license cannot be deactivated or deleted.
 - **Uploaders choose the license**: on by default. People who may edit a photo can then give it another license. When off, new photos always get the default license and nobody except people with the permission "Change site settings" can change it.
 - **Licenses to choose from**: only shown while uploaders may choose. A checkbox list of the active licenses, each with its description in plain words. The default license can always be chosen. People with the permission "Change site settings" can always pick any active license, even with choosing turned off.
 
-The **Edit licenses** button at the top opens the list of licenses.
+The **Edit licenses** button at the top of the Photos page opens the list of licenses.
 
-### The list of licenses
+#### The list of licenses
 
-The list is opened from this page and is not in the menu; it needs the permission "Change site settings". Click a license to edit it, or **New license** to add one. Each license has:
+The list is opened from the Photos page and is not in the menu; it needs the permission "Change site settings". Click a license to edit it, or **New license** to add one. Each license has:
 
 - **Short name**: shown next to the photo, for example "CC BY 4.0".
 - **Full name**: shown when pointing at the short name.
@@ -217,7 +218,7 @@ A license can only be deleted while no photo uses it, trashed photos included; o
 
 ## E-mail
 
-The gallery sends e-mails such as password reset links, invitations to new users, notices when an album is shared with someone, and (if turned on under [Access](#access)) notices about new accounts. They go out in each recipient's language. While e-mail works, people who sign up (or change their address) must confirm it with a link before they use the gallery. To try all of this before you have a mail server, choose **Test mailbox** (see below).
+The gallery sends e-mails such as password reset links, invitations to new users, notices when an album is shared with someone, and (if turned on under [Users & visitors](#users--visitors)) notices about new accounts. They go out in each recipient's language. While e-mail works, people who sign up (or change their address) must confirm it with a link before they use the gallery. To try all of this before you have a mail server, choose **Test mailbox** (see below).
 
 ### Delivery
 

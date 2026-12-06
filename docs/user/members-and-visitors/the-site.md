@@ -25,7 +25,7 @@ The home page lists the top-level albums the visitor may see, 24 per page, with 
 
 The search field at the top finds albums and collections by title, description or [tag](../content/tags.md), also albums inside other albums. While tagging is on it also finds photos by tag, shown below the albums. It only finds what the visitor could also reach by clicking through the lists: an album inside an album they may not see stays out of the results. **Show all albums** goes back to the full list.
 
-What visitors who are not logged in see depends on the [site settings](../administration/settings.md#access):
+What visitors who are not logged in see depends on the [site settings](../administration/settings.md#users--visitors):
 
 - With **Show public albums to visitors who are not logged in** turned on, they see the public albums.
 - With it turned off, they see a landing page or the login page, as chosen in **What visitors who are not logged in see**. The landing page shows a heading, a text, an optional image and buttons to log in and, while sign-up is open, to create an account. Its content and layout are set in the theme settings.

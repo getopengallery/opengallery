@@ -6,7 +6,7 @@ order: 27
 
 A license tells others what they may do with a photo, for example "CC BY 4.0" (share it, as long as you name the photographer) or "All rights reserved". Every photo can carry one license.
 
-Licenses are off by default. An administrator turns them on, and chooses the license new photos get, under [Settings → Licenses](../administration/settings.md#licenses). While they are off, nothing about licenses is shown, but photos keep the license they have.
+Licenses are off by default. An administrator turns them on, and chooses the license new photos get, under [Settings → Photos → Licenses](../administration/settings.md#licenses). While they are off, nothing about licenses is shown, but photos keep the license they have.
 
 ## The license of a new photo
 

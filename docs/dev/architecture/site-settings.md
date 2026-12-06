@@ -26,7 +26,7 @@ The site settings (pages of the cluster `App\Filament\Clusters\Settings\Settings
 | `SEARCH_INDEXING` | `seo.indexing` | `SiteSettings::searchIndexing()` (robots.txt, sitemap, `robots` meta tag; on by default) |
 | `BLOCK_AI_CRAWLERS` | `seo.block_ai_crawlers` | `SiteSettings::blocksAiCrawlers()` (on by default; `SearchEngines::AI_CRAWLERS`) |
 | `ROBOTS_EXTRA` | `seo.robots_extra` | `SiteSettings::robotsExtra()` (lines added to robots.txt as written) |
-| `GOOGLE_VERIFICATION`, `BING_VERIFICATION` | `seo.google_verification`, `seo.bing_verification` | `SiteSettings::googleVerification()`, `bingVerification()` (the code only; `SearchEngineSettings::verificationCode()` takes it out of a pasted meta tag) |
+| `GOOGLE_VERIFICATION`, `BING_VERIFICATION` | `seo.google_verification`, `seo.bing_verification` | `SiteSettings::googleVerification()`, `bingVerification()` (the code only; `GeneralSettings::verificationCode()` takes it out of a pasted meta tag) |
 | `LOGO`, `LOGO_DARK`, `FAVICON` | `site.logo`, `site.logo_dark`, `site.favicon` | `SiteSettings::assetUrl()`, `faviconUrl()` |
 | `APP_ICON` | `site.app_icon` | `SiteSettings::assetPath('app-icon')`, `WebApp::iconUrl()` |
 | `WEB_APP` | `site.web_app` | `WebApp::enabled()` (on by default) |
@@ -112,6 +112,8 @@ A page declares:
 - Optional hooks: `prepareValue()`, `fileReplaced()`, `afterFieldsStored()` and `afterSettingsApplied()`.
 
 `save()` only touches the page's own fields. `/admin/settings` redirects to the first page. Every page warns before leaving with unsaved changes. Link to a topic with its class, for example `EmailSettings::getUrl()`; `SettingsPage::menuPath()` gives its translated menu path, such as "System → Updates".
+
+The topics are merged into a few long pages: `GeneralSettings` (slug `general`: identity, language, the installable app and everything for search engines), `AccessSettings` (slug `access`, labelled "Users & visitors": accounts, visitors, guests and the storage limit per user), `PhotoSettings` (slug `photos`: albums, uploads, downloads, photo information, tags and licenses, with an **Edit licenses** header action) and `EmailSettings`. The classes `AppSettings`, `SearchEngineSettings`, `TagSettings`, `LicenseSettings` and `StorageSettings` no longer exist; the old addresses `/admin/settings/{app,search-engines,tags,licenses,storage}` are redirected to the page that holds their fields (registered in `AdminPanelProvider`), so bookmarks and links keep working. Link to a field's page with the class that holds it, for example `PhotoSettings::getUrl()`.
 
 `ActivityLogSettings` is the exception in the menu: it opens from the **Log settings** header action of `ManageActivityEvents`, and only people who cannot open the log get a menu entry for it (`shouldRegisterNavigation()`).
 

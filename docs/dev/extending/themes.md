@@ -61,6 +61,7 @@ Everything except `theme.json` is optional. Administrators install a theme by co
 | `styles` | Extra stylesheets from `assets/`, loaded after the core CSS. |
 | `admin.primary` | Optional primary colour for the admin panel (defaults to the theme's `--og-primary`). |
 | `settings` | The settings form shown under Themes → gear icon (see [Settings](#settings)). |
+| `requires_opengallery` | Optional lowest OpenGallery version, `"X.Y"` or `"X.Y.Z"`; anything else is ignored. An incompatible theme is flagged, cannot be activated and is refused by the zip installer (see [Requiring an OpenGallery version](plugins.md#requiring-an-opengallery-version)). |
 
 ## Tokens
 

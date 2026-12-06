@@ -32,7 +32,7 @@ Moving between admin pages is quick: only the page changes, without reloading th
 | **Users & access → Roles** | [Roles and permissions](../administration/users-and-permissions.md#roles) | "Manage roles" |
 | **Appearance & extensions → Themes** | [Themes](../administration/themes.md) | "Choose and set up themes" |
 | **Appearance & extensions → Plugins** | [Plugins](../administration/plugins.md) | "Turn plugins on and off" |
-| **Settings → General, App, Search engines, Access, Photos, Storage, Tags, Licenses, E-mail** | [Site settings](../administration/settings.md) | "Change site settings" |
+| **Settings → General, Users & visitors, Photos, E-mail** | [Site settings](../administration/settings.md) | "Change site settings" |
 | **System → Activity log** | [The activity log](../administration/activity.md#the-activity-log) | "See the dashboard and activity log" |
 | **System → Background jobs** | [Background jobs](../administration/settings.md#background-jobs) | "Change site settings" |
 | **System → Updates** | [Updates](../administration/settings.md#updates) | "Change site settings" |
@@ -69,6 +69,7 @@ Click a result, or move to it with the arrow keys and press Enter, to open it.
 
 Every list in the admin (albums, media, pages, users, groups, roles, the activity log and plugins) works the same way:
 
+- The toolbar of the albums, collections, pages, users, groups, roles and plugins lists has **Select all**, like the media library. Once something is selected, it shows "N selected · Select all · ×" together with the bulk actions; the cross clears the selection. Which bulk actions there are depends on the list: for example **Delete** for roles (the built-in ones cannot be selected) and **Turn on** and **Turn off** for plugins (plugins switched on in the server configuration cannot be selected). In the albums and collections lists, **Change order** sits at the right end of the toolbar, after the search.
 - The **search** field in the toolbar searches the list by name or title. In lists with filter chips the toolbar is one row: actions and selection on the left, the search field widening in the middle and the other controls at the right end. On a phone the search field gets its own row.
 - Each filter is a **chip** in a row above the list, for example **Album** or **Visibility**. Click a chip to open a small window with its choices: checkboxes where you may pick several (a few lists let you pick only one), and a search field. Lists of albums, people, tags, roles and groups always have one, because they grow over time; other lists get one when they have more than 7 choices. "No matches." appears when nothing fits. For albums, people, tags and similar choices the number next to each option says how many items in the list it covers. **Clear** in the window's header empties that one filter. The list updates as you pick.
 - A chip that is set shows its value, for example "Album: Sea +2" (the first choice and how many more) or "Taken: 2025", and a cross. Click the cross to remove that filter. **Reset all** sits at the right end of the row, next to the number of results (for example "15 results"), and shows only while a filter is set; it turns every filter off.
@@ -104,6 +105,10 @@ Names are plain text when you may not open what they point to: a person's page n
 An empty list says what it is for and offers its first step, for example **New album**. If the search or a filter hides every row, it says "Nothing matches" instead; change the search or the filters.
 
 The media library keeps its search and filters when you switch between list and grid. It has the most filters, for example tags, license, shape, resolution and file name (see [Finding photos](../content/photos.md#finding-photos)); the photo picker ("Add photos" in an album, choosing a cover) uses the same chips and filters.
+
+## Breadcrumbs
+
+List pages show no breadcrumbs. The page of a single record shows the name of its list and the record, for example "Albums > Mountains". The name of the record is not a link, and there is no extra "Edit" or "View" step; use the list's name to go back.
 
 ## Finding the documentation
 
