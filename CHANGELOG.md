@@ -4,6 +4,8 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-06
+
 **This version needs PHP 8.4.1 or newer, with the `iconv` extension.** Change the PHP version in your hosting control panel before you update.
 
 ### Added
@@ -110,6 +112,7 @@ First public release.
 
 - Release archives now run on PHP 8.3 as documented. Earlier archives needed PHP 8.4.1 or newer.
 
-[Unreleased]: https://github.com/getopengallery/opengallery/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/getopengallery/opengallery/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/getopengallery/opengallery/releases/tag/v0.6.0
 [0.5.0]: https://github.com/getopengallery/opengallery/releases/tag/v0.5.0
 [0.2.0]: https://github.com/getopengallery/opengallery/releases/tag/v0.2.0
