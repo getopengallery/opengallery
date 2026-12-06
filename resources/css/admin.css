@@ -508,12 +508,8 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
 .og-member-stack > a:focus-visible { outline: 2px solid rgb(var(--og-primary)); outline-offset: 2px; }
 .og-member-more { display: inline-grid; place-items: center; min-width: 1.875rem; width: auto; padding-inline: 0.375rem; font-size: 0.6875rem; font-weight: 600; background: rgb(var(--og-surface)); color: rgb(var(--og-ink)); }
 
-/* ---- Role form: permission groups in balanced columns ---------------- */
-@media (min-width: 48rem) {
-    .og-perm-columns > .fi-grid { display: block; column-count: 2; column-gap: 1.5rem; }
-    .og-perm-columns > .fi-grid > .fi-grid-col { break-inside: avoid; margin-bottom: 1.5rem; }
-    .og-perm-columns > .fi-grid > .fi-grid-col:last-child { margin-bottom: 0; }
-}
+/* ---- Role form: permission groups, two per row of equal height ------ */
+.og-perm-columns .fi-sc-section, .og-perm-columns .fi-sc-section > .fi-section { height: 100%; }
 
 /* ---- Compact photo tiles (picker, album photos, chosen photos) ------- */
 
