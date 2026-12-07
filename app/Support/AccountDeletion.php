@@ -55,7 +55,7 @@ class AccountDeletion
                     self::mergeSystemAlbum($album, $newOwner);
                 } elseif ($newOwner) {
                     $album->update(['owner_id' => $newOwner->id]);
-                } elseif ($album->system_album !== Album::PAGE_IMAGES && ! $album->trashed()) {
+                } elseif (! in_array($album->system_album, [Album::PAGE_IMAGES, Album::SITE_IMAGES], true) && ! $album->trashed()) {
                     $album->delete();
                 }
             }
@@ -67,7 +67,7 @@ class AccountDeletion
     /**
      * Deletes the user with their albums, collections and the photos those
      * albums own, permanently ("Unsorted uploads" included, "Page images"
-     * kept for the pages). Photos other people's collections show move to the
+     * and "Site images" kept for the pages and the theme). Photos other people's collections show move to the
      * "Unsorted uploads" of that collection's owner. Their uploads in other people's albums stay there,
      * collaborators keep their uploads in their own "Unsorted uploads", and
      * other people's albums inside theirs move up a level.
@@ -114,7 +114,11 @@ class AccountDeletion
     /** Moves the photos of a deleted user's system album into $newOwner's own album of that kind. */
     private static function mergeSystemAlbum(Album $album, User $newOwner): void
     {
-        $target = $album->system_album === Album::INBOX ? Album::inbox($newOwner) : Album::pageImages($newOwner);
+        $target = match ($album->system_album) {
+            Album::INBOX => Album::inbox($newOwner),
+            Album::SITE_IMAGES => Album::siteImages($newOwner),
+            default => Album::pageImages($newOwner),
+        };
         $photoIds = DB::table('photos')->where('album_id', $album->id)->orderBy('sort_order')->pluck('id')->all();
 
         if ($photoIds !== []) {
