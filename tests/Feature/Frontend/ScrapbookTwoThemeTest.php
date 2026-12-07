@@ -2,7 +2,9 @@
 
 use App\Enums\Visibility;
 use App\Models\Album;
+use App\Models\Photo;
 use App\Models\Setting;
+use App\Models\User;
 use App\Support\SiteSettings;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Storage;
@@ -163,3 +165,59 @@ it('numbers its pages in round stickers with Previous and Next links where they 
     'middle' => [3, true, true],
     'last' => [5, true, false],
 ]);
+
+it('stamps when and where the photos were taken on the album page', function () {
+    useTheme('scrapbook-2');
+    $album = Album::factory()->visibility(Visibility::Public)->create(['place' => 'Dolomites', 'starts_on' => '2025-08-12']);
+
+    $this->get(route('albums.show', $album))->assertOk()->assertSee('<p class="sb-stamp">August 12, 2025 · Dolomites</p>', false);
+    $this->get(route('albums.show', Album::factory()->visibility(Visibility::Public)->create()))->assertOk()->assertDontSee('sb-stamp', false);
+});
+
+it('names who added the photos of the spread to signed-in visitors only', function () {
+    useTheme('scrapbook-2');
+    $album = Album::factory()->visibility(Visibility::Public)->create();
+    galleryPhoto($album, User::factory()->create(['name' => 'Zora']));
+
+    $this->get(route('home'))->assertOk()->assertDontSee('added by')->assertDontSee('Zora');
+    $this->actingAs(User::factory()->create())->get(route('home'))->assertOk()->assertSee(', added by Zora');
+});
+
+it('offers to start the slideshow from the spread only when it is on and the album has several photos', function (int $photos, bool $enabled, bool $offered) {
+    useTheme('scrapbook-2');
+    applySiteSettings([SiteSettings::SLIDESHOW_ENABLED => $enabled]);
+    $album = Album::factory()->visibility(Visibility::Public)->create();
+    Photo::factory()->count($photos)->inAlbum($album)->create();
+
+    $page = $this->get(route('home'))->assertOk()->assertSee('id="latest-album"', false);
+
+    $offered
+        ? $page->assertSee(route('albums.show', $album).'#slideshow', false)->assertSee('Start the slideshow')
+        : $page->assertDontSee('#slideshow', false);
+})->with([
+    'several photos' => [2, true, true],
+    'one photo' => [1, true, false],
+    'slideshow off' => [2, false, false],
+]);
+
+it('shows the tag chips once, under the spread heading, and filters by them', function () {
+    useTheme('scrapbook-2');
+    $beach = tagged(Album::factory()->visibility(Visibility::Public)->create(['title' => 'Beach trip']), 'Beach');
+    Album::factory()->visibility(Visibility::Public)->create(['title' => 'Mountain trip']);
+
+    $page = $this->get(route('home'))->assertOk()->assertSee('name="tag" value="Beach"', false);
+    expect(substr_count($page->getContent(), 'aria-label="Filter albums"'))->toBe(1);
+
+    $filtered = $this->get(route('home', ['tag' => 'Beach']))->assertOk()->assertSee('aria-pressed="true"', false)->assertDontSee('id="latest-album"', false);
+    expect(foundAlbums($filtered))->toBe([$beach->id]);
+});
+
+it('shows more albums in place, keeping the pager for visitors without JavaScript', function () {
+    useTheme('scrapbook-2');
+    Album::factory()->count(25)->visibility(Visibility::Public)->create();
+
+    $page = $this->get(route('home'))->assertOk()->assertSee('data-og-more="albums"', false)->assertSee('Show 1 more album');
+
+    expect(substr_count($page->getContent(), 'rel="next"'))->toBe(2)
+        ->and($page->getContent())->toContain('<div class="mt-14" x-show="false">', 'class="sb-pager"');
+});

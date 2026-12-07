@@ -527,6 +527,57 @@ describe('the album settings', function () {
 
         Livewire::test(CreateAlbum::class)->assertSchemaStateSet(['photo_order' => PhotoOrder::TakenDesc]);
     });
+
+    it('saves where and when the photos were taken, and records the dates in the activity log', function () {
+        actingAsRole();
+        $album = Album::factory()->create();
+
+        albumPage($album)
+            ->fillForm(['place' => 'Dolomites, Italy', 'starts_on' => '2025-08-12', 'ends_on' => '2025-08-19'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $album = $album->fresh();
+        $changes = ActivityEvent::where('subject_id', $album->id)->latest('id')->first()->properties['changes'];
+
+        expect($album->place)->toBe('Dolomites, Italy')
+            ->and($album->starts_on->toDateString())->toBe('2025-08-12')
+            ->and($album->ends_on->toDateString())->toBe('2025-08-19')
+            ->and($changes)->toHaveKeys(['Place', 'Taken from', 'Until']);
+    });
+
+    it('does not accept an end before the start', function () {
+        actingAsRole();
+        $album = Album::factory()->create();
+
+        albumPage($album)
+            ->fillForm(['starts_on' => '2025-08-19', 'ends_on' => '2025-08-12'])
+            ->call('save')
+            ->assertHasFormErrors(['ends_on']);
+
+        expect($album->fresh()->starts_on)->toBeNull();
+    });
+
+    it('lets an Editor set the place and dates, and carries them into a new sub-album', function () {
+        $album = Album::factory()->create();
+        $editor = addCollaborator($album, CollaboratorRole::Editor);
+        $this->actingAs($editor);
+
+        albumPage($album)->fillForm(['place' => 'Lake Garda', 'starts_on' => '2025-05-01'])->call('save')->assertHasNoFormErrors();
+
+        expect($album->fresh()->place)->toBe('Lake Garda');
+
+        $organizer = addCollaborator($album, CollaboratorRole::Organizer);
+        $this->actingAs($organizer);
+
+        Livewire::withQueryParams(['parent' => $album->id])->test(CreateAlbum::class)
+            ->fillForm(['title' => 'Day 1', 'place' => 'Sirmione', 'starts_on' => '2025-05-02'])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $subAlbum = Album::where('title', 'Day 1')->sole();
+        expect($subAlbum->place)->toBe('Sirmione')->and($subAlbum->starts_on->toDateString())->toBe('2025-05-02');
+    });
 });
 
 describe('album paths and inherited tags', function () {

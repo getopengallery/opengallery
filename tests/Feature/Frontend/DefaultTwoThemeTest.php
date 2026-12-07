@@ -2,6 +2,7 @@
 
 use App\Enums\Visibility;
 use App\Models\Album;
+use App\Models\Photo;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Storage;
 
@@ -63,3 +64,13 @@ it('numbers its pages in one row, with Previous and Next switched off at either 
     'middle' => [3, true, true],
     'last' => [5, true, false],
 ]);
+
+it('counts the albums and photos on the home page under the heading, with tag chips to filter them', function () {
+    useTheme('default-2');
+    $beach = tagged(Album::factory()->visibility(Visibility::Public)->create(), 'Beach');
+    Photo::factory()->count(2)->inAlbum($beach)->create();
+    Photo::factory()->inAlbum(Album::factory()->visibility(Visibility::Public)->create())->create();
+
+    $this->get(route('home'))->assertOk()->assertSee('2 albums and 3 photos')->assertSee('name="tag" value="Beach"', false);
+    $this->get(route('home', ['tag' => 'Beach']))->assertOk()->assertSee('1 album and 2 photos');
+});

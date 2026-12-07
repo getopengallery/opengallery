@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Role;
 use App\Enums\Visibility;
 use App\Models\Album;
 use App\Models\Photo;
@@ -196,4 +197,50 @@ it('keeps the numbering of the album index going on the next page', function () 
     Album::factory()->count(25)->visibility(Visibility::Public)->create();
 
     $this->get(route('home', ['page' => 2]))->assertOk()->assertSee('class="sl-index" style="counter-reset: sl 24"', false);
+});
+
+it('writes the place and the year under a tile title when asked for, leaving out a missing place', function () {
+    useTheme('salon', ['meta_line' => 'place']);
+    Album::factory()->visibility(Visibility::Public)->create(['place' => 'Dolomites', 'starts_on' => '2024-08-01', 'sort_order' => 1]);
+    Album::factory()->visibility(Visibility::Public)->create(['place' => null, 'starts_on' => '2023-05-01', 'sort_order' => 2]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('<span class="sl-year">Dolomites, 2024</span>', false)
+        ->assertSee('<span class="sl-year">2023</span>', false);
+});
+
+it('lists place, year and photographs beside the title of an album, and its owner links in a bar of their own', function () {
+    useTheme('salon');
+    $album = scrapbookAlbumWithPhoto();
+    $album->update(['place' => 'Dolomites', 'starts_on' => '2024-08-01', 'visibility' => Visibility::Unlisted]);
+
+    $this->get(route('albums.shared', $album->share_token))
+        ->assertOk()
+        ->assertSeeInOrder(['class="sl-facts"', '<dt>Place</dt><dd>Dolomites</dd>', '<dt>Year</dt><dd>2024</dd>', '<dt>Photographs</dt><dd>1</dd>', '<dt>Visible to</dt>'], false)
+        ->assertDontSee('sl-owner', false);
+
+    $this->actingAs(userWithRole(Role::Admin))->get(route('albums.shared', $album->share_token))
+        ->assertOk()
+        ->assertSee('Only you see this bar.')
+        ->assertSee('Edit album');
+});
+
+it('ends an album with the next series, and with nothing after the last one', function () {
+    useTheme('salon');
+    $first = Album::factory()->visibility(Visibility::Public)->create(['sort_order' => 1]);
+    $second = Album::factory()->visibility(Visibility::Public)->create(['sort_order' => 2, 'title' => 'Winter light']);
+
+    $this->get(route('albums.show', $first))->assertOk()->assertSee('class="sl-next-title">Winter light', false)->assertSee('Next series');
+    $this->get(route('albums.show', $second))->assertOk()->assertDontSee('Next series');
+});
+
+it('shows more albums in place, keeping the pager for visitors without JavaScript', function () {
+    useTheme('salon');
+    Album::factory()->count(25)->visibility(Visibility::Public)->create();
+
+    $page = $this->get(route('home'))->assertOk()->assertSee('data-og-more="albums"', false)->assertSee('Show the next 1');
+
+    expect(substr_count($page->getContent(), 'rel="next"'))->toBe(2)
+        ->and($page->getContent())->toContain('<div class="mt-14" x-show="false">');
 });
