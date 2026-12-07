@@ -680,6 +680,25 @@ class Album extends Model
     }
 
     /**
+     * The top-level albums (or collections) the home page lists for $user, in
+     * its order. Home, the collections page, the next-album link and the
+     * home totals all start from here, so they never disagree.
+     *
+     * @param  Builder<Album>  $query
+     */
+    public function scopeOnHome(Builder $query, ?User $user, AlbumKind $kind): void
+    {
+        $query->listableFor($user)
+            ->whereNull('parent_id')
+            ->where('albums.kind', $kind->value)
+            // An empty "Unsorted uploads" stays hidden, as on My albums.
+            ->where(fn ($inbox) => $inbox->whereNull('system_album')->orWhere('system_album', '!=', self::INBOX)->orWhereHas('ownedPhotos'))
+            ->orderBy('sort_order')
+            ->latest()
+            ->orderByDesc('albums.id');
+    }
+
+    /**
      * Albums that may be listed for $user. Without $withCollaborations it
      * leaves out albums they reach only through a collaborator role:
      * Photo::scopeVisibleTo() uses that, so a role never makes someone else's

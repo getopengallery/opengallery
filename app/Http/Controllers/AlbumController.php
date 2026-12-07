@@ -57,16 +57,9 @@ class AlbumController extends Controller
             ]);
         }
 
-        $listed = fn (AlbumKind $kind) => Album::query()
-            ->listableFor($request->user())
-            ->whereNull('parent_id')
-            ->where('albums.kind', $kind->value)
-            // An empty "Unsorted uploads" stays hidden, as on My albums.
-            ->where(fn ($query) => $query->whereNull('system_album')->orWhere('system_album', '!=', Album::INBOX)->orWhereHas('ownedPhotos'))
+        $listed = fn (AlbumKind $kind) => Album::query()->onHome($request->user(), $kind)
             ->with('coverPhoto.media')
-            ->withPhotoCount()
-            ->orderBy('sort_order')
-            ->latest();
+            ->withPhotoCount();
 
         return view('albums.index', [
             'albums' => $listed(AlbumKind::Album)->paginate(24)->withQueryString(),
