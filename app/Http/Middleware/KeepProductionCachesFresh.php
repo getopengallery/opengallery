@@ -33,6 +33,7 @@ class KeepProductionCachesFresh
         'manifest.webmanifest',
         'app-icons/*',
         'theme-media/*',
+        'theme-photos/*',
         'themes/*',
     ];
 

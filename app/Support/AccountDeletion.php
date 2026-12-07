@@ -28,7 +28,7 @@ class AccountDeletion
 {
     /**
      * Albums the given people own, including the trash and "Unsorted uploads",
-     * without "Page images".
+     * without "Page images" and "Site images".
      *
      * @param  list<int>  $userIds
      * @return Collection<int, Album>
@@ -37,7 +37,7 @@ class AccountDeletion
     {
         return Album::withTrashed()
             ->whereIn('owner_id', $userIds)
-            ->where(fn ($query) => $query->whereNull('system_album')->orWhere('system_album', '!=', Album::PAGE_IMAGES))
+            ->where(fn ($query) => $query->whereNull('system_album')->orWhereNotIn('system_album', [Album::PAGE_IMAGES, Album::SITE_IMAGES]))
             ->orderBy('tree_path')
             ->get();
     }

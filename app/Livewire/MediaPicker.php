@@ -63,7 +63,7 @@ class MediaPicker extends Component implements HasActions, HasSchemas, HasTable
     #[Locked]
     public ?string $scope = null;
 
-    /** Where uploads go: "album:{id}", "inbox", "page-images", or null for no uploads. */
+    /** Where uploads go: "album:{id}", "inbox", "page-images", "site-images", or null for no uploads. */
     #[Locked]
     public ?string $uploadTo = null;
 
@@ -207,9 +207,9 @@ class MediaPicker extends Component implements HasActions, HasSchemas, HasTable
                 ->orWhere(fn (Builder $in) => $in->inAlbums([$album->id])));
         }
 
-        // Albums only take photos the person may edit; pages may show any photo they can see.
+        // Albums only take photos the person may edit; pages and the theme may show any photo they can see.
         return Photo::query()->visibleTo($user)
-            ->when($this->uploadTo !== 'page-images', fn (Builder $query) => $query->reusableBy($user));
+            ->when(! in_array($this->uploadTo, ['page-images', 'site-images'], true), fn (Builder $query) => $query->reusableBy($user));
     }
 
     /** @param list<Photo> $photos */

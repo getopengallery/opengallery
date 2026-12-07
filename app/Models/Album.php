@@ -336,10 +336,18 @@ class Album extends Model
 
     public const INBOX = 'inbox';
 
+    public const SITE_IMAGES = 'site-images';
+
     /** $owner's photos uploaded while writing pages. */
     public static function pageImages(User $owner): self
     {
         return static::systemAlbum(self::PAGE_IMAGES, __('Page images'), __('Photos uploaded while writing pages. They are shown on those pages even though this album is private.'), $owner);
+    }
+
+    /** $owner's photos uploaded in a theme's settings (e.g. the landing page's background). */
+    public static function siteImages(User $owner): self
+    {
+        return static::systemAlbum(self::SITE_IMAGES, __('Site images'), __('Photos uploaded in the theme settings. They are shown on the site even though this album is private.'), $owner);
     }
 
     /** $owner's photos uploaded before they belong anywhere (e.g. while creating an album). */
@@ -348,7 +356,7 @@ class Album extends Model
         return static::systemAlbum(self::INBOX, __('Unsorted uploads'), __('Photos uploaded before they were added to an album. Add them to an album, then they leave this one.'), $owner);
     }
 
-    /** Someone's "Unsorted uploads" or "Page images". */
+    /** Someone's "Unsorted uploads", "Page images" or "Site images". */
     public function isSystem(): bool
     {
         return $this->system_album !== null;

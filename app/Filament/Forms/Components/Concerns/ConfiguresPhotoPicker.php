@@ -43,7 +43,7 @@ trait ConfiguresPhotoPicker
         return $this;
     }
 
-    /** "album:{id}", "inbox" or "page-images"; null disables uploading in the picker. */
+    /** "album:{id}", "inbox", "page-images" or "site-images"; null disables uploading in the picker. */
     public function uploadTo(string|Closure|null $target): static
     {
         $this->uploadTo = $target;
