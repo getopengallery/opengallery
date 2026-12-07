@@ -176,6 +176,23 @@ button:focus-visible {
     margin-top: 1rem;
 }
 
+/* When and where, as a rubber stamp beside the title. */
+.sb-page-header .sb-stamp {
+    display: block;
+    width: fit-content;
+    margin-top: 1.25rem;
+    padding: 0.2rem 0.7rem;
+    border: 1.5px dashed rgb(var(--og-on-pop) / 0.5);
+    border-radius: 0.35rem;
+    background-color: rgb(var(--og-pop-3));
+    color: rgb(var(--og-on-pop));
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    rotate: calc(-2deg * var(--og-tilt, 1));
+}
+
 /* ---- Prints, tape and stickers --------------------------------------------- */
 
 .sb-board {
