@@ -757,7 +757,7 @@ it('leaves out the next-album link unless the theme draws one', function (?strin
     Album::factory()->visibility(Visibility::Public)->create(['sort_order' => 2, 'title' => 'Winter light']);
 
     $this->get(route('albums.show', $first))->assertOk()->assertDontSee('Winter light')->assertDontSee('Next album')->assertDontSee('Next series');
-})->with(['Default' => [null], 'Default 2' => ['default-2'], 'Scrapbook 2' => ['scrapbook-2']]);
+})->with(['Default' => [null], 'Scrapbook' => ['scrapbook']]);
 
 describe('where and when the photos were taken', function () {
     it('writes no date, one date or a range, in the reader\'s language', function (?string $starts, ?string $ends, ?string $expected) {

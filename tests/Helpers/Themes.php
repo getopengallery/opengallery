@@ -21,6 +21,13 @@ function useFixtureThemes(?string $activate = null): ThemeManager
     return $themes;
 }
 
+/** Looks views up in core only, as when no theme overrides them (the Default theme ships its own pagination). */
+function useCoreViews(): void
+{
+    View::getFinder()->setPaths([resource_path('views')]);
+    View::getFinder()->flush();
+}
+
 /**
  * Activates the bundled theme $slug with $options and boots it.
  *

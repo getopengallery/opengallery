@@ -46,20 +46,18 @@ describe('as an admin', function () {
 
     it('saves the Scrapbook settings, including CSS values bound to its own tokens', function () {
         useScrapbookTheme();
-        $grid = 'linear-gradient(rgb(var(--og-line)) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--og-line)) 1px, transparent 1px)';
+        $grid = 'linear-gradient(rgb(var(--og-ink) / 0.08) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--og-ink) / 0.08) 1px, transparent 1px)';
 
         Livewire::test(ThemeSettings::class)
-            ->assertSee('Whimsy')
-            ->set('data.palette', 'circus')
+            ->assertSee('Colours and paper')
+            ->set('data.palette', 'sea')
             ->set('data.paper', $grid)
-            ->set('data.ticker_text', 'Bake sale on Saturday')
+            ->set('data.tilt', '0.5')
             ->call('save')
             ->assertHasNoErrors();
 
         expect(app(ThemeManager::class)->cssVariables())
-            ->toContain('--og-header-canvas: 200 16 46;', "--og-paper: {$grid};", "--og-font-display: 'Cooper Black'");
-
-        $this->get(route('home'))->assertSee('Bake sale on Saturday');
+            ->toContain('--og-pop-1: 157 184 232;', "--og-paper: {$grid};", '--og-tilt: 0.5;');
     });
 });
 

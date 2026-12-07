@@ -79,17 +79,20 @@ describe('the site name and look', function () {
         expect(app(ThemeManager::class)->cssVariables())->toContain('--og-primary: 255 0 0;');
     });
 
-    it('lets a palette set corners and typeface until the owner picks their own, and keeps the header in view only when turned on', function () {
-        $this->get(route('home'))->assertDontSee('sticky top-0', false);
+    it('lets a palette set corners and typeface until the owner picks their own, and keeps the header in view unless turned off', function () {
+        $this->get(route('home'))->assertSee('sticky top-0', false);
 
         themeOptions(['palette' => 'neutral']);
         expect(app(ThemeManager::class)->cssVariables())->toContain('--og-radius: 6px;', "--og-font-sans: 'Hanken Grotesk Variable';")
             ->not->toContain('--og-header-canvas'); // header follows the page colours
 
-        themeOptions(['palette' => 'exp', 'header_sticky' => true]);
+        themeOptions(['palette' => 'exp']);
         expect(app(ThemeManager::class)->cssVariables())->toContain('--og-primary: 255 92 53;', '--og-radius: 14px;', '--og-font-sans: ui-serif, Georgia, serif;')
             ->toContain('--og-header-canvas: 255 92 53;', '--og-header-ink: 34 21 18;'); // dark text on the orange header from the logo
         $this->get(route('home'))->assertSee('class="og-header', false)->assertSee('sticky top-0', false);
+
+        themeOptions(['palette' => 'exp', 'header_sticky' => false]);
+        $this->get(route('home'))->assertSee('class="og-header', false)->assertDontSee('sticky top-0', false);
 
         themeOptions(['palette' => 'exp', 'radius' => '0px', 'font' => "'Hanken Grotesk Variable'"]);
         expect(app(ThemeManager::class)->cssVariables())->toContain('--og-radius: 0px;', "--og-font-sans: 'Hanken Grotesk Variable';")

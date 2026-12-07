@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\Storage;
 
 beforeEach(fn () => Storage::fake('gallery'));
 
-it('renders its stylesheet, line colour, three-per-row album grid and sticky header on top of Default', function () {
-    $themes = useTheme('default-2');
+it('renders its stylesheet, line colour, three-per-row album grid and sticky header by default', function () {
+    $themes = useTheme('default');
     $album = scrapbookAlbumWithPhoto();
 
     expect($themes->blockView('album-grid'))->toBe('blocks.album-grid.three')
@@ -18,18 +18,18 @@ it('renders its stylesheet, line colour, three-per-row album grid and sticky hea
 
     $this->get(route('home'))
         ->assertOk()
-        ->assertSee(route('theme.asset', ['theme' => 'default-2', 'path' => 'default-2.css']).'?v=', false)
+        ->assertSee(route('theme.asset', ['theme' => 'default', 'path' => 'default.css']).'?v=', false)
         ->assertSee('lg:grid-cols-3', false)
         ->assertSee('class="d2-tile group block rounded-og"', false)
         ->assertSee('class="sticky top-0 z-40 bg-canvas"', false)
         ->assertSee('Summer fair');
 
     $this->get(route('albums.show', $album))->assertOk()->assertSee('Candy floss');
-    $this->get('/themes/default-2/default-2.css')->assertOk()->assertHeader('Content-Type', 'text/css; charset=utf-8');
+    $this->get('/themes/default/default.css')->assertOk()->assertHeader('Content-Type', 'text/css; charset=utf-8');
 });
 
 it('draws a collection as a stack and an album as a single cover', function () {
-    useTheme('default-2');
+    useTheme('default');
     Album::factory()->visibility(Visibility::Public)->create(['title' => 'Plain album']);
     Album::factory()->collection()->visibility(Visibility::Public)->create(['title' => 'Travel']);
 
@@ -38,20 +38,24 @@ it('draws a collection as a stack and an album as a single cover', function () {
     expect(substr_count($page, 'class="d2-stack"'))->toBe(1);
 });
 
-it('keeps the parent settings, lets the admin switch back to the parent layouts and turn the sticky header off', function () {
-    $themes = useTheme('default-2', ['album_grid_layout' => 'large', 'header_sticky' => false]);
+it('lets the admin switch to the other album layouts and turn the sticky header off, keeping the rest of its settings', function () {
+    $themes = useTheme('default', ['album_grid_layout' => 'large', 'header_sticky' => false]);
     scrapbookAlbumWithPhoto();
 
     expect($themes->blockView('album-grid'))->toBe('blocks.album-grid.large')
-        ->and(collect($themes->settingFields('default-2'))->firstWhere('key', 'album_grid_layout')['options'])
+        ->and(collect($themes->settingFields('default'))->firstWhere('key', 'album_grid_layout')['options'])
         ->toHaveKeys(['default', 'large', 'three'])
-        ->and(collect($themes->settingFields('default-2'))->pluck('key'))->toContain('palette', 'footer_text');
+        ->and(collect($themes->settingFields('default'))->pluck('key'))->toContain('palette', 'footer_text');
 
     $this->get(route('home'))->assertOk()->assertDontSee('lg:grid-cols-3', false)->assertDontSee('sticky top-0');
+
+    $themes->saveOptions('default', ['album_grid_layout' => 'default']);
+
+    expect($themes->blockView('album-grid'))->toBe('blocks.album-grid');
 });
 
 it('numbers its pages in one row, with Previous and Next switched off at either end', function (int $page, bool $hasPrevious, bool $hasNext) {
-    useTheme('default-2');
+    useTheme('default');
 
     $html = (new LengthAwarePaginator(range(1, 10), 50, 10, $page, ['path' => '/albums']))->links()->toHtml();
 
@@ -66,7 +70,7 @@ it('numbers its pages in one row, with Previous and Next switched off at either 
 ]);
 
 it('counts the albums and photos on the home page under the heading, with tag chips to filter them', function () {
-    useTheme('default-2');
+    useTheme('default');
     $beach = tagged(Album::factory()->visibility(Visibility::Public)->create(), 'Beach');
     Photo::factory()->count(2)->inAlbum($beach)->create();
     Photo::factory()->inAlbum(Album::factory()->visibility(Visibility::Public)->create())->create();

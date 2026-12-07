@@ -39,14 +39,14 @@ describe('a guest', function () {
     it('sees an album cover kept around the chosen spot, and the plain cover without a choice', function () {
         Storage::fake('gallery');
         $album = Album::factory()->visibility(Visibility::Public)->create();
-        // A portrait photo in the 3:2 tile can only move up and down.
+        // A portrait photo in the 4:3 tile can only move up and down.
         $photo = galleryPhoto($album, width: 160, height: 240);
         $album->update(['cover_photo_id' => $photo->id]);
 
         $this->get(route('home'))->assertOk()->assertDontSee('object-position', false);
 
         $album->update(['cover_focus' => ['photo' => $photo->id, 'x' => 70, 'y' => 30]]);
-        $this->get(route('home'))->assertOk()->assertSee('style="object-position: 70% 14%;"', false);
+        $this->get(route('home'))->assertOk()->assertSee('style="object-position: 70% 10%;"', false);
 
         // The middle and a spot chosen for another photo change nothing.
         $album->update(['cover_focus' => ['photo' => $photo->id, 'x' => 50, 'y' => 50]]);
