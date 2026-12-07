@@ -1,11 +1,19 @@
 {{-- The albums at "/": search note, grid, empty state, matching photos. Shared with themes that override albums.index. --}}
-@php $collections ??= collect(); @endphp
+@php
+    $collections ??= collect();
+    $tags ??= collect();
+    $tag ??= null;
+@endphp
 <div class="og-container">
     @if ($search !== '')
         <p class="mb-6 text-muted" role="status">
             {{ trans_choice('{0} No albums match ":query".|{1} :count album matches ":query".|[2,*] :count albums match ":query".', $albums->total(), ['query' => $search]) }}
             <a href="{{ route('home') }}" class="og-link ms-2 text-ink">{{ __('Show all albums') }}</a>
         </p>
+    @endif
+
+    @if ($search === '' && $tags->isNotEmpty() && ! ($hideFilter ?? false))
+        <div class="mb-8"><x-block name="album-filter" :tags="$tags" :tag="$tag" /></div>
     @endif
 
     @if ($albums->isEmpty() && $collections->isEmpty())

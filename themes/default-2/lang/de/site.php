@@ -7,4 +7,7 @@
 return [
     'previous' => 'Zurück',
     'next' => 'Weiter',
+    'albums' => ':count Album|:count Alben',
+    'photos' => ':count Foto|:count Fotos',
+    'totals' => ':albums und :photos',
 ];

@@ -163,7 +163,7 @@ class AlbumSearch
     }
 
     /** No password, or the visitor has direct access or entered it. */
-    private static function canOpen(Album $album, ?User $user): bool
+    public static function canOpen(Album $album, ?User $user): bool
     {
         return ! $album->hasPassword() || AlbumAccess::canView($user, $album);
     }

@@ -6,6 +6,7 @@ use App\Enums\AlbumKind;
 use App\Extensions\PinnedTiles;
 use App\Models\Album;
 use App\Models\Photo;
+use App\Models\Tag;
 use App\Support\ActivityLog;
 use App\Support\AlbumAccess;
 use App\Support\AlbumCollaboration;
@@ -23,6 +24,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -57,15 +60,58 @@ class AlbumController extends Controller
             ]);
         }
 
+        [$tags, $tag, $tagged] = $this->homeTags($request);
+
         $listed = fn (AlbumKind $kind) => Album::query()->onHome($request->user(), $kind)
-            ->with('coverPhoto.media')
-            ->withPhotoCount();
+            ->when($tag, fn ($query) => $query->whereIntegerInRaw('albums.id', $tagged));
 
         return view('albums.index', [
-            'albums' => $listed(AlbumKind::Album)->paginate(24)->withQueryString(),
-            'collections' => $listed(AlbumKind::Collection)->paginate(24, pageName: 'collections')->withQueryString(),
+            'albums' => $listed(AlbumKind::Album)->with('coverPhoto.media')->withPhotoCount()->paginate(24)->withQueryString(),
+            'collections' => $listed(AlbumKind::Collection)->with('coverPhoto.media')->withPhotoCount()->paginate(24, pageName: 'collections')->withQueryString(),
+            // Every listed album's photos, not only this page's (collections show photos that already sit in albums).
+            'photoTotal' => (int) DB::query()->fromSub($listed(AlbumKind::Album)->withPhotoCount()->reorder(), 'listed')->sum('photos_count'),
+            'tags' => $tags,
+            'tag' => $tag,
             'search' => '',
         ]);
+    }
+
+    /**
+     * The tags of the albums and collections on the home page, the one chosen
+     * with ?tag= (ignored when unknown or tagging is off) and the IDs it keeps.
+     * A tag is part of an album's content, so, as in search, an album behind a
+     * password the visitor has not entered adds no tag and is never matched.
+     *
+     * @return array{0: Collection<int, Tag>, 1: ?Tag, 2: list<int>}
+     */
+    private function homeTags(Request $request): array
+    {
+        if (! SiteSettings::taggingEnabled()) {
+            return [collect(), null, []];
+        }
+
+        $user = $request->user();
+        // shortcut: loads every home album to check passwords; fine for hundreds, move the check into SQL for thousands.
+        $openIds = collect(AlbumKind::cases())
+            ->flatMap(fn (AlbumKind $kind) => Album::query()->onHome($user, $kind)->get())
+            ->filter(fn (Album $album) => AlbumSearch::canOpen($album, $user))
+            ->map(fn (Album $album) => $album->id)
+            ->values()
+            ->all();
+
+        $tags = Tag::query()
+            ->whereHas('albums', fn ($albums) => $albums->whereIntegerInRaw('albums.id', $openIds))
+            ->orderBy('name')
+            ->get();
+
+        $wanted = is_string($request->query('tag')) ? Tag::normalize($request->query('tag')) : '';
+        $tag = $wanted === '' ? null : $tags->firstWhere('normalized', $wanted);
+
+        $tagged = $tag
+            ? $tag->albums()->whereIntegerInRaw('albums.id', $openIds)->pluck('albums.id')->all()
+            : [];
+
+        return [$tags, $tag, $tagged];
     }
 
     /** Albums the user owns, and albums shared with them or that they work on as a collaborator. */

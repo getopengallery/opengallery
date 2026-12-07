@@ -19,4 +19,7 @@ return [
     'all_albums' => 'All albums',
     'previous_page' => 'Previous page',
     'next_page' => 'Next page',
+    'albums' => ':count album|:count albums',
+    'photos' => ':count photo|:count photos',
+    'totals' => ':albums and :photos',
 ];

@@ -9,13 +9,19 @@
     albums.partials.list.
 --}}
 @php
-    $latest = \App\Support\Theme::enabled('latest_album') && $search === '' && $albums->onFirstPage()
+    $latest = \App\Support\Theme::enabled('latest_album') && $search === '' && ! ($tag ?? null) && $albums->onFirstPage()
         ? \App\Models\Album::query()->listableFor(auth()->user())->whereNull('parent_id')->whereNull('system_album')
             ->where('albums.kind', \App\Enums\AlbumKind::Album->value)->withPhotoCount()->latest()->first()
         : null;
     $latest = $latest && \App\Support\AlbumAccess::canView(auth()->user(), $latest) ? $latest : null;
     $prints = $latest ? \App\Support\PhotoGridItems::from($latest->photos()->with('media')->limit(3)->get()) : collect();
     $hasAlbums = $search !== '' || $albums->isNotEmpty() || ($collections ?? collect())->isNotEmpty();
+    $totals = __('theme-scrapbook-2::site.totals', [
+        'albums' => trans_choice('theme-scrapbook-2::site.albums', $albums->total(), ['count' => \Illuminate\Support\Number::format($albums->total())]),
+        'photos' => trans_choice('theme-scrapbook-2::site.photos', $photoTotal ?? 0, ['count' => \Illuminate\Support\Number::format($photoTotal ?? 0)]),
+    ]);
+    // The tag chips sit under "All albums" here, so the list below leaves them out.
+    $hideFilter = (bool) $latest;
 @endphp
 
 <x-app-layout :meta="filled($search ?? null) ? \App\Support\PageMeta::hidden() : null">
@@ -52,7 +58,10 @@
         <div class="og-container sb-section-head">
             <div>
                 <h2 class="sb-hl">{{ __('theme-scrapbook-2::site.all_albums') }}</h2>
-                <p>{{ trans_choice(':count album|:count albums', $albums->total()) }}</p>
+                <p>{{ $totals }}</p>
+                @if (($tags ?? collect())->isNotEmpty())
+                    <div class="mt-4"><x-block name="album-filter" :tags="$tags" :tag="$tag" /></div>
+                @endif
             </div>
             <x-block name="album-search" :query="$search" />
         </div>
