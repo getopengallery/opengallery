@@ -54,9 +54,9 @@ Covered by `tests/Feature/Backend/UsersTest.php` (the user manager tests).
 `albums.owner_id` is nullable and `nullOnDelete`, so the database never deletes albums with their owner. Every place that deletes a user goes through `App\Support\AccountDeletion` first:
 
 - `deleteKeepingAlbums($user, ?$newOwner)`: the admin's delete actions (`EditUser`, the users table's bulk delete, both using `UserDeletionForm`). Every album goes to `$newOwner` (default: the person deleting); the system albums are merged into the new owner's own. Collections are albums here too. Without a new owner, albums ("Unsorted uploads" included) are trashed and the user's deletion clears their owner; "Page images" is never trashed.
-- `deleteWithAllData($user)`: the profile's "Delete account", only after the person confirms (`delete_albums`). Force-deletes their albums and collections ("Unsorted uploads" included, "Page images" kept for the pages) and the photos those albums own, after `AlbumCollaboration::keepCollaboratorUploads()` moved collaborators' uploads to their own "Unsorted uploads". A photo that a collection of another person shows is kept instead and moves to that collection owner's "Unsorted uploads" (it is then logged as added there). Photos go first, because the database refuses to delete an album that owns photos. Other people's sub-albums move to the nearest surviving ancestor, so `tree_path` stays valid.
+- `deleteWithAllData($user)`: the profile's "Delete account", only after the person confirms (`delete_albums`). Force-deletes their albums and collections ("Unsorted uploads" included, "Page images" and "Site images" kept for the pages and the theme) and the photos those albums own, after `AlbumCollaboration::keepCollaboratorUploads()` moved collaborators' uploads to their own "Unsorted uploads". A photo that a collection of another person shows is kept instead and moves to that collection owner's "Unsorted uploads" (it is then logged as added there). Photos go first, because the database refuses to delete an album that owns photos. Other people's sub-albums move to the nearest surviving ancestor, so `tree_path` stays valid.
 
-`AccountDeletion::ownedAlbums()` lists the albums concerned (trash and "Unsorted uploads" included, "Page images" excluded) for the confirmation dialogs. Albums without an owner pass `AlbumPolicy` only for staff. Covered by `tests/Feature/Frontend/ProfileTest.php` ("deleting the account") and `tests/Feature/System/OwnershipOnDeleteTest.php`.
+`AccountDeletion::ownedAlbums()` lists the albums concerned (trash and "Unsorted uploads" included, "Page images" and "Site images" excluded) for the confirmation dialogs. Albums without an owner pass `AlbumPolicy` only for staff. Covered by `tests/Feature/Frontend/ProfileTest.php` ("deleting the account") and `tests/Feature/System/OwnershipOnDeleteTest.php`.
 
 ### Adding a permission
 
@@ -177,7 +177,7 @@ Adding a photo to a more open album publishes it. Someone who can upload to an a
 
 Everyone else may add only photos they may already edit: `Photo::scopeReusableBy()` is `PhotoPolicy::update()` in SQL. Seeing a photo is not enough, because an album's owner may update its photos and download their originals, so adding a photo to one's own album would raise one's rights on it.
 
-`PhotoUploads::allows()` lets `album:{id}` targets through for collaborators without `access admin panel` or `upload photos`; `inbox` and `page-images` still need both. The upload route only requires `auth`.
+`PhotoUploads::allows()` lets `album:{id}` targets through for collaborators without `access admin panel` or `upload photos`; `inbox`, `page-images` and `site-images` still need both. The upload route only requires `auth`.
 
 ### In the admin
 

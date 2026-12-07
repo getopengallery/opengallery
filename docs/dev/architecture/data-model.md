@@ -45,7 +45,7 @@ Relations: `owner()`, `parent()`, `children()` (ordered by `sort_order`), `photo
 
 `Album::uploaderNames(?User $viewer, int $limit = 3)` lists, alphabetically, the members who uploaded the album's own photos; it is empty for guests, because names are for members.
 
-Every person can have two **system albums**, created on demand by `Album::inbox(User)` ("Unsorted uploads") and `Album::pageImages(User)` ("Page images"). `system_album` (`inbox`, `page-images` or null) marks them, with a unique index on `owner_id` + `system_album`; a trashed system album is restored when it is needed again. Before migration `2026_11_14_215133_give_everyone_their_own_system_albums` there was one of each for the whole site (slugs `unsorted-uploads`, `page-images`); the migration moved other people's photos into their own.
+Every person can have three **system albums**, created on demand by `Album::inbox(User)` ("Unsorted uploads"), `Album::pageImages(User)` ("Page images") and `Album::siteImages(User)` ("Site images", photos uploaded in a theme's settings). `system_album` (`inbox`, `page-images`, `site-images` or null) marks them, with a unique index on `owner_id` + `system_album`; a trashed system album is restored when it is needed again. Before migration `2026_11_14_215133_give_everyone_their_own_system_albums` there was one of each for the whole site (slugs `unsorted-uploads`, `page-images`); the migration moved other people's photos into their own.
 
 ### `photos` (`App\Models\Photo`, soft deletes, implements `HasMedia`)
 

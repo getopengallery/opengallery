@@ -19,7 +19,7 @@ The address is your site's address followed by `/dav`, for example `https://gall
 
 ## What you see
 
-- **Folders** are the albums you may work on: your own, albums you work on as a collaborator (see [Working on an album together](sharing.md#working-on-an-album-together)) and, with the permission "Edit every album", all albums. Sub-albums appear inside their album, like in the album tree. Collections and the system albums ("Unsorted uploads" and "Page images") never appear.
+- **Folders** are the albums you may work on: your own, albums you work on as a collaborator (see [Working on an album together](sharing.md#working-on-an-album-together)) and, with the permission "Edit every album", all albums. Sub-albums appear inside their album, like in the album tree. Collections and the system albums ("Unsorted uploads", "Page images" and "Site images") never appear.
 - **Files** are the original photos. When [Remove location from downloads](../administration/settings.md#albums) is on, the GPS position is left out of photos you may not edit yourself.
 - Albums or photos with the same name get their number added, for example "Holiday (12)", so every entry stays unique.
 

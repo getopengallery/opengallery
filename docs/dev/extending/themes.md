@@ -8,11 +8,11 @@ A theme is a folder in `/themes/{slug}` that can change every part of the site v
 
 The Default theme (`themes/default`) is the reference: it uses every feature described here. Read it next to this page.
 
+Default ships its own `pagination` and `album-tile` blocks and one `album-grid` variant (`three`, the default). Its `theme.json` has no `parent`: Default is the theme other themes build on (see [Child themes](#child-themes)).
+
 The Scrapbook theme (`themes/scrapbook`) is the second example and the opposite approach: it has no parent, replaces every visible block with its own markup, does nearly all of its styling in one plain stylesheet (`assets/scrapbook.css`) and adds tokens of its own (see [Theme tokens](#theme-tokens)). Use it to check that a change to core still works for a theme that shares nothing with the Default theme. `tests/Feature/Frontend/ScrapbookThemeTest.php` covers it.
 
-Default 2 (`themes/default-2`) is the smallest example of a child theme: its `theme.json` only sets a softer `--og-line`, the `styles` entry, `header_sticky` on by default and one extra option for `album_grid_layout`, and its views are one block variant (`album-grid/three`) and one block (`album-tile`). Everything else comes from Default (see [Child themes](#child-themes)).
-
-Scrapbook 2 (`themes/scrapbook-2`) and Salon (`themes/salon`) are standalone themes like Scrapbook, with self-hosted fonts (see [Fonts](#fonts)), tokens of their own set through `css_variable` select fields (`--og-tilt`, `--og-tape`, `--og-aged` and `--og-paper`; `--og-index-columns` and `--og-titles`) and their own stylesheet (`styles` is never inherited). Default 2, Scrapbook 2 and Salon each ship their own `pagination` block (see [Blocks](blocks.md)); Salon also adds the `photo-grid/exhibition` variant, offered through its `photo_grid_layout` `layout` field, and a `photo_filter` select bound to `--og-photo-filter`. Salon, Scrapbook 2 and Default 2 also override `album-header`, `album-filter`, `load-more` or the home view where they differ from core, and only Salon overrides `album-next` (see [Blocks](blocks.md#show-more-in-place)). Salon's home page uses `:has()` to lay the header over the featured photograph (`body:has(.sl-hero)`), so the header stays above the photograph in a browser without it.
+Scrapbook and Salon (`themes/salon`) are standalone themes with self-hosted fonts (see [Fonts](#fonts)), tokens of their own set through `css_variable` select fields (`--og-tilt`, `--og-tape`, `--og-aged` and `--og-paper`; `--og-index-columns` and `--og-titles`) and their own stylesheet (`styles` is never inherited). Default, Scrapbook and Salon each ship their own `pagination` block (see [Blocks](blocks.md)); Salon also adds the `photo-grid/exhibition` variant, offered through its `photo_grid_layout` `layout` field, and a `photo_filter` select bound to `--og-photo-filter`. Salon and Scrapbook also override `album-header`, `album-filter`, `load-more` or the home view where they differ from core, and only Salon overrides `album-next` (see [Blocks](blocks.md#show-more-in-place)). Salon's home page uses `:has()` to lay the header over the featured photograph (`body:has(.sl-hero)`), so the header stays above the photograph in a browser without it. Scrapbook's texts live in its own `theme-scrapbook::` namespace; it does not override core wording.
 
 The admin panel follows the active theme's colours and corners, but its layout is not themeable.
 
@@ -170,7 +170,7 @@ Error pages are rendered without the theme's variables (see [Views](#views)). Gi
 
 The built CSS only bundles Hanken Grotesk. Other typefaces need either fonts already on the visitor's device (`system-ui, sans-serif`, `ui-serif, Georgia, serif`) or an `@font-face` in a theme stylesheet with the font files in `assets/`. Never load fonts from a CDN.
 
-Scrapbook 2 and Salon self-host their fonts: woff2 files in `assets/fonts/` next to the font's licence (`LICENSE-OFL.txt`), and an `@font-face` at the top of the theme's stylesheet with a path relative to that stylesheet, because assets are served at `/themes/{slug}/`:
+Scrapbook and Salon self-host their fonts: woff2 files in `assets/fonts/` next to the font's licence (`LICENSE-OFL.txt`), and an `@font-face` at the top of the theme's stylesheet with a path relative to that stylesheet, because assets are served at `/themes/{slug}/`:
 
 ```css
 @font-face {
@@ -347,7 +347,7 @@ Field types:
 | `toggle` | Boolean | |
 | `select` | Option key | Needs `options` |
 | `layout` | Option key | Like `select`, shown as buttons. Use with `block` to choose a block variant. |
-| `image` | Path on the private `local` disk | JPEG, PNG or WebP, with a wide preview in the admin. `max_kb` optional. Read with `Theme::image()`. |
+| `image` | Photo id (integer, null when empty) | A photo chosen in the same picker as album covers (`MediaPickerField`): any photo the person may see, or a new upload, which goes to their private "Site images" album (`Album::siteImages()`, upload target `site-images`). `Theme::option($key)` returns the id; `Theme::image($key)` returns a URL. `max_kb` no longer applies. |
 | `pages` | List of page IDs | Read with `Theme::pages()`, which skips drafts and pages the visitor may not see. |
 | `palette` | Palette key | Options come from `palettes` |
 | `colors` | Light and dark hex per token | Needs `tokens`, for example `["primary", "canvas"]` |
@@ -365,6 +365,8 @@ Values are stored per theme in the `settings` table (`theme.options.{slug}`). Re
 {{ \App\Support\Theme::option('auth_caption', 'Welcome') }}
 @foreach (\App\Support\Theme::pages('footer_pages') as $page) ... @endforeach
 ```
+
+`Theme::image($key)` returns the URL of the chosen photo, or null. For a photo it is the route `theme.photo` (`/theme-photos/{photo}/{conversion?}`, served by `ThemeAssetController::photo()`), which answers every visitor, even for a photo in a private album, but only while the photo id is one of the active theme's `image` fields (`ThemeManager::imagePhotoIds()`); choosing a photo in a theme's settings therefore publishes it on the site, and only there. GPS data is stripped for people who may not edit the photo (`PhotoLocation::isHiddenFrom()`). A value saved by an older version is a path on the `local` disk: `Theme::image()` still returns its `theme.upload` URL, and the settings field says "An image uploaded earlier is still shown. Choose one here to replace it."; saving a photo id replaces the value and deletes the old file. An old image cannot be cleared without replacing it.
 
 The core fallback blocks read a few well-known keys, so a theme that declares them gets that behaviour for free: `header_pages`, `header_mode_toggle`, `header_sticky`, `footer_text`, `footer_pages`, `landing_heading`, `landing_text` and `landing_show_register`.
 
@@ -427,6 +429,8 @@ The theme's own texts (its settings form, words in its own views) belong in `lan
 
 Recent changes that affect existing themes:
 
+- **Default 3.0.0 and Scrapbook 2.0.0** are the former "Default 2" and "Scrapbook 2" looks; the `-2` folders no longer exist. A child theme of `scrapbook` loses its old views, the `scrapbook-doodles` partial and the core-copy overrides in `lang/{en,de}.json`, so it must use the new views and the `theme-scrapbook::` texts. Default's defaults changed (`header_sticky` on, `album_grid_layout` `three`, `--og-line` `#E8E8E8`). Saved settings are kept where the keys still match, others fall back to the defaults.
+- **`image` fields store a photo id** instead of a path (see [Settings](#settings)): read it with `Theme::option()` (an integer) or `Theme::image()` (a URL), and do not read the file yourself. `max_kb` is ignored.
 - [Two-factor sign-in](../architecture/security.md#two-factor-sign-in): a theme that replaces `profile/edit.blade.php` should include `profile.partials.two-factor`, or people cannot set it up. The code page is the new view `auth/two-factor-challenge.blade.php`, which uses the guest layout.
 - Sign-up and "Forgot password?" have a [spam trap](../architecture/security.md#spam-trap). A theme that replaces `auth/register.blade.php` or `auth/forgot-password.blade.php` should add `<x-honeypot />` inside the form; until then that form works as before, without the trap.
 - New [shared components](#shared-components) `<x-cover-image>` and `<x-header-frame>` and the method `Album::showsPasswordLock()` (see [Album covers](#album-covers)); core's and the bundled themes' `album-tile`, `pinned-tile` and `site-header` views use them. Overrides of these blocks that work this out themselves keep working, but do not follow later changes in core until they use them too.

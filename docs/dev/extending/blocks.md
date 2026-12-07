@@ -69,12 +69,12 @@ An unknown or missing variant therefore falls back to the default layout instead
 | `site-footer` | `columns`, `none` |
 | `landing` | `split`, `cover` |
 | `auth-shell` | `split`, `cover` |
-| `album-grid` | `large` |
+| `album-grid` | `three` (the default), `large` |
 | `photo-grid` | `square` |
 
 A header layout of your own should keep the shared parts the core layouts use: the frame [`<x-header-frame>`](themes.md#shared-components) (the `<header>` with its colour scope and the phone menu's state and behaviour) and the partials `blocks.partials.header-tools`, `blocks.partials.account`, `blocks.partials.menu-button` and `blocks.partials.menu-panel`. `header-tools` is the notifications bell for logged-in visitors (see [Notifications and e-mails](../internals/emails.md#notifications-in-the-gallery)) and, while the theme setting `header_mode_toggle` is on, the light / dark switch.
 
-A theme with a `parent` of `default` can use them all. A theme without that parent only has what it ships itself plus the core fallbacks. The Scrapbook theme has no parent: it replaces `site-header`, `site-footer`, `page-header`, `landing`, `auth-shell`, `album-grid`, `album-tile`, `pinned-tile`, `photo-grid` and `empty-state` with its own `blocks/{name}.blade.php` files and adds one variant, `photo-grid/polaroids`.
+A theme with a `parent` of `default` can use them all. A theme without that parent only has what it ships itself plus the core fallbacks. The Scrapbook theme has no parent: it replaces `site-header`, `site-footer`, `page-header`, `landing`, `auth-shell`, `album-grid`, `album-tile`, `pinned-tile`, `photo-grid`, `empty-state`, `album-header`, `album-filter` and `pagination` with its own `blocks/{name}.blade.php` files and adds one variant, `photo-grid/polaroids`.
 
 The Default theme also overrides one page view: `views/albums/index.blade.php` puts the `landing` block (with `onHome`) above the album list on its first page, controlled by its `landing_on_home` setting (`never`, `guests`, `everyone`). Child themes of `default` inherit it; a theme that ships its own `albums/index.blade.php` replaces it.
 
@@ -84,7 +84,7 @@ The home page and `albums.collections` (`/collections`, route `collections.index
 
 ### Show more in place
 
-A theme can swap page numbers for "Show N more albums" with `@include('albums.partials.list', ['loadMore' => true])` (Salon and Scrapbook 2 do). The list then wraps the grid in an element with `x-data="ogLoadMore"` (`resources/js/load-more.js`) and the markup contract `data-og-more="albums"`, `data-og-more-list` (holds the `album-grid` block, whose first element lists the items) and `data-og-more-pager`. A click on the `a[rel="next"]` of the `load-more` block fetches that page, appends its items and takes over its pager; without JavaScript, or when loading fails, the link opens the next page, and the usual pager stays visible. A theme's own `load-more` block must keep the `a[rel="next"]`. Only album grids load in place: photo grids keep pagination, because the lightbox opens photos by their index in the page's list.
+A theme can swap page numbers for "Show N more albums" with `@include('albums.partials.list', ['loadMore' => true])` (Salon and Scrapbook do). The list then wraps the grid in an element with `x-data="ogLoadMore"` (`resources/js/load-more.js`) and the markup contract `data-og-more="albums"`, `data-og-more-list` (holds the `album-grid` block, whose first element lists the items) and `data-og-more-pager`. A click on the `a[rel="next"]` of the `load-more` block fetches that page, appends its items and takes over its pager; without JavaScript, or when loading fails, the link opens the next page, and the usual pager stays visible. A theme's own `load-more` block must keep the `a[rel="next"]`. When the list is opened on a later page (`!$albums->onFirstPage()`), `albums.partials.list` prints a "Show earlier albums" link (`rel="prev"`) above the grid, outside the parts that are copied from the next page. Only album grids load in place: photo grids keep pagination, because the lightbox opens photos by their index in the page's list.
 
 ## Pagination
 

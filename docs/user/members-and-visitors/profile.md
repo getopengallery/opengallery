@@ -113,6 +113,6 @@ When you confirm, the following is deleted permanently, without going to the tra
 - the photos in your albums, unless a collection of someone else shows them: those photos are kept and move to that person's "Unsorted uploads";
 - your "Unsorted uploads".
 
-Your "Page images" stay, because they are shown on pages.
+Your "Page images" and "Site images" stay, because they are shown on pages and on the site.
 
 Albums of other people inside your albums are kept and move up a level. Photos you added to other people's albums stay there, and so do your photos that other people's collections show.
