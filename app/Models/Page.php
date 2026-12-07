@@ -38,6 +38,7 @@ class Page extends Model
         static::creating(function (Page $page) {
             $page->slug = filled($page->slug) ? Str::slug($page->slug) : Str::slug($page->title);
             $page->author_id ??= auth()->id();
+            $page->sort_order ??= (int) static::query()->max('sort_order') + 1;
         });
 
         static::saved(fn () => RequestMemo::instance()->forget(self::LINKABLE_MEMO));

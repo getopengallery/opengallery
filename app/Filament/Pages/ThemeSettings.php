@@ -165,7 +165,7 @@ class ThemeSettings extends Page
                 ->visibility('private'),
             'pages' => Select::make($key)
                 ->multiple()
-                ->options(fn () => ContentPage::published()->orderBy('title')->pluck('title', 'id'))
+                ->options(fn () => ContentPage::published()->orderBy('sort_order')->pluck('title', 'id'))
                 ->helperText(Manifest::text($field['help'] ?? null) ?? __('Published pages, in the order you pick them. Create pages under Gallery → Pages.')),
             'palette' => ToggleButtons::make($key)
                 ->options(collect(app(ThemeManager::class)->palettes($this->theme))->map(fn ($p, $k) => Manifest::text($p['label'] ?? $k))->all())
