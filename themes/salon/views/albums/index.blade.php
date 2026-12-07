@@ -32,7 +32,7 @@
 
         <div class="og-container sl-index-bar">
             <h1 class="sl-index-title">{{ __('Albums') }}</h1>
-            <span>{{ trans_choice('{0} No albums|{1} :count album|[2,*] :count albums', $albums->total()) }}</span>
+            <span>{{ trans_choice(':count album|:count albums', $albums->total()) }}</span>
             <span class="flex-1"></span>
             <x-block name="album-search" :query="$search" />
         </div>

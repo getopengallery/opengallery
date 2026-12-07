@@ -1,7 +1,9 @@
 {{-- Block: pinned-tile (Salon theme). Favorites and plugins' entries as index cells, like album-tile. Props: href, title, count, photo, icon. --}}
 <a href="{{ $href }}" class="sl-cell">
     <span class="sl-frame">
-        <x-cover-image :photo="$photo ?? null" sizes="(min-width: 1024px) 25vw, 50vw" class="sl-cover" />
+        <x-cover-image :photo="$photo ?? null" sizes="(min-width: 1024px) 25vw, 50vw" class="sl-cover">
+            <svg viewBox="0 0 24 18" class="sl-empty" aria-hidden="true"><rect x="5" y="4" width="14" height="10" fill="currentColor"/></svg>
+        </x-cover-image>
     </span>
 
     <span class="sl-meta">

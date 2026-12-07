@@ -10,6 +10,10 @@ The Default theme (`themes/default`) is the reference: it uses every feature des
 
 The Scrapbook theme (`themes/scrapbook`) is the second example and the opposite approach: it has no parent, replaces every visible block with its own markup, does nearly all of its styling in one plain stylesheet (`assets/scrapbook.css`) and adds tokens of its own (see [Theme tokens](#theme-tokens)). Use it to check that a change to core still works for a theme that shares nothing with the Default theme. `tests/Feature/Frontend/ScrapbookThemeTest.php` covers it.
 
+Default 2 (`themes/default-2`) is the smallest example of a child theme: its `theme.json` only sets a softer `--og-line`, the `styles` entry, `header_sticky` on by default and one extra option for `album_grid_layout`, and its views are one block variant (`album-grid/three`) and one block (`album-tile`). Everything else comes from Default (see [Child themes](#child-themes)).
+
+Scrapbook 2 (`themes/scrapbook-2`) and Salon (`themes/salon`) are standalone themes like Scrapbook, with self-hosted fonts (see [Fonts](#fonts)), tokens of their own set through `css_variable` select fields (`--og-tilt`, `--og-tape`, `--og-aged` and `--og-paper`; `--og-index-columns` and `--og-titles`) and their own stylesheet (`styles` is never inherited). Salon's home page uses `:has()` to lay the header over the featured photograph (`body:has(.sl-hero)`), so the header stays above the photograph in a browser without it.
+
 The admin panel follows the active theme's colours and corners, but its layout is not themeable.
 
 ## Folder layout
@@ -165,6 +169,19 @@ Error pages are rendered without the theme's variables (see [Views](#views)). Gi
 ### Fonts
 
 The built CSS only bundles Hanken Grotesk. Other typefaces need either fonts already on the visitor's device (`system-ui, sans-serif`, `ui-serif, Georgia, serif`) or an `@font-face` in a theme stylesheet with the font files in `assets/`. Never load fonts from a CDN.
+
+Scrapbook 2 and Salon self-host their fonts: woff2 files in `assets/fonts/` next to the font's licence (`LICENSE-OFL.txt`), and an `@font-face` at the top of the theme's stylesheet with a path relative to that stylesheet, because assets are served at `/themes/{slug}/`:
+
+```css
+@font-face {
+    font-family: 'Jost';
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('fonts/jost-latin-wght-normal.woff2') format('woff2');
+}
+```
+
+Then name the font in `--og-font-sans` (with a system fallback) in `theme.json`. Only the active theme's own `styles` are loaded; a child theme does not inherit its parent's stylesheets, so list every stylesheet it needs.
 
 ### Tailwind classes in theme views
 

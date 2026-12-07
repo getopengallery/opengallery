@@ -127,6 +127,21 @@
     "php": "App\\Models\\Setting::put('theme', 'scrapbook');",
     "after_php": "App\\Models\\Setting::put('theme', 'default');"
   },
+  "themes-default-2": {
+    "url": "/", "as": null,
+    "php": "App\\Models\\Setting::put('theme', 'default-2');",
+    "after_php": "App\\Models\\Setting::put('theme', 'default');"
+  },
+  "themes-scrapbook-2": {
+    "url": "/", "as": null,
+    "php": "App\\Models\\Setting::put('theme', 'scrapbook-2');",
+    "after_php": "App\\Models\\Setting::put('theme', 'default');"
+  },
+  "themes-salon": {
+    "url": "/", "as": null,
+    "php": "App\\Models\\Setting::put('theme', 'salon');",
+    "after_php": "App\\Models\\Setting::put('theme', 'default');"
+  },
 
   "site-home": { "url": "/", "as": null },
   "site-login": { "url": "/login", "as": null },

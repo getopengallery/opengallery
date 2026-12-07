@@ -21,18 +21,28 @@ function useFixtureThemes(?string $activate = null): ThemeManager
 }
 
 /**
+ * Activates the bundled theme $slug with $options and boots it.
+ *
+ * @param  array<string, mixed>  $options
+ */
+function useTheme(string $slug, array $options = []): ThemeManager
+{
+    $themes = app(ThemeManager::class);
+    $themes->activate($slug);
+    $themes->saveOptions($slug, $options);
+    $themes->boot();
+
+    return $themes;
+}
+
+/**
  * Activates the standalone Scrapbook theme with $options and boots it.
  *
  * @param  array<string, mixed>  $options
  */
 function useScrapbookTheme(array $options = []): ThemeManager
 {
-    $themes = app(ThemeManager::class);
-    $themes->activate('scrapbook');
-    $themes->saveOptions('scrapbook', $options);
-    $themes->boot();
-
-    return $themes;
+    return useTheme('scrapbook', $options);
 }
 
 /** A new public album "Summer fair" with one photo. */

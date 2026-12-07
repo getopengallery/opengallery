@@ -391,3 +391,8 @@ body:has(.sl-hero) .sl-header {
         transition: none;
     }
 }
+
+.sl-empty {
+    width: 2.5rem;
+    color: rgb(var(--og-line));
+}

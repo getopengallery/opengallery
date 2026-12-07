@@ -38,6 +38,16 @@ A theme is more than a set of colours. Besides colours, corners and typeface, it
 
 Each theme decides which of these it offers, so the settings page looks different from theme to theme. Settings you save belong to one theme: switching to another theme and back keeps them.
 
+## The bundled themes
+
+OpenGallery comes with five themes. Each one keeps its own settings.
+
+- **Default**: a plain, neutral look with palettes, header, footer, landing page and login layouts. See [Customizing the Default theme](#customizing-the-default-theme).
+- **Default 2**: Default, refined. See [Default 2](#customizing-the-default-2-theme).
+- **Scrapbook**: playful, with taped-in photos, stickers and doodles. See [Scrapbook](#customizing-the-scrapbook-theme).
+- **Scrapbook 2**: a calm, modern take on the scrapbook look. See [Scrapbook 2](#customizing-the-scrapbook-2-theme).
+- **Salon**: a quiet portfolio with one big featured photograph. See [Salon](#customizing-the-salon-theme).
+
 ## Customizing the Default theme
 
 The Default theme shows what themes can do and has the settings below. Other themes may offer different ones. Click **Save** when you are done, or **View site** to check the result.
@@ -131,4 +141,74 @@ Turn these off for a calmer site that keeps the colours.
 
 - **Landing page**: Heading, Text, Image (taped into a collage next to the text) and Show "Create account".
 - **Note under the form**: a short line under the login and registration forms.
+- **Custom CSS**: as in the Default theme.
+
+## Customizing the Default 2 theme
+
+Default 2 is the Default theme with a calmer finish. It has the same settings, palettes and layouts as Default (see [Customizing the Default theme](#customizing-the-default-theme)), and what is different is this:
+
+- Borders and dividers are a softer grey.
+- The header stays visible while scrolling and is frosted, so the page shows through it faintly. You can still turn **Keep the header visible while scrolling** off.
+- **Album tiles** has a third choice, **Three per row**, which is the default.
+- A collection (an album that contains other albums) is shown as a stack of cards instead of a single tile.
+- Covers zoom in slightly when you point at them.
+
+![Default 2: albums three per row under a frosted header](../../assets/themes-default-2.webp)
+
+## Customizing the Scrapbook 2 theme
+
+Scrapbook 2 is the quiet cousin of [Scrapbook](#customizing-the-scrapbook-theme): white prints with handwritten captions, strips of washi tape, a highlighter stripe under the headings and dotted paper. It uses its own lettering (Bricolage Grotesque and Caveat) that is delivered with the theme, so visitors need no fonts of their own.
+
+![The Scrapbook 2 theme: white prints with handwritten captions on dotted paper](../../assets/themes-scrapbook-2.webp)
+
+### Colours and paper
+
+- **Tape colours**: Sunny, Sea or Kraft paper. They set the tape and highlighter colours, in light and dark mode.
+- **Use my own colours**: set your own page colours. Tape colours always come from the palette.
+- **Paper**: the page background: Dotted, Grid paper or Plain.
+
+### Look
+
+- **Tilt**: Natural, Straight, Gentle or Playful. Prints straighten up when you point at them. Straight and untaped is the calmest.
+- **Washi tape**: Taped or No tape.
+- **Age of the photos**: Fresh, Faded or Old. Faded and Old warm the photos with a touch of sepia.
+
+### Header, footer and albums
+
+- **Pages in the header**, **Show the light/dark switch** and **Keep the header visible while scrolling** (off by default) work as in the Default theme.
+- **Footer**: a **Text** (leave empty for the theme's own line) and **Pages in the footer**.
+- **Photo layout**: Pile (each photo keeps its shape, in crowded columns) or Polaroid wall (prints with the photo titles underneath).
+
+### Landing page, login and custom CSS
+
+- **Landing page**: Heading, Text, Image (taped into a collage next to the text) and Show "Create account". It works as described for the [Default theme](#landing-page).
+- **Note under the form**: a short line under the login and registration forms. Leave empty for the theme's own note.
+- **Custom CSS**: as in the Default theme.
+
+## Customizing the Salon theme
+
+Salon is a quiet portfolio: light, widely spaced lettering (Jost, delivered with the theme), your name in spaced capitals, and one photograph at a time. On the home page a full-width featured photograph fills the top of the page, with the header laid transparently over it, followed by a short introduction and a numbered index of square album cells.
+
+The transparent header needs a reasonably recent browser. In an older one the header simply sits above the photograph.
+
+![The Salon theme: a full-width featured photograph with the numbered album index below](../../assets/themes-salon.webp)
+
+### Colours
+
+- **Palette**: White or Linen (a warm, off-white page).
+- **Use my own colours**: set your own page, text, secondary text and line colours.
+
+### Home page
+
+- **Featured photograph**: shown full width under the header on the first page of the album index. Leave empty to use the cover of the first album.
+- **Caption**: a short line in the corner of the photograph, for example a place and a date.
+- **Introduction**: a few sentences between the photograph and the index.
+- **Columns in the album index**: Four (the default), Two, Three, Five or Six, on wide screens. Narrower screens use fewer.
+- **Album titles**: Always, or On hover.
+
+### Header, footer and albums
+
+- **Pages in the header** and **Show the light/dark switch**: as in the Default theme.
+- **Footer**: a **Text** next to the name, for example what you photograph, and **Pages in the footer**.
+- **Photo layout**: One column (each photograph on its own) or Pairs (two side by side).
 - **Custom CSS**: as in the Default theme.
