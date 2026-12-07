@@ -41,9 +41,9 @@ class RolesAndPermissionsSeeder extends Seeder
             R::Admin->value => P::cases(),
             R::Moderator->value => [
                 P::AccessAdmin, P::ViewActivity, P::ViewAnyAlbum, P::EditAnyAlbum,
-                P::CreateAlbums, P::UploadPhotos, P::InviteCollaborators,
+                P::CreateAlbums, P::UploadPhotos, P::InviteCollaborators, P::UseWebdav,
             ],
-            R::Uploader->value => [P::AccessAdmin, P::CreateAlbums, P::UploadPhotos, P::InviteCollaborators],
+            R::Uploader->value => [P::AccessAdmin, P::CreateAlbums, P::UploadPhotos, P::InviteCollaborators, P::UseWebdav],
             R::User->value => [],
         ];
     }
