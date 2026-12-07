@@ -2,6 +2,7 @@
 
 namespace App\Support\WebDav;
 
+use App\Actions\AddPhotoToAlbum;
 use App\Actions\StorePhotoUploads;
 use App\Enums\AlbumKind;
 use App\Enums\Visibility;
@@ -12,6 +13,7 @@ use App\Support\PhotoUploads;
 use Illuminate\Support\Str;
 use Sabre\DAV\Collection;
 use Sabre\DAV\Exception\Forbidden;
+use Sabre\DAV\Exception\NotFound;
 use Sabre\DAV\Exception\UnsupportedMediaType;
 use Sabre\DAV\IMoveTarget;
 use Sabre\DAV\INode;
@@ -67,6 +69,16 @@ class AlbumFolder extends Collection implements IMoveTarget
         }
 
         return $children;
+    }
+
+    /** Also finds an upload under the name the client sent, which is stored cleaned up (AddPhotoToAlbum::safeFileName()). */
+    public function getChild($name): INode
+    {
+        $children = collect($this->getChildren());
+
+        return $children->first(fn (INode $node) => $node->getName() === $name)
+            ?? $children->first(fn (INode $node) => $node instanceof PhotoFile && $node->getName() === AddPhotoToAlbum::safeFileName($name))
+            ?? throw new NotFound;
     }
 
     /** A new photo, uploaded like any other (StorePhotoUploads: size, storage limit, compression, log). */

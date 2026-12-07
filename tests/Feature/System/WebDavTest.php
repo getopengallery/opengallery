@@ -158,4 +158,25 @@ describe('the photos', function () {
         expect($photo->fresh()->trashed())->toBeTrue()
             ->and($stranger->fresh()->trashed())->toBeFalse();
     });
+
+    it('uploads like Windows and Finder do, and finds the photo again under the name sent', function (string $jpeg) {
+        $user = webdavUser();
+        Album::factory()->for($user, 'owner')->create(['title' => 'Holiday']);
+        $length = ['CONTENT_LENGTH' => strlen($jpeg)];
+        $lockBody = '<?xml version="1.0"?><d:lockinfo xmlns:d="DAV:"><d:lockscope><d:exclusive/></d:lockscope><d:locktype><d:write/></d:locktype></d:lockinfo>';
+
+        // Windows: lock the new name, send the file with the lock, unlock.
+        $token = dav('LOCK', 'Holiday/IMG%201234.JPG', $user, $lockBody)->assertCreated()->headers->get('Lock-Token');
+        dav('PUT', 'Holiday/IMG%201234.JPG', $user, $jpeg, [...$length, 'HTTP_IF' => '('.$token.')'])->assertCreated();
+        dav('UNLOCK', 'Holiday/IMG%201234.JPG', $user, '', ['HTTP_LOCK_TOKEN' => $token])->assertNoContent();
+
+        // Finder: an empty file first, then the content.
+        dav('PUT', 'Holiday/beach.jpg', $user, '', ['CONTENT_LENGTH' => 0]);
+        dav('PUT', 'Holiday/beach.jpg', $user, $jpeg, $length)->assertCreated();
+
+        expect(Photo::count())->toBe(2)
+            ->and(dav('PROPFIND', 'Holiday/IMG%201234.JPG', $user, '', ['HTTP_DEPTH' => '0'])->getStatusCode())->toBe(207)
+            ->and(dav('GET', 'Holiday/IMG%201234.JPG', $user)->streamedContent())->toBe($jpeg)
+            ->and(dav('GET', 'Holiday/beach.jpg', $user)->streamedContent())->toBe($jpeg);
+    })->with('jpeg');
 });
