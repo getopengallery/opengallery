@@ -11,4 +11,10 @@ return [
     'range' => ':first to :last of :total',
     'previous' => 'Previous',
     'next' => 'Show the next :count',
+    'tools' => 'Album tools',
+    'only_you' => 'Only you see this bar.',
+    'place' => 'Place',
+    'year' => 'Year',
+    'photographs' => 'Photographs',
+    'visibility' => 'Visible to',
 ];

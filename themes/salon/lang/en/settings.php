@@ -68,6 +68,7 @@ return [
             'help' => 'What follows the album title in the index.',
             'options' => [
                 'year' => 'Year',
+                'place' => 'Place and year',
                 'count' => 'Number of photos',
                 'none' => 'Nothing',
             ],

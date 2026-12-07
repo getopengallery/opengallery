@@ -145,6 +145,7 @@
                     "default": "year",
                     "options": {
                         "year": "theme-salon::settings.fields.meta_line.options.year",
+                        "place": "theme-salon::settings.fields.meta_line.options.place",
                         "count": "theme-salon::settings.fields.meta_line.options.count",
                         "none": "theme-salon::settings.fields.meta_line.options.none"
                     },

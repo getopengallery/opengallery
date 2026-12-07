@@ -484,3 +484,68 @@ body:has(.sl-hero) .sl-header {
     width: 2.5rem;
     color: rgb(var(--og-line));
 }
+
+/* ---- Album page head -------------------------------------------------------- */
+
+.sl-owner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.75rem;
+    margin-top: -3rem;
+    margin-bottom: 3.5rem;
+    padding: 0.625rem 0;
+    border-bottom: 1px solid rgb(var(--og-line));
+    color: rgb(var(--og-muted));
+    font-size: 0.8125rem;
+}
+
+.sl-owner-note {
+    margin-inline-end: auto;
+}
+
+.sl-owner-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+}
+
+.sl-album-head {
+    display: grid;
+    gap: 2.5rem 5rem;
+    align-items: end;
+}
+
+@media (min-width: 1024px) {
+    .sl-album-head {
+        grid-template-columns: minmax(0, 1fr) 17.5rem;
+    }
+}
+
+.sl-back,
+.sl-kicker {
+    display: block;
+    margin-bottom: 1.125rem;
+    color: rgb(var(--og-muted));
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+}
+
+.sl-back:hover {
+    color: rgb(var(--og-ink));
+}
+
+.sl-page-header .sl-lede {
+    margin-top: 1.75rem;
+}
+
+.sl-facts {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.625rem 1.5rem;
+    font-size: 0.875rem;
+}
+
+.sl-facts dt {
+    color: rgb(var(--og-muted));
+}

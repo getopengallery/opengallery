@@ -1,4 +1,4 @@
-{{-- Block: album-tile (Salon theme). The cover at its own proportions in a square cell; number, title and the "Line under the title" setting (year, photo count or nothing) underneath. Props: album. --}}
+{{-- Block: album-tile (Salon theme). The cover at its own proportions in a square cell; number, title and the "Line under the title" setting (year, place and year, photo count or nothing) underneath. Props: album. --}}
 @php($line = \App\Support\Theme::option('meta_line', 'year'))
 <a href="{{ route('albums.show', $album) }}" class="sl-cell">
     <span class="sl-frame">
@@ -16,7 +16,9 @@
             @endif
         </span>
         @if ($line === 'year')
-            <span class="sl-year">{{ $album->created_at?->format('Y') }}</span>
+            <span class="sl-year">{{ ($album->starts_on ?? $album->created_at)?->format('Y') }}</span>
+        @elseif ($line === 'place')
+            <span class="sl-year">{{ collect([$album->place, ($album->starts_on ?? $album->created_at)?->format('Y')])->filter()->implode(', ') }}</span>
         @elseif ($line === 'count')
             <span class="sl-year" aria-hidden="true">{{ $album->photos_count ?? 0 }}</span>
         @endif
