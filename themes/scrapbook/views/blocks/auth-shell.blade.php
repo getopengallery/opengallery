@@ -1,13 +1,11 @@
 {{--
     Block: auth-shell (Scrapbook theme). The login, registration and password
-    forms on a taped-in sheet of lined notebook paper, with a note underneath.
+    forms on a white sheet taped to the page, with a handwritten note underneath.
 --}}
 @php($caption = \App\Support\Theme::option('auth_caption', __('theme-scrapbook::site.auth_caption')))
 
-<div class="sb-auth sb-doodled">
-    @include('blocks.partials.scrapbook-doodles')
-
-    <div class="og-container flex h-16 items-center">
+<div class="sb-auth">
+    <div class="og-container flex h-20 items-center">
         <a href="{{ route('home') }}" class="sb-logo-sticker"><x-application-logo /></a>
     </div>
 

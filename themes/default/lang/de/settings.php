@@ -94,8 +94,9 @@ return [
         ],
         'album_grid_layout' => [
             'label' => 'Albumkacheln',
-            'help' => 'Raster zeigt bis zu vier Alben pro Reihe. Groß zeigt zwei mit größeren Titelbildern.',
+            'help' => 'Drei pro Zeile lässt jedem Album Platz. Raster zeigt bis zu vier Alben pro Reihe. Groß zeigt zwei mit größeren Titelbildern.',
             'options' => [
+                'three' => 'Drei pro Zeile',
                 'grid' => 'Raster',
                 'large' => 'Groß',
             ],

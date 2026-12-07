@@ -1,4 +1,4 @@
-{{-- Block: album-tile (Default 2). The cover zooms slightly on hover; a collection's cover sits on two sheets, like a stack. Props: album. --}}
+{{-- Block: album-tile (Default). The cover zooms slightly on hover; a collection's cover sits on two sheets, like a stack. Props: album. --}}
 <a href="{{ route('albums.show', $album) }}" class="d2-tile group block rounded-og">
     <div @class(['d2-stack' => $album->isCollection()])>
         <div class="d2-cover aspect-[4/3] overflow-hidden rounded-og bg-surface">

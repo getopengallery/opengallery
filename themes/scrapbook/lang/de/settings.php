@@ -1,30 +1,24 @@
 <?php
 
+/*
+ * Das Einstellungsformular des Themes Sammelalbum (theme.json), verwendet als
+ * __('theme-scrapbook::settings.…').
+ */
 return [
     'sections' => [
-        'colours' => [
-            'label' => 'Farben und Papier',
+        'colours' => ['label' => 'Farben und Papier'],
+        'look' => [
+            'label' => 'Aussehen',
+            'description' => 'Wie schief, beklebt und abgegriffen die Abzüge wirken. Gerade und ohne Klebeband ist am ruhigsten.',
         ],
-        'whimsy' => [
-            'label' => 'Verspieltheit',
-            'description' => 'Wie viel los ist. Schalte Dinge ab, wenn es ruhiger sein soll.',
-        ],
-        'header' => [
-            'label' => 'Kopfzeile',
-        ],
-        'footer' => [
-            'label' => 'Fußzeile',
-        ],
-        'albums' => [
-            'label' => 'Alben',
-        ],
+        'header' => ['label' => 'Kopfzeile'],
+        'footer' => ['label' => 'Fußzeile'],
+        'albums' => ['label' => 'Alben'],
         'landing' => [
             'label' => 'Startseite',
             'description' => 'Wird nicht angemeldeten Besuchern gezeigt, solange öffentliche Alben ausgeschaltet sind (Einstellungen → Zugang).',
         ],
-        'auth' => [
-            'label' => 'Anmeldung und Registrierung',
-        ],
+        'auth' => ['label' => 'Anmeldung und Registrierung'],
         'custom_css' => [
             'label' => 'Eigenes CSS',
             'description' => 'Wird auf jeder Seite der Website (nicht im Adminbereich) nach den Styles des Themes eingefügt.',
@@ -32,74 +26,71 @@ return [
     ],
     'fields' => [
         'palette' => [
-            'label' => 'Palette',
-            'help' => 'Legt die Farben von Seite, Kopfzeile und Stickern fest, im hellen und dunklen Modus.',
+            'label' => 'Klebebandfarben',
+            'help' => 'Legt die Farben von Klebeband und Textmarker fest, im hellen und im dunklen Modus.',
         ],
         'custom_colors' => [
             'label' => 'Eigene Farben verwenden',
-            'help' => 'Ersetzt die Farben der Palette, die du unten festlegst. Sticker-Farben kommen immer aus der Palette.',
-        ],
-        'radius' => [
-            'label' => 'Ecken',
-            'options' => [
-                'from_the_palette' => 'Aus der Palette',
-                'snipped' => 'Abgeschnitten',
-                'rounded' => 'Abgerundet',
-                'bubbly' => 'Blubberig',
-            ],
-        ],
-        'display_font' => [
-            'label' => 'Schrift der Überschriften',
-            'help' => 'Verwendet Schriften, die auf dem Gerät des Besuchers vorhanden sind, und sieht daher überall etwas anders aus.',
-            'options' => [
-                'from_the_palette' => 'Aus der Palette',
-                'handwritten' => 'Handschrift',
-                'rounded' => 'Abgerundet',
-                'chunky_serif' => 'Fette Serifenschrift',
-            ],
+            'help' => 'Überschreibt die Palette für die unten gesetzten Farben. Die Klebebandfarben kommen immer aus der Palette.',
         ],
         'paper' => [
             'label' => 'Papier',
             'options' => [
                 'dots' => 'Gepunktet',
                 'grid' => 'Kariert',
-                'confetti' => 'Konfetti',
-                'plain' => 'Schlicht',
+                'plain' => 'Glatt',
             ],
         ],
-        'wobble' => [
-            'label' => 'Fotos und Alben schief einkleben',
-            'help' => 'Abzüge sitzen etwas schräg und richten sich auf, wenn man auf sie zeigt.',
+        'tilt' => [
+            'label' => 'Schräglage',
+            'help' => 'Wie schief die Abzüge liegen. Sie richten sich auf, wenn man darauf zeigt.',
+            'options' => [
+                'natural' => 'Natürlich',
+                'straight' => 'Gerade',
+                'gentle' => 'Leicht',
+                'playful' => 'Verspielt',
+            ],
         ],
-        'doodles' => [
-            'label' => 'Kritzeleien verstreuen',
+        'tape' => [
+            'label' => 'Washi-Tape',
+            'help' => 'Die Streifen, die die Abzüge festhalten.',
+            'options' => [
+                'taped' => 'Aufgeklebt',
+                'untaped' => 'Ohne Klebeband',
+            ],
         ],
-        'ticker' => [
-            'label' => 'Laufband unter der Kopfzeile anzeigen',
+        'aged' => [
+            'label' => 'Alter der Fotos',
+            'help' => 'Gibt den Fotos einen Hauch Sepia.',
+            'options' => [
+                'fresh' => 'Frisch',
+                'faded' => 'Verblasst',
+                'old' => 'Alt',
+            ],
         ],
-        'ticker_text' => [
-            'label' => 'Text des Laufbands',
-            'help' => 'Leer lassen für den Text des Themes.',
-        ],
-        'header_pages' => [
-            'label' => 'Seiten in der Kopfzeile',
-        ],
-        'header_mode_toggle' => [
-            'label' => 'Schalter für hell/dunkel anzeigen',
-        ],
-        'header_sticky' => [
-            'label' => 'Kopfzeile beim Scrollen sichtbar lassen',
-        ],
+        'header_pages' => ['label' => 'Seiten in der Kopfzeile'],
+        'header_mode_toggle' => ['label' => 'Hell/Dunkel-Schalter anzeigen'],
+        'header_sticky' => ['label' => 'Kopfzeile beim Scrollen sichtbar lassen'],
         'footer_text' => [
             'label' => 'Text',
-            'help' => 'Leer lassen für die Zeile des Themes.',
+            'help' => 'Leer lassen für den Standardtext des Themes.',
         ],
-        'footer_pages' => [
-            'label' => 'Seiten in der Fußzeile',
+        'footer_pages' => ['label' => 'Seiten in der Fußzeile'],
+        'handwriting' => [
+            'label' => 'Beschriftung',
+            'help' => 'Albumtitel auf den Abzügen, mit Stift geschrieben oder in der normalen Schrift.',
+            'options' => [
+                'handwritten' => 'Handschrift',
+                'printed' => 'Normale Schrift',
+            ],
+        ],
+        'latest_album' => [
+            'label' => 'Neuestes Album zuerst zeigen',
+            'help' => 'Beginnt die erste Albumseite unter "/" mit dem neuesten Album als Doppelseite, mit Beschreibung und einigen seiner Fotos.',
         ],
         'photo_grid_layout' => [
-            'label' => 'Foto-Layout',
-            'help' => 'Stapel behält das Format jedes Fotos in vollen Spalten. Polaroid-Wand zeigt quadratische Abzüge mit ihren Titeln.',
+            'label' => 'Fotolayout',
+            'help' => 'Stapel behält die Form jedes Fotos in dichten Spalten. Polaroid-Wand zeigt Abzüge mit ihren Titeln.',
             'options' => [
                 'pile' => 'Stapel',
                 'polaroids' => 'Polaroid-Wand',
@@ -109,16 +100,12 @@ return [
             'label' => 'Überschrift',
             'help' => 'Leer lassen, um den Namen der Website zu verwenden.',
         ],
-        'landing_text' => [
-            'label' => 'Text',
-        ],
+        'landing_text' => ['label' => 'Text'],
         'landing_image' => [
             'label' => 'Bild',
             'help' => 'Wird neben dem Text in die Collage geklebt.',
         ],
-        'landing_show_register' => [
-            'label' => '„Konto erstellen" anzeigen (wenn die Registrierung offen ist)',
-        ],
+        'landing_show_register' => ['label' => '„Konto erstellen“ anzeigen (wenn die Registrierung offen ist)'],
         'auth_caption' => [
             'label' => 'Notiz unter dem Formular',
             'help' => 'Leer lassen für die Notiz des Themes.',
@@ -129,8 +116,8 @@ return [
         ],
     ],
     'palettes' => [
-        'bubblegum' => 'Kaugummi',
-        'lemonade' => 'Limonade',
-        'circus' => 'Zirkus',
+        'sunny' => 'Sonnig',
+        'sea' => 'Meer',
+        'kraft' => 'Packpapier',
     ],
 ];

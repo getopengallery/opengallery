@@ -1,5 +1,5 @@
 {{--
-    Block: album-header (Scrapbook 2 theme). Like core's, with a tilted stamp of when and where the photos were taken.
+    Block: album-header (Scrapbook theme). Like core's, with a tilted stamp of when and where the photos were taken.
     Props: album, photoCount, can (from albums.show).
 --}}
 @php($stamp = collect([$album->dateRange(), $album->place])->filter()->implode(' · '))

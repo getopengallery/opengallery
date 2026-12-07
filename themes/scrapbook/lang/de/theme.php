@@ -2,5 +2,5 @@
 
 return [
     'name' => 'Sammelalbum',
-    'description' => 'Laut, voll und verspielt: schief eingeklebte Abzüge, Sticker-Links, Wimpelketten, ein Laufband und Kritzeleien überall. Ein eigenständiges Theme (ohne Eltern-Theme), das jeden Block neu gestaltet und zeigt, wie weit ein Theme gehen kann.',
+    'description' => 'Ein ruhiges, modernes Sammelalbum: weiße Abzüge mit handgeschriebenen Bildunterschriften, Washi-Tape, Textmarker unter den Überschriften und gepunktetes Papier. Ein eigenständiges Theme mit selbst gehosteten Schriften und Einstellungen für Schräglage, Klebeband und Fotoalter.',
 ];

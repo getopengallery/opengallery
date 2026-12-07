@@ -1,14 +1,14 @@
 {{--
-    Block: pagination (Default 2). One calm row: "Previous", rounded page
+    Block: pagination (Default). One calm row: "Previous", rounded page
     numbers with the current one in the primary colour, "Next". Renders every
     ->links() on the site. Props: paginator, elements.
 --}}
 @if ($paginator->hasPages())
     <nav role="navigation" aria-label="{{ __('Pagination Navigation') }}" class="d2-pager">
         @if ($paginator->previousPageUrl())
-            <a href="{{ $paginator->previousPageUrl() }}" rel="prev">{{ __('theme-default-2::site.previous') }}</a>
+            <a href="{{ $paginator->previousPageUrl() }}" rel="prev">{{ __('theme-default::site.previous') }}</a>
         @else
-            <span class="d2-pager-off" aria-disabled="true">{{ __('theme-default-2::site.previous') }}</span>
+            <span class="d2-pager-off" aria-disabled="true">{{ __('theme-default::site.previous') }}</span>
         @endif
 
         @foreach ($elements as $element)
@@ -27,9 +27,9 @@
         @endforeach
 
         @if ($paginator->nextPageUrl())
-            <a href="{{ $paginator->nextPageUrl() }}" rel="next">{{ __('theme-default-2::site.next') }}</a>
+            <a href="{{ $paginator->nextPageUrl() }}" rel="next">{{ __('theme-default::site.next') }}</a>
         @else
-            <span class="d2-pager-off" aria-disabled="true">{{ __('theme-default-2::site.next') }}</span>
+            <span class="d2-pager-off" aria-disabled="true">{{ __('theme-default::site.next') }}</span>
         @endif
     </nav>
 @endif

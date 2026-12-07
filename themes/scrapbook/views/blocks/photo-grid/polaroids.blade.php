@@ -1,11 +1,10 @@
 {{-- Block: photo-grid, variant "polaroids" (Scrapbook theme). Square prints with the photo title written underneath. Chosen with the "Photo layout" setting. Props: photos. --}}
 @php
     $items = \App\Support\PhotoGridItems::from($photos);
-    $wobble = \App\Support\Theme::enabled('wobble');
 @endphp
 
 <div x-data="ogLightbox(@js($items->pluck('lightbox')))">
-    <ul role="list" @class(['sb-board', 'sb-wobble' => $wobble])>
+    <ul role="list" class="sb-board sb-wobble">
         @foreach ($items as $i => $item)
             <li>
                 <a href="{{ $item['lightbox']['src'] }}" @click.prevent="open({{ $i }}, $event)" class="sb-polaroid">

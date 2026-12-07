@@ -1,12 +1,12 @@
 {{--
-    Block: pagination (Scrapbook 2 theme). Round page numbers, the current one
+    Block: pagination (Scrapbook theme). Round page numbers, the current one
     on a sticker in the first pop colour, and "Next page" as a button. Renders
     every ->links() on the site. Props: paginator, elements.
 --}}
 @if ($paginator->hasPages())
     <nav role="navigation" aria-label="{{ __('Pagination Navigation') }}" class="sb-pager">
         @if ($paginator->previousPageUrl())
-            <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="og-btn-secondary">{{ __('theme-scrapbook-2::site.previous_page') }}</a>
+            <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="og-btn-secondary">{{ __('theme-scrapbook::site.previous_page') }}</a>
         @endif
 
         @foreach ($elements as $element)
@@ -25,7 +25,7 @@
         @endforeach
 
         @if ($paginator->nextPageUrl())
-            <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="og-btn-secondary">{{ __('theme-scrapbook-2::site.next_page') }}</a>
+            <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="og-btn-secondary">{{ __('theme-scrapbook::site.next_page') }}</a>
         @endif
     </nav>
 @endif

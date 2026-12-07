@@ -1,21 +1,11 @@
 {{--
-    Block: site-header (Scrapbook theme). Bunting along the top, the logo on a
-    tilted sticker, links as colourful sticker pills and an optional scrolling
-    ticker underneath. Uses the shared account and menu partials from core.
+    Block: site-header (Scrapbook theme). The logo on a slightly tilted
+    sticker and plain links, the current one marked with a highlighter stripe.
+    Uses the shared account and menu partials from core.
 --}}
-@php
-    $links = \App\Support\Navigation::links();
-    $ticker = \App\Support\Theme::enabled('ticker');
-    $tickerText = \App\Support\Theme::option('ticker_text', __('theme-scrapbook::site.ticker'));
-@endphp
+@php($links = \App\Support\Navigation::links())
 
 <x-header-frame class="sb-header">
-    <div class="sb-bunting" aria-hidden="true">
-        @for ($flag = 0; $flag < 80; $flag++)
-            <span></span>
-        @endfor
-    </div>
-
     <div class="og-container sb-header-bar">
         <a href="{{ route('home') }}" class="sb-logo-sticker">
             <x-application-logo />
@@ -40,15 +30,4 @@
     <div class="md:hidden">
         @include('blocks.partials.menu-panel')
     </div>
-
-    @if ($ticker)
-        {{-- Decorative, so screen readers skip it; the text is shown twice for a seamless loop. --}}
-        <div class="sb-ticker" aria-hidden="true">
-            <div class="sb-ticker-track">
-                @for ($copy = 0; $copy < 4; $copy++)
-                    <span>{{ $tickerText }}</span>
-                @endfor
-            </div>
-        </div>
-    @endif
 </x-header-frame>

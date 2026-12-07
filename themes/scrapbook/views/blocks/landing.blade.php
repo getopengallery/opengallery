@@ -5,9 +5,7 @@
 --}}
 @php($image = \App\Support\Theme::image('landing_image'))
 
-<section class="og-container sb-landing sb-doodled">
-    @include('blocks.partials.scrapbook-doodles')
-
+<section class="og-container sb-landing">
     <div class="sb-landing-copy">
         @include('blocks.partials.landing-copy')
     </div>
@@ -26,6 +24,5 @@
 
         <span class="sb-note sb-note--1">{{ __('theme-scrapbook::site.hello') }}</span>
         <span class="sb-note sb-note--2">{{ __('theme-scrapbook::site.wow') }}</span>
-        <span class="sb-note sb-note--3">★</span>
     </div>
 </section>

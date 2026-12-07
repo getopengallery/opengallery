@@ -1,14 +1,15 @@
 {
     "name": "theme-default::theme.name",
-    "version": "2.0.0",
+    "version": "3.0.0",
     "description": "theme-default::theme.description",
     "author": "OpenGallery",
+    "styles": ["default.css"],
     "variables": {
         "--og-canvas": "#FFFFFF",
         "--og-surface": "#F3F3F3",
         "--og-ink": "#1A1A1A",
         "--og-muted": "#6B6B6B",
-        "--og-line": "#E3E3E3",
+        "--og-line": "#E8E8E8",
         "--og-primary": "#1A1A1A",
         "--og-on-primary": "#FFFFFF",
         "--og-danger": "#DC2626",
@@ -177,7 +178,7 @@
                     "key": "header_sticky",
                     "type": "toggle",
                     "label": "theme-default::settings.fields.header_sticky.label",
-                    "default": false
+                    "default": true
                 }
             ]
         },
@@ -220,8 +221,9 @@
                     "type": "layout",
                     "label": "theme-default::settings.fields.album_grid_layout.label",
                     "block": "album-grid",
-                    "default": "default",
+                    "default": "three",
                     "options": {
+                        "three": "theme-default::settings.fields.album_grid_layout.options.three",
                         "default": "theme-default::settings.fields.album_grid_layout.options.grid",
                         "large": "theme-default::settings.fields.album_grid_layout.options.large"
                     },

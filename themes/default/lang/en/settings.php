@@ -94,8 +94,9 @@ return [
         ],
         'album_grid_layout' => [
             'label' => 'Album tiles',
-            'help' => 'Grid shows up to four albums per row. Large shows two, with bigger covers.',
+            'help' => 'Three per row gives each album room. Grid shows up to four albums per row. Large shows two, with bigger covers.',
             'options' => [
+                'three' => 'Three per row',
                 'grid' => 'Grid',
                 'large' => 'Large',
             ],
