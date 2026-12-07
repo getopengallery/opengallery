@@ -1,0 +1,393 @@
+/*
+ * Salon theme: a quiet portfolio. Jost in light weights, spaced capitals for
+ * the name, a full-bleed featured photograph, a numbered index of square
+ * cells and one photograph at a time.
+ *
+ * Plain CSS, so the theme needs no build step. Colours come only from the
+ * core --og-* tokens. Theme tokens (theme.json):
+ *   --og-index-columns   columns of the album index on wide screens (2 – 6)
+ *   --og-titles          1 shows album titles always, 0 only on hover
+ */
+
+@font-face {
+    font-family: 'Jost';
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('fonts/jost-latin-wght-normal.woff2') format('woff2');
+}
+
+:where(:root) {
+    --og-index-columns: 4;
+    --og-titles: 1;
+}
+
+body {
+    position: relative;
+    font-weight: 400;
+}
+
+h1,
+h2,
+h3 {
+    font-weight: 300;
+    letter-spacing: -0.01em;
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 6px;
+}
+
+/* ---- Header ---------------------------------------------------------------- */
+
+.sl-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 6rem;
+    padding-inline: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+    .sl-header-bar { padding-inline: 3.5rem; }
+}
+
+.sl-brand {
+    font-size: 1.0625rem;
+    letter-spacing: 0.24em;
+}
+
+.sl-brand img {
+    max-height: 2.25rem;
+}
+
+.sl-nav {
+    align-items: center;
+    gap: 0.5rem 2.25rem;
+}
+
+.sl-nav-link {
+    font-size: 0.875rem;
+    letter-spacing: 0.06em;
+    color: rgb(var(--og-muted));
+}
+
+.sl-nav-link:hover,
+.sl-nav-link[aria-current='page'] {
+    color: rgb(var(--og-ink));
+}
+
+/*
+ * Above the featured photograph the header is transparent with white text.
+ * Needs :has(); without it the header simply stays above the photograph.
+ */
+body:has(.sl-hero) .sl-header {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 20;
+    --og-header-ink: 255 255 255;
+    --og-header-muted: 255 255 255;
+    --og-header-canvas: 30 30 30;
+    --og-header-surface: 30 30 30;
+    --og-header-line: 255 255 255;
+    background-color: transparent;
+}
+
+/* ---- Featured photograph and introduction ---------------------------------- */
+
+.sl-hero {
+    position: relative;
+    height: min(90vh, 56rem);
+    min-height: 24rem;
+    background-color: rgb(var(--og-surface));
+    color: #fff;
+}
+
+.sl-hero-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Soft shade at the top and bottom keeps the white text readable on any photograph. */
+.sl-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgb(0 0 0 / 0.35) 0%, transparent 24%, transparent 76%, rgb(0 0 0 / 0.35) 100%);
+}
+
+.sl-hero-caption {
+    position: absolute;
+    bottom: 2rem;
+    left: 1.25rem;
+    z-index: 1;
+    font-size: 0.875rem;
+    letter-spacing: 0.04em;
+}
+
+@media (min-width: 1024px) {
+    .sl-hero-caption { left: 3.5rem; }
+}
+
+.sl-intro {
+    padding-block: 6rem 4rem;
+}
+
+.sl-intro p {
+    max-width: 38rem;
+    font-size: clamp(1.375rem, 1.5vw + 1rem, 1.75rem);
+    font-weight: 300;
+    line-height: 1.45;
+    white-space: pre-line;
+}
+
+.sl-index-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    padding-block: 3rem 1.5rem;
+    color: rgb(var(--og-muted));
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+}
+
+.sl-index-title {
+    color: rgb(var(--og-ink));
+    font-size: 0.8125rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+}
+
+/* ---- Page header ----------------------------------------------------------- */
+
+.sl-page-header {
+    padding-top: 4.5rem;
+    padding-bottom: 4rem;
+}
+
+.sl-page-header h1 {
+    font-size: clamp(2.25rem, 3vw + 1rem, 3.25rem);
+    line-height: 1.1;
+}
+
+.sl-page-header p {
+    max-width: 36rem;
+    font-size: 1.125rem;
+    font-weight: 300;
+    line-height: 1.6;
+}
+
+/* The owner's buttons turn into quiet text links. */
+.sl-page-header .og-btn-primary,
+.sl-page-header .og-btn-secondary {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: rgb(var(--og-ink));
+    font-size: 0.8125rem;
+    font-weight: 400;
+    letter-spacing: 0.03em;
+}
+
+.sl-page-header .og-btn-primary:hover,
+.sl-page-header .og-btn-secondary:hover {
+    background: none;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+/* ---- Index of albums ------------------------------------------------------- */
+
+.sl-index {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 1.25rem;
+    counter-reset: sl;
+}
+
+@media (min-width: 640px) {
+    .sl-index { grid-template-columns: repeat(min(var(--og-index-columns), 3), minmax(0, 1fr)); }
+}
+
+@media (min-width: 1024px) {
+    .sl-index { grid-template-columns: repeat(var(--og-index-columns), minmax(0, 1fr)); gap: 3.5rem 1.75rem; }
+}
+
+.sl-index > li {
+    counter-increment: sl;
+}
+
+.sl-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.sl-frame {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+}
+
+/* contain keeps every cover at its own proportions inside the square. */
+.sl-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: opacity 0.4s ease;
+}
+
+.sl-index:hover .sl-cover {
+    opacity: 0.35;
+}
+
+.sl-cell:hover .sl-cover,
+.sl-cell:focus-visible .sl-cover {
+    opacity: 1;
+}
+
+.sl-meta {
+    display: flex;
+    gap: 0.625rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+    opacity: var(--og-titles);
+    transition: opacity 0.3s ease;
+}
+
+.sl-cell:hover .sl-meta,
+.sl-cell:focus-visible .sl-meta {
+    opacity: 1;
+}
+
+.sl-title {
+    flex: 1;
+}
+
+.sl-no,
+.sl-year,
+.sl-role {
+    color: rgb(var(--og-muted));
+}
+
+.sl-index .sl-no::before {
+    content: counter(sl, decimal-leading-zero);
+}
+
+.sl-lock {
+    display: inline-block;
+    width: 0.8rem;
+    height: 0.8rem;
+    vertical-align: -1px;
+    color: rgb(var(--og-muted));
+}
+
+.sl-role {
+    font-size: 0.75rem;
+}
+
+/* ---- Photographs ----------------------------------------------------------- */
+
+.sl-figures {
+    display: flex;
+    flex-direction: column;
+    gap: 7rem;
+    max-width: 68rem;
+    margin-inline: auto;
+    counter-reset: sl;
+}
+
+.sl-figures > li {
+    counter-increment: sl;
+}
+
+.sl-figures--pairs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5rem 2.5rem;
+    max-width: 72rem;
+    align-items: end;
+}
+
+@media (min-width: 768px) {
+    .sl-figures--pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.sl-figure-link,
+.sl-figure-link img {
+    display: block;
+}
+
+.sl-figure-link img {
+    width: 100%;
+    height: auto;
+    background-color: rgb(var(--og-surface));
+}
+
+.sl-figures figcaption {
+    display: flex;
+    gap: 0.875rem;
+    margin-top: 0.875rem;
+    color: rgb(var(--og-muted));
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+}
+
+.sl-figures figcaption b {
+    color: rgb(var(--og-ink));
+    font-weight: 400;
+}
+
+.sl-figures .sl-no::before {
+    content: counter(sl, decimal-leading-zero);
+}
+
+/* ---- Empty state, footer --------------------------------------------------- */
+
+.sl-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 2rem;
+    margin-top: 4rem;
+    padding: 3rem 1.25rem;
+    color: rgb(var(--og-muted));
+    font-size: 0.875rem;
+}
+
+@media (min-width: 1024px) {
+    .sl-footer { padding-inline: 3.5rem; }
+}
+
+.sl-footer-name {
+    color: rgb(var(--og-ink));
+    letter-spacing: 0.24em;
+}
+
+.sl-footer-text {
+    white-space: pre-line;
+}
+
+.sl-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.75rem;
+}
+
+.sl-footer-links a:hover {
+    color: rgb(var(--og-ink));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sl-cover,
+    .sl-meta {
+        transition: none;
+    }
+}
