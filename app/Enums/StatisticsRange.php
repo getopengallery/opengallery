@@ -2,13 +2,14 @@
 
 namespace App\Enums;
 
+use App\Support\Statistics\StatisticsPeriod;
 use Carbon\CarbonImmutable;
 use Filament\Support\Contracts\HasLabel;
 
 /**
- * The periods the statistics page can show, ending today. A fixed list keeps
- * the number of cached results small, and the dashboard shares the same
- * cache entries when it shows the same period.
+ * The ready-made periods the statistics page offers, ending today (besides
+ * dates the person picks: App\Support\Statistics\StatisticsPeriod::custom()).
+ * The dashboard shares their cache entries when it shows the same period.
  */
 enum StatisticsRange: int implements HasLabel
 {
@@ -36,54 +37,13 @@ enum StatisticsRange: int implements HasLabel
         };
     }
 
-    /** How the period is split for charts: 'day', 'week' (starting Monday) or 'month'. */
-    public function bucket(): string
+    /** The period, ending today. */
+    public function period(): StatisticsPeriod
     {
-        return match ($this) {
+        return new StatisticsPeriod($this->start(), CarbonImmutable::today(), match ($this) {
             self::Week, self::Month => 'day',
             self::Quarter => 'week',
             self::Year => 'month',
-        };
-    }
-
-    /**
-     * The chart buckets of the period, oldest first.
-     *
-     * @return list<CarbonImmutable> the first day of each bucket
-     */
-    public function buckets(): array
-    {
-        $today = CarbonImmutable::today();
-        $first = match ($this->bucket()) {
-            'week' => $this->start()->startOfWeek(CarbonImmutable::MONDAY),
-            'month' => $this->start()->startOfMonth(),
-            default => $this->start(),
-        };
-
-        $buckets = [];
-        for ($date = $first; $date->lte($today); $date = $this->next($date)) {
-            $buckets[] = $date;
-        }
-
-        return $buckets;
-    }
-
-    /** The first day of the bucket that $day falls in. */
-    public function bucketOf(CarbonImmutable $day): CarbonImmutable
-    {
-        return match ($this->bucket()) {
-            'week' => $day->startOfWeek(CarbonImmutable::MONDAY),
-            'month' => $day->startOfMonth(),
-            default => $day->startOfDay(),
-        };
-    }
-
-    private function next(CarbonImmutable $date): CarbonImmutable
-    {
-        return match ($this->bucket()) {
-            'week' => $date->addWeek(),
-            'month' => $date->addMonth(),
-            default => $date->addDay(),
-        };
+        }, $this->getLabel());
     }
 }

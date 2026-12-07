@@ -11,6 +11,7 @@ use App\Support\SiteSettings;
 use App\Support\Statistics\ExposureStats;
 use App\Support\Statistics\LibraryStats;
 use App\Support\Statistics\MemberActivityStats;
+use App\Support\Statistics\StatisticsPeriod;
 use App\Support\Statistics\VisitStats;
 use BackedEnum;
 use Filament\Pages\Page;
@@ -20,7 +21,7 @@ use UnitEnum;
 
 /**
  * Site-wide figures for administrators ("View statistics"): visits and
- * downloads over a chosen period, the activity calendar, album and photo
+ * downloads over a ready-made or freely chosen period, the activity calendar, album and photo
  * rankings, disk space, growth, member activity and what anonymous visitors
  * can see. The dashboard shows short summaries of some of them and links here.
  * Queries live in App\Support\Statistics and are cached briefly.
@@ -37,9 +38,16 @@ class Statistics extends Page
 
     protected static ?int $navigationSort = 60;
 
-    /** Days of the period shown (a StatisticsRange value). */
+    /** Days of the period shown (a StatisticsRange value), unless dates are chosen. */
     #[Url]
     public int $range = StatisticsRange::Month->value;
+
+    /** First and last day (Y-m-d) of a chosen period; it is used while both make a valid one. */
+    #[Url]
+    public ?string $from = null;
+
+    #[Url]
+    public ?string $until = null;
 
     /** Whose activity the calendar shows (VisitStats::MEMBERS or GUESTS). */
     public string $calendar = VisitStats::MEMBERS;
@@ -62,6 +70,7 @@ class Statistics extends Page
     public function setRange(int $days): void
     {
         $this->range = (StatisticsRange::tryFrom($days) ?? StatisticsRange::Month)->value;
+        $this->from = $this->until = null;
     }
 
     public function setCalendar(string $mode): void
@@ -69,9 +78,20 @@ class Statistics extends Page
         $this->calendar = $mode === VisitStats::GUESTS ? VisitStats::GUESTS : VisitStats::MEMBERS;
     }
 
-    public function period(): StatisticsRange
+    /** The chosen ready-made period, or null while chosen dates apply. */
+    public function preset(): ?StatisticsRange
     {
-        return StatisticsRange::tryFrom($this->range) ?? StatisticsRange::Month;
+        return $this->customPeriod() ? null : (StatisticsRange::tryFrom($this->range) ?? StatisticsRange::Month);
+    }
+
+    public function period(): StatisticsPeriod
+    {
+        return $this->customPeriod() ?? $this->preset()->period();
+    }
+
+    private function customPeriod(): ?StatisticsPeriod
+    {
+        return StatisticsPeriod::custom($this->from, $this->until);
     }
 
     /** @return array<string, mixed> */
@@ -84,6 +104,10 @@ class Statistics extends Page
         return [
             'period' => $period,
             'ranges' => StatisticsRange::cases(),
+            'preset' => $this->preset(),
+            // Both dates entered, but they do not make a period.
+            'invalidDates' => filled($this->from) && filled($this->until) && $this->customPeriod() === null,
+            'today' => now()->toDateString(),
             'level' => SiteSettings::activityLevel(),
             'retentionDays' => SiteSettings::activityRetentionDays(),
             'visits' => VisitStats::totals($period),

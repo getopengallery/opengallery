@@ -40,8 +40,8 @@ enum Permission: string
     {
         return [
             'Albums & photos' => [self::CreateAlbums, self::UploadPhotos, self::ViewAnyAlbum, self::EditAnyAlbum, self::DeleteAnyAlbum, self::InviteCollaborators],
-            'Admin area' => [self::AccessAdmin, self::ViewActivity, self::ViewStatistics],
             'Users & access' => [self::ManageUsers, self::ManageGroups, self::ManageRoles],
+            'Admin area' => [self::AccessAdmin, self::ViewActivity, self::ViewStatistics],
             'Site & appearance' => [self::ManageSettings, self::ManagePages, self::ManageThemes, self::ManagePlugins, self::InstallExtensions],
         ];
     }

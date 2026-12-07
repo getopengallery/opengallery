@@ -4,7 +4,7 @@ order: 90
 
 # Search engines and link previews
 
-What the site tells search engines and the apps that build link previews (messengers, chat apps, social networks). Admins control it under **Search engines** in Admin → Settings (see [Site settings](../architecture/site-settings.md#keys)).
+What the site tells search engines and the apps that build link previews (messengers, chat apps, social networks). Admins control it in the search engine sections of Admin → Settings → General (`GeneralSettings`) (see [Site settings](../architecture/site-settings.md#keys)).
 
 ## Pieces
 

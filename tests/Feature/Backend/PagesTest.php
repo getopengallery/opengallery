@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ActivityType;
 use App\Enums\Role;
 use App\Enums\Visibility;
 use App\Filament\Actions\ActionIcons;
@@ -9,10 +10,12 @@ use App\Filament\Resources\Pages\Pages\EditPage;
 use App\Filament\Resources\Pages\Pages\ListPages;
 use App\Filament\RichEditor\PhotoBlock;
 use App\Filament\Tables\FilterBar;
+use App\Models\ActivityEvent;
 use App\Models\Album;
 use App\Models\Page;
 use App\Models\Photo;
 use App\Models\User;
+use App\Support\AccountDeletion;
 use Filament\Actions\Testing\TestAction;
 use Filament\Forms\Components\Field;
 use Filament\Forms\Components\Select;
@@ -59,6 +62,88 @@ describe('as an admin', function () {
             ->assertHasNoErrors();
 
         expect(Page::sole()->slug)->toBe('about-us');
+    });
+
+    it('records the logged-in admin as the author of a page they create', function () {
+        Livewire::test(CreatePage::class)
+            ->set('data.title', 'Imprint')
+            ->set('data.body', '<p>Who we are.</p>')
+            ->call('create')
+            ->assertHasNoErrors();
+
+        expect(Page::sole()->author_id)->toBe(auth()->id());
+    });
+
+    it('puts a new page last, lists pages in their saved order and saves a new order when dragged', function () {
+        $first = Page::factory()->create(['title' => 'Zebra']);
+        $second = Page::factory()->create(['title' => 'Apple']);
+        $third = Page::factory()->create(['title' => 'Mango']);
+
+        expect($third->sort_order)->toBeGreaterThan($second->sort_order)
+            ->and($second->sort_order)->toBeGreaterThan($first->sort_order);
+
+        $list = Livewire::test(ListPages::class)
+            ->assertCanSeeTableRecords([$first, $second, $third], inOrder: true);
+
+        $list->call('reorderTable', [$third->id, $first->id, $second->id]);
+
+        expect(Page::orderBy('sort_order')->pluck('id')->all())->toBe([$third->id, $first->id, $second->id]);
+        $list->assertCanSeeTableRecords([$third, $first, $second], inOrder: true);
+    });
+
+    it('logs a drag once, and not when the order stayed the same', function () {
+        $first = Page::factory()->create();
+        $second = Page::factory()->create();
+        $list = Livewire::test(ListPages::class);
+
+        $list->call('reorderTable', [$first->id, $second->id]);
+        expect(ActivityEvent::where('type', ActivityType::PagesReordered)->count())->toBe(0);
+
+        $list->call('reorderTable', [$second->id, $first->id]);
+        expect(ActivityEvent::where('type', ActivityType::PagesReordered)->sole()->user_id)->toBe(auth()->id());
+    });
+
+    it('sets publication and who can see it on every selected page, leaving the others alone', function (string $action, array $before, array $after) {
+        $selected = Page::factory()->count(2)->create($before);
+        $untouched = Page::factory()->create($before);
+
+        Livewire::test(ListPages::class)
+            ->selectTableRecords($selected->modelKeys())
+            ->callAction(TestAction::make($action)->table()->bulk())
+            ->assertHasNoErrors();
+
+        foreach ($selected as $page) {
+            expect($page->fresh()->only(array_keys($after)))->toBe($after);
+        }
+        expect($untouched->fresh()->only(array_keys($after)))->toBe($before);
+    })->with([
+        'publish' => ['publish', ['is_published' => false], ['is_published' => true]],
+        'unpublish' => ['unpublish', ['is_published' => true], ['is_published' => false]],
+        'members only' => ['membersOnly', ['members_only' => false], ['members_only' => true]],
+        'for everyone' => ['forEveryone', ['members_only' => true], ['members_only' => false]],
+    ]);
+
+    it('shows who wrote each page in the list, finds pages by author name, and says Unknown without one', function () {
+        $author = User::factory()->create(['name' => 'Wilma Writer']);
+        $written = Page::factory()->create(['author_id' => $author->id]);
+        $orphan = Page::factory()->create();
+        $orphan->forceFill(['author_id' => null])->save();
+
+        Livewire::test(ListPages::class)
+            ->assertTableColumnStateSet('author.name', 'Wilma Writer', $written)
+            ->assertSee('Unknown')
+            ->searchTable('Wilma')
+            ->assertCanSeeTableRecords([$written])
+            ->assertCanNotSeeTableRecords([$orphan]);
+    });
+
+    it('keeps a page without an author when the author deletes their account', function () {
+        $author = User::factory()->create();
+        $page = Page::factory()->create(['author_id' => $author->id]);
+
+        AccountDeletion::deleteWithAllData($author);
+
+        expect($page->fresh()->author_id)->toBeNull();
     });
 
     it('shows a delete button with an icon on the page, and links to the site only while it is published', function () {

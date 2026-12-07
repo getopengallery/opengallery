@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Photos\Pages;
 
+use App\Filament\Resources\Concerns\ShortBreadcrumbs;
 use App\Filament\Resources\Photos\Pages\Concerns\PhotoPageActions;
 use App\Filament\Resources\Photos\PhotoResource;
 use App\Models\Album;
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 class EditPhoto extends EditRecord
 {
     use PhotoPageActions;
+    use ShortBreadcrumbs;
 
     protected static string $resource = PhotoResource::class;
 

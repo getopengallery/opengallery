@@ -22,7 +22,7 @@ Visibility and sharing are set in the **Visibility & sharing** section when you 
 
 New albums are private until you change this.
 
-If **Show public albums to visitors who are not logged in** is turned off in the [site settings](../administration/settings.md#access), "Public" albums are only visible to people who are logged in.
+If **Show public albums to visitors who are not logged in** is turned off in the [site settings](../administration/settings.md#users--visitors), "Public" albums are only visible to people who are logged in.
 
 Albums inside another album have their own visibility. Set each one separately. The home page only lists top-level albums; albums inside another album are listed on that album's page, and only to people who may see them. An album inside a private album can therefore be visible on its own, but nobody finds it by browsing: send its address or share link instead.
 

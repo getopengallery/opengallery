@@ -21,7 +21,7 @@ Until the database is set up, the **Faces** page says that face tagging is not s
 
 Opening **Settings → Face tagging** needs the permission "Turn plugins on and off".
 
-![The Face tagging settings with access, library and matching](../../assets/face-tagging-settings.webp) <!-- TODO: screenshot of Settings → Face tagging after set-up -->
+![The Face tagging settings with access, library and matching](../../assets/face-tagging-settings.webp)
 
 ### Access
 
@@ -67,7 +67,7 @@ Photos are looked at only while the **Faces** page is open in the browser of a p
 
 The **Faces** page looks much like the [media library](../content/photos.md). It opens on the unnamed faces. The **Unnamed** / **People** switch at the right end of the toolbar, with the number of each, changes between faces and people (on a phone it shows only icons and numbers). Switching does not reload the page, so looking for faces goes on; the search is cleared.
 
-![The Faces page with unnamed faces as square tiles, the Ignore and Name buttons in the top corners of a tile, and the Unnamed and People switch](../../assets/face-tagging-unnamed.webp) <!-- TODO: screenshot of the Faces page showing unnamed faces with one tile hovered (use no real people's faces) -->
+![The Faces page with unnamed faces as square tiles, the Ignore and Name buttons in the top corners of a tile, and the Unnamed and People switch](../../assets/face-tagging-unnamed.webp)
 
 Faces are shown as square tiles, 50 per page at first. Click a face to open its photo in the admin; this only works for photos you may view. Each unnamed face has two buttons, which appear when you point at the tile or reach it with the keyboard and are always shown on touch screens:
 
@@ -80,7 +80,7 @@ Unnamed faces cannot be selected; you name or ignore them one at a time.
 
 Switch to **People** for the list of people: a face, the name, the number of faces and the linked account, 25 per page at first. The account links to the user for those who may edit that user. While there are no people yet, **Name a face** takes you back to the unnamed faces. Click a person to see their faces.
 
-![A person's page with their faces as tiles and the buttons Rename, Merge, Link account, Add missing tags and Delete person](../../assets/face-tagging-person.webp) <!-- TODO: screenshot of a person's page (use no real people's faces) -->
+![A person's page with their faces as tiles and the buttons Rename, Merge, Link account, Add missing tags and Delete person](../../assets/face-tagging-person.webp)
 
 On a person's page, click faces to select them (**Select all** selects the faces on all pages that match the search); the eye on a tile (**Open details**) opens the photo. Then choose from the **Actions** menu:
 

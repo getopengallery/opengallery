@@ -14,6 +14,7 @@ use App\Filament\Tables\FilterBar;
 use App\Models\ActivityEvent;
 use App\Models\Role;
 use App\Models\User;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\Testing\TestAction;
 use Filament\Tables\Enums\FiltersLayout;
 use Livewire\Livewire;
@@ -124,6 +125,23 @@ it('offers deleting a custom role with an icon, but keeps built-in roles from be
     Livewire::test(EditRole::class, ['record' => $builtIn->id])
         ->assertFormFieldDisabled('name')
         ->assertActionHidden('delete');
+});
+
+it('deletes custom roles in bulk, while built-in roles cannot be selected or deleted', function () {
+    $first = Role::findOrCreate('curators');
+    $second = Role::findOrCreate('guides');
+    $builtIn = Role::findByName(BuiltInRole::Moderator->value);
+
+    $list = Livewire::test(ListRoles::class);
+    $table = $list->instance()->getTable();
+    expect($table->isRecordSelectable($builtIn))->toBeFalse()
+        ->and($table->isRecordSelectable($first))->toBeTrue();
+
+    $list->selectTableRecords([$first->id, $second->id, $builtIn->id])
+        ->callAction(TestAction::make(DeleteBulkAction::class)->table()->bulk());
+
+    expect(Role::whereKey([$first->id, $second->id])->exists())->toBeFalse()
+        ->and($builtIn->fresh())->not->toBeNull();
 });
 
 it('gives and takes away the role from the role page, and logs it', function () {

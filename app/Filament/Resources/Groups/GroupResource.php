@@ -11,6 +11,7 @@ use App\Filament\Resources\Groups\RelationManagers\MembersRelationManager;
 use App\Filament\Tables\Columns\UserStackColumn;
 use App\Filament\Tables\EmptyState;
 use App\Filament\Tables\FilterBar;
+use App\Filament\Tables\MediaGrid;
 use App\Models\Group;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -135,6 +136,7 @@ class GroupResource extends Resource
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),
+                ...MediaGrid::selectionActions(acrossPages: true),
             ])
             ->tap(fn (Table $table) => EmptyState::apply(
                 $table,

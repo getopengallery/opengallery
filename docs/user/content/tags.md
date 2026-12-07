@@ -6,7 +6,7 @@ order: 25
 
 Tags are short labels such as "Family" or "Summer 2026". They make albums and photos easy to find through the search on the site, also across albums.
 
-Tagging is on by default. An administrator can turn it off or limit it under [Settings → Tags](../administration/settings.md#tags).
+Tagging is on by default. An administrator can turn it off or limit it under [Settings → Photos → Tags](../administration/settings.md#tags).
 
 ## Adding and removing tags
 

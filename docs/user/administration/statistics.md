@@ -12,7 +12,9 @@ You need the permission "See the statistics" (in the group "Admin area" when you
 
 ## The period
 
-The tabs at the top choose the period for the figures that depend on one: **Last 7 days**, **Last 30 days**, **Last 90 days** and **Last 12 months**. The charts show one bar per day for 7 and 30 days, one per week for 90 days and one per month for 12 months. The chosen period is part of the page address, so you can bookmark or share it with other administrators.
+The tabs at the top choose the period for the figures that depend on one: **Last 7 days**, **Last 30 days**, **Last 90 days** and **Last 12 months**. For any other period, fill in the **From** and **To** dates next to them. The period must not end in the future, must start on or before its end and may span at most ten years; the page tells you when a date is not accepted. Every figure then counts only between those two dates.
+
+The charts show one bar per day for periods of up to 31 days, one per week for up to 120 days and one per month for longer ones. The chosen period is part of the page address, so you can bookmark or share it with other administrators.
 
 ## Visits
 
@@ -21,7 +23,7 @@ Album views by members and by guests, downloads and logins, each as a chart with
 These figures come from the [activity log](activity.md), so they depend on its settings:
 
 - Album views and downloads are only recorded at the level **Everything**. At a lower level the page says so and the figures stay empty (at **Changes and logins**, only logins are counted).
-- Entries are deleted after the number of days set in **Keep entries for**. If the period is longer than that, the page tells you that older visits are no longer counted.
+- Entries are deleted after the number of days set in **Keep entries for**. If the period reaches back further than that, the page tells you that older visits are no longer counted.
 
 See [Activity log settings](settings.md#activity-log) to change both.
 

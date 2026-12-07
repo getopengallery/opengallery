@@ -12,14 +12,17 @@ use App\Filament\Resources\Roles\RelationManagers\HoldersRelationManager;
 use App\Filament\Tables\Columns\UserStackColumn;
 use App\Filament\Tables\EmptyState;
 use App\Filament\Tables\FilterBar;
+use App\Filament\Tables\MediaGrid;
 use App\Models\Role;
 use BackedEnum;
+use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Callout;
-use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -117,6 +120,12 @@ class RoleResource extends Resource
                     ->iconButton()
                     ->hidden(fn (Role $record) => self::isBuiltIn($record)),
             ])
+            ->toolbarActions([
+                BulkActionGroup::make([DeleteBulkAction::make()]),
+                ...MediaGrid::selectionActions(acrossPages: true),
+            ])
+            // Built-in roles are never deleted, so they cannot be selected either.
+            ->checkIfRecordIsSelectableUsing(fn (Role $record): bool => ! self::isBuiltIn($record))
             ->tap(fn (Table $table) => EmptyState::apply($table, __('No roles yet'), null, Heroicon::OutlinedShieldCheck));
     }
 
@@ -141,7 +150,7 @@ class RoleResource extends Resource
      * permissions added outside the enum (e.g. by plugins). Every section
      * saves only its own permissions, so they can be edited independently.
      *
-     * @return list<Group|Callout>
+     * @return list<Grid|Callout>
      */
     private static function permissionSections(): array
     {
@@ -169,8 +178,9 @@ class RoleResource extends Resource
                 ->info()
                 ->columnSpanFull()
                 ->visible(fn (?Role $record) => self::isSuperAdmin($record)),
-            // Two balanced columns on wide screens (masonry, see resources/css/admin.css), one below.
-            Group::make($sections->all())
+            // Two per row on wide screens, in the order of Permission::grouped(); the sections of a row share its height (admin.css).
+            Grid::make(['default' => 1, 'md' => 2])
+                ->schema($sections->all())
                 ->extraAttributes(['class' => 'og-perm-columns']),
         ];
     }

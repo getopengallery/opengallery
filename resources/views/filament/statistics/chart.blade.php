@@ -2,7 +2,7 @@
     Bars per period bucket with a headline figure (statistics page).
     $buckets: list of arrays with 'start' and the values named in $parts;
     $parts: list of [key, class (is-members/is-guests/is-downloads), label], stacked bottom-up;
-    $value / $label: the headline; $period: StatisticsRange; $current: whether the last bucket is still running.
+    $value / $label: the headline; $period: App\Support\Statistics\StatisticsPeriod; $current: whether the last bucket is still running (default: while the period ends today).
 --}}
 @php
     $total = fn (array $bucket) => array_sum(array_map(fn (array $part) => $bucket[$part[0]], $parts));
@@ -24,7 +24,7 @@
 
     <div @class(['og-trend-chart', 'is-dense' => count($buckets) > 20]) style="--cols: {{ count($buckets) }}" aria-hidden="true">
         @foreach ($buckets as $i => $bucket)
-            <span @class(['og-trend-col', 'is-current' => ($current ?? true) && $i === $lastIndex])
+            <span @class(['og-trend-col', 'is-current' => ($current ?? $period->endsToday()) && $i === $lastIndex])
                   title="{{ $date($bucket['start']) }}: {{ implode(', ', array_map(fn (array $part) => $part[2].' '.\Illuminate\Support\Number::format($bucket[$part[0]]), $parts)) }}">
                 @foreach (array_reverse($parts) as [$key, $class])
                     @if ($bucket[$key] > 0)

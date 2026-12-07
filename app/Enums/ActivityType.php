@@ -28,9 +28,10 @@ enum ActivityType: string
     case ThemeInstalled = 'theme_installed';
     case PluginInstalled = 'plugin_installed';
 
-    /** Order changes (drag and drop), one entry per album / level. */
+    /** Order changes (drag and drop), one entry per album / level (pages: one per drag). */
     case PhotosReordered = 'photos_reordered';
     case AlbumsReordered = 'albums_reordered';
+    case PagesReordered = 'pages_reordered';
 
     /** Security: recorded at every level except "Off". */
     case LoginFailed = 'login_failed';
@@ -68,6 +69,7 @@ enum ActivityType: string
             self::PluginInstalled => __('Uploaded plugin'),
             self::PhotosReordered => __('Reordered photos'),
             self::AlbumsReordered => __('Reordered albums'),
+            self::PagesReordered => __('Reordered pages'),
             self::LoginFailed => __('Failed login'),
             self::LockedOut => __('Locked out'),
             self::PasswordReset => __('Password reset'),

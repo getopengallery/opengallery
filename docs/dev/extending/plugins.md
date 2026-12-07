@@ -52,10 +52,17 @@ The folder name is the plugin's **slug**. It is used in the settings key, the tr
 | `autoload` | PSR-4 map of namespaces to folders inside the plugin |
 | `provider` | Service provider class, registered while the plugin is on |
 | `settings` | Optional settings page class (see [Settings page](#settings-page)) |
+| `requires_opengallery` | Optional lowest OpenGallery version the plugin works with, `"X.Y"` or `"X.Y.Z"` (anything else is ignored, as if absent). See [Requiring an OpenGallery version](#requiring-an-opengallery-version). |
 
 `name` and `description` are shown as written, or translated when they are a key in the plugin's namespace (`{slug}::group.key`, through `App\Extensions\Manifest::text()`).
 
 Plugins cannot bring Composer dependencies: only the `autoload` map is registered (`Composer\Autoload\ClassLoader`). Use the packages core already ships, or include the code in `src/`.
+
+## Requiring an OpenGallery version
+
+`requires_opengallery` (the same field in `theme.json`) tells the admin which OpenGallery the extension needs, for example `"0.7"` or `"0.7.1"`. `App\Extensions\Manifest::requiredVersion()` returns it (null for none or an invalid value), `isCompatible()` compares it with `AppVersion::current()` and the static `Manifest::supports($required, $version = null)` does the same for any version. A pre-release counts as its release (`1.3.0-dev.4` as `1.3.0`), and a development copy whose version ends in `-dev` (or has no release number) meets every requirement, so extensions can be built against it.
+
+The Plugins and Themes lists show the requirement, flag incompatible extensions and offer a Compatibility filter. An incompatible theme cannot be activated and an incompatible plugin cannot be turned on (one that is already on stays on and can be turned off). `ExtensionInstaller` refuses an incompatible zip before it writes anything, with "This extension needs OpenGallery :version or later. This site runs :current.". A folder copied in by hand skips the installer, but the lists still flag it and it cannot be turned on or activated.
 
 ## Installing from a zip file
 

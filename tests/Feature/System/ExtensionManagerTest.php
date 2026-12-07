@@ -2,10 +2,12 @@
 
 use App\Extensions\ExtensionInstaller;
 use App\Extensions\ExtensionInstallFailed;
+use App\Extensions\Manifest;
 use App\Extensions\PluginManager;
 use App\Extensions\ThemeManager;
 use App\Models\User;
 use App\Support\AdminTheme;
+use App\Support\AppVersion;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Blade;
@@ -199,6 +201,27 @@ describe('installing from a zip', function () {
             ->and(glob($this->root.'/themes/.*'))->toBe([$this->root.'/themes/.', $this->root.'/themes/..']);
     });
 
+    it('refuses a zip whose extension needs a newer OpenGallery version', function () {
+        $versionFile = tempnam(sys_get_temp_dir(), 'og-version-');
+        file_put_contents($versionFile, '1.0.0');
+        AppVersion::useFile($versionFile);
+
+        $install = fn (string $required) => app(ExtensionInstaller::class)->installPlugin(
+            extensionZipPath(['late/plugin.json' => '{"name": "Late", "requires_opengallery": "'.$required.'"}']),
+            'late.zip',
+        );
+
+        expect(fn () => $install('1.1'))
+            ->toThrow(ExtensionInstallFailed::class, 'This extension needs OpenGallery 1.1 or later. This site runs 1.0.0.')
+            ->and(File::directories($this->root.'/plugins'))->toBe([]);
+
+        $install('1.0');
+        expect(app(PluginManager::class)->all()->has('late'))->toBeTrue();
+
+        AppVersion::useFile(null);
+        unlink($versionFile);
+    });
+
     it('refuses zips that would write outside their folder, contain links or lack a manifest', function (array $files, string $message) {
         expect(fn () => app(ExtensionInstaller::class)->installPlugin(extensionZipPath($files), 'evil.zip'))
             ->toThrow(ExtensionInstallFailed::class, $message);
@@ -214,3 +237,25 @@ describe('installing from a zip', function () {
         'unusable folder name' => [['bad name!/plugin.json' => '{"name": "Bad"}'], 'cannot be used as a folder name'],
     ]);
 });
+
+it('checks the OpenGallery version an extension needs', function (?string $required, string $version, bool $supported) {
+    expect(Manifest::supports($required, $version))->toBe($supported);
+})->with([
+    'no requirement' => [null, '0.1.0', true],
+    'the development marker meets anything' => ['9.0', '0.2.0-dev', true],
+    'an unnumbered copy meets anything' => ['9.0', 'dev', true],
+    'an older release' => ['0.7', '0.6.0', false],
+    'the same release' => ['0.6', '0.6.0', true],
+    'a newer release' => ['0.6.1', '0.7.0', true],
+    'a pre-release counts as its version' => ['1.3', '1.3.0-dev.4', true],
+    'a pre-release of an older version' => ['1.4', '1.3.0-rc.1', false],
+]);
+
+it('ignores a requirement that is not a version', function (mixed $value, ?string $expected) {
+    expect(Manifest::requirement($value))->toBe($expected);
+})->with([
+    'two parts' => ['0.6', '0.6'],
+    'three parts' => ['0.6.1', '0.6.1'],
+    'a range' => ['>=0.6', null],
+    'a number' => [0.6, null],
+]);

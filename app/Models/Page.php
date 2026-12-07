@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -36,10 +37,18 @@ class Page extends Model
     {
         static::creating(function (Page $page) {
             $page->slug = filled($page->slug) ? Str::slug($page->slug) : Str::slug($page->title);
+            $page->author_id ??= auth()->id();
+            $page->sort_order ??= (int) static::query()->max('sort_order') + 1;
         });
 
         static::saved(fn () => RequestMemo::instance()->forget(self::LINKABLE_MEMO));
         static::deleted(fn () => RequestMemo::instance()->forget(self::LINKABLE_MEMO));
+    }
+
+    /** @return BelongsTo<User, $this> who created the page; null for older pages or a deleted account */
+    public function author(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'author_id');
     }
 
     public function getRouteKeyName(): string

@@ -5,6 +5,7 @@ use App\Enums\PhotoOrder;
 use App\Enums\Role;
 use App\Filament\Clusters\Settings\Pages\PhotoSettings;
 use App\Models\Setting;
+use App\Models\Tag;
 use App\Support\PhotoCompression;
 use App\Support\PhotoUploads;
 use App\Support\SiteSettings;
@@ -229,4 +230,37 @@ it('switches collections off and on', function () {
 
     expect(SiteSettings::collectionsEnabled())->toBeFalse()
         ->and(Setting::get(SiteSettings::COLLECTIONS))->toBeFalsy();
+});
+
+it('saves the settings and the predefined tags without duplicates', function () {
+    $existing = Tag::factory()->create(['name' => 'pet 1']);
+
+    Livewire::test(PhotoSettings::class)
+        ->fillForm([
+            'allow_custom_tags' => true,
+            'global_suggestions' => true,
+            'predefined_tags' => ['Pet 1', 'PET  1', 'Nature'],
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(SiteSettings::globalTagSuggestions())->toBeTrue()
+        ->and(SiteSettings::predefinedTags())->toBe(['Pet 1', 'Nature'])
+        ->and($existing->fresh()->name)->toBe('Pet 1');
+});
+
+it('rejects an invalid predefined tag', function () {
+    Livewire::test(PhotoSettings::class)
+        ->fillForm(['predefined_tags' => ['!!!']])
+        ->call('save')
+        ->assertHasFormErrors(['predefined_tags.0']);
+
+    expect(SiteSettings::predefinedTags())->toBe([]);
+});
+
+it('is closed to staff who may not manage settings', function () {
+    $this->actingAs(userWithRole(Role::Moderator));
+
+    Livewire::test(PhotoSettings::class)->assertForbidden();
+    $this->get(PhotoSettings::getUrl())->assertForbidden();
 });

@@ -25,7 +25,7 @@ The home page lists the top-level albums the visitor may see, 24 per page, with 
 
 The search field at the top finds albums and collections by title, description or [tag](../content/tags.md), also albums inside other albums. While tagging is on it also finds photos by tag, shown below the albums. It only finds what the visitor could also reach by clicking through the lists: an album inside an album they may not see stays out of the results. **Show all albums** goes back to the full list.
 
-What visitors who are not logged in see depends on the [site settings](../administration/settings.md#access):
+What visitors who are not logged in see depends on the [site settings](../administration/settings.md#users--visitors):
 
 - With **Show public albums to visitors who are not logged in** turned on, they see the public albums.
 - With it turned off, they see a landing page or the login page, as chosen in **What visitors who are not logged in see**. The landing page shows a heading, a text, an optional image and buttons to log in and, while sign-up is open, to create an account. Its content and layout are set in the theme settings.
@@ -111,7 +111,7 @@ Liking a photo gives you no extra rights to it: you cannot edit or download it b
 
 With the [Face tagging](../administration/face-tagging.md) plugin, your account can be linked to a person on the photos. An **Images of you** tile then appears next to Favorites on **My albums**, as soon as there is a photo of you that you may see. It shows those photos, newest first. Only you see this album, and it gives you no access to anything you could not already see.
 
-![The Images of you tile next to Favorites on My albums](../../assets/face-tagging-images-of-you.webp) <!-- TODO: screenshot of the Images of you tile (use no real people's faces) -->
+![The Images of you tile next to Favorites on My albums](../../assets/face-tagging-images-of-you.webp)
 
 ## Installing the site as an app
 

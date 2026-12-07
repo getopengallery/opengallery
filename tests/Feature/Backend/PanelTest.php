@@ -5,15 +5,10 @@ use App\Enums\Role;
 use App\Extensions\ThemeManager;
 use App\Filament\Clusters\Settings\Pages\AccessSettings;
 use App\Filament\Clusters\Settings\Pages\ActivityLogSettings;
-use App\Filament\Clusters\Settings\Pages\AppSettings;
 use App\Filament\Clusters\Settings\Pages\BackgroundJobSettings;
 use App\Filament\Clusters\Settings\Pages\EmailSettings;
 use App\Filament\Clusters\Settings\Pages\GeneralSettings;
-use App\Filament\Clusters\Settings\Pages\LicenseSettings;
 use App\Filament\Clusters\Settings\Pages\PhotoSettings;
-use App\Filament\Clusters\Settings\Pages\SearchEngineSettings;
-use App\Filament\Clusters\Settings\Pages\StorageSettings;
-use App\Filament\Clusters\Settings\Pages\TagSettings;
 use App\Filament\Clusters\Settings\Pages\UpdateSettings;
 use App\Filament\Clusters\Settings\SettingsCluster;
 use App\Filament\Pages\Documentation;
@@ -71,6 +66,18 @@ describe('who may enter the admin', function () {
         }
     });
 
+    it('redirects the old settings addresses to the page they were merged into', function (string $old, string $page) {
+        actingAsRole();
+
+        $this->get("/admin/settings/{$old}")->assertRedirect($page::getUrl())->assertStatus(301);
+    })->with([
+        'app' => ['app', GeneralSettings::class],
+        'search engines' => ['search-engines', GeneralSettings::class],
+        'tags' => ['tags', PhotoSettings::class],
+        'licenses' => ['licenses', PhotoSettings::class],
+        'storage' => ['storage', AccessSettings::class],
+    ]);
+
     it('hides user, role and extension management from moderators', function () {
         actingAsRole(Role::Moderator);
 
@@ -87,13 +94,8 @@ describe('who may enter the admin', function () {
     })->with([
         'settings entry' => SettingsCluster::class,
         'general' => GeneralSettings::class,
-        'app' => AppSettings::class,
-        'search engines' => SearchEngineSettings::class,
         'access' => AccessSettings::class,
         'photos' => PhotoSettings::class,
-        'storage' => StorageSettings::class,
-        'tags' => TagSettings::class,
-        'licenses' => LicenseSettings::class,
         'e-mail' => EmailSettings::class,
         'activity log' => ActivityLogSettings::class,
         'background jobs' => BackgroundJobSettings::class,
@@ -102,11 +104,11 @@ describe('who may enter the admin', function () {
         'identity providers plugin' => IdentityProviderSettings::class,
     ]);
 
-    it('keeps the update settings closed to an uploader and the tag settings to a user with only admin access', function () {
+    it('keeps the update settings closed to an uploader and the photo settings to a user with only admin access', function () {
         $this->actingAs(userWithRole(Role::Uploader))->get(UpdateSettings::getUrl())->assertForbidden();
 
         $this->actingAs(adminAccessUser());
-        Livewire::test(TagSettings::class)->assertForbidden();
+        Livewire::test(PhotoSettings::class)->assertForbidden();
     });
 });
 
@@ -163,7 +165,7 @@ describe('the menu', function () {
         actingAsRole();
 
         expect(adminMenu())->toMatchArray([
-            'Settings' => ['General', 'App', 'Search engines', 'Access', 'Photos', 'Storage', 'Tags', 'Licenses', 'E-mail'],
+            'Settings' => ['General', 'Users & visitors', 'Photos', 'E-mail'],
             'System' => ['Statistics', 'Activity log', 'Background jobs', 'Updates'],
         ]);
 

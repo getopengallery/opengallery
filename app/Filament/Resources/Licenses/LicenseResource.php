@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\Licenses;
 
 use App\Enums\Permission;
-use App\Filament\Clusters\Settings\Pages\LicenseSettings;
+use App\Filament\Clusters\Settings\Pages\PhotoSettings;
 use App\Filament\Navigation\NavigationGroup;
 use App\Filament\Resources\Licenses\Pages\CreateLicense;
 use App\Filament\Resources\Licenses\Pages\EditLicense;
@@ -65,7 +65,7 @@ class LicenseResource extends Resource
     /** @return array<string, string> */
     public static function settingsBreadcrumb(): array
     {
-        return [LicenseSettings::getUrl() => LicenseSettings::getNavigationLabel()];
+        return [PhotoSettings::getUrl() => PhotoSettings::getNavigationLabel()];
     }
 
     public static function form(Schema $schema): Schema

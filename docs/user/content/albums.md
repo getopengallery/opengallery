@@ -33,9 +33,16 @@ Click a row to open the album and edit it. Each row also has:
 - **Add album inside**: create a new album inside this one (in the row's menu).
 - **Move to trash** (in the row's menu).
 
-The album's own page in the admin also has an **View on site** button at the top (not while the album is in the trash).
+At the top of an album's own page in the admin, **View on site** shows it as visitors see it (not while the album is in the trash). The rarer actions are in the **More actions** menu next to it: **Add album inside**, **Leave album** (removes your own role, see [Sharing albums](sharing.md)) and **Move to trash**.
 
-Search the list by title, or filter it by **Visibility**, **Owner** (only shown to people who see every album) and **Last changed**, a date range (see [Searching and filtering lists](../getting-started/admin-area.md#searching-and-filtering-lists)). Albums in the trash are not in this list; see [Deleting and restoring albums](#deleting-and-restoring-albums).
+The toolbar of the list has **Select all**, the search field and, at its right end, **Change order** (see [Album order](#album-order)). Search the list by title, or filter it by **Visibility**, **Owner** (only shown to people who see every album) and **Last changed**, a date range. More filters, under **+ More filters**:
+
+- **Password**: **Needs a password** or **No password**.
+- **Sharing end**: albums that **Have an end date**, whose sharing has **ended**, or that have **No end date**.
+- **Without photos**: switch on to list only albums that hold no photos (collections count the photos they show).
+- **Created**: a date range.
+
+See [Searching and filtering lists](../getting-started/admin-area.md#searching-and-filtering-lists). Albums in the trash are not in this list; see [Deleting and restoring albums](#deleting-and-restoring-albums).
 
 ## Creating an album
 

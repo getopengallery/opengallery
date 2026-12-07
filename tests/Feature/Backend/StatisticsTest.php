@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Support\Statistics\ExposureStats;
 use App\Support\Statistics\LibraryStats;
 use App\Support\Statistics\MemberActivityStats;
+use App\Support\Statistics\StatisticsPeriod;
 use App\Support\Statistics\VisitStats;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -60,7 +61,7 @@ describe('the page', function () {
             ->assertSee('Most viewed albums')
             ->assertSee('Who can see what');
 
-        expect(VisitStats::series(StatisticsRange::from($days)))->toHaveCount($buckets);
+        expect(VisitStats::series(StatisticsRange::from($days)->period()))->toHaveCount($buckets);
     })->with([
         'a week, per day' => [7, 7, 'Last 7 days'],
         'a month, per day' => [30, 30, 'Last 30 days'],
@@ -72,9 +73,32 @@ describe('the page', function () {
         Livewire::withQueryParams(['range' => 90])->test(Statistics::class)->assertSet('range', 90);
 
         $unknown = Livewire::withQueryParams(['range' => 5])->test(Statistics::class)->assertOk();
-        expect($unknown->instance()->period())->toBe(StatisticsRange::Month);
+        expect($unknown->instance()->preset())->toBe(StatisticsRange::Month);
 
         Livewire::test(Statistics::class)->call('setRange', 5)->assertSet('range', 30);
+    });
+
+    it('shows a period between two chosen dates, with no preset tab active and no note', function () {
+        $page = Livewire::withQueryParams(['from' => '2026-11-10', 'until' => '2026-11-15'])->test(Statistics::class);
+
+        $page->assertSee(StatisticsPeriod::custom('2026-11-10', '2026-11-15')->getLabel())
+            ->assertDontSee('Choose a start date on or before the end date');
+        expect($page->instance()->preset())->toBeNull()
+            ->and($page->instance()->period()->days())->toBe(6);
+
+        $page->call('setRange', 90)->assertSet('from', null)->assertSet('until', null);
+        expect($page->instance()->preset())->toBe(StatisticsRange::Quarter);
+    });
+
+    it('explains invalid dates and falls back to the preset', function () {
+        $page = Livewire::withQueryParams(['from' => '2026-11-15', 'until' => '2026-11-10'])->test(Statistics::class);
+
+        $page->assertSee('Choose a start date on or before the end date, neither in the future and at most ten years apart.')
+            ->assertSee('Last 30 days');
+        expect($page->instance()->preset())->toBe(StatisticsRange::Month);
+
+        Livewire::withQueryParams(['from' => '2026-11-10'])->test(Statistics::class)
+            ->assertDontSee('Choose a start date on or before the end date');
     });
 
     it('switches the calendar between members and guests, and shows members for anything else', function () {
@@ -124,8 +148,8 @@ describe('the page', function () {
         ActivityEvent::factory()->create(['type' => ActivityType::ZipDownload, 'album_id' => $album->id, 'created_at' => now()->subDays(6)]);
         ActivityEvent::factory()->guestView()->for($album)->create(['created_at' => now()->subDays(8)]);
 
-        expect(VisitStats::totals(StatisticsRange::Week))->toBe(['views' => 2, 'guestViews' => 1, 'logins' => 1, 'downloads' => 2])
-            ->and(VisitStats::totals(StatisticsRange::Month))->toBe(['views' => 3, 'guestViews' => 2, 'logins' => 1, 'downloads' => 2]);
+        expect(VisitStats::totals(StatisticsRange::Week->period()))->toBe(['views' => 2, 'guestViews' => 1, 'logins' => 1, 'downloads' => 2])
+            ->and(VisitStats::totals(StatisticsRange::Month->period()))->toBe(['views' => 3, 'guestViews' => 2, 'logins' => 1, 'downloads' => 2]);
 
         $page = Livewire::test(Statistics::class)->call('setRange', 7);
 
@@ -133,6 +157,41 @@ describe('the page', function () {
         expect(preg_match_all('/og-trend-value og-num">(\d+)<\/span>\s*<span class="og-trend-label">([^<]+)</', $page->html(), $headlines, PREG_SET_ORDER))->toBeGreaterThan(2)
             ->and(array_map(fn (array $match) => [(int) $match[1], $match[2]], array_slice($headlines, 0, 3)))->toBe([[2, 'album views'], [2, 'downloads'], [1, 'login']]);
     });
+});
+
+describe('custom periods', function () {
+    beforeEach(function () {
+        $this->travelTo('2026-11-19 12:00');
+    });
+
+    it('rejects dates that make no period', function (?string $from, ?string $until) {
+        expect(StatisticsPeriod::custom($from, $until))->toBeNull();
+    })->with([
+        'missing start' => [null, '2026-11-10'],
+        'missing end' => ['2026-11-10', null],
+        'not a date' => ['yesterday', '2026-11-10'],
+        'another format' => ['10.11.2026', '2026-11-12'],
+        'a day that does not exist' => ['2026-02-30', '2026-11-10'],
+        'a time attached' => ['2026-11-10 08:00', '2026-11-12'],
+        'start after end' => ['2026-11-15', '2026-11-10'],
+        'end in the future' => ['2026-11-10', '2026-11-20'],
+        'more than ten years apart' => ['2016-01-01', '2026-11-19'],
+    ]);
+
+    it('splits the period into days, weeks or months by its length', function (string $from, string $until, int $days, string $bucket) {
+        $period = StatisticsPeriod::custom($from, $until);
+
+        expect($period->days())->toBe($days)
+            ->and($period->bucket())->toBe($bucket)
+            ->and($period->endsToday())->toBe($until === '2026-11-19');
+    })->with([
+        'one day' => ['2026-11-19', '2026-11-19', 1, 'day'],
+        'the longest per day' => ['2026-10-20', '2026-11-19', 31, 'day'],
+        'the shortest per week' => ['2026-10-19', '2026-11-19', 32, 'week'],
+        'the longest per week' => ['2026-07-23', '2026-11-19', 120, 'week'],
+        'the shortest per month' => ['2026-07-22', '2026-11-19', 121, 'month'],
+        'ending before today' => ['2026-01-01', '2026-11-18', 322, 'month'],
+    ]);
 });
 
 describe('album rankings', function () {
@@ -152,12 +211,12 @@ describe('album rankings', function () {
         ActivityEvent::factory()->count(9)->guestView()->for($ancient)->create(['created_at' => now()->subDays(40)]);
         $admin = userWithRole(Role::Admin);
         $analyst = userWithPermissions('statistics analyst', [Permission::AccessAdmin, Permission::ViewStatistics]);
-        $rank = fn (StatisticsRange $range, User $viewer) => VisitStats::topAlbums($range, $viewer)->map(fn ($row) => [$row->album->title, $row->views, $row->downloads])->all();
+        $rank = fn (StatisticsRange $range, User $viewer) => VisitStats::topAlbums($range->period(), $viewer)->map(fn ($row) => [$row->album->title, $row->views, $row->downloads])->all();
 
         expect($rank(StatisticsRange::Month, $admin))->toBe([['Private camp', 5, 0], ['Open day', 3, 1], ['Ten days ago', 2, 0]])
             ->and($rank(StatisticsRange::Month, $analyst))->toBe([['Open day', 3, 1], ['Ten days ago', 2, 0]])
             ->and($rank(StatisticsRange::Week, $admin))->toBe([['Private camp', 5, 0], ['Open day', 3, 1]])
-            ->and(VisitStats::topAlbums(StatisticsRange::Month, $admin, 1))->toHaveCount(1);
+            ->and(VisitStats::topAlbums(StatisticsRange::Month->period(), $admin, 1))->toHaveCount(1);
 
         $this->actingAs($analyst);
         Livewire::test(Statistics::class)
@@ -165,6 +224,22 @@ describe('album rankings', function () {
             ->assertSee('1 zip download')
             ->assertDontSee('Private camp')
             ->assertDontSee('Ancient history');
+    });
+
+    it('counts only what happened between the chosen dates', function () {
+        $this->travelTo('2026-11-19 12:00');
+        $period = StatisticsPeriod::custom('2026-11-10', '2026-11-15');
+        $album = Album::factory()->visibility(Visibility::Public)->create();
+        $photo = Photo::factory()->inAlbum($album)->create();
+        ActivityEvent::factory()->count(2)->guestView()->for($album)->create(['created_at' => '2026-11-15 23:30']);
+        ActivityEvent::factory()->guestView()->for($album)->create(['created_at' => '2026-11-16 00:00']);
+        ActivityEvent::factory()->guestView()->for($album)->create(['created_at' => '2026-11-09 23:59']);
+        photoDownloadEvent($photo, at: '2026-11-10 00:00');
+        photoDownloadEvent($photo, at: '2026-11-17 10:00');
+
+        expect(VisitStats::totals($period))->toMatchArray(['views' => 2, 'guestViews' => 2, 'downloads' => 1])
+            ->and(VisitStats::topAlbums($period, userWithRole(Role::Admin))->map(fn ($row) => [$row->album->id, $row->views])->all())->toBe([[$album->id, 2]])
+            ->and(VisitStats::topDownloads($period)->map(fn ($row) => $row->downloads)->all())->toBe([1]);
     });
 
     it('lists albums nobody opened, leaving out albums created during the period', function () {
@@ -179,7 +254,7 @@ describe('album rankings', function () {
         // Other entries about an album are no views.
         ActivityEvent::factory()->create(['type' => ActivityType::ZipDownload, 'album_id' => $empty->id]);
 
-        $unopened = VisitStats::unopenedAlbums(StatisticsRange::Month);
+        $unopened = VisitStats::unopenedAlbums(StatisticsRange::Month->period());
 
         expect($unopened['count'])->toBe(3)
             ->and($unopened['albums']->pluck('title')->first())->toBe('Many photos')
@@ -203,7 +278,7 @@ describe('album rankings', function () {
         photoDownloadEvent($old, at: now()->subDays(40));
         ActivityEvent::factory()->create(['type' => ActivityType::ZipDownload, 'album_id' => $album->id]);
 
-        expect(VisitStats::topDownloads(StatisticsRange::Month)->map(fn ($row) => [$row->photo->title, $row->downloads])->all())
+        expect(VisitStats::topDownloads(StatisticsRange::Month->period())->map(fn ($row) => [$row->photo->title, $row->downloads])->all())
             ->toBe([['Sunset', 3], ['Harbour', 1]]);
 
         $this->actingAs(userWithRole(Role::Admin));
@@ -258,7 +333,7 @@ describe('disk space', function () {
         Photo::factory()->inAlbum($album)->create(['created_at' => '2026-11-19']);
         Photo::factory()->inAlbum($album)->create(['created_at' => '2026-11-19'])->delete();
 
-        $week = LibraryStats::growth(StatisticsRange::Week);
+        $week = LibraryStats::growth(StatisticsRange::Week->period());
 
         expect($week)->toHaveCount(7)
             ->and(array_sum(array_column($week, 'photos')))->toBe(2)

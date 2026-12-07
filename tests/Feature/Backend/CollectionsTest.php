@@ -38,6 +38,18 @@ it('lists collections on their own page and keeps them out of the albums list', 
     $this->get(CollectionResource::getUrl('create'))->assertOk();
 });
 
+it('filters collections without photos, ignoring trashed photos', function () {
+    $showing = Album::factory()->collection()->create(['title' => 'Showing']);
+    $showing->addPhotos(Photo::factory()->inAlbum($this->album)->create());
+    $trashedOnly = Album::factory()->collection()->create(['title' => 'Trashed only']);
+    $trashedOnly->addPhotos(Photo::factory()->inAlbum($this->album)->create(['deleted_at' => now()]));
+
+    Livewire::test(ListCollections::class)
+        ->filterTable('empty', true)
+        ->assertCanSeeTableRecords([$this->collection, $trashedOnly])
+        ->assertCanNotSeeTableRecords([$showing]);
+});
+
 it('links a collection from the albums resource to the collections pages', function () {
     expect(AlbumResource::getUrl('edit', ['record' => $this->collection]))->toBe(CollectionResource::getUrl('edit', ['record' => $this->collection]))
         ->and(AlbumResource::getUrl('edit', ['record' => $this->album]))->not->toBe(CollectionResource::getUrl('edit', ['record' => $this->album]));

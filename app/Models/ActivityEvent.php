@@ -130,6 +130,7 @@ class ActivityEvent extends Model
             ActivityType::ThemeInstalled => __('uploaded theme'),
             ActivityType::PluginInstalled => __('uploaded plugin'),
             ActivityType::PhotosReordered => __('reordered the photos in'),
+            ActivityType::PagesReordered => __('reordered the pages'),
             ActivityType::AlbumsReordered => $this->subject_id ? __('reordered the albums in') : __('reordered the top-level albums'),
             ActivityType::LoginFailed => match (true) {
                 (bool) ($this->properties['wrong_code'] ?? false) => __('entered a wrong sign-in code for'),

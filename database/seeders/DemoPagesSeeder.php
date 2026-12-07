@@ -21,11 +21,14 @@ use Illuminate\Database\Seeder;
 class DemoPagesSeeder extends Seeder
 {
     /** @param list<int> $galleryIds */
-    public function run(?int $photoId = null, array $galleryIds = []): void
+    public function run(?int $photoId = null, array $galleryIds = [], ?int $authorId = null): void
     {
         $pages = collect($this->pages($photoId, $galleryIds))->mapWithKeys(fn (array $page) => [
             $page['slug'] => Page::updateOrCreate(['slug' => $page['slug']], $page),
         ]);
+
+        // Seeders run without a login, so the author is set here (and only where none is).
+        $pages->each(fn (Page $page) => $authorId && $page->author_id === null ? $page->forceFill(['author_id' => $authorId])->saveQuietly() : null);
 
         $themes = app(ThemeManager::class);
         $options = $themes->options('default');

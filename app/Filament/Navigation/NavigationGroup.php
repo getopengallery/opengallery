@@ -17,10 +17,13 @@ enum NavigationGroup implements HasLabel
     case AppearanceAndExtensions;
     case Settings;
     case System;
+    /** Kept for plugins; core lists nothing here (Documentation sits at the end of the sidebar on its own). */
     case Help;
 
     /**
-     * The groups for the panel, keyed like Filament keys enum groups. The
+     * The groups for the panel, keyed like Filament keys enum groups;
+     * Settings and System start folded (each browser remembers its own
+     * choice after that). The
      * labels are closures: the panel is configured before the request's
      * language is known (Filament's own enum support would fix them then).
      *
@@ -29,7 +32,9 @@ enum NavigationGroup implements HasLabel
     public static function panelGroups(): array
     {
         return collect(self::cases())
-            ->mapWithKeys(fn (self $group) => [$group->name => PanelNavigationGroup::make()->label(fn (): string => $group->getLabel())])
+            ->mapWithKeys(fn (self $group) => [$group->name => PanelNavigationGroup::make()
+                ->label(fn (): string => $group->getLabel())
+                ->collapsed(in_array($group, [self::Settings, self::System], true))])
             ->all();
     }
 

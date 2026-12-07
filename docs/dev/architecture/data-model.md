@@ -200,7 +200,7 @@ Identities linked by the identity-providers plugin: `user_id`, `provider` (the p
 
 ### `pages` (`App\Models\Page`)
 
-`title`, `slug` (unique, used in URLs), `body` (rich editor HTML, rendered only through `RichContentRenderer`), `is_published`, `members_only`. No soft deletes. Photo and gallery blocks store their photo ids in the body (`data-config`), read by `Page::embeddedPhotoIds()`.
+`title`, `slug` (unique, used in URLs), `body` (rich editor HTML, rendered only through `RichContentRenderer`), `is_published`, `members_only`, `sort_order` (position in the admin list and in the theme settings' page picker, lowest first, changed by drag and drop; `Page::booted()` puts a new page last; migration `2026_12_07_100000_add_sort_order_to_pages_table` numbers existing pages in title order), `author_id` (nullable foreign key to `users`, `nullOnDelete`: who created the page, set by `Page::booted()` from `auth()->id()` when empty; pages from before the column and pages whose author was deleted have none; `Page::author()`). No soft deletes. Photo and gallery blocks store their photo ids in the body (`data-config`), read by `Page::embeddedPhotoIds()`.
 
 ### `settings` (`App\Models\Setting`)
 

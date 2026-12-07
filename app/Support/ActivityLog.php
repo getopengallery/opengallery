@@ -399,6 +399,12 @@ class ActivityLog
         self::write($attributes);
     }
 
+    /** The pages were dragged into a new order. */
+    public static function pagesReordered(): void
+    {
+        self::write(['type' => ActivityType::PagesReordered, 'user_id' => auth()->id(), 'properties' => []]);
+    }
+
     // ---- Security ---------------------------------------------------------------
 
     /**

@@ -7,15 +7,18 @@ use App\Filament\Notifications\EmailResults;
 use App\Filament\Resources\Albums\AlbumResource;
 use App\Filament\Resources\Albums\Pages\Concerns\ManagesCollaborators;
 use App\Filament\Resources\Albums\Tables\AlbumsTable;
+use App\Filament\Resources\Concerns\ShortBreadcrumbs;
 use App\Filament\Trash\TrashActions;
 use App\Models\Album;
 use App\Support\AlbumCollaboration;
 use App\Support\AlbumSettings;
 use App\Support\ShareNotices;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Schemas\Schema;
 use Filament\Support\Components\Attributes\Unexposed;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Arr;
 use Livewire\Attributes\On;
 
@@ -28,6 +31,7 @@ use Livewire\Attributes\On;
 class EditAlbum extends EditRecord
 {
     use ManagesCollaborators;
+    use ShortBreadcrumbs;
 
     protected static string $resource = AlbumResource::class;
 
@@ -89,9 +93,16 @@ class EditAlbum extends EditRecord
             OpenOnSiteAction::make()
                 ->url(fn (Album $record) => route('albums.show', $record))
                 ->hidden(fn (Album $record) => $record->trashed()),
-            AlbumsTable::addInside(),
-            $this->leaveAlbumAction(),
-            AlbumsTable::moveToTrash(TrashActions::moveToTrash()),
+            // The rarer actions share one menu, so the header keeps a single button row.
+            ActionGroup::make([
+                AlbumsTable::addInside(),
+                $this->leaveAlbumAction(),
+                AlbumsTable::moveToTrash(TrashActions::moveToTrash()),
+            ])
+                ->label(__('More actions'))
+                ->icon(Heroicon::OutlinedEllipsisVertical)
+                ->color('gray')
+                ->button(),
             TrashActions::restore(),
             AlbumsTable::deletePermanently(TrashActions::deletePermanently()),
         ];

@@ -7,6 +7,7 @@ use Filament\Actions\Action;
 use Filament\Tables\Columns\Layout\Stack;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ViewColumn;
+use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 
 /**
@@ -68,7 +69,8 @@ class MediaGrid
      * One selection control: "Select all" (every photo on this page, or with
      * $acrossPages every photo matching the filters), then "3 selected ·
      * Select all · ×" once photos are selected. It replaces Filament's
-     * selection row under the toolbar. Tiles have no checkboxes.
+     * selection row under the toolbar. Tiles have no checkboxes. Any admin
+     * list with bulk actions uses it too.
      *
      * @return list<Action>
      */
@@ -77,7 +79,9 @@ class MediaGrid
         return [
             Action::make('selectAll')
                 ->label(__('Select all'))
-                ->view('filament.tables.selection-control', ['acrossPages' => $acrossPages]),
+                ->view('filament.tables.selection-control', ['acrossPages' => $acrossPages])
+                // Nothing to select when the person may use none of the table's bulk actions.
+                ->visible(fn (HasTable $livewire): bool => $livewire->getTable()->isSelectionEnabled()),
         ];
     }
 }

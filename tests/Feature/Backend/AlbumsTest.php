@@ -121,6 +121,51 @@ describe('the albums list', function () {
         'editor' => [CollaboratorRole::Editor, true],
     ]);
 
+    it('filters albums by password, sharing end date and creation date', function () {
+        actingAsRole(Role::SuperAdmin);
+        $locked = Album::factory()->create(['password' => 'secret', 'access_expires_at' => now()->addWeek(), 'created_at' => '2026-01-10']);
+        $ended = Album::factory()->create(['access_expires_at' => now()->subDay(), 'created_at' => '2026-03-10']);
+        $open = Album::factory()->create(['created_at' => '2026-05-10']);
+
+        Livewire::test(ListAlbums::class)
+            ->filterTable('password', true)
+            ->assertCanSeeTableRecords([$locked])
+            ->assertCanNotSeeTableRecords([$ended, $open])
+            ->filterTable('password', false)
+            ->assertCanSeeTableRecords([$ended, $open])
+            ->assertCanNotSeeTableRecords([$locked])
+            ->resetTableFilters()
+            ->filterTable('sharing_end', 'set')
+            ->assertCanSeeTableRecords([$locked, $ended])
+            ->assertCanNotSeeTableRecords([$open])
+            ->filterTable('sharing_end', 'ended')
+            ->assertCanSeeTableRecords([$ended])
+            ->assertCanNotSeeTableRecords([$locked, $open])
+            ->filterTable('sharing_end', 'none')
+            ->assertCanSeeTableRecords([$open])
+            ->assertCanNotSeeTableRecords([$locked, $ended])
+            ->resetTableFilters()
+            ->filterTable('created', ['from' => '2026-02-01', 'until' => '2026-04-01'])
+            ->assertCanSeeTableRecords([$ended])
+            ->assertCanNotSeeTableRecords([$locked, $open]);
+    });
+
+    it('filters albums without photos, counting neither trashed photos nor photos shown in a collection', function () {
+        actingAsRole(Role::SuperAdmin);
+        $empty = Album::factory()->create();
+        $onlyTrashed = Album::factory()->create();
+        Photo::factory()->inAlbum($onlyTrashed)->create(['deleted_at' => now()]);
+        $filled = Album::factory()->create();
+        Photo::factory()->inAlbum($filled)->create();
+        $collection = Album::factory()->collection()->create();
+        $collection->addPhotos(Photo::factory()->inAlbum($filled)->create());
+
+        Livewire::test(ListAlbums::class)
+            ->filterTable('empty', true)
+            ->assertCanSeeTableRecords([$empty, $onlyTrashed])
+            ->assertCanNotSeeTableRecords([$filled]);
+    });
+
     it('lists someone\'s "Unsorted uploads" among their own albums, not other people\'s', function () {
         [$anna, $ben] = [User::factory()->create(), User::factory()->create()];
         $annasInbox = Album::inbox($anna);

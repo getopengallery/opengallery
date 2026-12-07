@@ -2,7 +2,6 @@
 
 namespace App\Support\Statistics;
 
-use App\Enums\StatisticsRange;
 use App\Models\Album;
 use App\Models\Group;
 use App\Models\Photo;
@@ -130,14 +129,16 @@ class LibraryStats
      *
      * @return list<array{start: CarbonImmutable, photos: int, albums: int, members: int, totalPhotos: int, totalAlbums: int, totalMembers: int}>
      */
-    public static function growth(StatisticsRange $range): array
+    public static function growth(StatisticsPeriod $range): array
     {
-        $start = $range->start();
+        $start = $range->start;
+        $after = $range->after();
         $buckets = $range->buckets();
 
-        $counts = Cache::remember("statistics.growth.{$range->value}.{$start->toDateString()}", self::CACHE_SECONDS, function () use ($start): array {
+        $counts = Cache::remember("statistics.growth.{$range->key()}", self::CACHE_SECONDS, function () use ($start, $after): array {
             $daily = fn (QueryBuilder $query) => $query
                 ->where('created_at', '>=', $start)
+                ->where('created_at', '<', $after)
                 ->selectRaw('DATE(created_at) as day, COUNT(*) as n')
                 ->groupBy('day')
                 ->pluck('n', 'day')

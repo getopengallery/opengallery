@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Photos\Pages;
 
 use App\Enums\Permission;
 use App\Filament\Actions\PickMediaAction;
+use App\Filament\Resources\Concerns\ShortBreadcrumbs;
 use App\Filament\Resources\Photos\Pages\Concerns\HasMediaLayout;
 use App\Filament\Resources\Photos\PhotoResource;
 use App\Filament\Resources\Photos\Tables\PhotosTable;
@@ -21,6 +22,7 @@ use Illuminate\Database\Eloquent\Builder;
 class ListPhotos extends ListRecords
 {
     use HasMediaLayout, LoadsFilterOptions;
+    use ShortBreadcrumbs;
 
     protected static string $resource = PhotoResource::class;
 

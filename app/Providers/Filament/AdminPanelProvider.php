@@ -6,6 +6,9 @@ use App\Enums\Permission;
 use App\Extensions\DashboardWidgets;
 use App\Extensions\PluginManager;
 use App\Filament\AvatarProviders\InitialsAvatarProvider;
+use App\Filament\Clusters\Settings\Pages\AccessSettings;
+use App\Filament\Clusters\Settings\Pages\GeneralSettings;
+use App\Filament\Clusters\Settings\Pages\PhotoSettings;
 use App\Filament\GlobalSearch\AdminSearchProvider;
 use App\Filament\Navigation\NavigationGroup;
 use App\Filament\Tables\FilterBar;
@@ -34,6 +37,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
@@ -57,6 +61,12 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            // Settings topics that were merged into another page keep their old addresses working.
+            ->authenticatedRoutes(function (): void {
+                foreach (['app' => GeneralSettings::class, 'search-engines' => GeneralSettings::class, 'tags' => PhotoSettings::class, 'licenses' => PhotoSettings::class, 'storage' => AccessSettings::class] as $old => $page) {
+                    Route::get("settings/{$old}", fn () => redirect($page::getUrl(), 301));
+                }
+            })
             // No separate admin login: unauthenticated visitors are sent to the
             // site's login page (which also offers OAuth).
             // Admin pages change without a full reload; links that leave the admin still
@@ -101,6 +111,9 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::SCRIPTS_AFTER, fn () => view('filament.partials.script', ['entry' => 'resources/js/admin/page.js']))
             // Background jobs while System → Background jobs is "AJAX".
             ->renderHook(PanelsRenderHook::SCRIPTS_AFTER, fn () => view('partials.background-jobs'))
+            // Settings and System start folded, also in browsers that remembered the old default; Documentation last.
+            ->renderHook(PanelsRenderHook::SIDEBAR_NAV_START, fn () => view('filament.partials.sidebar-start'))
+            ->renderHook(PanelsRenderHook::SIDEBAR_NAV_END, fn () => view('filament.partials.sidebar-end'))
             // The installed version, for people who manage the site.
             ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn () => view('filament.partials.app-version'))
             // Filter chips above tables that use FilterBar, in place of Filament's filter panel and "Active filters" row.
