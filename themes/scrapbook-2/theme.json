@@ -1,0 +1,281 @@
+{
+    "name": "theme-scrapbook-2::theme.name",
+    "version": "1.0.0",
+    "description": "theme-scrapbook-2::theme.description",
+    "author": "OpenGallery",
+    "styles": [
+        "scrapbook-2.css"
+    ],
+    "variables": {
+        "--og-canvas": "#F6F6F3",
+        "--og-surface": "#FFFFFF",
+        "--og-ink": "#1F2430",
+        "--og-muted": "#666B76",
+        "--og-line": "#DFDED8",
+        "--og-primary": "#1F2430",
+        "--og-on-primary": "#FFFFFF",
+        "--og-danger": "#C62828",
+        "--og-on-danger": "#FFFFFF",
+        "--og-radius": "6px",
+        "--og-font-sans": "'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif",
+        "--og-font-display": "'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif",
+        "--og-font-hand": "'Caveat', 'Segoe Print', 'Bradley Hand', cursive",
+        "--og-paper": "radial-gradient(rgb(var(--og-ink) / 0.14) 1px, transparent 1.2px)",
+        "--og-pen": "#2B4C8C",
+        "--og-pen-print": "#2B4C8C",
+        "--og-pop-1": "#F0907A",
+        "--og-pop-2": "#F3C04F",
+        "--og-pop-3": "#8FCFB8",
+        "--og-pop-4": "#9DB8E8",
+        "--og-on-pop": "#1F2430",
+        "--og-print": "#FFFFFF",
+        "--og-tilt": "1",
+        "--og-tape": "block",
+        "--og-aged": "0"
+    },
+    "variables_dark": {
+        "--og-canvas": "#17181B",
+        "--og-surface": "#222327",
+        "--og-ink": "#ECEAE6",
+        "--og-muted": "#9A9DA5",
+        "--og-line": "#33353A",
+        "--og-primary": "#ECEAE6",
+        "--og-on-primary": "#17181B",
+        "--og-danger": "#FF8A80",
+        "--og-on-danger": "#17181B",
+        "--og-pen": "#A9C1F0",
+        "--og-print": "#EEEBE4"
+    },
+    "palettes": {
+        "sunny": {
+            "label": "theme-scrapbook-2::settings.palettes.sunny"
+        },
+        "sea": {
+            "label": "theme-scrapbook-2::settings.palettes.sea",
+            "variables": {
+                "--og-pop-1": "#9DB8E8",
+                "--og-pop-2": "#8FCFB8",
+                "--og-pop-3": "#B7D3E6",
+                "--og-pop-4": "#C6BDEB"
+            }
+        },
+        "kraft": {
+            "label": "theme-scrapbook-2::settings.palettes.kraft",
+            "variables": {
+                "--og-pop-1": "#D9C3A0",
+                "--og-pop-2": "#C9AE86",
+                "--og-pop-3": "#E2D2B4",
+                "--og-pop-4": "#BFA27A"
+            }
+        }
+    },
+    "settings": [
+        {
+            "key": "colours",
+            "label": "theme-scrapbook-2::settings.sections.colours.label",
+            "fields": [
+                {
+                    "key": "palette",
+                    "type": "palette",
+                    "label": "theme-scrapbook-2::settings.fields.palette.label",
+                    "default": "sunny",
+                    "help": "theme-scrapbook-2::settings.fields.palette.help"
+                },
+                {
+                    "key": "custom_colors",
+                    "type": "toggle",
+                    "label": "theme-scrapbook-2::settings.fields.custom_colors.label",
+                    "default": false,
+                    "help": "theme-scrapbook-2::settings.fields.custom_colors.help"
+                },
+                {
+                    "key": "colors",
+                    "type": "colors",
+                    "tokens": [
+                        "primary",
+                        "on-primary",
+                        "canvas",
+                        "surface",
+                        "ink",
+                        "muted",
+                        "line"
+                    ],
+                    "visible_if": {
+                        "custom_colors": true
+                    }
+                },
+                {
+                    "key": "paper",
+                    "type": "select",
+                    "label": "theme-scrapbook-2::settings.fields.paper.label",
+                    "css_variable": "--og-paper",
+                    "default": "",
+                    "options": {
+                        "": "theme-scrapbook-2::settings.fields.paper.options.dots",
+                        "linear-gradient(rgb(var(--og-ink) / 0.08) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--og-ink) / 0.08) 1px, transparent 1px)": "theme-scrapbook-2::settings.fields.paper.options.grid",
+                        "none": "theme-scrapbook-2::settings.fields.paper.options.plain"
+                    }
+                }
+            ]
+        },
+        {
+            "key": "look",
+            "label": "theme-scrapbook-2::settings.sections.look.label",
+            "description": "theme-scrapbook-2::settings.sections.look.description",
+            "fields": [
+                {
+                    "key": "tilt",
+                    "type": "select",
+                    "label": "theme-scrapbook-2::settings.fields.tilt.label",
+                    "css_variable": "--og-tilt",
+                    "default": "",
+                    "help": "theme-scrapbook-2::settings.fields.tilt.help",
+                    "options": {
+                        "": "theme-scrapbook-2::settings.fields.tilt.options.natural",
+                        "0": "theme-scrapbook-2::settings.fields.tilt.options.straight",
+                        "0.5": "theme-scrapbook-2::settings.fields.tilt.options.gentle",
+                        "1.6": "theme-scrapbook-2::settings.fields.tilt.options.playful"
+                    }
+                },
+                {
+                    "key": "tape",
+                    "type": "select",
+                    "label": "theme-scrapbook-2::settings.fields.tape.label",
+                    "css_variable": "--og-tape",
+                    "default": "",
+                    "help": "theme-scrapbook-2::settings.fields.tape.help",
+                    "options": {
+                        "": "theme-scrapbook-2::settings.fields.tape.options.taped",
+                        "none": "theme-scrapbook-2::settings.fields.tape.options.untaped"
+                    }
+                },
+                {
+                    "key": "aged",
+                    "type": "select",
+                    "label": "theme-scrapbook-2::settings.fields.aged.label",
+                    "css_variable": "--og-aged",
+                    "default": "",
+                    "help": "theme-scrapbook-2::settings.fields.aged.help",
+                    "options": {
+                        "": "theme-scrapbook-2::settings.fields.aged.options.fresh",
+                        "0.25": "theme-scrapbook-2::settings.fields.aged.options.faded",
+                        "0.5": "theme-scrapbook-2::settings.fields.aged.options.old"
+                    }
+                }
+            ]
+        },
+        {
+            "key": "header",
+            "label": "theme-scrapbook-2::settings.sections.header.label",
+            "fields": [
+                {
+                    "key": "header_pages",
+                    "type": "pages",
+                    "label": "theme-scrapbook-2::settings.fields.header_pages.label"
+                },
+                {
+                    "key": "header_mode_toggle",
+                    "type": "toggle",
+                    "label": "theme-scrapbook-2::settings.fields.header_mode_toggle.label",
+                    "default": true
+                },
+                {
+                    "key": "header_sticky",
+                    "type": "toggle",
+                    "label": "theme-scrapbook-2::settings.fields.header_sticky.label",
+                    "default": false
+                }
+            ]
+        },
+        {
+            "key": "footer",
+            "label": "theme-scrapbook-2::settings.sections.footer.label",
+            "fields": [
+                {
+                    "key": "footer_text",
+                    "type": "textarea",
+                    "label": "theme-scrapbook-2::settings.fields.footer_text.label",
+                    "help": "theme-scrapbook-2::settings.fields.footer_text.help"
+                },
+                {
+                    "key": "footer_pages",
+                    "type": "pages",
+                    "label": "theme-scrapbook-2::settings.fields.footer_pages.label"
+                }
+            ]
+        },
+        {
+            "key": "albums",
+            "label": "theme-scrapbook-2::settings.sections.albums.label",
+            "fields": [
+                {
+                    "key": "photo_grid_layout",
+                    "type": "layout",
+                    "label": "theme-scrapbook-2::settings.fields.photo_grid_layout.label",
+                    "block": "photo-grid",
+                    "default": "default",
+                    "options": {
+                        "default": "theme-scrapbook-2::settings.fields.photo_grid_layout.options.pile",
+                        "polaroids": "theme-scrapbook-2::settings.fields.photo_grid_layout.options.polaroids"
+                    },
+                    "help": "theme-scrapbook-2::settings.fields.photo_grid_layout.help"
+                }
+            ]
+        },
+        {
+            "key": "landing",
+            "label": "theme-scrapbook-2::settings.sections.landing.label",
+            "description": "theme-scrapbook-2::settings.sections.landing.description",
+            "fields": [
+                {
+                    "key": "landing_heading",
+                    "type": "text",
+                    "label": "theme-scrapbook-2::settings.fields.landing_heading.label",
+                    "help": "theme-scrapbook-2::settings.fields.landing_heading.help"
+                },
+                {
+                    "key": "landing_text",
+                    "type": "textarea",
+                    "label": "theme-scrapbook-2::settings.fields.landing_text.label"
+                },
+                {
+                    "key": "landing_image",
+                    "type": "image",
+                    "label": "theme-scrapbook-2::settings.fields.landing_image.label",
+                    "help": "theme-scrapbook-2::settings.fields.landing_image.help"
+                },
+                {
+                    "key": "landing_show_register",
+                    "type": "toggle",
+                    "label": "theme-scrapbook-2::settings.fields.landing_show_register.label",
+                    "default": true
+                }
+            ]
+        },
+        {
+            "key": "auth",
+            "label": "theme-scrapbook-2::settings.sections.auth.label",
+            "fields": [
+                {
+                    "key": "auth_caption",
+                    "type": "text",
+                    "label": "theme-scrapbook-2::settings.fields.auth_caption.label",
+                    "help": "theme-scrapbook-2::settings.fields.auth_caption.help"
+                }
+            ]
+        },
+        {
+            "key": "custom_css",
+            "label": "theme-scrapbook-2::settings.sections.custom_css.label",
+            "description": "theme-scrapbook-2::settings.sections.custom_css.description",
+            "fields": [
+                {
+                    "key": "custom_css",
+                    "type": "css",
+                    "label": "theme-scrapbook-2::settings.fields.custom_css.label",
+                    "help": "theme-scrapbook-2::settings.fields.custom_css.help"
+                }
+            ]
+        }
+    ]
+}

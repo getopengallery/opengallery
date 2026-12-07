@@ -1,0 +1,545 @@
+/*
+ * Scrapbook 2 theme: a calm, modern scrapbook. White prints with a handwritten
+ * caption, washi tape, a highlighter under the headings, dotted paper.
+ *
+ * Plain CSS, so the theme needs no build step. Colours come only from tokens
+ * (the core --og-* ones plus this theme's own, all set in theme.json):
+ *   --og-pop-1 … --og-pop-4   tape and sticker colours (set by the palette)
+ *   --og-on-pop               text on a tape or sticker colour
+ *   --og-print                photo frames
+ *   --og-pen / --og-pen-print handwriting on the page / on a print
+ *   --og-font-display         headings, --og-font-hand captions
+ *   --og-paper                page background pattern (a CSS image)
+ *   --og-tilt                 how crooked prints sit (0 = straight)
+ *   --og-tape                 display of the tape ("none" hides it)
+ *   --og-aged                 sepia on photos (0 – 1)
+ */
+
+@font-face {
+    font-family: 'Bricolage Grotesque';
+    font-weight: 200 800;
+    font-display: swap;
+    src: url('fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Caveat';
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('fonts/caveat-latin-wght-normal.woff2') format('woff2');
+}
+
+/* Fallbacks for pages rendered without the theme's variables (error pages). Zero specificity, so theme.json always wins. */
+:where(:root) {
+    --og-pop-1: 240 144 122;
+    --og-pop-2: 243 192 79;
+    --og-pop-3: 143 207 184;
+    --og-pop-4: 157 184 232;
+    --og-on-pop: 31 36 48;
+    --og-print: 255 255 255;
+    --og-pen: 43 76 140;
+    --og-pen-print: 43 76 140;
+    --og-font-hand: 'Caveat', cursive;
+    --og-paper: radial-gradient(rgb(var(--og-ink) / 0.14) 1px, transparent 1.2px);
+    --og-tilt: 1;
+    --og-tape: block;
+    --og-aged: 0;
+}
+
+/* ---- Page, type and controls ------------------------------------------ */
+
+body {
+    background-image: var(--og-paper);
+    background-size: 24px 24px;
+}
+
+/* Prints may hang over the screen edge. Clipped on <main> because overflow on <body> does not stop sideways scrolling. */
+body > main {
+    overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+    font-family: var(--og-font-display);
+    letter-spacing: -0.02em;
+}
+
+.og-btn-primary,
+.og-btn-secondary,
+.og-btn-danger {
+    font-weight: 600;
+}
+
+.og-link,
+.og-prose a {
+    text-decoration-color: rgb(var(--og-pop-2));
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+}
+
+.og-prose blockquote {
+    border-inline-start: 3px solid rgb(var(--og-pop-2));
+    font-family: var(--og-font-hand);
+    font-size: 1.5em;
+    color: rgb(var(--og-pen));
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid rgb(var(--og-ink));
+    outline-offset: 4px;
+}
+
+/* ---- Header -------------------------------------------------------------- */
+
+.sb-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 5rem;
+}
+
+.sb-logo-sticker {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 0.9rem 0.5rem 0.7rem;
+    border-radius: 6px;
+    background-color: rgb(var(--og-print));
+    color: rgb(var(--og-on-pop));
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 6px 14px -8px rgb(0 0 0 / 0.3);
+    font-weight: 700;
+    rotate: calc(-1.5deg * var(--og-tilt));
+    transition: rotate 0.2s ease;
+}
+
+.sb-logo-sticker:hover {
+    rotate: 0deg;
+}
+
+.sb-nav {
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem 1.5rem;
+}
+
+/* The current page is marked with a highlighter stripe. */
+.sb-nav-link {
+    position: relative;
+    z-index: 0;
+    padding: 0.4rem 0.1rem;
+    color: rgb(var(--og-muted));
+    font-weight: 500;
+}
+
+.sb-nav-link:hover {
+    color: rgb(var(--og-ink));
+}
+
+.sb-nav-link[aria-current='page'] {
+    color: rgb(var(--og-ink));
+    font-weight: 600;
+}
+
+.sb-nav-link[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    inset: auto -0.3rem 0.15rem;
+    z-index: -1;
+    height: 0.55rem;
+    border-radius: 2px;
+    background-color: rgb(var(--og-pop-2) / 0.6);
+    rotate: -1deg;
+}
+
+/* ---- Page header ----------------------------------------------------------- */
+
+.sb-page-header {
+    padding-top: 2.75rem;
+    padding-bottom: 2.25rem;
+}
+
+.sb-page-header h1 {
+    display: inline;
+    font-size: clamp(2.25rem, 3vw + 1rem, 3rem);
+    font-weight: 700;
+    line-height: 1.25;
+    background-image: linear-gradient(transparent 62%, rgb(var(--og-pop-2) / 0.55) 62%, rgb(var(--og-pop-2) / 0.55) 90%, transparent 90%);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
+.sb-page-header h1 ~ p {
+    margin-top: 1rem;
+}
+
+/* ---- Prints, tape and stickers --------------------------------------------- */
+
+.sb-board {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 2.75rem 1.75rem;
+    padding-top: 0.75rem;
+}
+
+@media (min-width: 1024px) {
+    .sb-board { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 3.5rem 2.5rem; }
+}
+
+.sb-pile {
+    columns: 10rem;
+    column-gap: 1.5rem;
+    padding-top: 0.75rem;
+}
+
+@media (min-width: 1024px) {
+    .sb-pile { columns: 13rem; }
+}
+
+.sb-pile > li {
+    margin-bottom: 1.75rem;
+    break-inside: avoid;
+}
+
+.sb-print,
+.sb-polaroid {
+    position: relative;
+    display: block;
+    border-radius: 2px;
+    background-color: rgb(var(--og-print));
+    color: rgb(var(--og-on-pop));
+    box-shadow: 0 1px 1px rgb(0 0 0 / 0.06), 0 16px 26px -16px rgb(20 22 30 / 0.45);
+}
+
+.sb-print {
+    padding: 10px;
+}
+
+.sb-print img,
+.sb-polaroid-photo img {
+    filter: sepia(var(--og-aged)) saturate(calc(1 - var(--og-aged) * 0.3));
+}
+
+.sb-print img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    background-color: rgb(var(--og-surface));
+}
+
+.sb-polaroid {
+    padding: 12px 12px 0;
+}
+
+.sb-polaroid-photo {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background-color: rgb(var(--og-line));
+}
+
+.sb-polaroid-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.sb-polaroid-empty {
+    width: 22%;
+    color: rgb(var(--og-on-pop) / 0.35);
+}
+
+/* The handwritten caption, in blue pen. */
+.sb-polaroid-caption {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 3rem;
+    padding: 0.35rem 0.25rem 0.6rem;
+    color: rgb(var(--og-pen-print));
+    font-family: var(--og-font-hand);
+    font-size: 1.6rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.1;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.sb-polaroid:hover .sb-polaroid-caption > span:first-child {
+    text-decoration: underline;
+    text-decoration-color: rgb(var(--og-pop-2));
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+}
+
+.sb-lock {
+    width: 0.9rem;
+    height: 0.9rem;
+    flex-shrink: 0;
+    color: rgb(var(--og-on-pop) / 0.6);
+}
+
+.sb-tape {
+    position: absolute;
+    top: -13px;
+    left: 50%;
+    z-index: 2;
+    display: var(--og-tape);
+    width: 92px;
+    height: 26px;
+    translate: -50% 0;
+    background-color: rgb(var(--og-pop-2) / 0.88);
+    clip-path: polygon(0 0, 100% 0, 97% 20%, 100% 40%, 97% 60%, 100% 80%, 97% 100%, 0 100%, 3% 80%, 0 60%, 3% 40%, 0 20%);
+    pointer-events: none;
+}
+
+li:nth-child(4n + 2) > * > .sb-tape { left: 30%; background-color: rgb(var(--og-pop-1) / 0.88); }
+li:nth-child(4n + 3) > * > .sb-tape { left: 68%; background-color: rgb(var(--og-pop-3) / 0.88); }
+li:nth-child(4n) > * > .sb-tape { width: 70px; background-color: rgb(var(--og-pop-4) / 0.88); }
+
+/* The photo count, as a small pill in the corner of the print. */
+.sb-sticker {
+    position: absolute;
+    right: 18px;
+    top: 18px;
+    z-index: 3;
+    min-width: 1.8rem;
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    background-color: rgb(var(--og-print) / 0.92);
+    color: rgb(var(--og-on-pop));
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* Tilted by --og-tilt (0 keeps everything straight); straightens on hover and focus. */
+.sb-wobble > li {
+    position: relative;
+    transition: rotate 0.25s ease, scale 0.25s ease, translate 0.25s ease;
+}
+
+.sb-wobble > li:nth-child(5n + 1) { rotate: calc(-1.5deg * var(--og-tilt)); }
+.sb-wobble > li:nth-child(5n + 2) { rotate: calc(1deg * var(--og-tilt)); translate: 0 calc(4px * var(--og-tilt)); }
+.sb-wobble > li:nth-child(5n + 3) { rotate: calc(-0.75deg * var(--og-tilt)); }
+.sb-wobble > li:nth-child(5n + 4) { rotate: calc(2deg * var(--og-tilt)); translate: 0 calc(-3px * var(--og-tilt)); }
+.sb-wobble > li:nth-child(5n) { rotate: calc(-2.25deg * var(--og-tilt)); translate: 0 calc(2px * var(--og-tilt)); }
+
+.sb-wobble > li:hover,
+.sb-wobble > li:focus-within {
+    z-index: 5;
+    rotate: 0deg;
+    translate: 0 -4px;
+}
+
+/* ---- Empty state --------------------------------------------------------- */
+
+.sb-empty {
+    max-width: 32rem;
+    margin-inline: auto;
+    padding: 2.5rem 1.5rem;
+    border: 1.5px dashed rgb(var(--og-line));
+    border-radius: var(--og-radius);
+    background-color: rgb(var(--og-surface));
+    text-align: center;
+}
+
+.sb-empty svg {
+    width: 48px;
+    margin: 0 auto 1rem;
+    color: rgb(var(--og-muted));
+}
+
+.sb-empty-message {
+    color: rgb(var(--og-pen));
+    font-family: var(--og-font-hand);
+    font-size: 1.75rem;
+    line-height: 1.2;
+}
+
+/* ---- Footer -------------------------------------------------------------- */
+
+.sb-footer {
+    margin-top: 5rem;
+    border-top: 1.5px dashed rgb(var(--og-line));
+}
+
+.sb-footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    padding-block: 1.75rem 2.5rem;
+    color: rgb(var(--og-muted));
+    font-size: 0.875rem;
+}
+
+.sb-footer-name {
+    color: rgb(var(--og-ink));
+    font-weight: 600;
+}
+
+.sb-footer-text {
+    white-space: pre-line;
+}
+
+.sb-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+}
+
+.sb-tag:hover {
+    color: rgb(var(--og-ink));
+    text-decoration: underline;
+    text-decoration-color: rgb(var(--og-pop-2));
+    text-decoration-thickness: 2px;
+}
+
+/* ---- Landing ------------------------------------------------------------- */
+
+.sb-landing {
+    display: grid;
+    align-items: center;
+    gap: 3rem;
+    min-height: calc(100vh - 16rem);
+    padding-block: 4rem;
+}
+
+@media (min-width: 768px) {
+    .sb-landing { grid-template-columns: 1.1fr 0.9fr; }
+}
+
+.sb-landing h1 {
+    font-size: clamp(2.75rem, 4vw + 1rem, 4rem);
+    line-height: 1.05;
+}
+
+.sb-collage {
+    position: relative;
+    min-height: 22rem;
+}
+
+.sb-collage-photo,
+.sb-collage-blank {
+    position: absolute;
+    width: min(70%, 18rem);
+}
+
+.sb-collage-photo { top: 8%; left: 15%; rotate: 4deg; }
+.sb-collage-blank--1 { top: 4%; left: 6%; rotate: -6deg; padding-bottom: 2.5rem; }
+.sb-collage-blank--2 { top: 16%; left: 28%; rotate: 4deg; padding-bottom: 2.5rem; }
+
+.sb-note {
+    position: absolute;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    padding: 0.6rem 1.1rem;
+    background-color: rgb(var(--og-pop-2));
+    color: rgb(var(--og-on-pop));
+    font-family: var(--og-font-hand);
+    font-size: 1.75rem;
+    box-shadow: 0 8px 14px -8px rgb(0 0 0 / 0.4);
+}
+
+.sb-note--1 { top: -2%; right: 6%; rotate: 6deg; }
+.sb-note--2 { bottom: 4%; left: 0; rotate: -5deg; background-color: rgb(var(--og-pop-3)); }
+
+/* ---- Login and registration --------------------------------------------- */
+
+.sb-auth {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.sb-auth-stage {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 1rem 6rem;
+}
+
+/* A white sheet taped to the page. */
+.sb-auth-card {
+    position: relative;
+    width: 100%;
+    max-width: 26rem;
+    padding: 2.5rem 2rem 2rem;
+    border-radius: 2px;
+    background-color: rgb(var(--og-surface));
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.05), 0 30px 60px -30px rgb(20 22 30 / 0.35);
+    rotate: calc(-0.75deg * var(--og-tilt));
+}
+
+.sb-auth-caption {
+    margin-top: 1.75rem;
+    color: rgb(var(--og-pen));
+    font-family: var(--og-font-hand);
+    font-size: 1.6rem;
+    text-align: center;
+}
+
+/* ---- Error pages --------------------------------------------------------- */
+
+.sb-error {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 0.75rem;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    text-align: center;
+}
+
+.sb-error-code {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.sb-error-code span {
+    display: grid;
+    place-items: center;
+    width: 5rem;
+    height: 6rem;
+    background-color: rgb(var(--og-print));
+    color: rgb(var(--og-pen-print));
+    font-family: var(--og-font-hand);
+    font-size: 4.5rem;
+    box-shadow: 0 1px 1px rgb(0 0 0 / 0.06), 0 16px 26px -16px rgb(20 22 30 / 0.45);
+    rotate: -5deg;
+}
+
+.sb-error-code span:nth-child(2) { rotate: 3deg; translate: 0 8px; }
+.sb-error-code span:nth-child(3) { rotate: -2deg; }
+
+.sb-error h1 {
+    font-size: 2rem;
+}
+
+.sb-error-text {
+    max-width: 28rem;
+    margin-bottom: 1.25rem;
+    color: rgb(var(--og-muted));
+}
+
+/* ---- Motion -------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .sb-wobble > li,
+    .sb-logo-sticker {
+        transition: none;
+    }
+}
