@@ -1,0 +1,65 @@
+/*
+ * Default 2: the Default theme with more air and a calmer look. A frosted
+ * sticky header, softer headings, covers that zoom a little on hover and
+ * collections drawn as a stack of sheets. Colours stay on the --og-* tokens.
+ */
+
+/* shortcut: needs :has() (all current browsers); older ones keep the plain opaque header. */
+div:has(> header.og-header) {
+    background-color: rgb(var(--og-header-canvas) / 0.72);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid rgb(var(--og-header-line));
+}
+
+div:has(> header.og-header) > header.og-header {
+    background-color: transparent;
+}
+
+h1,
+h2 {
+    letter-spacing: -0.02em;
+}
+
+.d2-cover img {
+    transition: transform 0.4s ease;
+}
+
+.d2-tile:hover .d2-cover img {
+    transform: scale(1.025);
+}
+
+.d2-stack {
+    position: relative;
+    padding-top: 0.75rem;
+}
+
+.d2-stack::before,
+.d2-stack::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 1.5rem;
+    right: 1.5rem;
+    height: 1.25rem;
+    border-radius: var(--og-radius);
+    background-color: rgb(var(--og-line));
+}
+
+.d2-stack::after {
+    top: 0.375rem;
+    left: 0.75rem;
+    right: 0.75rem;
+    background-color: rgb(var(--og-muted) / 0.45);
+}
+
+.d2-stack .d2-cover {
+    position: relative;
+    z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .d2-cover img {
+        transition: none;
+    }
+}
