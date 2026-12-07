@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AlbumController;
+use App\Http\Controllers\AppPasswordController;
 use App\Http\Controllers\BackgroundJobController;
 use App\Http\Controllers\DatabaseExportController;
 use App\Http\Controllers\FavoriteController;
@@ -76,6 +77,12 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:password-check')
         ->name('profile.sessions.destroy-others');
     Route::delete('/profile/sessions/{session}', [SessionController::class, 'destroy'])->name('profile.sessions.destroy');
+    Route::post('/profile/app-passwords', [AppPasswordController::class, 'store'])
+        ->middleware('throttle:password-check')
+        ->name('profile.app-passwords.store');
+    Route::delete('/profile/app-passwords/{appPassword}', [AppPasswordController::class, 'destroy'])
+        ->whereNumber('appPassword')
+        ->name('profile.app-passwords.destroy');
 
     // Two-factor sign-in: set up, turn on with a first code, new recovery codes, turn off.
     Route::controller(TwoFactorController::class)->prefix('/profile/two-factor')->name('profile.two-factor.')->group(function () {

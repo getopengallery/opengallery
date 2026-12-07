@@ -19,6 +19,7 @@ use App\Livewire\DatabaseNotifications;
 use App\Models\User;
 use App\Support\AdminNavigation;
 use App\Support\AdminTheme;
+use App\Support\ProductionCaches;
 use App\Support\SiteSettings;
 use Filament\Facades\Filament;
 use Filament\FontProviders\LocalFontProvider;
@@ -57,6 +58,8 @@ class AdminPanelProvider extends PanelProvider
 
     public function panel(Panel $panel): Panel
     {
+        ProductionCaches::dropOrphanedAdmin('admin');
+
         return $panel
             ->default()
             ->id('admin')

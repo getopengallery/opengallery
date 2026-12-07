@@ -4,10 +4,12 @@ use App\Enums\ActivityLevel;
 use App\Enums\ActivityType;
 use App\Models\ActivityEvent;
 use App\Models\Album;
+use App\Models\AppPassword;
 use App\Models\Photo;
 use App\Models\User;
 use App\Notifications\SessionsSignedOut;
 use App\Notifications\TwoFactorTurnedOff;
+use App\Support\AppPasswords;
 use App\Support\Avatars;
 use App\Support\TwoFactor;
 use Illuminate\Auth\Notifications\VerifyEmail;
@@ -690,4 +692,53 @@ describe('active sessions', function () {
         'changes only' => [ActivityLevel::Changes, 1],
         'off' => [ActivityLevel::Off, 0],
     ]);
+});
+
+describe('app passwords', function () {
+    it('needs the current password to make one', function () {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post(route('profile.app-passwords.store'), ['name' => 'Laptop', 'current_password' => 'wrong-password'])
+            ->assertSessionHasErrorsIn('createAppPassword', 'current_password');
+
+        expect(AppPassword::count())->toBe(0);
+    });
+
+    it('stores only the hash and shows the new password once', function () {
+        $user = User::factory()->create(['password' => 'secret-password']);
+
+        $this->actingAs($user)->post(route('profile.app-passwords.store'), ['name' => 'Laptop', 'current_password' => 'secret-password'])
+            ->assertRedirect(route('profile.edit'));
+
+        $token = session('app_password');
+        $stored = AppPassword::sole();
+        expect($stored->user_id)->toBe($user->id)
+            ->and($stored->name)->toBe('Laptop')
+            ->and($stored->token_hash)->toBe(hash('sha256', str_replace('-', '', $token)))
+            ->and($stored->token_hash)->not->toContain($token);
+
+        $this->get(route('profile.edit'))->assertOk()->assertSee('Your new app password')->assertSee($token);
+        $this->get(route('profile.edit'))->assertOk()->assertDontSee($token)->assertSee('Laptop')->assertSee('Never used');
+    });
+
+    it('revokes the own password, and answers not found for someone else\'s', function () {
+        $user = User::factory()->create();
+        $own = AppPassword::factory()->for($user)->create();
+        $others = AppPassword::factory()->create();
+
+        $this->actingAs($user)->delete(route('profile.app-passwords.destroy', $others->id))->assertNotFound();
+        expect($others->fresh())->not->toBeNull();
+
+        $this->delete(route('profile.app-passwords.destroy', $own->id))->assertRedirect(route('profile.edit'));
+        expect($own->fresh())->toBeNull();
+    });
+
+    it('finds the person by e-mail address (any case) and token (dashes and case do not matter)', function () {
+        $user = User::factory()->create(['email' => 'Ada@Example.com']);
+        AppPassword::factory()->for($user)->token('abcd-efgh-ijkl')->create();
+
+        expect(AppPasswords::user('ada@example.COM ', 'ABCDEFGH-ijkl')?->is($user))->toBeTrue()
+            ->and(AppPasswords::user('someone@example.com', 'abcd-efgh-ijkl'))->toBeNull()
+            ->and(AppPasswords::user($user->email, 'abcd-efgh-wxyz'))->toBeNull();
+    });
 });

@@ -14,6 +14,7 @@
             @if (\App\Support\UserSessions::available())
                 <div>@include('profile.partials.sessions')</div>
             @endif
+            <div>@include('profile.partials.app-passwords')</div>
             {{-- No wrapper: the partial prints its own section, or nothing (no empty row between two lines). --}}
             @include('profile.partials.linked-accounts')
             @if ($uploadedPhotos > 0)

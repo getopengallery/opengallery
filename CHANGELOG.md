@@ -13,10 +13,16 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 - In the Salon theme, each album page links to the next album at the bottom as **Next series**.
 - A link to an album ending in `#slideshow` starts the slideshow right away.
 - Themes can load **more albums in place** with a "Show more" button. Salon and Scrapbook 2 do; visitors without JavaScript still get the page numbers.
+- **App passwords** on the profile. Apps that cannot show a login page sign in with one instead of the account password. They are made with a name, shown once, listed with when they were last used and revoked one by one; changing the password or signing out other devices does not revoke them. They skip two-factor sign-in.
+- **WebDAV** at `/dav`: people can open the albums they may work on as a network drive in Finder, Windows Explorer, Linux file managers and apps such as Cyberduck, upload photos, create, rename and delete albums, and move and delete photos. Off by default; turn it on under **Settings → Users & visitors**. It needs the new permission "Use WebDAV", which admins, moderators and uploaders get, and an app password.
 
 ### Changed
 
 - **For theme authors:** the top of the album page is now the `album-header` block, and there are new `album-next` (empty in core; Salon fills it), `album-filter` and `load-more` blocks. A theme that replaces `albums/show.blade.php` should use them. See **Blocks** in the developer documentation.
+
+### Fixed
+
+- Updating from 0.6.0 failed and was rolled back with “Class "App\Filament\Clusters\Settings\Pages\AppSettings" not found”: the admin's list of pages from the old version was kept and named a page that no longer exists.
 
 ## [0.6.0] - 2026-12-06
 

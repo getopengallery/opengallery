@@ -86,7 +86,7 @@ class AddPhotoToAlbum
             // an open write transaction would make every other request wait for them.
             $photo->addMedia($path)
                 ->preservingOriginal()
-                ->usingFileName($this->safeFileName($originalName))
+                ->usingFileName(self::safeFileName($originalName))
                 ->withCustomProperties($compression ? [PhotoCompression::PROPERTY => $compression, MediaSizes::ORIGINAL => $uploadedBytes] : [])
                 ->toMediaCollection(Photo::COLLECTION);
 
@@ -143,7 +143,8 @@ class AddPhotoToAlbum
         }
     }
 
-    private function safeFileName(string $name): string
+    /** The name a file is stored under: "IMG 1234.JPG" becomes "img-1234.jpg". */
+    public static function safeFileName(string $name): string
     {
         $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
         $base = str(pathinfo($name, PATHINFO_FILENAME))->slug()->limit(100, '')->value() ?: 'photo';

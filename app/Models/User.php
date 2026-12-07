@@ -174,6 +174,12 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasLocale
         return $this->hasMany(SocialAccount::class);
     }
 
+    /** @return HasMany<AppPassword, $this> Passwords for apps such as WebDAV (App\Support\AppPasswords). */
+    public function appPasswords(): HasMany
+    {
+        return $this->hasMany(AppPassword::class);
+    }
+
     /** @return HasMany<UserSession, $this> Browsers where the person is signed in (App\Support\UserSessions). */
     public function sessions(): HasMany
     {

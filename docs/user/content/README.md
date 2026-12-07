@@ -11,4 +11,5 @@ The content of your gallery: albums and collections and the photos in them, who 
 - [Tags](tags.md): labelling albums and photos, and finding them by tag.
 - [Licenses](licenses.md): the license a photo carries, and how to change it.
 - [Sharing albums](sharing.md): visibility, share links, passwords and end dates.
+- [Working with albums over WebDAV](webdav.md): opening your albums as a network drive in Finder, Windows Explorer or a file manager.
 - [Pages](pages.md): imprint, privacy policy and other content pages, with photos.

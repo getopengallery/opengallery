@@ -162,6 +162,12 @@
     "after_php": "App\\Models\\User::where('email', 'mira@example.com')->first()->forceFill(['two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null])->save();",
     "clip": "#two-factor", "pad": 24
   },
+  "profile-app-passwords": {
+    "url": "/profile", "as": "mira@example.com",
+    "php": "$u = App\\Models\\User::where('email', 'mira@example.com')->first(); $u->appPasswords()->delete(); App\\Support\\AppPasswords::create($u, 'Laptop')[0]->forceFill(['last_used_at' => now()->subHours(3)])->save(); App\\Support\\AppPasswords::create($u, 'Phone');",
+    "after_php": "App\\Models\\User::where('email', 'mira@example.com')->first()->appPasswords()->delete();",
+    "clip": "section:has(h2:text-is('App passwords'))", "pad": 24
+  },
   "site-two-factor": {
     "url": "/login?local=1", "as": null,
     "php": "App\\Models\\User::where('email', 'jonas@example.com')->first()->forceFill(['two_factor_secret' => Laravel\\Fortify\\Fortify::currentEncrypter()->encrypt('JBSWY3DPEHPK3PXP'), 'two_factor_confirmed_at' => now()])->save();",

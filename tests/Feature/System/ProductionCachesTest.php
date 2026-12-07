@@ -1,8 +1,10 @@
 <?php
 
 use App\Extensions\PluginManager;
+use App\Providers\Filament\AdminPanelProvider;
 use App\Support\ProductionCaches;
 use Filament\Facades\Filament;
+use Filament\Panel;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
@@ -155,3 +157,24 @@ it('never writes stored settings or theme folders into the configuration cache',
     expect(data_get($config, 'gallery.env_defaults'))->toBeNull();
     expect(implode('|', $config['view']['paths']))->not->toContain('themes');
 });
+
+it('drops a leftover list of admin pages before the panel reads it, unless the configuration is cached', function (bool $configCached, bool $fromList) {
+    $folder = temporaryCacheFolder();
+    $list = $folder.'/filament/panels/admin.php';
+    file_put_contents($list, "<?php return ['pages' => ['App\\\\Filament\\\\Clusters\\\\Settings\\\\Pages\\\\AppSettings']];");
+
+    if ($configCached) {
+        cachesBuilt();
+    }
+
+    // Filament reads the list only outside the command line, as in the updater's requests.
+    (fn () => $this->isRunningInConsole = false)->call(app());
+    $panel = (new AdminPanelProvider(app()))->panel(Panel::make());
+
+    expect($panel->hasCachedComponents())->toBe($fromList)
+        ->and(in_array('App\\Filament\\Clusters\\Settings\\Pages\\AppSettings', $panel->getPages(), true))->toBe($fromList)
+        ->and(is_file($list))->toBe($fromList);
+})->with([
+    'left from before an update' => [false, false],
+    'written by the current version' => [true, true],
+]);

@@ -29,6 +29,7 @@ Site-wide capabilities are Spatie permissions. Every permission is a case of `Ap
 | `EditAnyAlbum` | `edit any album` | `AlbumPolicy::update()` for every album; reordering albums |
 | `DeleteAnyAlbum` | `delete any album` | `AlbumPolicy::delete()` for every album |
 | `InviteCollaborators` | `invite collaborators` | `AlbumPolicy::manageCollaborators()` for own albums; `AlbumPolicy::searchDirectory()` for Editors |
+| `UseWebdav` | `use webdav` | Signing in to WebDAV (`WebDavController`, see [WebDAV](../internals/webdav.md)); given to admin, moderator and uploader, and only takes effect while `SiteSettings::webdavEnabled()` |
 
 The built-in roles are the cases of `App\Enums\Role` (`super-admin`, `admin`, `moderator`, `uploader`, `user`). `Database\Seeders\RolesAndPermissionsSeeder` creates every permission and gives each built-in role its set; it runs in `gallery:install` and before every feature test.
 
