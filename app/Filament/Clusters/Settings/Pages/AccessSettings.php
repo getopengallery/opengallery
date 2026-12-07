@@ -25,6 +25,7 @@ class AccessSettings extends SettingsPage
         'guest_home' => [SiteSettings::GUEST_HOME, 'Guest start page'],
         'album_guests' => [SiteSettings::ALBUM_GUESTS, 'Share albums by e-mail'],
         'album_guest_days' => [SiteSettings::ALBUM_GUEST_DAYS, 'Days guests keep access'],
+        'webdav' => [SiteSettings::WEBDAV, 'WebDAV'],
         'storage_limits_enabled' => [SiteSettings::STORAGE_LIMITS, 'Limit storage per user'],
         'default_storage_quota_gb' => [SiteSettings::DEFAULT_STORAGE_QUOTA_GB, 'Default limit'],
     ];
@@ -54,6 +55,7 @@ class AccessSettings extends SettingsPage
             'guest_home' => SiteSettings::guestHome(),
             'album_guests' => SiteSettings::albumGuestsEnabled(),
             'album_guest_days' => SiteSettings::albumGuestDays(),
+            'webdav' => SiteSettings::webdavEnabled(),
             'storage_limits_enabled' => SiteSettings::storageLimitsEnabled(),
             'default_storage_quota_gb' => SiteSettings::defaultStorageQuotaGb(),
         ];
@@ -77,6 +79,14 @@ class AccessSettings extends SettingsPage
                         ->label(__('Tell people who manage users when someone creates an account'))
                         ->helperText(__('They get a notification in the admin and, while e-mail works, an e-mail, so new members do not wait unnoticed.'))
                         ->visible(fn (Get $get) => (bool) $get('registration')),
+                ]),
+
+            Section::make(__('WebDAV'))
+                ->columns(1)
+                ->schema([
+                    Toggle::make('webdav')
+                        ->label(__('Allow opening albums over WebDAV'))
+                        ->helperText(fn (): string => __('People whose role has "Use WebDAV" can add the gallery as a network drive at :url and work with the albums they may edit. They sign in with their e-mail address and an app password from their profile.', ['url' => url('dav')])),
                 ]),
 
             Section::make(__('Storage per user'))

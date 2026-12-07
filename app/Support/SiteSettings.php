@@ -78,6 +78,9 @@ class SiteSettings
     /** Restricted albums can be shared by e-mail with people without an account (AlbumGuests). */
     public const ALBUM_GUESTS = 'access.album_guests';
 
+    /** Albums can be opened over WebDAV (/dav) with an app password (App\Http\Controllers\WebDavController). Off by default. */
+    public const WEBDAV = 'access.webdav';
+
     /** Days an album shared by e-mail stays open to that guest; 0 = no limit. */
     public const ALBUM_GUEST_DAYS = 'access.album_guest_days';
 
@@ -607,6 +610,11 @@ class SiteSettings
         $quality = (int) Setting::get(self::COMPRESSION_QUALITY, self::COMPRESSION_QUALITY_DEFAULT);
 
         return max(self::COMPRESSION_QUALITY_MIN, min(self::COMPRESSION_QUALITY_MAX, $quality ?: self::COMPRESSION_QUALITY_DEFAULT));
+    }
+
+    public static function webdavEnabled(): bool
+    {
+        return (bool) Setting::get(self::WEBDAV, false);
     }
 
     public static function albumGuestsEnabled(): bool

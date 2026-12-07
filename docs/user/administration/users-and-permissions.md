@@ -95,8 +95,8 @@ These roles are built in:
 | --- | --- |
 | Super admin | Everything. Its permissions cannot be changed. |
 | Admin | Every permission. |
-| Moderator | The admin area, the dashboard and activity log, seeing and editing every album, creating albums, uploading photos and inviting collaborators. |
-| Uploader | The admin area, creating albums, uploading photos into their own albums and inviting collaborators to them. In the admin they only see their own albums. |
+| Moderator | The admin area, the dashboard and activity log, seeing and editing every album, creating albums, uploading photos, inviting collaborators and using WebDAV. |
+| Uploader | The admin area, creating albums, uploading photos into their own albums, inviting collaborators to them and using WebDAV. In the admin they only see their own albums. |
 | User | No extra permissions: sees public albums, albums for all members and albums shared with them or their groups. |
 
 The person created during installation is a super admin.
@@ -111,6 +111,7 @@ Albums and photos:
 - **Edit every album**: also changes the order of albums.
 - **Delete every album**
 - **Invite collaborators**: owners can invite people and groups to [work on their albums](../content/sharing.md#working-on-an-album-together). Editors with this permission can also search for people and groups to share an album with.
+- **Use WebDAV**: open the albums they may edit as a network drive, signed in with an [app password](../members-and-visitors/profile.md#app-passwords). It only takes effect while [WebDAV](settings.md#webdav) is on in the settings. See [Working with albums over WebDAV](../content/webdav.md).
 
 Admin area:
 

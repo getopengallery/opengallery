@@ -9,9 +9,11 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\SearchEngineController;
 use App\Http\Controllers\ThemeAssetController;
 use App\Http\Controllers\WebAppController;
+use App\Http\Controllers\WebDavController;
 use App\Models\Photo;
 use App\Support\SiteSettings;
 use App\Support\WebApp;
+use Illuminate\Http\Middleware\ValidatePostSize;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -69,3 +71,10 @@ Route::middleware('static')->group(function () {
         ->where('path', '.*')
         ->name('theme.asset');
 });
+
+// WebDAV for albums (Settings → Users & visitors): no session; people sign in with an app password on every request.
+Route::match(WebDavController::METHODS, '/dav/{path?}', WebDavController::class)
+    ->where('path', '.*')
+    // Uploads are capped by the photo size limit (AlbumFolder::createFile()), not post_max_size.
+    ->withoutMiddleware(ValidatePostSize::class)
+    ->name('webdav');

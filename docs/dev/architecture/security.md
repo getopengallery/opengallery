@@ -62,6 +62,14 @@ The profile section (`profile/partials/two-factor.blade.php`, `TwoFactorControll
 
 The secret and recovery codes are encrypted with `APP_KEY` and hidden on the model.
 
+## App passwords
+
+Apps that cannot show a login page (WebDAV, later the API) sign in with an app password instead of the account password, which they never accept. People make and revoke them on the profile (`profile/partials/app-passwords.blade.php`, `AppPasswordController`, routes `profile.app-passwords.store` with `throttle:password-check` and `profile.app-passwords.destroy`); creating one needs the current password.
+
+`App\Support\AppPasswords` creates a token (24 random characters in groups of four), returns it once and stores only its SHA-256 in `app_passwords.token_hash`. A fast hash is enough because the token is long and random and apps send it with every request. `hash()` ignores dashes, spaces and case, so a typed token still matches. `AppPasswords::user($email, $token)` returns the user only when the token exists and belongs to that e-mail address, and touches `last_used_at` at most every 5 minutes.
+
+An app password never goes through `SignIn`, so it skips two-factor sign-in. Changing the password, `logoutOtherDevices()` and `signOutAll()` do not touch it; it is only removed by revoking it or deleting the account. A new API or plugin that accepts app passwords must call `AppPasswords::user()` and never `Auth::login()`.
+
 ## Hiding which accounts exist
 
 - `PasswordResetLinkController` always gives the same answer and sends the e-mail after the response with `defer()`, so the sending time reveals nothing either.
@@ -84,6 +92,7 @@ Named limiters are defined in `AppServiceProvider::configureRateLimiting()`. Use
 | `guest-link` | `GET /albums/{album}/guest/{token}` | 20 per minute per IP |
 | `guest-code-send` | `POST /albums/{album}/guest/{token}/resend` | 3 per minute per IP and 10 per hour per link |
 | `guest-code-verify` | `POST /albums/{album}/guest/{token}` | 10 per minute per IP and 30 per hour per link |
+| (none, `RateLimiter` key `webdav:{ip}`) | `/dav` | 10 wrong app passwords per minute per IP, then 429 (`WebDavController`) |
 | `password-check` | confirm password, change password, update and delete profile, sign out all other devices, start a two-factor set-up, new recovery codes, turn two-factor off | 6 per minute per account, only for requests that send a password |
 
 Confirming a two-factor set-up (`profile.two-factor.confirm`) has its own `throttle:10,1,two-factor-setup`.

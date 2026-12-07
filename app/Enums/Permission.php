@@ -28,6 +28,7 @@ enum Permission: string
     case EditAnyAlbum = 'edit any album';
     case DeleteAnyAlbum = 'delete any album';
     case InviteCollaborators = 'invite collaborators';
+    case UseWebdav = 'use webdav';
 
     /**
      * Permissions by area, in the order the role form shows them.
@@ -39,7 +40,7 @@ enum Permission: string
     public static function grouped(): array
     {
         return [
-            'Albums & photos' => [self::CreateAlbums, self::UploadPhotos, self::ViewAnyAlbum, self::EditAnyAlbum, self::DeleteAnyAlbum, self::InviteCollaborators],
+            'Albums & photos' => [self::CreateAlbums, self::UploadPhotos, self::ViewAnyAlbum, self::EditAnyAlbum, self::DeleteAnyAlbum, self::InviteCollaborators, self::UseWebdav],
             'Users & access' => [self::ManageUsers, self::ManageGroups, self::ManageRoles],
             'Admin area' => [self::AccessAdmin, self::ViewActivity, self::ViewStatistics],
             'Site & appearance' => [self::ManageSettings, self::ManagePages, self::ManageThemes, self::ManagePlugins, self::InstallExtensions],
@@ -66,6 +67,7 @@ enum Permission: string
             self::EditAnyAlbum => __('Edit every album'),
             self::DeleteAnyAlbum => __('Delete every album'),
             self::InviteCollaborators => __('Invite collaborators'),
+            self::UseWebdav => __('Use WebDAV'),
         };
     }
 
@@ -79,6 +81,7 @@ enum Permission: string
             self::ViewAnyAlbum => __('Including private albums, without a share or password.'),
             self::EditAnyAlbum => __('Also changes the order of albums.'),
             self::InviteCollaborators => __('Owners can invite people and groups to work on their albums. Editors with this permission can also search for people and groups to share an album with.'),
+            self::UseWebdav => __('Open the albums they may edit as a network drive, with an app password. Only while WebDAV is on in the settings.'),
             self::ManageRoles => __('Can give anyone any permission, including this one.'),
             self::ManagePlugins => __('Plugins can add login methods and other features.'),
             self::InstallExtensions => __('Uploaded themes and plugins run code on the server. Give this only to people you trust fully. Needs one of the two permissions above.'),
