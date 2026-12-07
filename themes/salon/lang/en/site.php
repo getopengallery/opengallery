@@ -7,4 +7,8 @@
 return [
     'featured' => 'Featured photograph',
     'introduction' => 'Introduction',
+    'columns' => 'Columns',
+    'range' => ':first to :last of :total',
+    'previous' => 'Previous',
+    'next' => 'Show the next :count',
 ];

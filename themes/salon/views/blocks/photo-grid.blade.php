@@ -6,7 +6,7 @@
 @php($items = \App\Support\PhotoGridItems::from($photos))
 
 <div x-data="ogLightbox(@js($items->pluck('lightbox')))">
-    <ol role="list" class="sl-figures">
+    <ol role="list" style="counter-reset: sl {{ max(($photos instanceof \Illuminate\Contracts\Pagination\Paginator ? $photos->firstItem() : 1) - 1, 0) }}" class="sl-figures">
         @foreach ($items as $i => $item)
             <li>
                 <figure>

@@ -12,7 +12,9 @@
             {{ $title }}
             <svg viewBox="0 0 20 20" class="sl-lock" fill="currentColor" aria-hidden="true"><path d="{{ $icon }}"/></svg>
         </span>
-        <span class="sl-year">{{ $count }}</span>
+        @if (\App\Support\Theme::option('meta_line', 'year') !== 'none')
+            <span class="sl-year" aria-hidden="true">{{ $count }}</span>
+        @endif
     </span>
     <span class="sr-only">{{ trans_choice('{0} Empty|{1} :count photo|[2,*] :count photos', $count) }}</span>
 </a>

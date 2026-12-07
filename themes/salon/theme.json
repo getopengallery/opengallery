@@ -19,7 +19,8 @@
         "--og-radius": "0px",
         "--og-font-sans": "'Jost', ui-sans-serif, system-ui, sans-serif",
         "--og-index-columns": "4",
-        "--og-titles": "1"
+        "--og-titles": "1",
+        "--og-photo-filter": "none"
     },
     "variables_dark": {
         "--og-canvas": "#141414",
@@ -129,6 +130,25 @@
                         "0": "theme-salon::settings.fields.titles.options.on_hover"
                     },
                     "help": "theme-salon::settings.fields.titles.help"
+                },
+                {
+                    "key": "column_picker",
+                    "type": "toggle",
+                    "label": "theme-salon::settings.fields.column_picker.label",
+                    "default": true,
+                    "help": "theme-salon::settings.fields.column_picker.help"
+                },
+                {
+                    "key": "meta_line",
+                    "type": "select",
+                    "label": "theme-salon::settings.fields.meta_line.label",
+                    "default": "year",
+                    "options": {
+                        "year": "theme-salon::settings.fields.meta_line.options.year",
+                        "count": "theme-salon::settings.fields.meta_line.options.count",
+                        "none": "theme-salon::settings.fields.meta_line.options.none"
+                    },
+                    "help": "theme-salon::settings.fields.meta_line.help"
                 }
             ]
         },
@@ -178,9 +198,22 @@
                     "default": "default",
                     "options": {
                         "default": "theme-salon::settings.fields.photo_grid_layout.options.single",
-                        "pairs": "theme-salon::settings.fields.photo_grid_layout.options.pairs"
+                        "pairs": "theme-salon::settings.fields.photo_grid_layout.options.pairs",
+                        "exhibition": "theme-salon::settings.fields.photo_grid_layout.options.exhibition"
                     },
                     "help": "theme-salon::settings.fields.photo_grid_layout.help"
+                },
+                {
+                    "key": "photo_filter",
+                    "type": "select",
+                    "label": "theme-salon::settings.fields.photo_filter.label",
+                    "css_variable": "--og-photo-filter",
+                    "default": "",
+                    "options": {
+                        "": "theme-salon::settings.fields.photo_filter.options.colour",
+                        "grayscale(1) contrast(1.05)": "theme-salon::settings.fields.photo_filter.options.black_and_white"
+                    },
+                    "help": "theme-salon::settings.fields.photo_filter.help"
                 }
             ]
         },

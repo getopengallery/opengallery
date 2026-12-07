@@ -1,8 +1,9 @@
 {{--
     Albums at "/" (Salon theme). On the first page, without a search, a full-bleed
     featured photograph (the "Featured photograph" setting, else the first album's
-    cover) sits under the header, followed by an optional introduction. The list
-    itself is core's albums.partials.list.
+    cover) sits under the header, followed by an optional introduction and the
+    index bar with the visitor's column picker. The list itself is core's
+    albums.partials.list.
 --}}
 @php
     $featuredUrl = \App\Support\Theme::image('featured_photo');
@@ -34,6 +35,17 @@
             <h1 class="sl-index-title">{{ __('Albums') }}</h1>
             <span>{{ trans_choice(':count album|:count albums', $albums->total()) }}</span>
             <span class="flex-1"></span>
+            @if (\App\Support\Theme::enabled('column_picker'))
+                {{-- The visitor's choice overrides the "Columns" setting in this browser only. --}}
+                <fieldset class="sl-columns"
+                          x-data="{ cols: localStorage.getItem('salon-columns') || getComputedStyle(document.documentElement).getPropertyValue('--og-index-columns').trim() }"
+                          x-init="$watch('cols', value => { localStorage.setItem('salon-columns', value); document.documentElement.style.setProperty('--og-index-columns', value) }); document.documentElement.style.setProperty('--og-index-columns', cols)">
+                    <legend>{{ __('theme-salon::site.columns') }}</legend>
+                    @foreach (range(2, 6) as $count)
+                        <label><input type="radio" name="salon-columns" value="{{ $count }}" x-model="cols" class="sr-only"><span>{{ $count }}</span></label>
+                    @endforeach
+                </fieldset>
+            @endif
             <x-block name="album-search" :query="$search" />
         </div>
     @else

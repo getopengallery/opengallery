@@ -59,6 +59,19 @@ return [
                 'on_hover' => 'On hover',
             ],
         ],
+        'column_picker' => [
+            'label' => 'Let visitors choose the columns',
+            'help' => 'Shows 2 to 6 above the album index on wide screens. The browser remembers the choice.',
+        ],
+        'meta_line' => [
+            'label' => 'Line under the title',
+            'help' => 'What follows the album title in the index.',
+            'options' => [
+                'year' => 'Year',
+                'count' => 'Number of photos',
+                'none' => 'Nothing',
+            ],
+        ],
         'header_pages' => ['label' => 'Pages in the header'],
         'header_mode_toggle' => ['label' => 'Show the light/dark switch'],
         'footer_text' => [
@@ -68,10 +81,19 @@ return [
         'footer_pages' => ['label' => 'Pages in the footer'],
         'photo_grid_layout' => [
             'label' => 'Photo layout',
-            'help' => 'One column shows each photograph on its own. Pairs puts two side by side.',
+            'help' => 'One column shows each photograph on its own. Pairs puts two side by side. Exhibition alternates large, paired and small photographs.',
             'options' => [
                 'single' => 'One column',
                 'pairs' => 'Pairs',
+                'exhibition' => 'Exhibition',
+            ],
+        ],
+        'photo_filter' => [
+            'label' => 'Photographs in',
+            'help' => 'Black and white applies to covers and photographs on the site, not to the full-size view.',
+            'options' => [
+                'colour' => 'Colour',
+                'black_and_white' => 'Black and white',
             ],
         ],
         'custom_css' => [

@@ -59,6 +59,19 @@ return [
                 'on_hover' => 'Bei Berührung',
             ],
         ],
+        'column_picker' => [
+            'label' => 'Besucher wählen die Spalten',
+            'help' => 'Zeigt auf breiten Bildschirmen 2 bis 6 über dem Albumindex. Der Browser merkt sich die Wahl.',
+        ],
+        'meta_line' => [
+            'label' => 'Zeile unter dem Titel',
+            'help' => 'Was im Index auf den Albumtitel folgt.',
+            'options' => [
+                'year' => 'Jahr',
+                'count' => 'Anzahl der Fotos',
+                'none' => 'Nichts',
+            ],
+        ],
         'header_pages' => ['label' => 'Seiten in der Kopfzeile'],
         'header_mode_toggle' => ['label' => 'Hell/Dunkel-Schalter anzeigen'],
         'footer_text' => [
@@ -68,10 +81,19 @@ return [
         'footer_pages' => ['label' => 'Seiten in der Fußzeile'],
         'photo_grid_layout' => [
             'label' => 'Fotolayout',
-            'help' => 'Eine Spalte zeigt jedes Foto einzeln. Paare stellt zwei nebeneinander.',
+            'help' => 'Eine Spalte zeigt jedes Foto einzeln. Paare stellt zwei nebeneinander. Ausstellung wechselt große, gepaarte und kleine Fotos ab.',
             'options' => [
                 'single' => 'Eine Spalte',
                 'pairs' => 'Paare',
+                'exhibition' => 'Ausstellung',
+            ],
+        ],
+        'photo_filter' => [
+            'label' => 'Fotos in',
+            'help' => 'Schwarzweiß gilt für Titelbilder und Fotos auf der Website, nicht für die Großansicht.',
+            'options' => [
+                'colour' => 'Farbe',
+                'black_and_white' => 'Schwarzweiß',
             ],
         ],
         'custom_css' => [

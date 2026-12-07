@@ -7,4 +7,8 @@
 return [
     'featured' => 'Titelfoto',
     'introduction' => 'Einleitung',
+    'columns' => 'Spalten',
+    'range' => ':first bis :last von :total',
+    'previous' => 'Zurück',
+    'next' => 'Die nächsten :count zeigen',
 ];

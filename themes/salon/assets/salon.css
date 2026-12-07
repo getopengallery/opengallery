@@ -7,6 +7,7 @@
  * core --og-* tokens. Theme tokens (theme.json):
  *   --og-index-columns   columns of the album index on wide screens (2 – 6)
  *   --og-titles          1 shows album titles always, 0 only on hover
+ *   --og-photo-filter    filter on covers and photographs (none, or black and white)
  */
 
 @font-face {
@@ -19,6 +20,13 @@
 :where(:root) {
     --og-index-columns: 4;
     --og-titles: 1;
+    --og-photo-filter: none;
+}
+
+.sl-hero-img,
+.sl-cover,
+.sl-figure-link img {
+    filter: var(--og-photo-filter);
 }
 
 body {
@@ -155,6 +163,46 @@ body:has(.sl-hero) .sl-header {
     color: rgb(var(--og-muted));
     font-size: 0.8125rem;
     letter-spacing: 0.06em;
+}
+
+.sl-columns {
+    display: none;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.8125rem;
+}
+
+/* Below 1024px the index caps its columns (see .sl-index), so the picker only shows where it has an effect. */
+@media (min-width: 1024px) {
+    .sl-columns { display: flex; }
+}
+
+.sl-columns legend {
+    float: left;
+    margin-inline-end: 0.5rem;
+}
+
+.sl-columns span {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.sl-columns span:hover,
+.sl-columns input:checked + span {
+    color: rgb(var(--og-ink));
+}
+
+.sl-columns input:checked + span {
+    box-shadow: inset 0 0 0 1px rgb(var(--og-ink));
+}
+
+.sl-columns input:focus-visible + span {
+    outline: 1px solid currentColor;
+    outline-offset: 2px;
 }
 
 .sl-index-title {
@@ -347,6 +395,46 @@ body:has(.sl-hero) .sl-header {
 
 .sl-figures .sl-no::before {
     content: counter(sl, decimal-leading-zero);
+}
+
+/* Exhibition: a rhythm of five. Large, a pair, small and centred, large. */
+.sl-figures--exhibition {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6rem 2.5rem;
+    max-width: 72rem;
+    align-items: end;
+}
+
+@media (min-width: 768px) {
+    .sl-figures--exhibition { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sl-figures--exhibition > li:nth-child(5n + 1),
+    .sl-figures--exhibition > li:nth-child(5n + 4),
+    .sl-figures--exhibition > li:nth-child(5n) { grid-column: 1 / -1; }
+    .sl-figures--exhibition > li:nth-child(5n + 4) { justify-self: center; width: min(100%, 34rem); }
+}
+
+/* ---- Pagination ------------------------------------------------------------ */
+
+.sl-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgb(var(--og-line));
+    color: rgb(var(--og-muted));
+    font-size: 0.8125rem;
+    letter-spacing: 0.03em;
+}
+
+.sl-pager a {
+    color: rgb(var(--og-ink));
+    text-underline-offset: 4px;
+}
+
+.sl-pager a:hover {
+    text-decoration: underline;
 }
 
 /* ---- Empty state, footer --------------------------------------------------- */
