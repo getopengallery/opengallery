@@ -15,6 +15,7 @@ use App\Http\Controllers\WebAppController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [AlbumController::class, 'index'])->name('home');
+Route::get('/collections', [AlbumController::class, 'collections'])->name('collections.index');
 
 Route::get('/albums/{album}', [AlbumController::class, 'show'])->name('albums.show');
 Route::get('/albums/{album}/photos', [AlbumController::class, 'photos'])->name('albums.photos');

@@ -76,6 +76,21 @@ class AlbumController extends Controller
         ]);
     }
 
+    /** Every collection the home page lists, on pages of their own ("See all" next to Collections). */
+    public function collections(Request $request): View|RedirectResponse
+    {
+        abort_unless(SiteSettings::collectionsEnabled(), 404);
+
+        if (! $request->user() && ! SiteSettings::publicAlbumsEnabled()) {
+            return redirect()->route('home');
+        }
+
+        return view('albums.collections', [
+            'collections' => Album::query()->onHome($request->user(), AlbumKind::Collection)
+                ->with('coverPhoto.media')->withPhotoCount()->paginate(24)->withQueryString(),
+        ]);
+    }
+
     /**
      * The tags of the albums and collections on the home page, the one chosen
      * with ?tag= (ignored when unknown or tagging is off) and the IDs it keeps.

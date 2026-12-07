@@ -40,7 +40,12 @@
 
         @if ($collections->isNotEmpty())
             <section aria-labelledby="collections" @class(['mt-14' => $albums->isNotEmpty()])>
-                <h2 id="collections" class="mb-5 text-title font-semibold">{{ __('Collections') }}</h2>
+                <div class="mb-5 flex flex-wrap items-baseline justify-between gap-4">
+                    <h2 id="collections" class="text-title font-semibold">{{ __('Collections') }}</h2>
+                    @if ($search === '' && $collections instanceof \Illuminate\Contracts\Pagination\Paginator && $collections->hasPages())
+                        <a href="{{ route('collections.index') }}" class="og-link text-sm">{{ __('See all') }}</a>
+                    @endif
+                </div>
                 <x-block name="album-grid" :albums="$collections" />
 
                 @if ($collections instanceof \Illuminate\Contracts\Pagination\Paginator)
