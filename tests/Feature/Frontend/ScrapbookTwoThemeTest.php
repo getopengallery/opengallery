@@ -97,6 +97,16 @@ it('opens the home page with the newest album as a spread, labelled by its age',
     'older' => ['Newest album', 10],
 ]);
 
+it('gives the newest album the spread even when the admin order puts it after the first page', function () {
+    useTheme('scrapbook-2');
+    Album::factory()->count(24)->visibility(Visibility::Public)->create(['sort_order' => 1, 'created_at' => now()->subDays(20)]);
+    Album::factory()->visibility(Visibility::Public)->create(['title' => 'Last in order', 'sort_order' => 999, 'created_at' => now()->subDay()]);
+
+    $page = $this->get(route('home'))->assertOk()->getContent();
+
+    expect(Str::betweenFirst($page, 'id="latest-album"', '</section>'))->toContain('Last in order');
+});
+
 it('leaves the spread out when switched off, on a search and past the first page', function (array $options, array $query) {
     useTheme('scrapbook-2', $options);
     Album::factory()->count(24)->visibility(Visibility::Public)->create();

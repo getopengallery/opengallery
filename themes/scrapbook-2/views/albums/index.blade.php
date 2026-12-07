@@ -1,14 +1,17 @@
 {{--
     Albums at "/" (Scrapbook 2 theme). On the first page, without a search, the
-    newest album on that page opens the scrapbook as a spread (setting "Show the
-    newest album first"): its title, description and a few taped prints. Only an
+    newest top-level album the visitor can list (not a system album) opens the
+    scrapbook as a spread (setting "Show the newest album first"): its title,
+    description and a few taped prints. Queried on its own, because the list
+    below is sorted by the admin's order and paginated. Only an
     album the visitor may open gets it, so nothing of a password album shows.
     Then "All albums" with a highlighter and the count. The list itself is core's
     albums.partials.list.
 --}}
 @php
     $latest = \App\Support\Theme::enabled('latest_album') && $search === '' && $albums->onFirstPage()
-        ? $albums->getCollection()->sortByDesc('created_at')->first()
+        ? \App\Models\Album::query()->listableFor(auth()->user())->whereNull('parent_id')->whereNull('system_album')
+            ->where('albums.kind', \App\Enums\AlbumKind::Album->value)->withPhotoCount()->latest()->first()
         : null;
     $latest = $latest && \App\Support\AlbumAccess::canView(auth()->user(), $latest) ? $latest : null;
     $prints = $latest ? \App\Support\PhotoGridItems::from($latest->photos()->with('media')->limit(3)->get()) : collect();
