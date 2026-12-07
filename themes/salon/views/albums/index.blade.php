@@ -59,5 +59,5 @@
         </x-slot>
     @endif
 
-    @include('albums.partials.list')
+    @include('albums.partials.list', ['loadMore' => true])
 </x-app-layout>

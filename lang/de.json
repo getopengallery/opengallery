@@ -1754,5 +1754,6 @@
     "See all": "Alle ansehen",
     "There are no collections here yet.": "Hier gibt es noch keine Sammlungen.",
     "Next album": "Nächstes Album",
-    "Next collection": "Nächste Sammlung"
+    "Next collection": "Nächste Sammlung",
+    "{1} Show :count more album|[2,*] Show :count more albums": "{1} :count weiteres Album zeigen|[2,*] :count weitere Alben zeigen"
 }

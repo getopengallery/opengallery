@@ -33,9 +33,23 @@
         @endif
     @else
         @if ($albums->isNotEmpty())
-            <x-block name="album-grid" :albums="$albums" />
+            @if ($loadMore ?? false)
+                {{-- A theme asked for "Show N more" instead of page numbers (@include('albums.partials.list', ['loadMore' => true])). --}}
+                <div x-data="ogLoadMore" data-og-more="albums" x-on:click="more($event)">
+                    <div data-og-more-list><x-block name="album-grid" :albums="$albums" /></div>
+                    {{-- The button needs the script (x-cloak hides it until then); without it, the usual pager shows. --}}
+                    <div data-og-more-pager>
+                        @if ($albums->hasMorePages())
+                            <div x-cloak x-show="true"><x-block name="load-more" :paginator="$albums" /></div>
+                        @endif
+                        <div class="mt-14" x-show="false">{{ $albums->links() }}</div>
+                    </div>
+                </div>
+            @else
+                <x-block name="album-grid" :albums="$albums" />
 
-            <div class="mt-14">{{ $albums->links() }}</div>
+                <div class="mt-14">{{ $albums->links() }}</div>
+            @endif
         @endif
 
         @if ($collections->isNotEmpty())
