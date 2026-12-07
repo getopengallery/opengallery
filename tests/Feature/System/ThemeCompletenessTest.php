@@ -22,6 +22,8 @@ it('draws an album tile with its cover, and a placeholder without one', function
     $themes = app(ThemeManager::class);
     $themes->activate($slug);
     $themes->boot();
+    // A home page spread for the newest album would link to it as well; themes without the setting ignore it.
+    $themes->saveOptions($slug, ['latest_album' => false]);
     $album = Album::factory()->visibility(Visibility::Public)->create(['title' => 'Summer fair']);
     $tile = fn (): string => Str::betweenFirst($this->get(route('home'))->assertOk()->getContent(), 'href="'.route('albums.show', $album).'"', '</a>');
 
@@ -68,6 +70,7 @@ it('locks the tile of a password album for those without direct access', functio
     $themes = app(ThemeManager::class);
     $themes->activate($slug);
     $themes->boot();
+    $themes->saveOptions($slug, ['latest_album' => false]);
     $album = Album::factory()->visibility(Visibility::Public)->create(['password' => 'secret']);
     $tile = fn (): string => Str::betweenFirst($this->get(route('home'))->assertOk()->getContent(), 'href="'.route('albums.show', $album).'"', '</a>');
 

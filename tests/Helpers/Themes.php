@@ -5,6 +5,7 @@ use App\Extensions\ThemeManager;
 use App\Models\Album;
 use Filament\Support\Colors\Color;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\View;
 
 /** Uses the fixture themes in tests/Fixtures/themes ("plain" as default), optionally activating and booting $activate. */
 function useFixtureThemes(?string $activate = null): ThemeManager
@@ -31,6 +32,8 @@ function useTheme(string $slug, array $options = []): ThemeManager
     $themes->activate($slug);
     $themes->saveOptions($slug, $options);
     $themes->boot();
+    // The first boot already looked up core's views; without this a theme's override of them stays hidden.
+    View::getFinder()->flush();
 
     return $themes;
 }

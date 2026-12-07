@@ -2,6 +2,7 @@
 
 use App\Enums\Visibility;
 use App\Models\Album;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(fn () => Storage::fake('gallery'));
@@ -47,3 +48,18 @@ it('keeps the parent settings, lets the admin switch back to the parent layouts 
 
     $this->get(route('home'))->assertOk()->assertDontSee('lg:grid-cols-3', false)->assertDontSee('sticky top-0');
 });
+
+it('numbers its pages in one row, with Previous and Next switched off at either end', function (int $page, bool $hasPrevious, bool $hasNext) {
+    useTheme('default-2');
+
+    $html = (new LengthAwarePaginator(range(1, 10), 50, 10, $page, ['path' => '/albums']))->links()->toHtml();
+
+    expect($html)->toContain('class="d2-pager"', '<span aria-current="page">'.$page.'</span>')
+        ->and(str_contains($html, 'rel="prev"'))->toBe($hasPrevious)
+        ->and(str_contains($html, 'rel="next"'))->toBe($hasNext)
+        ->and(substr_count($html, 'class="d2-pager-off"'))->toBe((int) ! $hasPrevious + (int) ! $hasNext);
+})->with([
+    'first' => [1, false, true],
+    'middle' => [3, true, true],
+    'last' => [5, true, false],
+]);

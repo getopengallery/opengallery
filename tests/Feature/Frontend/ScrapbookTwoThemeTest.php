@@ -1,8 +1,12 @@
 <?php
 
+use App\Enums\Visibility;
+use App\Models\Album;
 use App\Models\Setting;
 use App\Support\SiteSettings;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 beforeEach(fn () => Storage::fake('gallery'));
 
@@ -72,3 +76,80 @@ it('shows guests its landing page and login, and its own not-found page', functi
     $this->get(route('login'))->assertOk()->assertSee('sb-tape', false);
     $this->get('/this-page-does-not-exist')->assertNotFound();
 });
+
+it('opens the home page with the newest album as a spread, labelled by its age', function (string $label, int $daysOld) {
+    useTheme('scrapbook-2');
+    $newest = Album::factory()->visibility(Visibility::Public)->create(['title' => 'Newest one', 'created_at' => now()->subDays($daysOld)]);
+    Album::factory()->visibility(Visibility::Public)->create(['title' => 'Older one', 'created_at' => now()->subDays($daysOld + 5)]);
+
+    $page = $this->get(route('home'))->assertOk()
+        ->assertSee('href="'.route('albums.show', $newest).'" class="og-btn-primary sb-spread-open"', false)
+        ->assertSee('Open the album')
+        ->assertSee('All albums')
+        ->getContent();
+    $spread = Str::betweenFirst($page, 'id="latest-album"', '</section>');
+
+    expect($spread)->toContain('Newest one')->not->toContain('Older one')
+        ->and(Str::before($page, 'id="latest-album"'))->toContain($label)
+        ->and($page)->not->toContain($label === 'Newest album' ? 'Added this week' : 'Newest album');
+})->with([
+    'this week' => ['Added this week', 1],
+    'older' => ['Newest album', 10],
+]);
+
+it('leaves the spread out when switched off, on a search and past the first page', function (array $options, array $query) {
+    useTheme('scrapbook-2', $options);
+    Album::factory()->count(24)->visibility(Visibility::Public)->create();
+    Album::factory()->visibility(Visibility::Public)->create(['title' => 'Summer fair']);
+
+    $this->get(route('home', $query))->assertOk()->assertDontSee('id="latest-album"', false)->assertDontSee('All albums');
+})->with([
+    'switched off' => [['latest_album' => false], []],
+    'search' => [[], ['q' => 'Summer']],
+    'page 2' => [[], ['page' => 2]],
+]);
+
+it('keeps a password album out of the spread unless the visitor may open it', function () {
+    useTheme('scrapbook-2');
+    $album = Album::factory()->visibility(Visibility::Public)->create(['title' => 'Secret album', 'password' => 'secret']);
+
+    $this->get(route('home'))->assertOk()->assertDontSee('id="latest-album"', false)->assertSee('Needs a password', false);
+
+    $this->actingAs($album->owner)->get(route('home'))->assertOk()->assertSee('id="latest-album"', false);
+});
+
+it('draws a collection as a folder and an album as a polaroid', function () {
+    useTheme('scrapbook-2');
+    Album::factory()->visibility(Visibility::Public)->create();
+    Album::factory()->collection()->visibility(Visibility::Public)->create(['title' => 'Travel']);
+
+    $page = $this->get(route('home'))->assertOk()->getContent();
+
+    expect(substr_count($page, 'class="sb-folder"'))->toBe(1)
+        ->and(substr_count($page, 'class="sb-polaroid"'))->toBe(1)
+        ->and(Str::betweenFirst($page, 'class="sb-folder"', '</a>'))->toContain('Travel');
+});
+
+it('swaps the handwritten caption font for the printed one when chosen', function () {
+    $themes = useTheme('scrapbook-2');
+
+    expect($themes->cssVariables())->toContain('--og-caption-font: 500 1.6rem/1.1 var(--og-font-hand);');
+
+    $themes->saveOptions('scrapbook-2', ['handwriting' => '600 1rem/1.3 var(--og-font-sans)']);
+
+    expect($themes->cssVariables())->toContain('--og-caption-font: 600 1rem/1.3 var(--og-font-sans);')->not->toContain('var(--og-font-hand);');
+});
+
+it('numbers its pages in round stickers with Previous and Next links where they apply', function (int $page, bool $hasPrevious, bool $hasNext) {
+    useTheme('scrapbook-2');
+
+    $html = (new LengthAwarePaginator(range(1, 10), 50, 10, $page, ['path' => '/albums']))->links()->toHtml();
+
+    expect($html)->toContain('class="sb-pager"', '<span aria-current="page" class="sb-pager-page">'.$page.'</span>')
+        ->and(str_contains($html, 'Previous page'))->toBe($hasPrevious)
+        ->and(str_contains($html, 'Next page'))->toBe($hasNext);
+})->with([
+    'first' => [1, false, true],
+    'middle' => [3, true, true],
+    'last' => [5, true, false],
+]);
