@@ -22,4 +22,6 @@ return [
     'albums' => ':count Album|:count Alben',
     'photos' => ':count Foto|:count Fotos',
     'totals' => ':albums und :photos',
+    'and' => ' und ',
+    'added_by' => ', hinzugefügt von :names',
 ];

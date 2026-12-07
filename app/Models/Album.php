@@ -517,6 +517,26 @@ class Album extends Model
     }
 
     /**
+     * Names of the members who uploaded the album's own photos, alphabetical,
+     * at most $limit. Member names are for members: guests get none.
+     *
+     * @return list<string>
+     */
+    public function uploaderNames(?User $viewer, int $limit = 3): array
+    {
+        if ($viewer === null) {
+            return [];
+        }
+
+        return User::query()
+            ->whereIn('id', $this->ownedPhotos()->select('uploader_id'))
+            ->orderBy('name')
+            ->limit($limit)
+            ->pluck('name')
+            ->all();
+    }
+
+    /**
      * When the album's photos were taken, as the admin wrote it down, in the
      * reader's language ("12 August 2025", or "12 August 2025 – 19 August 2025"), or null.
      */
