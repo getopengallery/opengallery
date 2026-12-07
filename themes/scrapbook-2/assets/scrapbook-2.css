@@ -192,15 +192,16 @@ button:focus-visible {
 .sb-pile {
     columns: 10rem;
     column-gap: 1.5rem;
-    padding-top: 0.75rem;
 }
 
 @media (min-width: 1024px) {
     .sb-pile { columns: 13rem; }
 }
 
+/* The padding holds the tape inside the item, or a column break leaves it at the foot of the column before. */
 .sb-pile > li {
-    margin-bottom: 1.75rem;
+    padding-top: 0.875rem;
+    margin-bottom: 0.875rem;
     break-inside: avoid;
 }
 
