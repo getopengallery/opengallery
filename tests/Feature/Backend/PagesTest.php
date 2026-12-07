@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ActivityType;
 use App\Enums\Role;
 use App\Enums\Visibility;
 use App\Filament\Actions\ActionIcons;
@@ -9,6 +10,7 @@ use App\Filament\Resources\Pages\Pages\EditPage;
 use App\Filament\Resources\Pages\Pages\ListPages;
 use App\Filament\RichEditor\PhotoBlock;
 use App\Filament\Tables\FilterBar;
+use App\Models\ActivityEvent;
 use App\Models\Album;
 use App\Models\Page;
 use App\Models\Photo;
@@ -87,6 +89,18 @@ describe('as an admin', function () {
 
         expect(Page::orderBy('sort_order')->pluck('id')->all())->toBe([$third->id, $first->id, $second->id]);
         $list->assertCanSeeTableRecords([$third, $first, $second], inOrder: true);
+    });
+
+    it('logs a drag once, and not when the order stayed the same', function () {
+        $first = Page::factory()->create();
+        $second = Page::factory()->create();
+        $list = Livewire::test(ListPages::class);
+
+        $list->call('reorderTable', [$first->id, $second->id]);
+        expect(ActivityEvent::where('type', ActivityType::PagesReordered)->count())->toBe(0);
+
+        $list->call('reorderTable', [$second->id, $first->id]);
+        expect(ActivityEvent::where('type', ActivityType::PagesReordered)->sole()->user_id)->toBe(auth()->id());
     });
 
     it('sets publication and who can see it on every selected page, leaving the others alone', function (string $action, array $before, array $after) {
