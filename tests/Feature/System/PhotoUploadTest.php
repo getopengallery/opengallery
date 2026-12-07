@@ -209,7 +209,7 @@ it('keeps the inbox and page images closed to members with a role', function (st
     $this->actingAs(addCollaborator(Album::factory()->create(), CollaboratorRole::Editor));
 
     uploadPhotoInChunks($target)->assertForbidden();
-})->with(['inbox', 'page-images']);
+})->with(['inbox', 'page-images', 'site-images']);
 
 it('refuses uploads into a trashed album', function () {
     $album = Album::factory()->create();

@@ -1,8 +1,11 @@
 <?php
 
+use App\Enums\Permission;
 use App\Enums\Role;
+use App\Enums\Visibility;
 use App\Extensions\ThemeManager;
 use App\Filament\Pages\ThemeSettings;
+use App\Models\Album;
 use App\Models\Page as ContentPage;
 use Filament\Forms\Components\Select;
 use Illuminate\Support\Facades\Storage;
@@ -14,24 +17,58 @@ describe('as an admin', function () {
         actingAsRole(Role::Admin);
     });
 
-    it('saves theme settings from the admin and removes replaced images', function () {
+    it('saves theme settings from the admin and keeps an image uploaded in older versions', function () {
         Storage::disk('local')->put('themes/default/old.jpg', 'x');
         themeOptions(['auth_image' => 'themes/default/old.jpg']);
 
         Livewire::test(ThemeSettings::class)
+            ->assertSee('An image uploaded earlier is still shown. Choose one here to replace it.')
             ->set('data.palette', 'exp')
             ->set('data.header_layout', 'minimal')
             ->set('data.radius', '')
             ->set('data.font', 'system-ui, sans-serif')
-            ->set('data.auth_image', null)
             ->call('save')
             ->assertHasNoErrors();
 
         expect(app(ThemeManager::class)->option('palette'))->toBe('exp')
             ->and(app(ThemeManager::class)->option('header_layout'))->toBe('minimal')
             ->and(app(ThemeManager::class)->cssVariables())
-            ->toContain('--og-radius: 14px;', '--og-font-sans: system-ui, sans-serif;'); // corners from the palette, typeface chosen
+            ->toContain('--og-radius: 14px;', '--og-font-sans: system-ui, sans-serif;') // corners from the palette, typeface chosen
+            ->and(app(ThemeManager::class)->option('auth_image'))->toBe('themes/default/old.jpg');
+        Storage::disk('local')->assertExists('themes/default/old.jpg');
+    });
+
+    it('replaces an image uploaded in older versions with a chosen photo and removes the old file', function () {
+        Storage::fake('gallery');
+        Storage::disk('local')->put('themes/default/old.jpg', 'x');
+        themeOptions(['auth_image' => 'themes/default/old.jpg']);
+        $photo = galleryPhoto(Album::factory()->create(), name: 'Lake.jpg');
+
+        Livewire::test(ThemeSettings::class)
+            ->set('data.auth_image', $photo->id)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        expect((int) app(ThemeManager::class)->option('auth_image'))->toBe($photo->id);
         Storage::disk('local')->assertMissing('themes/default/old.jpg');
+    });
+
+    it('does not save a photo the person cannot see', function () {
+        Storage::fake('gallery');
+        Storage::disk('local')->put('themes/default/old.jpg', 'x');
+        themeOptions(['auth_image' => 'themes/default/old.jpg']);
+        $hidden = galleryPhoto(Album::factory()->visibility(Visibility::Private)->create(), name: 'Secret.jpg');
+        $this->actingAs(userWithPermissions('theme-manager', [Permission::ManageThemes]));
+
+        Livewire::test(ThemeSettings::class)
+            ->set('data.auth_image', $hidden->id)
+            ->set('data.landing_image', $hidden->id)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        expect(app(ThemeManager::class)->option('landing_image'))->toBeNull()
+            ->and(app(ThemeManager::class)->option('auth_image'))->toBe('themes/default/old.jpg');
+        Storage::disk('local')->assertExists('themes/default/old.jpg');
     });
 
     it('offers published pages to the theme\'s page picker in the order set on the pages list', function () {

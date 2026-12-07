@@ -164,6 +164,30 @@ describe('the landing page', function () {
         $this->get(route('theme.upload', ['path' => 'branding/logo.png']))->assertNotFound();
     });
 
+    it('shows a photo chosen in the theme settings to guests, even from a private album, and no other photo', function () {
+        Storage::fake('gallery');
+        applySiteSettings([SiteSettings::PUBLIC_ALBUMS => false]);
+        $private = Album::factory()->visibility(Visibility::Private)->create();
+        $chosen = galleryPhoto($private, name: 'Chosen.jpg', width: 300, height: 200);
+        $other = galleryPhoto($private, name: 'Other.jpg', width: 300, height: 200);
+        themeOptions(['landing_layout' => 'cover', 'landing_image' => $chosen->id]);
+        $url = route('theme.photo', [$chosen, 'preview']);
+
+        expect(app(ThemeManager::class)->imageUrl('landing_image'))->toBe($url);
+        $this->get(route('home'))->assertSee($url, false);
+        $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/webp');
+        $this->get(route('theme.photo', [$other, 'preview']))->assertNotFound();
+        $this->get(route('media.show', [$chosen->original(), 'preview']))->assertNotFound();
+    });
+
+    it('serves no photo that was chosen only for a theme that is not active', function () {
+        Storage::fake('gallery');
+        $photo = galleryPhoto(Album::factory()->visibility(Visibility::Private)->create(), name: 'Chosen.jpg', width: 300, height: 200);
+        app(ThemeManager::class)->saveOptions('scrapbook', ['landing_image' => $photo->id]);
+
+        $this->get(route('theme.photo', [$photo, 'preview']))->assertNotFound();
+    });
+
     it('keeps the menu button, panel and log-in link in the header for a guest on the landing page', function () {
         applySiteSettings([SiteSettings::PUBLIC_ALBUMS => false]);
         config(['gallery.registration_enabled' => true]);
