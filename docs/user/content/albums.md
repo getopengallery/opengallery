@@ -49,6 +49,7 @@ See [Searching and filtering lists](../getting-started/admin-area.md#searching-a
 Click **New album** in the albums list or **New album** on your "My albums" page on the site. The page has the same cards as an album's edit page, and the same applies to a collection (**New collection**), except where noted below. Fill in:
 
 - **Title** and an optional **Description**, both shown on the site.
+- **Place**, **Taken from** and **Until**: optional, for where and when the photos were taken. Leave **Until** empty for a single day; it cannot be before **Taken from**. The site shows them in the album's header, in the theme's own style (see [Place and dates](#place-and-dates)).
 - **Tags**: labels that help people find the album and its photos. With **Also apply these tags to sub-albums**, the albums inside it get them too. See [Tags](tags.md).
 - **Inside album**: choose a parent album, or leave it at "None (top level)". You can choose your own albums; with "Edit every album", any album. Collections are never offered: nothing sits inside a collection.
 - **Owner**: the person the album belongs to. Only shown to people with "Edit every album", who can give an album to someone else; everyone else always creates albums as themselves.
@@ -57,6 +58,10 @@ Click **New album** in the albums list or **New album** on your "My albums" page
 - **Sort photos by**: see [Photo order](#photo-order).
 - **Cover**: the photo shown on the album's tile, and the part of it to show (see [The cover](#the-cover)). Without a cover, the first photo is used.
 - **Collaborators**: people and groups who work on the album with you, with their role (see [Working on an album together](sharing.md#working-on-an-album-together)).
+
+## Place and dates
+
+The optional **Place**, **Taken from** and **Until** fields, below the description, say where and when an album's photos were taken. They are shown at the top of the album's page: the default look prints them under the title as "place · date range", Scrapbook 2 as a tilted stamp, and Salon in a short list with Place, Year and Photographs (the year is that of **Taken from**, or of the day the album was added when it is empty). Salon can also show place and year under the album titles on the home page (see [Themes](../administration/themes.md#home-page)). Editors of an album can change them. They are among the settings a collaborator can fill in when creating an album inside a shared album (see [Working on an album together](sharing.md#working-on-an-album-together)). Changes appear in the [activity log](../administration/activity.md).
 
 ## Adding photos
 

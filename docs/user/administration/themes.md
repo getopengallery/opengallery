@@ -153,6 +153,7 @@ Default 2 is the Default theme with a calmer finish. It has the same settings, p
 - A collection (an album that contains other albums) is shown as a stack of cards instead of a single tile, with light sheets under the cover.
 - The page navigation under long lists is a calm row of rounded page numbers.
 - Covers zoom in slightly when you point at them.
+- The home page shows a line under **Albums** that counts every listed album and its photos, for example "12 albums and 340 photos".
 
 ![Default 2: albums three per row under a frosted header](../../assets/themes-default-2.webp)
 
@@ -186,7 +187,9 @@ Scrapbook 2 is the quiet cousin of [Scrapbook](#customizing-the-scrapbook-theme)
 
 The home page opens with the newest album laid out like an open scrapbook: a label (**Added this week** when the album was added in the last 7 days, otherwise **Newest album**), its title and description, up to three of its photos and an **Open the album** button. An **All albums** heading follows, then the usual prints. Albums that contain other albums are drawn as folders, while single albums stay polaroids, and the page numbers under long lists are round.
 
-The newest album is shown only on the first page of the home page, only when no search is active, and only when the visitor is allowed to open that album. Turn **Show the newest album first** off to go straight to the list of albums.
+The spread also names who added the photos (up to three people, only for visitors who are logged in), and offers **Start the slideshow** when the slideshow is on and the album has more than one photo. Under **All albums** the line counts every listed album and its photos, tag chips filter the list while tagging is on, and **Show 24 more albums** adds the next albums in place. On an album's page, its place and dates appear as a tilted stamp under the title.
+
+The newest album is shown only on the first page of the home page, only when no search or tag filter is active, and only when the visitor is allowed to open that album. Turn **Show the newest album first** off to go straight to the list of albums.
 
 ### Landing page, login and custom CSS
 
@@ -214,7 +217,7 @@ The transparent header needs a reasonably recent browser. In an older one the he
 - **Introduction**: a few sentences between the photograph and the index.
 - **Columns in the album index**: Four (the default), Two, Three, Five or Six, on wide screens. Narrower screens use fewer.
 - **Album titles**: Always, or On hover.
-- **Line under the title**: what follows the album title in the index: Year (the default), Number of photos or Nothing.
+- **Line under the title**: what follows the album title in the index: Year (the default), Place and year (the album's place, when it has one, and the year), Number of photos or Nothing. The year is that of the album's **Taken from** date, or of the day it was added when that is empty.
 - **Let visitors choose the columns**: on by default. On wide screens a small picker above the index lets visitors choose 2 to 6 columns, and their browser remembers the choice. Turn it off to always use **Columns in the album index**.
 
 ### Header, footer and albums
@@ -224,5 +227,7 @@ The transparent header needs a reasonably recent browser. In an older one the he
 - **Photo layout**: One column (each photograph on its own), Pairs (two side by side) or Exhibition (a rhythm of large, paired and small photographs, each with its number and title).
 - **Photographs in**: Colour (the default) or Black and white. Black and white applies to the featured photograph, the covers and the photographs on the site, but not to the full-size view.
 - **Custom CSS**: as in the Default theme.
+
+On an album's page, a quiet bar with the album's buttons (shown only to the people who may use them) sits above the title, and a short list of Place, Year and Photographs stands beside it. At the foot of the page, **Next series** leads to the next album. Under the album index, **Show 24 more albums** adds the next albums in place; the page navigation below remains for visitors without JavaScript.
 
 Long lists of albums and photos use a quiet page navigation: "1 to 60 of 120" and a **Show the next 60** link. Photo numbers keep counting across pages.

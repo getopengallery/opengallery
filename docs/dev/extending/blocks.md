@@ -33,6 +33,10 @@ Every attribute is passed to the block's view as a camel-cased variable (`on-hom
 | `album-search` | `query` | Search form above the album list (`GET /?q=`) |
 | `search-photos` | `photos`, `query` | Photos found by tag on the search page; a theme that replaces `albums/index.blade.php` gets it by including `albums.partials.list` |
 | `album-tile` | `album` | One album in a grid |
+| `album-header` | `album`, `photoCount`, `can` | Top of an album's page: back link, title, place and dates, description, count, visibility and buttons. `can` is the array `albums.show` builds (`upload`, `manage`, `collaborate`, `download`, `shareUrl`); render the buttons with `@include('albums.partials.actions', ['album' => $album, 'can' => $can])` and show a bar for them only when `array_filter($can)` is not empty. Print the date range with `$album->dateRange()` |
+| `album-next` | `album` | Link to the next album or collection at the foot of an album's page (`albums.show` passes `$next`, null at the end of the list) |
+| `album-filter` | `tags`, `tag` | Tag chips above the home page's albums: a GET form to `home` with one `<button name="tag" value="...">` per tag and `aria-pressed` for the chosen one, so it works without JavaScript |
+| `load-more` | `paginator` | "Show N more albums" under an album grid; must render an `a[rel="next"]` to the next page (see [Show more in place](#show-more-in-place)) |
 | `favorites-tile` | `favorites` (paginator of the person's favourite photos) | The Favorites entry on "My albums", drawn by `pinned-tile` |
 | `pinned-tile` | `href`, `title`, `count`, `photo` (a `Photo` shown as the cover, or null), `icon` (the path of a filled 20×20 icon shown before the title) | An entry among the albums on "My albums" that is no album: Favorites and [plugin tiles](plugins.md#pinned-tiles-on-my-albums) |
 | `photo-grid` | `photos` | Photos of an album (use `App\Support\PhotoGridItems::from($photos)`) |
@@ -75,6 +79,12 @@ A theme with a `parent` of `default` can use them all. A theme without that pare
 The Default theme also overrides one page view: `views/albums/index.blade.php` puts the `landing` block (with `onHome`) above the album list on its first page, controlled by its `landing_on_home` setting (`never`, `guests`, `everyone`). Child themes of `default` inherit it; a theme that ships its own `albums/index.blade.php` replaces it.
 
 Below the header, core's and the Default theme's album list both include `albums.partials.list`: the search result line, the `album-grid` block with its pagination or the empty state, and the `search-photos` block. It uses the view's `$albums`, `$search` and `$photos`. Include it in your own `albums/index.blade.php`, or override `views/albums/partials/list.blade.php` to change only that part.
+
+The home page and `albums.collections` (`/collections`, route `collections.index`) include `albums.partials.list`, which also takes these optional variables: `loadMore` (true: the album grid gets a `load-more` block instead of page numbers, see below) and `hideFilter` (true: leave out the `album-filter` block because the theme prints it itself). The home view receives `$tags` (the tags a visitor may see, empty while tagging is off), `$tag` (the chosen one or null) and `$photoTotal` (the photos of every listed album, for a totals line); `albums.show` receives `$next`.
+
+### Show more in place
+
+A theme can swap page numbers for "Show N more albums" with `@include('albums.partials.list', ['loadMore' => true])` (Salon and Scrapbook 2 do). The list then wraps the grid in an element with `x-data="ogLoadMore"` (`resources/js/load-more.js`) and the markup contract `data-og-more="albums"`, `data-og-more-list` (holds the `album-grid` block, whose first element lists the items) and `data-og-more-pager`. A click on the `a[rel="next"]` of the `load-more` block fetches that page, appends its items and takes over its pager; without JavaScript, or when loading fails, the link opens the next page, and the usual pager stays visible. A theme's own `load-more` block must keep the `a[rel="next"]`. Only album grids load in place: photo grids keep pagination, because the lightbox opens photos by their index in the page's list.
 
 ## Pagination
 
