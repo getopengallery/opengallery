@@ -58,10 +58,11 @@ class AdminPanelProvider extends PanelProvider
 
     public function panel(Panel $panel): Panel
     {
-        ProductionCaches::dropOrphanedAdmin($panel->id('admin'));
+        ProductionCaches::dropOrphanedAdmin('admin');
 
         return $panel
             ->default()
+            ->id('admin')
             ->path('admin')
             // Settings topics that were merged into another page keep their old addresses working.
             ->authenticatedRoutes(function (): void {

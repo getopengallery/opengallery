@@ -6,7 +6,6 @@ use App\Support\Setup\Installation;
 use BladeUI\Icons\Factory as IconsFactory;
 use BladeUI\Icons\IconsManifest;
 use Filament\Facades\Filament;
-use Filament\Panel;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Cache;
@@ -209,11 +208,15 @@ class ProductionCaches
      * list of admin pages outlives it and can name pages the new version removed:
      * every request then fails while the panel boots, before check() runs. The
      * list is only written while the configuration is cached, so a list without
-     * that cache is left from before an update. Called before the panel reads it.
+     * that cache is left from before an update. Must run before Panel::id(),
+     * which reads the list straight away, so the path is built here the way
+     * Filament builds it (Panel::getComponentCachePath()).
      */
-    public static function dropOrphanedAdmin(Panel $panel): void
+    public static function dropOrphanedAdmin(string $panelId): void
     {
-        if (! app()->configurationIsCached() && is_file($path = $panel->getComponentCachePath())) {
+        $path = (config('filament.cache_path') ?? base_path('bootstrap/cache/filament')).DIRECTORY_SEPARATOR.'panels'.DIRECTORY_SEPARATOR."{$panelId}.php";
+
+        if (! app()->configurationIsCached() && is_file($path)) {
             @unlink($path);
             self::forgetCompiledCopy($path);
         }
