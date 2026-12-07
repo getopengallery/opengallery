@@ -1744,5 +1744,15 @@
     "Make members only": "Auf Mitglieder beschränken",
     "Make visible to everyone": "Für alle sichtbar machen",
     "Reordered pages": "Seiten neu sortiert",
-    "reordered the pages": "sortierte die Seiten neu"
+    "reordered the pages": "sortierte die Seiten neu",
+    "App passwords": "App-Passwörter",
+    "Apps such as WebDAV sign in with an app password, never with your account password. Make one per app, so you can revoke it on its own.": "Apps wie WebDAV melden sich mit einem App-Passwort an, nie mit deinem Kontopasswort. Erstelle eins pro App, damit du es einzeln widerrufen kannst.",
+    "Your new app password": "Dein neues App-Passwort",
+    "Copy it now: it is not shown again. Sign in with your e-mail address and this password.": "Kopiere es jetzt: Es wird nicht noch einmal angezeigt. Melde dich mit deiner E-Mail-Adresse und diesem Passwort an.",
+    "App password revoked.": "App-Passwort widerrufen.",
+    "Last used :time": "Zuletzt verwendet :time",
+    "Never used": "Noch nie verwendet",
+    "Revoke": "Widerrufen",
+    "Create app password": "App-Passwort erstellen",
+    "Name it after the app or device that uses it. Enter your password to confirm.": "Benenne es nach der App oder dem Gerät, das es verwendet. Gib zur Bestätigung dein Passwort ein."
 }
