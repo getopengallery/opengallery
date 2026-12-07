@@ -186,6 +186,7 @@ class AlbumController extends Controller
         $inside = fn (AlbumKind $kind, string $page) => $album->children()
             ->where(fn ($query) => $query->listableFor($request->user())->orWhereIn('albums.id', $unlocked))
             ->where('albums.kind', $kind->value)
+            ->orderBy('albums.id')
             ->withPhotoCount()->with('coverPhoto.media')->paginate(24, pageName: $page)->withQueryString();
         $children = $inside(AlbumKind::Album, 'albums');
         $collectionChildren = $inside(AlbumKind::Collection, 'collections');
@@ -193,7 +194,39 @@ class AlbumController extends Controller
 
         $meta = PageMeta::album($album, $photos->total(), $shareToken);
 
-        return view('albums.show', compact('album', 'children', 'collectionChildren', 'photos', 'meta'));
+        $next = $this->nextAlbum($request, $album);
+
+        return view('albums.show', compact('album', 'children', 'collectionChildren', 'photos', 'meta', 'next'));
+    }
+
+    /**
+     * The album after this one in the list it sits in (the home page, or its
+     * parent's page), with the same filters and order, or null at the end or
+     * when the album is not in that list (opened through a share link).
+     */
+    private function nextAlbum(Request $request, Album $album): ?Album
+    {
+        $user = $request->user();
+
+        if ($album->parent) {
+            $unlocked = $album->parent->children()->whereIn('albums.id', AlbumAccess::unlockedIds())->get()
+                ->filter(fn (Album $child) => AlbumAccess::canView($user, $child))->modelKeys();
+            $siblings = $album->parent->children()
+                ->where(fn ($query) => $query->listableFor($user)->orWhereIn('albums.id', $unlocked))
+                ->where('albums.kind', $album->kind->value)
+                ->orderBy('albums.id');
+        } else {
+            $siblings = Album::query()->onHome($user, $album->kind);
+        }
+
+        $ids = $siblings->pluck('albums.id');
+        $position = $ids->search($album->id);
+
+        if ($position === false || ! $ids->has($position + 1)) {
+            return null;
+        }
+
+        return Album::query()->with('coverPhoto.media')->withPhotoCount()->find($ids[$position + 1]);
     }
 
     /**

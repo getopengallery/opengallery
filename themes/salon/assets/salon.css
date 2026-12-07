@@ -549,3 +549,56 @@ body:has(.sl-hero) .sl-header {
 .sl-facts dt {
     color: rgb(var(--og-muted));
 }
+
+/* ---- Next series ------------------------------------------------------------ */
+
+.sl-next {
+    margin-top: 8.75rem;
+}
+
+.sl-next-link {
+    display: grid;
+    gap: 2rem 3rem;
+    align-items: center;
+    padding-top: 3rem;
+    border-top: 1px solid rgb(var(--og-line));
+}
+
+@media (min-width: 768px) {
+    .sl-next-link {
+        grid-template-columns: minmax(0, 1fr) 22.5rem;
+    }
+}
+
+.sl-next-label {
+    display: block;
+    color: rgb(var(--og-muted));
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+}
+
+.sl-next-title {
+    display: block;
+    margin-top: 0.625rem;
+    font-size: clamp(1.75rem, 2vw + 1rem, 2.125rem);
+    font-weight: 300;
+}
+
+.sl-next-link:hover .sl-next-title {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+}
+
+.sl-next-cover {
+    display: block;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    background: rgb(var(--og-surface));
+}
+
+.sl-next-cover .sl-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}

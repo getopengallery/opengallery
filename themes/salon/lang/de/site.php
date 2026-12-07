@@ -17,4 +17,5 @@ return [
     'year' => 'Jahr',
     'photographs' => 'Fotografien',
     'visibility' => 'Sichtbar für',
+    'next_series' => 'Nächste Serie',
 ];

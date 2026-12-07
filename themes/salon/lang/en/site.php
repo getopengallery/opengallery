@@ -17,4 +17,5 @@ return [
     'year' => 'Year',
     'photographs' => 'Photographs',
     'visibility' => 'Visible to',
+    'next_series' => 'Next series',
 ];
