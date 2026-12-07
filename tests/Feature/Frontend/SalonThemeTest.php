@@ -226,13 +226,38 @@ it('lists place, year and photographs beside the title of an album, and its owne
         ->assertSee('Edit album');
 });
 
-it('ends an album with the next series, and with nothing after the last one', function () {
+it('ends an album with the next series in the home order, and with nothing after the last one', function () {
     useTheme('salon');
-    $first = Album::factory()->visibility(Visibility::Public)->create(['sort_order' => 1]);
-    $second = Album::factory()->visibility(Visibility::Public)->create(['sort_order' => 2, 'title' => 'Winter light']);
+    [$first, $second, $third] = collect([1, 2, 3])->map(fn (int $order) => Album::factory()->visibility(Visibility::Public)->create(['sort_order' => $order, 'title' => "Series {$order}"]));
 
-    $this->get(route('albums.show', $first))->assertOk()->assertSee('class="sl-next-title">Winter light', false)->assertSee('Next series');
-    $this->get(route('albums.show', $second))->assertOk()->assertDontSee('Next series');
+    $this->get(route('albums.show', $first))->assertOk()->assertSee('class="sl-next-title">Series 2', false)->assertSee('Next series')->assertSee(route('albums.show', $second), false);
+    $this->get(route('albums.show', $second))->assertOk()->assertSee('class="sl-next-title">Series 3', false);
+    $this->get(route('albums.show', $third))->assertOk()->assertDontSee('Next series');
+});
+
+it('never follows an album with a collection, but goes from one collection to the next', function () {
+    useTheme('salon');
+    $album = Album::factory()->visibility(Visibility::Public)->create(['sort_order' => 1]);
+    $first = Album::factory()->collection()->visibility(Visibility::Public)->create(['sort_order' => 2, 'title' => 'Shelf 1']);
+    Album::factory()->collection()->visibility(Visibility::Public)->create(['sort_order' => 3, 'title' => 'Shelf 2']);
+
+    $this->get(route('albums.show', $album))->assertOk()->assertDontSee('Next series')->assertDontSee('Shelf');
+    $this->get(route('albums.show', $first))->assertOk()->assertSee('class="sl-next-title">Shelf 2', false);
+});
+
+it('goes on to the next sibling inside an album, without naming one the visitor may not see', function () {
+    useTheme('salon');
+    $parent = Album::factory()->visibility(Visibility::Public)->create();
+    [$first, $hidden, $last] = [
+        Album::factory()->visibility(Visibility::Public)->create(['parent_id' => $parent->id, 'title' => 'Day 1']),
+        Album::factory()->visibility(Visibility::Private)->create(['parent_id' => $parent->id, 'title' => 'Day 2 secret']),
+        Album::factory()->visibility(Visibility::Public)->create(['parent_id' => $parent->id, 'title' => 'Day 3']),
+    ];
+
+    $this->get(route('albums.show', $first))->assertOk()->assertSee('class="sl-next-title">Day 3', false)->assertDontSee('Day 2 secret');
+    $this->get(route('albums.show', $last))->assertOk()->assertDontSee('Next series');
+
+    $this->actingAs($hidden->owner)->get(route('albums.show', $first))->assertOk()->assertSee('class="sl-next-title">Day 2 secret', false);
 });
 
 it('shows more albums in place, keeping the pager for visitors without JavaScript', function () {

@@ -1,4 +1,6 @@
-{{-- Block: album-next (Salon theme). "Next series": the next album's title large beside its cover, under a hairline. Props: album. --}}
+{{-- Block: album-next (Salon theme). "Next series": the next album's title large beside its cover, under a hairline. Props: next (see the core block). --}}
+@php($album = $next())
+@if ($album)
 <section class="og-container sl-next" aria-label="{{ __('theme-salon::site.next_series') }}">
     <a href="{{ route('albums.show', $album) }}" class="sl-next-link">
         <span>
@@ -10,3 +12,4 @@
         </span>
     </a>
 </section>
+@endif

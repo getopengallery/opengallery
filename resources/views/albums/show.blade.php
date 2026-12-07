@@ -54,7 +54,5 @@
         @endif
     </div>
 
-    @if ($next ?? null)
-        <x-block name="album-next" :album="$next" />
-    @endif
+    <x-block name="album-next" :next="$next" />
 </x-app-layout>

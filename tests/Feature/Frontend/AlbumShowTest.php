@@ -751,40 +751,13 @@ describe('the buttons on the album page', function () {
     });
 });
 
-describe('the next album', function () {
-    it('links to the album after this one in the home order, and to none after the last', function () {
-        [$first, $second, $third] = collect([1, 2, 3])->map(fn (int $order) => Album::factory()->visibility(Visibility::Public)->create(['sort_order' => $order, 'title' => "Series {$order}"]));
+it('leaves out the next-album link unless the theme draws one', function (?string $theme) {
+    $theme === null || useTheme($theme);
+    $first = Album::factory()->visibility(Visibility::Public)->create(['sort_order' => 1]);
+    Album::factory()->visibility(Visibility::Public)->create(['sort_order' => 2, 'title' => 'Winter light']);
 
-        $response = $this->get(route('albums.show', $first))->assertOk()->assertSee('Next album')->assertSee(route('albums.show', $second), false);
-        expect($response->viewData('next')->id)->toBe($second->id);
-
-        expect($this->get(route('albums.show', $second))->viewData('next')->id)->toBe($third->id);
-        $this->get(route('albums.show', $third))->assertOk()->assertDontSee('Next album')->assertViewHas('next', null);
-    });
-
-    it('stays within its kind, so an album is never followed by a collection', function () {
-        $album = Album::factory()->visibility(Visibility::Public)->create(['sort_order' => 1]);
-        $first = Album::factory()->collection()->visibility(Visibility::Public)->create(['sort_order' => 2, 'title' => 'Shelf 1']);
-        Album::factory()->collection()->visibility(Visibility::Public)->create(['sort_order' => 3, 'title' => 'Shelf 2']);
-
-        $this->get(route('albums.show', $album))->assertOk()->assertViewHas('next', null);
-        $this->get(route('albums.show', $first))->assertOk()->assertSee('Next collection')->assertSee('Shelf 2');
-    });
-
-    it('goes on to the next sibling inside an album, without naming one the visitor may not see', function () {
-        $parent = Album::factory()->visibility(Visibility::Public)->create();
-        [$first, $hidden, $last] = [
-            Album::factory()->visibility(Visibility::Public)->create(['parent_id' => $parent->id, 'title' => 'Day 1']),
-            Album::factory()->visibility(Visibility::Private)->create(['parent_id' => $parent->id, 'title' => 'Day 2 secret']),
-            Album::factory()->visibility(Visibility::Public)->create(['parent_id' => $parent->id, 'title' => 'Day 3']),
-        ];
-
-        $this->get(route('albums.show', $first))->assertOk()->assertSee('Day 3')->assertDontSee('Day 2 secret');
-        $this->get(route('albums.show', $last))->assertOk()->assertViewHas('next', null);
-
-        $this->actingAs($hidden->owner)->get(route('albums.show', $first))->assertOk()->assertSee('Day 2 secret');
-    });
-});
+    $this->get(route('albums.show', $first))->assertOk()->assertDontSee('Winter light')->assertDontSee('Next album')->assertDontSee('Next series');
+})->with(['Default' => [null], 'Default 2' => ['default-2'], 'Scrapbook 2' => ['scrapbook-2']]);
 
 describe('where and when the photos were taken', function () {
     it('writes no date, one date or a range, in the reader\'s language', function (?string $starts, ?string $ends, ?string $expected) {

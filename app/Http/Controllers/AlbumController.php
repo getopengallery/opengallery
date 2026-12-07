@@ -194,7 +194,8 @@ class AlbumController extends Controller
 
         $meta = PageMeta::album($album, $photos->total(), $shareToken);
 
-        $next = $this->nextAlbum($request, $album);
+        // Only looked up when the theme's album-next block asks for it (core shows nothing there).
+        $next = fn (): ?Album => $this->nextAlbum($request, $album);
 
         return view('albums.show', compact('album', 'children', 'collectionChildren', 'photos', 'meta', 'next'));
     }

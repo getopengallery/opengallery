@@ -44,7 +44,7 @@ An album's page shows its title and description, its place and dates when the al
 
 When downloads are turned on for the site and an album lets visitors download photos, everyone who may open it also sees **Download all**, which downloads all its photos as one zip file. People who manage the album also see buttons at the top of its page: **Add photos** (with the permission "Upload photos") opens the album in the admin with the photo picker already open, **Edit album** opens its settings, and for unlisted albums **Copy link** copies the link to send. Visitors never see these buttons.
 
-At the foot of an album's page a link leads to the next album, or the next collection, in the same order as the list it sits in: the home page, or the page of the album it is inside. It is missing on the last one. Salon calls it **Next series**.
+In the Salon theme, **Next series** at the foot of an album's page leads to the next album, or collection, in the same order as the list it sits in: the home page, or the page of the album it is inside. It is missing on the last one. The other themes show nothing there.
 
 Adding `#slideshow` to an album's address opens the photo viewer on the first photo and starts the slideshow, while the slideshow is turned on. Scrapbook 2 uses it for **Start the slideshow** in the newest-album spread, shown when the album has more than one photo.
 
