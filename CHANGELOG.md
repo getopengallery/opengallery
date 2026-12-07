@@ -4,6 +4,20 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Added
+
+- Three new themes: **Default 2**, **Scrapbook 2** and **Salon**. The old themes stay.
+- Albums can have a **place** and a **date range** ("Taken from" and "Until"), shown at the top of the album page.
+- **Tag chips** on the home page filter the albums by tag, and themes can show how many albums and photos are listed.
+- A page listing **every collection** at `/collections`, with a **See all** link on the home page when they fill more than one page.
+- Each album page links to the **next album** at the bottom.
+- A link to an album ending in `#slideshow` starts the slideshow right away.
+- Themes can load **more albums in place** with a "Show more" button. Salon and Scrapbook 2 do; visitors without JavaScript still get the page numbers.
+
+### Changed
+
+- **For theme authors:** the top of the album page is now the `album-header` block, and there are new `album-next`, `album-filter` and `load-more` blocks. A theme that replaces `albums/show.blade.php` should use them. See **Blocks** in the developer documentation.
+
 ## [0.6.0] - 2026-12-06
 
 **This version needs PHP 8.4.1 or newer, with the `iconv` extension.** Change the PHP version in your hosting control panel before you update.
