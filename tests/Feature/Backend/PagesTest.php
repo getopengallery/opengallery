@@ -72,6 +72,43 @@ describe('as an admin', function () {
         expect(Page::sole()->author_id)->toBe(auth()->id());
     });
 
+    it('puts a new page last, lists pages in their saved order and saves a new order when dragged', function () {
+        $first = Page::factory()->create(['title' => 'Zebra']);
+        $second = Page::factory()->create(['title' => 'Apple']);
+        $third = Page::factory()->create(['title' => 'Mango']);
+
+        expect($third->sort_order)->toBeGreaterThan($second->sort_order)
+            ->and($second->sort_order)->toBeGreaterThan($first->sort_order);
+
+        $list = Livewire::test(ListPages::class)
+            ->assertCanSeeTableRecords([$first, $second, $third], inOrder: true);
+
+        $list->call('reorderTable', [$third->id, $first->id, $second->id]);
+
+        expect(Page::orderBy('sort_order')->pluck('id')->all())->toBe([$third->id, $first->id, $second->id]);
+        $list->assertCanSeeTableRecords([$third, $first, $second], inOrder: true);
+    });
+
+    it('sets publication and who can see it on every selected page, leaving the others alone', function (string $action, array $before, array $after) {
+        $selected = Page::factory()->count(2)->create($before);
+        $untouched = Page::factory()->create($before);
+
+        Livewire::test(ListPages::class)
+            ->selectTableRecords($selected->modelKeys())
+            ->callAction(TestAction::make($action)->table()->bulk())
+            ->assertHasNoErrors();
+
+        foreach ($selected as $page) {
+            expect($page->fresh()->only(array_keys($after)))->toBe($after);
+        }
+        expect($untouched->fresh()->only(array_keys($after)))->toBe($before);
+    })->with([
+        'publish' => ['publish', ['is_published' => false], ['is_published' => true]],
+        'unpublish' => ['unpublish', ['is_published' => true], ['is_published' => false]],
+        'members only' => ['membersOnly', ['members_only' => false], ['members_only' => true]],
+        'for everyone' => ['forEveryone', ['members_only' => true], ['members_only' => false]],
+    ]);
+
     it('shows who wrote each page in the list, finds pages by author name, and says Unknown without one', function () {
         $author = User::factory()->create(['name' => 'Wilma Writer']);
         $written = Page::factory()->create(['author_id' => $author->id]);

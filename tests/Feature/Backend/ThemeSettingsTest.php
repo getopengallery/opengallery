@@ -3,6 +3,8 @@
 use App\Enums\Role;
 use App\Extensions\ThemeManager;
 use App\Filament\Pages\ThemeSettings;
+use App\Models\Page as ContentPage;
+use Filament\Forms\Components\Select;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
@@ -30,6 +32,16 @@ describe('as an admin', function () {
             ->and(app(ThemeManager::class)->cssVariables())
             ->toContain('--og-radius: 14px;', '--og-font-sans: system-ui, sans-serif;'); // corners from the palette, typeface chosen
         Storage::disk('local')->assertMissing('themes/default/old.jpg');
+    });
+
+    it('offers published pages to the theme\'s page picker in the order set on the pages list', function () {
+        $late = ContentPage::factory()->create(['title' => 'Apple']);
+        $early = ContentPage::factory()->create(['title' => 'Zebra']);
+        ContentPage::factory()->draft()->create(['title' => 'Draft']);
+        $early->forceFill(['sort_order' => 0])->save();
+
+        Livewire::test(ThemeSettings::class)
+            ->assertFormFieldExists('header_pages', fn (Select $field) => $field->getOptions() === [$early->id => 'Zebra', $late->id => 'Apple']);
     });
 
     it('saves the Scrapbook settings, including CSS values bound to its own tokens', function () {
