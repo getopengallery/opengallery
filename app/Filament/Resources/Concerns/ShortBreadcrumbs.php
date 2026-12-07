@@ -11,7 +11,7 @@ trait ShortBreadcrumbs
 {
     public function getBreadcrumbs(): array
     {
-        if (! method_exists($this, 'getRecord')) {
+        if (! method_exists($this, 'getRecordTitle')) {
             return [];
         }
 
