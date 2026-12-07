@@ -150,7 +150,8 @@ Default 2 is the Default theme with a calmer finish. It has the same settings, p
 - Borders and dividers are a softer grey.
 - The header stays visible while scrolling and is frosted, so the page shows through it faintly. You can still turn **Keep the header visible while scrolling** off.
 - **Album tiles** has a third choice, **Three per row**, which is the default.
-- A collection (an album that contains other albums) is shown as a stack of cards instead of a single tile.
+- A collection (an album that contains other albums) is shown as a stack of cards instead of a single tile, with light sheets under the cover.
+- The page navigation under long lists is a calm row of rounded page numbers.
 - Covers zoom in slightly when you point at them.
 
 ![Default 2: albums three per row under a frosted header](../../assets/themes-default-2.webp)
@@ -177,7 +178,15 @@ Scrapbook 2 is the quiet cousin of [Scrapbook](#customizing-the-scrapbook-theme)
 
 - **Pages in the header**, **Show the light/dark switch** and **Keep the header visible while scrolling** (off by default) work as in the Default theme.
 - **Footer**: a **Text** (leave empty for the theme's own line) and **Pages in the footer**.
+- **Show the newest album first**: on by default. See [The newest album](#the-newest-album) below.
 - **Photo layout**: Pile (each photo keeps its shape, in crowded columns) or Polaroid wall (prints with the photo titles underneath).
+- **Captions**: the album titles on the prints are Handwritten (the default) or in the Regular font.
+
+### The newest album
+
+The home page opens with the newest album laid out like an open scrapbook: a label (**Added this week** when the album was added in the last 7 days, otherwise **Newest album**), its title and description, up to three of its photos and an **Open the album** button. An **All albums** heading follows, then the usual prints. Albums that contain other albums are drawn as folders, while single albums stay polaroids, and the page numbers under long lists are round.
+
+The newest album is shown only on the first page of the home page, only when no search is active, and only when the visitor is allowed to open that album. Turn **Show the newest album first** off to go straight to the list of albums.
 
 ### Landing page, login and custom CSS
 
@@ -205,10 +214,15 @@ The transparent header needs a reasonably recent browser. In an older one the he
 - **Introduction**: a few sentences between the photograph and the index.
 - **Columns in the album index**: Four (the default), Two, Three, Five or Six, on wide screens. Narrower screens use fewer.
 - **Album titles**: Always, or On hover.
+- **Line under the title**: what follows the album title in the index: Year (the default), Number of photos or Nothing.
+- **Let visitors choose the columns**: on by default. On wide screens a small picker above the index lets visitors choose 2 to 6 columns, and their browser remembers the choice. Turn it off to always use **Columns in the album index**.
 
 ### Header, footer and albums
 
 - **Pages in the header** and **Show the light/dark switch**: as in the Default theme.
 - **Footer**: a **Text** next to the name, for example what you photograph, and **Pages in the footer**.
-- **Photo layout**: One column (each photograph on its own) or Pairs (two side by side).
+- **Photo layout**: One column (each photograph on its own), Pairs (two side by side) or Exhibition (a rhythm of large, paired and small photographs, each with its number and title).
+- **Photographs in**: Colour (the default) or Black and white. Black and white applies to the featured photograph, the covers and the photographs on the site, but not to the full-size view.
 - **Custom CSS**: as in the Default theme.
+
+Long lists of albums and photos use a quiet page navigation: "1 to 60 of 120" and a **Show the next 60** link. Photo numbers keep counting across pages.
