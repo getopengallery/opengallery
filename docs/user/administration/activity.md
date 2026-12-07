@@ -40,7 +40,7 @@ The **What** column uses these descriptions:
 | Kind | What |
 | --- | --- |
 | Visits | Logged in, Opened album, Downloaded photo, Downloaded photos as zip |
-| Changes | Created, Changed, Deleted, Restored, Uploaded photos, Added photos, Removed photos, Reordered photos, Reordered albums, Changed settings, Activated theme, Turned plugin on, Turned plugin off, Uploaded theme, Uploaded plugin |
+| Changes | Created, Changed, Deleted, Restored, Uploaded photos, Added photos, Removed photos, Reordered photos, Reordered albums, Reordered pages, Changed settings, Activated theme, Turned plugin on, Turned plugin off, Uploaded theme, Uploaded plugin |
 | Security | Failed login, Locked out, Password reset, Wrong album password, Wrong guest code, Linked sign-in account, Unlinked sign-in account, Signed out sessions, Downloaded the database, Turned on two-factor sign-in, Turned off two-factor sign-in, Used a recovery code |
 
 **Details** says what was changed, for example which fields of an album or which people were added to a group. Passwords and other secret values are only recorded as "changed", never with their value. "Signed out sessions" says how many devices were signed out; the entry names the person who did it, which is an administrator when they signed someone else out. The same goes for "Turned off two-factor sign-in". A wrong two-factor code is a "Failed login" that reads "entered a wrong sign-in code for", and too many codes add a "Locked out" entry. The codes themselves are never recorded.

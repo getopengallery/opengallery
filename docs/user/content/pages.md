@@ -8,6 +8,14 @@ Pages are simple content pages, such as an imprint, a privacy policy or an "Abou
 
 The pages list shows each page's address, whether it is published or members only, its **Author** and when it was last changed. The author is the person who created the page; it shows "Unknown" for pages whose author's account has been deleted (and for pages created before authors were recorded), and links to the person's account if you may manage users. Search the list by title or author name and sort it by either, or filter it by **Published** (published pages or drafts) and **Who can see it** (everyone or members only).
 
+## Order of pages
+
+Pages are listed in an order you set. Existing pages start in title order and a new page goes last. To change it, click **Change order** at the right end of the toolbar (after **Select all** and the search), drag pages into place and click **Done**. This is also the order in which pages are offered when you choose pages for the header and footer; the links themselves appear in the order you pick them there.
+
+## Changing several pages at once
+
+Select pages in the list and choose an action for all of them: **Publish**, **Unpublish**, **Make members only**, **Make visible to everyone** or **Delete**. Each page's change appears in the [activity log](../administration/activity.md).
+
 ## Writing a page
 
 Click **New page** and fill in:
@@ -44,4 +52,4 @@ Visitors can click the photos to view them larger. A photo you place on a publis
 
 Pages are not linked anywhere automatically. Choose which pages appear in the header and footer in the theme settings: **Appearance & extensions → Themes**, then click the active theme's row (see [Themes](../administration/themes.md#header)).
 
-Only published pages can be linked.
+Only published pages can be linked. The pages are offered in the order set in the [pages list](#order-of-pages).
