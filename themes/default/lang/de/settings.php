@@ -109,6 +109,18 @@ return [
                 'square_crops' => 'Quadratische Ausschnitte',
             ],
         ],
+        'tag_filter' => [
+            'label' => 'Tag-Filter',
+            'help' => 'Die Tags über den Alben auf der Startseite. Alle Tags zeigt jeden Tag der aufgelisteten Alben. Nur ausgewählte Tags zeigt die unten gewählten, in dieser Reihenfolge.',
+            'options' => [
+                'all' => 'Alle Tags',
+                'chosen' => 'Nur ausgewählte Tags',
+                'off' => 'Ausgeblendet',
+            ],
+        ],
+        'tag_filter_tags' => [
+            'label' => 'Angezeigte Tags',
+        ],
         'landing_on_home' => [
             'label' => 'Über der Albenliste zeigen',
             'help' => 'Die Startseite beginnt mit dieser Seite, die Alben folgen darunter. Nicht angemeldete Besucher sehen weiterhin nur die Startseite, solange öffentliche Alben ausgeschaltet sind.',

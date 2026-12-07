@@ -109,6 +109,18 @@ return [
                 'square_crops' => 'Square crops',
             ],
         ],
+        'tag_filter' => [
+            'label' => 'Tag filter',
+            'help' => 'The tags above the albums on the home page. All tags shows every tag of the listed albums. Only chosen tags shows the ones you pick below, in that order.',
+            'options' => [
+                'all' => 'All tags',
+                'chosen' => 'Only chosen tags',
+                'off' => 'Hidden',
+            ],
+        ],
+        'tag_filter_tags' => [
+            'label' => 'Tags to show',
+        ],
         'landing_on_home' => [
             'label' => 'Show above the album list',
             'help' => 'Opens the home page with this landing page; the albums follow below it. Visitors who are not logged in still get the landing page alone while public albums are turned off.',

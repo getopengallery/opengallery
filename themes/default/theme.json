@@ -240,6 +240,24 @@
                         "square": "theme-default::settings.fields.photo_grid_layout.options.square_crops"
                     },
                     "help": "theme-default::settings.fields.photo_grid_layout.help"
+                },
+                {
+                    "key": "tag_filter",
+                    "type": "layout",
+                    "label": "theme-default::settings.fields.tag_filter.label",
+                    "default": "all",
+                    "options": {
+                        "all": "theme-default::settings.fields.tag_filter.options.all",
+                        "chosen": "theme-default::settings.fields.tag_filter.options.chosen",
+                        "off": "theme-default::settings.fields.tag_filter.options.off"
+                    },
+                    "help": "theme-default::settings.fields.tag_filter.help"
+                },
+                {
+                    "key": "tag_filter_tags",
+                    "type": "tags",
+                    "label": "theme-default::settings.fields.tag_filter_tags.label",
+                    "visible_if": { "tag_filter": "chosen" }
                 }
             ]
         },

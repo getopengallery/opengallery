@@ -9,6 +9,7 @@ use App\Filament\Forms\Components\MediaPickerField;
 use App\Filament\Pages\Concerns\HasSaveForm;
 use App\Models\Page as ContentPage;
 use App\Models\Photo;
+use App\Models\Tag;
 use App\Support\ActivityLog;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CodeEditor;
@@ -36,7 +37,7 @@ use Livewire\Attributes\Url;
  * ("settings": sections of fields), rendered as a form.
  *
  * Field types: text, textarea, toggle, select (options), layout (options,
- * shown as buttons), image, pages, palette, colors (tokens), css.
+ * shown as buttons), image, pages, tags, palette, colors (tokens), css.
  * Optional keys: label, help, default, visible_if {key: value},
  * block (the field picks that block's variant), css_variable.
  *
@@ -183,6 +184,11 @@ class ThemeSettings extends Page
                 ->multiple()
                 ->options(fn () => ContentPage::published()->orderBy('sort_order')->pluck('title', 'id'))
                 ->helperText(Manifest::text($field['help'] ?? null) ?? __('Published pages, in the order you pick them. Create pages under Gallery → Pages.')),
+            'tags' => Select::make($key)
+                ->multiple()
+                ->searchable()
+                ->options(fn () => Tag::query()->orderBy('name')->pluck('name', 'id'))
+                ->helperText(Manifest::text($field['help'] ?? null) ?? __('Tags, in the order you pick them.')),
             'palette' => ToggleButtons::make($key)
                 ->options(collect(app(ThemeManager::class)->palettes($this->theme))->map(fn ($p, $k) => Manifest::text($p['label'] ?? $k))->all())
                 ->inline()
@@ -201,7 +207,7 @@ class ThemeSettings extends Page
             // Manifest texts are translated already (Manifest::text()).
             $component->label($label)->translateLabel(false)->default($field['default'] ?? null);
 
-            if (isset($field['help']) && $field['type'] !== 'pages') {
+            if (isset($field['help']) && ! in_array($field['type'], ['pages', 'tags'], true)) {
                 $component->helperText(Manifest::text($field['help']));
             }
 

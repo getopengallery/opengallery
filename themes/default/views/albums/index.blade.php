@@ -1,6 +1,7 @@
 {{--
     Album list at "/" (Default theme). Default's, with a line under the
-    heading that counts every listed album and its photos.
+    heading that counts every listed album and its photos, and the tag
+    chips the theme settings ask for.
 --}}
 @php
     $showLanding = $search === '' && $albums->onFirstPage() && match (\App\Support\Theme::option('landing_on_home', 'never')) {
@@ -14,6 +15,14 @@
             'photos' => trans_choice('theme-default::site.photos', $photoTotal ?? 0, ['count' => \Illuminate\Support\Number::format($photoTotal ?? 0)]),
         ])
         : null;
+    // Tag chips (theme setting "Tag filter"): every tag of the listed albums, only the chosen ones in their order, or none.
+    $tagFilter = \App\Support\Theme::option('tag_filter', 'all');
+    if ($tagFilter === 'chosen' && isset($tags)) {
+        $tags = collect((array) \App\Support\Theme::option('tag_filter_tags', []))
+            ->map(fn (mixed $id) => $tags->firstWhere('id', (int) $id))
+            ->filter()
+            ->values();
+    }
 @endphp
 
 <x-app-layout :meta="filled($search ?? null) ? \App\Support\PageMeta::hidden() : null">
@@ -55,5 +64,5 @@
         </div>
     @endif
 
-    @include('albums.partials.list')
+    @include('albums.partials.list', ['hideFilter' => $tagFilter === 'off'])
 </x-app-layout>
