@@ -35,7 +35,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-#[Fillable(['kind', 'parent_id', 'owner_id', 'title', 'slug', 'description', 'visibility', 'cover_photo_id', 'cover_focus', 'sort_order', 'photo_order', 'password', 'access_expires_at', 'allow_downloads', 'tags_apply_to_sub_albums'])]
+#[Fillable(['kind', 'parent_id', 'owner_id', 'title', 'slug', 'description', 'place', 'starts_on', 'ends_on', 'visibility', 'cover_photo_id', 'cover_focus', 'sort_order', 'photo_order', 'password', 'access_expires_at', 'allow_downloads', 'tags_apply_to_sub_albums'])]
 #[Hidden(['password'])]
 class Album extends Model
 {
@@ -56,6 +56,8 @@ class Album extends Model
             'photo_order' => PhotoOrder::class,
             'password' => 'hashed',
             'access_expires_at' => 'datetime',
+            'starts_on' => 'date',
+            'ends_on' => 'date',
             'allow_downloads' => 'boolean',
             'tags_apply_to_sub_albums' => 'boolean',
             'cover_focus' => FocusPointCast::class,
@@ -512,6 +514,28 @@ class Album extends Model
         }
 
         return FocusPoint::from($focus);
+    }
+
+    /**
+     * When the album's photos were taken, as the admin wrote it down, in the
+     * reader's language ("12 August 2025", or "12 August 2025 – 19 August 2025"), or null.
+     */
+    public function dateRange(): ?string
+    {
+        $from = $this->starts_on ?? $this->ends_on;
+
+        if ($from === null) {
+            return null;
+        }
+
+        $until = $this->ends_on;
+
+        return $until === null || $until->isSameDay($from)
+            ? $from->locale(app()->getLocale())->isoFormat('LL')
+            : __(':from – :until', [
+                'from' => $from->locale(app()->getLocale())->isoFormat('LL'),
+                'until' => $until->locale(app()->getLocale())->isoFormat('LL'),
+            ]);
     }
 
     /**

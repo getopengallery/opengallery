@@ -14,6 +14,9 @@
             <p class="mb-1 text-caption text-muted">{{ __('Collection') }}</p>
         @endif
         <h1 class="text-heading font-semibold">{{ $album->title }}</h1>
+        @if ($album->place || $album->dateRange())
+            <p class="mt-1 text-sm text-muted">{{ collect([$album->place, $album->dateRange()])->filter()->implode(' · ') }}</p>
+        @endif
         @if ($album->description)
             <p class="mt-3 text-muted">{{ $album->description }}</p>
         @endif
