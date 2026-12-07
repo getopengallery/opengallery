@@ -36,6 +36,10 @@
             @if ($loadMore ?? false)
                 {{-- A theme asked for "Show N more" instead of page numbers (@include('albums.partials.list', ['loadMore' => true])). --}}
                 <div x-data="ogLoadMore" data-og-more="albums" x-on:click="more($event)">
+                    @unless ($albums->onFirstPage())
+                        {{-- Opened on a later page: a way back, outside the parts "Show more" copies from the next page. --}}
+                        <p class="mb-8 text-sm"><a href="{{ $albums->previousPageUrl() }}" rel="prev" class="text-muted underline decoration-line underline-offset-4 hover:text-ink">{{ __('Show earlier albums') }}</a></p>
+                    @endunless
                     <div data-og-more-list><x-block name="album-grid" :albums="$albums" /></div>
                     {{-- The button needs the script (x-cloak hides it until then); without it, the usual pager shows. --}}
                     <div data-og-more-pager>
