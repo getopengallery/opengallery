@@ -24,4 +24,5 @@ return [
     'totals' => ':albums and :photos',
     'and' => ' and ',
     'added_by' => ', added by :names',
+    'start_slideshow' => 'Start the slideshow',
 ];

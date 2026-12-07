@@ -42,7 +42,12 @@
                     <p class="sb-spread-meta">
                         {{ trans_choice('{0} No photos|{1} :count photo|[2,*] :count photos', $latest->photos_count ?? 0) }}@if ($addedBy !== ''){{ __('theme-scrapbook-2::site.added_by', ['names' => $addedBy]) }}@endif
                     </p>
-                    <a href="{{ route('albums.show', $latest) }}" class="og-btn-primary sb-spread-open">{{ __('theme-scrapbook-2::site.open_album') }}</a>
+                    <div class="sb-spread-actions">
+                        <a href="{{ route('albums.show', $latest) }}" class="og-btn-primary sb-spread-open">{{ __('theme-scrapbook-2::site.open_album') }}</a>
+                        @if (\App\Support\SiteSettings::slideshowEnabled() && ($latest->photos_count ?? 0) > 1)
+                            <a href="{{ route('albums.show', $latest) }}#slideshow" class="og-link sb-spread-slideshow">{{ __('theme-scrapbook-2::site.start_slideshow') }}</a>
+                        @endif
+                    </div>
                 </div>
 
                 @if ($prints->isNotEmpty())

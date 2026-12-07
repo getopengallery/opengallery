@@ -69,11 +69,16 @@ export default (items) => {
             const hash = window.location.hash;
             let index = -1;
 
-            if (hash === '#photo-first') index = 0;
+            // "#slideshow" (a theme's "Start the slideshow" link): the first photo, playing.
+            if (hash === '#photo-first' || hash === '#slideshow') index = 0;
             else if (hash === '#photo-last') index = this.items.length - 1;
             else if (hash.startsWith('#photo-')) index = this.items.findIndex((item) => `#photo-${item.id}` === hash);
 
-            if (index >= 0 && this.items[index]) this.open(index);
+            if (index >= 0 && this.items[index]) {
+                this.open(index);
+                // configure() runs after init(), so play once it has: play() does nothing while the slideshow is off.
+                if (hash === '#slideshow') this.$nextTick(() => this.play());
+            }
         },
 
         get current() {

@@ -503,12 +503,20 @@ li:nth-child(3n) > .sb-folder > .sb-folder-front { background-color: rgb(var(--o
     color: rgb(var(--og-muted));
 }
 
-.sb-spread-open {
+.sb-spread-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
     margin-top: 2rem;
 }
 
+.sb-spread-slideshow {
+    font-weight: 600;
+}
+
 @media (min-width: 1024px) {
-    .sb-spread-open { margin-top: auto; }
+    .sb-spread-actions { margin-top: auto; }
     .sb-spread-meta { margin-bottom: 2rem; }
 }
 
