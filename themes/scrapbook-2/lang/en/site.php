@@ -13,4 +13,10 @@ return [
     'not_found_title' => 'This page wandered off',
     'not_found_text' => 'We looked under every sticker and behind all the tape, but it is not here.',
     'not_found_home' => 'Back to the scrapbook',
+    'added_this_week' => 'Added this week',
+    'newest_album' => 'Newest album',
+    'open_album' => 'Open the album',
+    'all_albums' => 'All albums',
+    'previous_page' => 'Previous page',
+    'next_page' => 'Next page',
 ];

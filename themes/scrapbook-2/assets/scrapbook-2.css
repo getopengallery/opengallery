@@ -44,6 +44,7 @@
     --og-tilt: 1;
     --og-tape: block;
     --og-aged: 0;
+    --og-caption-font: 500 1.6rem/1.1 var(--og-font-hand);
 }
 
 /* ---- Page, type and controls ------------------------------------------ */
@@ -253,7 +254,7 @@ button:focus-visible {
     color: rgb(var(--og-on-pop) / 0.35);
 }
 
-/* The handwritten caption, in blue pen. */
+/* The caption, in blue pen: handwritten, or the regular font (--og-caption-font, setting "Captions"). */
 .sb-polaroid-caption {
     display: flex;
     align-items: center;
@@ -262,11 +263,8 @@ button:focus-visible {
     min-height: 3rem;
     padding: 0.35rem 0.25rem 0.6rem;
     color: rgb(var(--og-pen-print));
-    font-family: var(--og-font-hand);
-    font-size: 1.6rem;
-    font-weight: 500;
+    font: var(--og-caption-font);
     letter-spacing: 0;
-    line-height: 1.1;
     text-align: center;
     overflow-wrap: anywhere;
 }
@@ -336,6 +334,262 @@ li:nth-child(4n) > * > .sb-tape { width: 70px; background-color: rgb(var(--og-po
     z-index: 5;
     rotate: 0deg;
     translate: 0 -4px;
+}
+
+/* ---- Collections: a coloured folder with the cover print sticking out ---- */
+
+.sb-folder {
+    position: relative;
+    display: block;
+    padding-top: 1.5rem;
+}
+
+.sb-folder-back {
+    position: absolute;
+    inset: 1.5rem 0 0;
+    border-radius: 4px 4px 6px 6px;
+    background-color: rgb(var(--og-pop-2));
+    filter: brightness(0.9);
+}
+
+/* The folder's tab. */
+.sb-folder-back::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    width: 42%;
+    height: 0.9rem;
+    border-radius: 6px 6px 0 0;
+    background-color: inherit;
+}
+
+.sb-folder-print {
+    position: relative;
+    z-index: 1;
+    width: 78%;
+    margin: -0.5rem auto 0;
+    padding: 8px 8px 0;
+    rotate: calc(-3deg * var(--og-tilt));
+    transition: translate 0.25s ease, rotate 0.25s ease;
+}
+
+.sb-folder:hover .sb-folder-print,
+.sb-folder:focus-visible .sb-folder-print {
+    translate: 0 -0.75rem;
+    rotate: 0deg;
+}
+
+.sb-folder-front {
+    position: relative;
+    z-index: 2;
+    display: block;
+    margin-top: -2.5rem;
+    padding: 0.9rem 1rem 1rem;
+    border-radius: 4px 4px 6px 6px;
+    background-color: rgb(var(--og-pop-2));
+    color: rgb(var(--og-on-pop));
+    box-shadow: 0 -1px 0 rgb(0 0 0 / 0.06), 0 16px 26px -16px rgb(20 22 30 / 0.45);
+}
+
+.sb-folder-title {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.sb-folder-count {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.875rem;
+    opacity: 0.8;
+}
+
+li:nth-child(3n + 2) > .sb-folder > .sb-folder-back,
+li:nth-child(3n + 2) > .sb-folder > .sb-folder-front { background-color: rgb(var(--og-pop-3)); }
+li:nth-child(3n) > .sb-folder > .sb-folder-back,
+li:nth-child(3n) > .sb-folder > .sb-folder-front { background-color: rgb(var(--og-pop-4)); }
+
+/* ---- Home: the newest album as a spread ------------------------------------ */
+
+.sb-spread-wrap {
+    padding-top: 2rem;
+}
+
+.sb-spread {
+    position: relative;
+    display: grid;
+    gap: 2.5rem;
+    padding: 2.5rem 1.5rem;
+    border-radius: 6px;
+    background-color: rgb(var(--og-surface));
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.05), 0 30px 60px -30px rgb(20 22 30 / 0.35);
+}
+
+@media (min-width: 1024px) {
+    .sb-spread { grid-template-columns: 1fr 1fr; gap: 4rem; padding: 4rem; min-height: 32rem; }
+
+    /* The fold of the book. */
+    .sb-spread::before {
+        content: '';
+        position: absolute;
+        inset: 0 auto 0 50%;
+        width: 60px;
+        margin-left: -30px;
+        background: linear-gradient(90deg, transparent, rgb(var(--og-ink) / 0.06) 50%, transparent);
+        pointer-events: none;
+    }
+}
+
+.sb-spread-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.sb-label {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    background-color: rgb(var(--og-pop-2));
+    color: rgb(var(--og-on-pop));
+    font-size: 0.8125rem;
+    font-weight: 600;
+    rotate: calc(-3deg * var(--og-tilt));
+}
+
+.sb-spread-title {
+    margin-top: 1.5rem;
+    font-size: clamp(2.25rem, 3vw + 1rem, 3.5rem);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
+}
+
+.sb-spread-note {
+    max-width: 28rem;
+    margin-top: 1rem;
+    color: rgb(var(--og-pen));
+    font-family: var(--og-font-hand);
+    font-size: 1.75rem;
+    line-height: 1.2;
+}
+
+.sb-spread-meta {
+    margin-top: 1.25rem;
+    color: rgb(var(--og-muted));
+}
+
+.sb-spread-open {
+    margin-top: 2rem;
+}
+
+@media (min-width: 1024px) {
+    .sb-spread-open { margin-top: auto; }
+    .sb-spread-meta { margin-bottom: 2rem; }
+}
+
+.sb-spread-prints {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 1.5rem;
+}
+
+.sb-spread-print {
+    width: min(100%, 14rem);
+    padding-bottom: 2rem;
+}
+
+.sb-spread-print:nth-child(1) { rotate: calc(-2deg * var(--og-tilt)); }
+.sb-spread-print:nth-child(2) { rotate: calc(3deg * var(--og-tilt)); }
+.sb-spread-print:nth-child(3) { rotate: calc(-1deg * var(--og-tilt)); }
+.sb-spread-print:nth-child(2) > .sb-tape { left: 30%; background-color: rgb(var(--og-pop-1) / 0.88); }
+.sb-spread-print:nth-child(3) > .sb-tape { background-color: rgb(var(--og-pop-3) / 0.88); }
+
+@media (min-width: 1024px) {
+    .sb-spread-prints { display: block; min-height: 26rem; }
+    .sb-spread-print { position: absolute; }
+    .sb-spread-print:nth-child(1) { top: 0; left: 0; width: 62%; }
+    .sb-spread-print:nth-child(2) { top: 2rem; right: 0; width: 44%; }
+    .sb-spread-print:nth-child(3) { bottom: 0; left: 30%; width: 38%; }
+    .sb-spread-print:only-child { width: 80%; left: 10%; }
+}
+
+/* ---- Section headings: a highlighter stripe ------------------------------- */
+
+.sb-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 4rem 1.75rem;
+}
+
+.sb-section-head p {
+    margin-top: 0.5rem;
+    color: rgb(var(--og-muted));
+}
+
+.sb-hl,
+#collections,
+#sub-albums,
+#sub-collections {
+    display: inline;
+    font-size: 1.75rem;
+    font-weight: 700;
+    background-image: linear-gradient(transparent 60%, rgb(var(--og-pop-2) / 0.55) 60%, rgb(var(--og-pop-2) / 0.55) 90%, transparent 90%);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
+#collections,
+#sub-albums,
+#sub-collections {
+    display: table;
+}
+
+/* ---- Pagination ---------------------------------------------------------- */
+
+.sb-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.sb-pager-page,
+.sb-pager-gap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    padding-inline: 0.75rem;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.sb-pager-gap {
+    color: rgb(var(--og-muted));
+}
+
+a.sb-pager-page:hover {
+    background-color: rgb(var(--og-surface));
+}
+
+.sb-pager-page[aria-current='page'] {
+    background-color: rgb(var(--og-pop-2));
+    color: rgb(var(--og-on-pop));
 }
 
 /* ---- Empty state --------------------------------------------------------- */
@@ -539,7 +793,8 @@ li:nth-child(4n) > * > .sb-tape { width: 70px; background-color: rgb(var(--og-po
 
 @media (prefers-reduced-motion: reduce) {
     .sb-wobble > li,
-    .sb-logo-sticker {
+    .sb-logo-sticker,
+    .sb-folder-print {
         transition: none;
     }
 }

@@ -1,0 +1,68 @@
+{{--
+    Albums at "/" (Scrapbook 2 theme). On the first page, without a search, the
+    newest album on that page opens the scrapbook as a spread (setting "Show the
+    newest album first"): its title, description and a few taped prints. Only an
+    album the visitor may open gets it, so nothing of a password album shows.
+    Then "All albums" with a highlighter and the count. The list itself is core's
+    albums.partials.list.
+--}}
+@php
+    $latest = \App\Support\Theme::enabled('latest_album') && $search === '' && $albums->onFirstPage()
+        ? $albums->getCollection()->sortByDesc('created_at')->first()
+        : null;
+    $latest = $latest && \App\Support\AlbumAccess::canView(auth()->user(), $latest) ? $latest : null;
+    $prints = $latest ? \App\Support\PhotoGridItems::from($latest->photos()->with('media')->limit(3)->get()) : collect();
+    $hasAlbums = $search !== '' || $albums->isNotEmpty() || ($collections ?? collect())->isNotEmpty();
+@endphp
+
+<x-app-layout :meta="filled($search ?? null) ? \App\Support\PageMeta::hidden() : null">
+    <x-slot:title>{{ __('Albums') }}</x-slot:title>
+
+    @if ($latest)
+        <h1 class="sr-only">{{ __('Albums') }}</h1>
+
+        <section class="og-container sb-spread-wrap" aria-labelledby="latest-album">
+            <div class="sb-spread">
+                <div class="sb-spread-text">
+                    <span class="sb-label">{{ $latest->created_at?->gt(now()->subWeek()) ? __('theme-scrapbook-2::site.added_this_week') : __('theme-scrapbook-2::site.newest_album') }}</span>
+                    <h2 id="latest-album" class="sb-spread-title">{{ $latest->title }}</h2>
+                    @if (filled($latest->description))
+                        <p class="sb-spread-note">{{ $latest->description }}</p>
+                    @endif
+                    <p class="sb-spread-meta">{{ trans_choice('{0} No photos|{1} :count photo|[2,*] :count photos', $latest->photos_count ?? 0) }}</p>
+                    <a href="{{ route('albums.show', $latest) }}" class="og-btn-primary sb-spread-open">{{ __('theme-scrapbook-2::site.open_album') }}</a>
+                </div>
+
+                @if ($prints->isNotEmpty())
+                    <div class="sb-spread-prints" aria-hidden="true">
+                        @foreach ($prints as $print)
+                            <span class="sb-print sb-spread-print">
+                                <span class="sb-tape"></span>
+                                <img src="{{ $print['thumb'] }}" @if ($print['srcset']) srcset="{{ $print['srcset'] }}" sizes="20rem" @endif alt="" style="aspect-ratio: {{ $print['ratio'] }}" decoding="async">
+                            </span>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </section>
+
+        <div class="og-container sb-section-head">
+            <div>
+                <h2 class="sb-hl">{{ __('theme-scrapbook-2::site.all_albums') }}</h2>
+                <p>{{ trans_choice(':count album|:count albums', $albums->total()) }}</p>
+            </div>
+            <x-block name="album-search" :query="$search" />
+        </div>
+    @else
+        <x-slot name="header">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+                <h1 class="text-heading font-semibold">{{ __('Albums') }}</h1>
+                @if ($hasAlbums)
+                    <x-block name="album-search" :query="$search" />
+                @endif
+            </div>
+        </x-slot>
+    @endif
+
+    @include('albums.partials.list')
+</x-app-layout>

@@ -76,6 +76,18 @@ return [
             'help' => 'Leer lassen für den Standardtext des Themes.',
         ],
         'footer_pages' => ['label' => 'Seiten in der Fußzeile'],
+        'handwriting' => [
+            'label' => 'Beschriftung',
+            'help' => 'Albumtitel auf den Abzügen, mit Stift geschrieben oder in der normalen Schrift.',
+            'options' => [
+                'handwritten' => 'Handschrift',
+                'printed' => 'Normale Schrift',
+            ],
+        ],
+        'latest_album' => [
+            'label' => 'Neuestes Album zuerst zeigen',
+            'help' => 'Beginnt die erste Albumseite unter "/" mit dem neuesten Album als Doppelseite, mit Beschreibung und einigen seiner Fotos.',
+        ],
         'photo_grid_layout' => [
             'label' => 'Fotolayout',
             'help' => 'Stapel behält die Form jedes Fotos in dichten Spalten. Polaroid-Wand zeigt Abzüge mit ihren Titeln.',

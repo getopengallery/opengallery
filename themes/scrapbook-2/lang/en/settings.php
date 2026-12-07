@@ -76,6 +76,18 @@ return [
             'help' => 'Leave empty for the theme\'s own line.',
         ],
         'footer_pages' => ['label' => 'Pages in the footer'],
+        'handwriting' => [
+            'label' => 'Captions',
+            'help' => 'Album titles on the prints, handwritten in pen or in the regular font.',
+            'options' => [
+                'handwritten' => 'Handwritten',
+                'printed' => 'Regular font',
+            ],
+        ],
+        'latest_album' => [
+            'label' => 'Show the newest album first',
+            'help' => 'Opens the first page of albums at "/" with the newest album as a scrapbook spread, with its description and a few of its photos.',
+        ],
         'photo_grid_layout' => [
             'label' => 'Photo layout',
             'help' => 'Pile keeps each photo\'s shape in crowded columns. Polaroid wall shows prints with their titles.',

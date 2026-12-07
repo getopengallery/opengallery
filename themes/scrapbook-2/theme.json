@@ -31,7 +31,8 @@
         "--og-print": "#FFFFFF",
         "--og-tilt": "1",
         "--og-tape": "block",
-        "--og-aged": "0"
+        "--og-aged": "0",
+        "--og-caption-font": "500 1.6rem/1.1 var(--og-font-hand)"
     },
     "variables_dark": {
         "--og-canvas": "#17181B",
@@ -161,6 +162,18 @@
                         "0.25": "theme-scrapbook-2::settings.fields.aged.options.faded",
                         "0.5": "theme-scrapbook-2::settings.fields.aged.options.old"
                     }
+                },
+                {
+                    "key": "handwriting",
+                    "type": "select",
+                    "label": "theme-scrapbook-2::settings.fields.handwriting.label",
+                    "css_variable": "--og-caption-font",
+                    "default": "",
+                    "help": "theme-scrapbook-2::settings.fields.handwriting.help",
+                    "options": {
+                        "": "theme-scrapbook-2::settings.fields.handwriting.options.handwritten",
+                        "600 1rem/1.3 var(--og-font-sans)": "theme-scrapbook-2::settings.fields.handwriting.options.printed"
+                    }
                 }
             ]
         },
@@ -208,6 +221,13 @@
             "key": "albums",
             "label": "theme-scrapbook-2::settings.sections.albums.label",
             "fields": [
+                {
+                    "key": "latest_album",
+                    "type": "toggle",
+                    "label": "theme-scrapbook-2::settings.fields.latest_album.label",
+                    "default": true,
+                    "help": "theme-scrapbook-2::settings.fields.latest_album.help"
+                },
                 {
                     "key": "photo_grid_layout",
                     "type": "layout",
