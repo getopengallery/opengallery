@@ -107,7 +107,8 @@ body:has(.sl-hero) .sl-header {
 
 .sl-hero {
     position: relative;
-    height: min(90vh, 56rem);
+    height: 100vh;
+    height: 100svh;
     min-height: 24rem;
     background-color: rgb(var(--og-surface));
     color: #fff;
@@ -371,6 +372,13 @@ body:has(.sl-hero) .sl-header {
 .sl-figure-link,
 .sl-figure-link img {
     display: block;
+}
+
+/* A photograph is never taller than most of the window: tall ones get narrower and stay centred. */
+.sl-figures figure {
+    width: min(100%, calc(85vh * var(--sl-ratio, 10)));
+    width: min(100%, calc(85svh * var(--sl-ratio, 10)));
+    margin-inline: auto;
 }
 
 .sl-figure-link img {
