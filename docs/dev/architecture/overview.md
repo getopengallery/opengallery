@@ -89,6 +89,7 @@ Every file a visitor sees goes through one of these controllers:
 | `/theme-media/{path}` (`theme.upload`) | `ThemeAssetController@upload` | Images uploaded in theme settings |
 | `/themes/{theme}/{path}` (`theme.asset`) | `ThemeAssetController` | Files from a theme's `assets/` folder |
 | `/help/assets/{path}` (`docs.asset`) | `DocumentationAssetController` | Images of this documentation, to admin users |
+| `/dav/{path?}` (`webdav`) | `WebDavController` | The originals of photos in the albums a person may work on, over WebDAV with an app password (see [WebDAV](../internals/webdav.md)) |
 
 ### The admin panel
 

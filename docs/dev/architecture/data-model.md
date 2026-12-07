@@ -192,6 +192,10 @@ The pivots refuse rows for system albums and, for people, the album's owner. `Al
 
 Spatie's tables `roles`, `permissions`, `model_has_roles`, `model_has_permissions` and `role_has_permissions`. `App\Models\Role` extends Spatie's role to use the logging pivots `UserRole` (a `MorphPivot`) and `RolePermission`. Permissions are only ever assigned to roles, not to users directly.
 
+### `app_passwords` (`App\Models\AppPassword`)
+
+Passwords for apps that cannot use the login page (WebDAV, later the API): `user_id` (cascade on delete), `name`, `token_hash` (char 64, unique: the SHA-256 of the token without dashes, lower case), `last_used_at` (nullable, written at most every 5 minutes) and timestamps. Created by `App\Support\AppPasswords::create()`, which returns the plain token once; never stored. Relation: `User::appPasswords()`. See [App passwords](../architecture/security.md#app-passwords).
+
 ### `social_accounts` (`App\Models\SocialAccount`)
 
 Identities linked by the identity-providers plugin: `user_id`, `provider` (the provider's identifier), `provider_user_id`, `email`, `avatar`, `token`, `refresh_token`, `token_expires_at`. Unique per provider and provider user, and one per user and provider. Core keeps the table and the unlink route (`linked-accounts.destroy`); everything else is in the plugin.

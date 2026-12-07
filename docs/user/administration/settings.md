@@ -109,6 +109,10 @@ The symbols use the colours of the active theme. Messengers keep previews for a 
 - **Allow sharing albums by e-mail with people without an account**: on by default. Albums shared with "Specific users & groups" can then be shared with e-mail addresses too. Those people, the guests, get a personal link and confirm each visit with a code sent to their e-mail address (see [Sharing with people without an account](../content/sharing.md#sharing-with-people-without-an-account)). The option to invite by e-mail only appears while [e-mail](#e-mail) works. Turning this off stops guests from opening albums; they get their access back when you turn it on again.
 - **Days guests keep access**: only shown while sharing by e-mail is on. Counted from when the guest was added; 30 by default, 0 means no limit, at most 3650.
 
+### WebDAV
+
+- **Allow opening albums over WebDAV**: off by default. When it is on, people whose role has the permission "Use WebDAV" can add the gallery as a network drive at `your-site/dav` (the exact address is shown under the switch) and work with the albums they may edit. They sign in with their e-mail address and an [app password](../members-and-visitors/profile.md#app-passwords) from their profile, never with their account password. While it is off, the address does not open at all. Administrators, moderators and uploaders have the permission by default (see [Permissions](users-and-permissions.md#permissions)). What people see and may do is described in [Working with albums over WebDAV](../content/webdav.md).
+
 ### Storage per user
 
 How much photo storage each person may use. See [Storage limits](users-and-permissions.md#storage-limits) for setting a limit for one person.

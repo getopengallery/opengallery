@@ -4,6 +4,11 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Added
+
+- **App passwords** on the profile. Apps that cannot show a login page sign in with one instead of the account password. They are made with a name, shown once, listed with when they were last used and revoked one by one; changing the password or signing out other devices does not revoke them. They skip two-factor sign-in.
+- **WebDAV** at `/dav`: people can open the albums they may work on as a network drive in Finder, Windows Explorer, Linux file managers and apps such as Cyberduck, upload photos, create, rename and delete albums, and move and delete photos. Off by default; turn it on under **Settings → Users & visitors**. It needs the new permission "Use WebDAV", which admins, moderators and uploaders get, and an app password.
+
 ## [0.6.0] - 2026-12-06
 
 **This version needs PHP 8.4.1 or newer, with the `iconv` extension.** Change the PHP version in your hosting control panel before you update.
