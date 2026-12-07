@@ -155,3 +155,20 @@ it('never writes stored settings or theme folders into the configuration cache',
     expect(data_get($config, 'gallery.env_defaults'))->toBeNull();
     expect(implode('|', $config['view']['paths']))->not->toContain('themes');
 });
+
+it('drops a leftover list of admin pages unless the configuration is cached', function (bool $configCached, bool $kept) {
+    $folder = temporaryCacheFolder();
+    $list = $folder.'/filament/panels/admin.php';
+    file_put_contents($list, "<?php return ['pages' => ['App\\Filament\\Clusters\\Settings\\Pages\\AppSettings' => 'x']];");
+
+    if ($configCached) {
+        cachesBuilt();
+    }
+
+    ProductionCaches::dropOrphanedAdmin(Filament::getDefaultPanel());
+
+    expect(is_file($list))->toBe($kept);
+})->with([
+    'left from before an update' => [false, false],
+    'written by the current version' => [true, true],
+]);

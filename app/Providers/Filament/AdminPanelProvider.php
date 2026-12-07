@@ -19,6 +19,7 @@ use App\Livewire\DatabaseNotifications;
 use App\Models\User;
 use App\Support\AdminNavigation;
 use App\Support\AdminTheme;
+use App\Support\ProductionCaches;
 use App\Support\SiteSettings;
 use Filament\Facades\Filament;
 use Filament\FontProviders\LocalFontProvider;
@@ -57,9 +58,10 @@ class AdminPanelProvider extends PanelProvider
 
     public function panel(Panel $panel): Panel
     {
+        ProductionCaches::dropOrphanedAdmin($panel->id('admin'));
+
         return $panel
             ->default()
-            ->id('admin')
             ->path('admin')
             // Settings topics that were merged into another page keep their old addresses working.
             ->authenticatedRoutes(function (): void {
