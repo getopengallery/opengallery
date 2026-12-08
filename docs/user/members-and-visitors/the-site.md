@@ -25,7 +25,7 @@ The home page lists the top-level albums the visitor may see, 24 per page, with 
 
 When collections fill more than one page (24), a **See all** link next to **Collections** opens `/collections`, a page that lists every collection. It exists only while collections are on, and, while public albums are off, visitors who are not logged in are sent to the home page.
 
-While tagging is on, a row of tag chips (**All** and the tags of the listed albums and collections) filters the home page: choose a tag to see only the albums with it, **All** to see everything again. Tags of albums behind a password the visitor has not entered are not offered.
+While tagging is on, a row of tag chips (**All** and the tags of the listed albums and collections) filters the home page: choose a tag to see only the albums with it, **All** to see everything again. Tags of albums behind a password the visitor has not entered are not offered. The Default theme can show only chosen tags or none (see [Customizing the Default theme](../administration/themes.md#customizing-the-default-theme)).
 
 Some themes add more to the home page. Scrapbook and Default show a line such as "12 albums and 340 photos" counting every listed album, not only the current page. Salon and Scrapbook show **Show 24 more albums** under the albums, which adds the next albums to the page instead of opening a new one (without JavaScript the usual page numbers remain). When someone opens such a list on a later page, for example from a link, **Show earlier albums** above the albums goes back to the previous page. See [Themes](../administration/themes.md).
 

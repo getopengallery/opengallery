@@ -85,6 +85,8 @@ Corners and Typeface start at "From the palette", so a palette like Experimental
 
 - **Album tiles**: Three per row (the default), Grid (up to four albums per row) or Large (two per row, with bigger covers).
 - **Photo layout**: Justified rows (each photo keeps its shape, rows of equal height) or Square crops (a uniform grid).
+- **Tag filter**: the tag chips above the albums on the home page, while tagging is on. **All tags** (the default) shows every tag of the listed albums, **Only chosen tags** shows just the tags you pick, and **Hidden** shows no chips.
+- **Tags to show**: shown with **Only chosen tags**. Search and pick the tags; they appear in the order you pick them. A chosen tag that none of the listed albums has is left out.
 
 ### Landing page
 

@@ -8,6 +8,7 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 
 - New looks for the **Default** and **Scrapbook** themes (calmer, with three albums per row, a frosted header, white prints and handwritten captions), and a new **Salon** theme, a quiet portfolio with one big featured photograph. Saved theme settings are kept where the setting still exists.
 - Theme images (the landing and login images, Salon's featured photograph) are **chosen from the media library**, like album covers, or uploaded in the picker. New uploads go into a private **Site images** album. A chosen photo is shown to every visitor while the theme uses it; location data is left out for people who cannot edit it. Images uploaded in earlier versions keep showing until you choose a photo to replace them.
+- The **Default** theme can show all, only chosen or no **tag chips** above the albums (settings **Tag filter** and **Tags to show**). Theme authors get a new `tags` settings field type.
 - Albums can have a **place** and a **date range** ("Taken from" and "Until"), shown at the top of the album page.
 - **Tag chips** on the home page filter the albums by tag, and themes can show how many albums and photos are listed.
 - A page listing **every collection** at `/collections`, with a **See all** link on the home page when they fill more than one page.

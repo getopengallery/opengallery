@@ -349,6 +349,7 @@ Field types:
 | `layout` | Option key | Like `select`, shown as buttons. Use with `block` to choose a block variant. |
 | `image` | Photo id (integer, null when empty) | A photo chosen in the same picker as album covers (`MediaPickerField`): any photo the person may see, or a new upload, which goes to their private "Site images" album (`Album::siteImages()`, upload target `site-images`). `Theme::option($key)` returns the id; `Theme::image($key)` returns a URL. `max_kb` no longer applies. |
 | `pages` | List of page IDs | Read with `Theme::pages()`, which skips drafts and pages the visitor may not see. |
+| `tags` | List of tag IDs | A searchable multi-select of all tags, kept in the order picked. Read with `Theme::option($key, [])` and look the ids up yourself, for example to filter the `$tags` of the home view (see `themes/default/views/albums/index.blade.php`). |
 | `palette` | Palette key | Options come from `palettes` |
 | `colors` | Light and dark hex per token | Needs `tokens`, for example `["primary", "canvas"]` |
 | `css` | CSS | Added to every site page, escaped so it cannot leave its style tag |
