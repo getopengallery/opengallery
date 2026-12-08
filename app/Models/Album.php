@@ -35,7 +35,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-#[Fillable(['kind', 'parent_id', 'owner_id', 'title', 'slug', 'description', 'visibility', 'cover_photo_id', 'cover_focus', 'sort_order', 'photo_order', 'password', 'access_expires_at', 'allow_downloads', 'tags_apply_to_sub_albums'])]
+#[Fillable(['kind', 'parent_id', 'owner_id', 'title', 'slug', 'description', 'place', 'starts_on', 'ends_on', 'visibility', 'cover_photo_id', 'cover_focus', 'sort_order', 'photo_order', 'password', 'access_expires_at', 'allow_downloads', 'tags_apply_to_sub_albums'])]
 #[Hidden(['password'])]
 class Album extends Model
 {
@@ -56,6 +56,8 @@ class Album extends Model
             'photo_order' => PhotoOrder::class,
             'password' => 'hashed',
             'access_expires_at' => 'datetime',
+            'starts_on' => 'date',
+            'ends_on' => 'date',
             'allow_downloads' => 'boolean',
             'tags_apply_to_sub_albums' => 'boolean',
             'cover_focus' => FocusPointCast::class,
@@ -334,10 +336,18 @@ class Album extends Model
 
     public const INBOX = 'inbox';
 
+    public const SITE_IMAGES = 'site-images';
+
     /** $owner's photos uploaded while writing pages. */
     public static function pageImages(User $owner): self
     {
         return static::systemAlbum(self::PAGE_IMAGES, __('Page images'), __('Photos uploaded while writing pages. They are shown on those pages even though this album is private.'), $owner);
+    }
+
+    /** $owner's photos uploaded in a theme's settings (e.g. the landing page's background). */
+    public static function siteImages(User $owner): self
+    {
+        return static::systemAlbum(self::SITE_IMAGES, __('Site images'), __('Photos uploaded in the theme settings. They are shown on the site even though this album is private.'), $owner);
     }
 
     /** $owner's photos uploaded before they belong anywhere (e.g. while creating an album). */
@@ -346,7 +356,7 @@ class Album extends Model
         return static::systemAlbum(self::INBOX, __('Unsorted uploads'), __('Photos uploaded before they were added to an album. Add them to an album, then they leave this one.'), $owner);
     }
 
-    /** Someone's "Unsorted uploads" or "Page images". */
+    /** Someone's "Unsorted uploads", "Page images" or "Site images". */
     public function isSystem(): bool
     {
         return $this->system_album !== null;
@@ -515,6 +525,48 @@ class Album extends Model
     }
 
     /**
+     * Names of the members who uploaded the album's own photos, alphabetical,
+     * at most $limit. Member names are for members: guests get none.
+     *
+     * @return list<string>
+     */
+    public function uploaderNames(?User $viewer, int $limit = 3): array
+    {
+        if ($viewer === null) {
+            return [];
+        }
+
+        return User::query()
+            ->whereIn('id', $this->ownedPhotos()->select('uploader_id'))
+            ->orderBy('name')
+            ->limit($limit)
+            ->pluck('name')
+            ->all();
+    }
+
+    /**
+     * When the album's photos were taken, as the admin wrote it down, in the
+     * reader's language ("12 August 2025", or "12 August 2025 – 19 August 2025"), or null.
+     */
+    public function dateRange(): ?string
+    {
+        $from = $this->starts_on ?? $this->ends_on;
+
+        if ($from === null) {
+            return null;
+        }
+
+        $until = $this->ends_on;
+
+        return $until === null || $until->isSameDay($from)
+            ? $from->locale(app()->getLocale())->isoFormat('LL')
+            : __(':from – :until', [
+                'from' => $from->locale(app()->getLocale())->isoFormat('LL'),
+                'until' => $until->locale(app()->getLocale())->isoFormat('LL'),
+            ]);
+    }
+
+    /**
      * Inline style for the cover <img> (object-fit: cover) in a box of
      * $boxRatio (width / height) that keeps the focus point in view, or null
      * for the middle.
@@ -677,6 +729,25 @@ class Album extends Model
     public static function managesEveryAlbum(User $user): bool
     {
         return $user->canAny([Permission::ViewAnyAlbum->value, Permission::EditAnyAlbum->value, Permission::DeleteAnyAlbum->value]);
+    }
+
+    /**
+     * The top-level albums (or collections) the home page lists for $user, in
+     * its order. Home, the collections page, the next-album link and the
+     * home totals all start from here, so they never disagree.
+     *
+     * @param  Builder<Album>  $query
+     */
+    public function scopeOnHome(Builder $query, ?User $user, AlbumKind $kind): void
+    {
+        $query->listableFor($user)
+            ->whereNull('parent_id')
+            ->where('albums.kind', $kind->value)
+            // An empty "Unsorted uploads" stays hidden, as on My albums.
+            ->where(fn ($inbox) => $inbox->whereNull('system_album')->orWhere('system_album', '!=', self::INBOX)->orWhereHas('ownedPhotos'))
+            ->orderBy('sort_order')
+            ->latest()
+            ->orderByDesc('albums.id');
     }
 
     /**

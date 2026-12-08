@@ -1,9 +1,13 @@
 <?php
 
+use App\Enums\Permission;
 use App\Enums\Role;
+use App\Enums\Visibility;
 use App\Extensions\ThemeManager;
 use App\Filament\Pages\ThemeSettings;
+use App\Models\Album;
 use App\Models\Page as ContentPage;
+use App\Models\Tag;
 use Filament\Forms\Components\Select;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -14,24 +18,58 @@ describe('as an admin', function () {
         actingAsRole(Role::Admin);
     });
 
-    it('saves theme settings from the admin and removes replaced images', function () {
+    it('saves theme settings from the admin and keeps an image uploaded in older versions', function () {
         Storage::disk('local')->put('themes/default/old.jpg', 'x');
         themeOptions(['auth_image' => 'themes/default/old.jpg']);
 
         Livewire::test(ThemeSettings::class)
+            ->assertSee('An image uploaded earlier is still shown. Choose one here to replace it.')
             ->set('data.palette', 'exp')
             ->set('data.header_layout', 'minimal')
             ->set('data.radius', '')
             ->set('data.font', 'system-ui, sans-serif')
-            ->set('data.auth_image', null)
             ->call('save')
             ->assertHasNoErrors();
 
         expect(app(ThemeManager::class)->option('palette'))->toBe('exp')
             ->and(app(ThemeManager::class)->option('header_layout'))->toBe('minimal')
             ->and(app(ThemeManager::class)->cssVariables())
-            ->toContain('--og-radius: 14px;', '--og-font-sans: system-ui, sans-serif;'); // corners from the palette, typeface chosen
+            ->toContain('--og-radius: 14px;', '--og-font-sans: system-ui, sans-serif;') // corners from the palette, typeface chosen
+            ->and(app(ThemeManager::class)->option('auth_image'))->toBe('themes/default/old.jpg');
+        Storage::disk('local')->assertExists('themes/default/old.jpg');
+    });
+
+    it('replaces an image uploaded in older versions with a chosen photo and removes the old file', function () {
+        Storage::fake('gallery');
+        Storage::disk('local')->put('themes/default/old.jpg', 'x');
+        themeOptions(['auth_image' => 'themes/default/old.jpg']);
+        $photo = galleryPhoto(Album::factory()->create(), name: 'Lake.jpg');
+
+        Livewire::test(ThemeSettings::class)
+            ->set('data.auth_image', $photo->id)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        expect((int) app(ThemeManager::class)->option('auth_image'))->toBe($photo->id);
         Storage::disk('local')->assertMissing('themes/default/old.jpg');
+    });
+
+    it('does not save a photo the person cannot see', function () {
+        Storage::fake('gallery');
+        Storage::disk('local')->put('themes/default/old.jpg', 'x');
+        themeOptions(['auth_image' => 'themes/default/old.jpg']);
+        $hidden = galleryPhoto(Album::factory()->visibility(Visibility::Private)->create(), name: 'Secret.jpg');
+        $this->actingAs(userWithPermissions('theme-manager', [Permission::ManageThemes]));
+
+        Livewire::test(ThemeSettings::class)
+            ->set('data.auth_image', $hidden->id)
+            ->set('data.landing_image', $hidden->id)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        expect(app(ThemeManager::class)->option('landing_image'))->toBeNull()
+            ->and(app(ThemeManager::class)->option('auth_image'))->toBe('themes/default/old.jpg');
+        Storage::disk('local')->assertExists('themes/default/old.jpg');
     });
 
     it('offers published pages to the theme\'s page picker in the order set on the pages list', function () {
@@ -44,22 +82,35 @@ describe('as an admin', function () {
             ->assertFormFieldExists('header_pages', fn (Select $field) => $field->getOptions() === [$early->id => 'Zebra', $late->id => 'Apple']);
     });
 
-    it('saves the Scrapbook settings, including CSS values bound to its own tokens', function () {
-        useScrapbookTheme();
-        $grid = 'linear-gradient(rgb(var(--og-line)) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--og-line)) 1px, transparent 1px)';
+    it('saves the Default theme\'s tag filter with the chosen tags by id', function () {
+        $beach = Tag::create(['name' => 'Beach', 'normalized' => 'beach']);
+        $city = Tag::create(['name' => 'City', 'normalized' => 'city']);
 
         Livewire::test(ThemeSettings::class)
-            ->assertSee('Whimsy')
-            ->set('data.palette', 'circus')
+            ->assertFormFieldExists('tag_filter_tags', fn (Select $field) => $field->getOptions() === [$beach->id => 'Beach', $city->id => 'City'])
+            ->set('data.tag_filter', 'chosen')
+            ->set('data.tag_filter_tags', [$city->id, $beach->id])
+            ->call('save')
+            ->assertHasNoErrors();
+
+        expect(app(ThemeManager::class)->option('tag_filter'))->toBe('chosen')
+            ->and(array_map('intval', app(ThemeManager::class)->option('tag_filter_tags')))->toBe([$city->id, $beach->id]);
+    });
+
+    it('saves the Scrapbook settings, including CSS values bound to its own tokens', function () {
+        useScrapbookTheme();
+        $grid = 'linear-gradient(rgb(var(--og-ink) / 0.08) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--og-ink) / 0.08) 1px, transparent 1px)';
+
+        Livewire::test(ThemeSettings::class)
+            ->assertSee('Colours and paper')
+            ->set('data.palette', 'sea')
             ->set('data.paper', $grid)
-            ->set('data.ticker_text', 'Bake sale on Saturday')
+            ->set('data.tilt', '0.5')
             ->call('save')
             ->assertHasNoErrors();
 
         expect(app(ThemeManager::class)->cssVariables())
-            ->toContain('--og-header-canvas: 200 16 46;', "--og-paper: {$grid};", "--og-font-display: 'Cooper Black'");
-
-        $this->get(route('home'))->assertSee('Bake sale on Saturday');
+            ->toContain('--og-pop-1: 157 184 232;', "--og-paper: {$grid};", '--og-tilt: 0.5;');
     });
 });
 

@@ -6,6 +6,7 @@ use App\Models\Album;
 use App\Models\Photo;
 use App\Models\User;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -21,6 +22,8 @@ it('draws an album tile with its cover, and a placeholder without one', function
     $themes = app(ThemeManager::class);
     $themes->activate($slug);
     $themes->boot();
+    // A home page spread for the newest album would link to it as well; themes without the setting ignore it.
+    $themes->saveOptions($slug, ['latest_album' => false]);
     $album = Album::factory()->visibility(Visibility::Public)->create(['title' => 'Summer fair']);
     $tile = fn (): string => Str::betweenFirst($this->get(route('home'))->assertOk()->getContent(), 'href="'.route('albums.show', $album).'"', '</a>');
 
@@ -67,6 +70,7 @@ it('locks the tile of a password album for those without direct access', functio
     $themes = app(ThemeManager::class);
     $themes->activate($slug);
     $themes->boot();
+    $themes->saveOptions($slug, ['latest_album' => false]);
     $album = Album::factory()->visibility(Visibility::Public)->create(['password' => 'secret']);
     $tile = fn (): string => Str::betweenFirst($this->get(route('home'))->assertOk()->getContent(), 'href="'.route('albums.show', $album).'"', '</a>');
 
@@ -106,4 +110,20 @@ it('keeps the header colour scope and the phone menu in every header layout', fu
 
     // An option without its own view would silently fall back to another layout.
     expect(array_unique($headers))->toHaveCount(count($layouts));
+})->with('bundled themes');
+
+it('has English and German texts for every theme.json text', function (string $slug) {
+    app(ThemeManager::class)->boot();
+
+    preg_match_all('/"(theme-'.preg_quote($slug, '/').'::[^"]+)"/', file_get_contents(base_path("themes/{$slug}/theme.json")), $matches);
+
+    $missing = [];
+
+    foreach (['en', 'de'] as $locale) {
+        foreach ($matches[1] as $key) {
+            Lang::hasForLocale($key, $locale) || $missing[] = "{$locale}: {$key}";
+        }
+    }
+
+    expect($missing)->toBe([]);
 })->with('bundled themes');

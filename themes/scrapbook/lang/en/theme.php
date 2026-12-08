@@ -2,5 +2,5 @@
 
 return [
     'name' => 'Scrapbook',
-    'description' => 'Loud, crowded and playful: taped-in prints that tilt, sticker links, bunting, a scrolling ticker and doodles everywhere. A standalone theme (no parent) that restyles every block, to show how far a theme can go.',
+    'description' => 'A calm, modern scrapbook: white prints with handwritten captions, washi tape, a highlighter under the headings and dotted paper. A standalone theme with self-hosted fonts and settings for tilt, tape and photo age.',
 ];

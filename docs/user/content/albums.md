@@ -49,6 +49,7 @@ See [Searching and filtering lists](../getting-started/admin-area.md#searching-a
 Click **New album** in the albums list or **New album** on your "My albums" page on the site. The page has the same cards as an album's edit page, and the same applies to a collection (**New collection**), except where noted below. Fill in:
 
 - **Title** and an optional **Description**, both shown on the site.
+- **Place**, **Taken from** and **Until**: optional, for where and when the photos were taken. Leave **Until** empty for a single day; it cannot be before **Taken from**. The site shows them in the album's header, in the theme's own style (see [Place and dates](#place-and-dates)).
 - **Tags**: labels that help people find the album and its photos. With **Also apply these tags to sub-albums**, the albums inside it get them too. See [Tags](tags.md).
 - **Inside album**: choose a parent album, or leave it at "None (top level)". You can choose your own albums; with "Edit every album", any album. Collections are never offered: nothing sits inside a collection.
 - **Owner**: the person the album belongs to. Only shown to people with "Edit every album", who can give an album to someone else; everyone else always creates albums as themselves.
@@ -57,6 +58,12 @@ Click **New album** in the albums list or **New album** on your "My albums" page
 - **Sort photos by**: see [Photo order](#photo-order).
 - **Cover**: the photo shown on the album's tile, and the part of it to show (see [The cover](#the-cover)). Without a cover, the first photo is used.
 - **Collaborators**: people and groups who work on the album with you, with their role (see [Working on an album together](sharing.md#working-on-an-album-together)).
+
+## Place and dates
+
+The optional **Place**, **Taken from** and **Until** fields, below the description, say where and when an album's photos were taken. They are shown at the top of the album's page: the Default theme prints them under the title as "place · date range", Scrapbook as a tilted stamp, and Salon in a short list with Place, Year and Photographs (the year is that of **Taken from**, or of the day the album was added when it is empty). Salon can also show place and year under the album titles on the home page (see [Themes](../administration/themes.md#home-page)). Editors of an album can change them. They are among the settings a collaborator can fill in when creating an album inside a shared album (see [Working on an album together](sharing.md#working-on-an-album-together)). Changes appear in the [activity log](../administration/activity.md).
+
+![The top of an album's page in the Default theme: title, then place and date range](../../assets/site-album-header.webp)
 
 ## Adding photos
 
@@ -128,9 +135,10 @@ Themes show the cover in different shapes, so a photo is sometimes cut. The focu
 
 ## System albums
 
-Everyone who uploads photos gets two private albums of their own, created when they are first needed:
+Everyone who uploads photos gets private albums of their own, created when they are first needed:
 
 - **Unsorted uploads**: photos uploaded without choosing an album, in the media picker or the media library, and photos that were taken out of an album. They leave it as soon as they are moved into another album.
 - **Page images**: photos uploaded while writing pages. They are shown on those pages even though this album is private. See [Pages](pages.md).
+- **Site images**: photos uploaded in the picker of a theme's image setting. They are shown on the site while the theme uses them, even though this album is private. See [Choosing an image](../administration/themes.md#choosing-an-image).
 
-Both appear among your own albums in the albums list in the admin, so you can sort your unsorted uploads from there; others only see them with the permission "See every album". On your "My albums" page on the site, "Page images" is listed among your own albums, while "Unsorted uploads" sits in the first row next to the Favorites tile (see [My albums](../members-and-visitors/the-site.md#my-albums)). Like Favorites, it is only shown while it holds photos; the same goes for the home page, where an empty "Unsorted uploads" is hidden. When an administrator deletes your account and gives your albums to someone else, the photos in these two albums join that person's own "Unsorted uploads" and "Page images". If a system album is moved to the trash, it is restored automatically the next time it is needed.
+All of them appear among your own albums in the albums list in the admin, so you can sort your unsorted uploads from there; others only see them with the permission "See every album". On your "My albums" page on the site, "Page images" and "Site images" are listed among your own albums, while "Unsorted uploads" sits in the first row next to the Favorites tile (see [My albums](../members-and-visitors/the-site.md#my-albums)). Like Favorites, it is only shown while it holds photos; the same goes for the home page, where an empty "Unsorted uploads" is hidden. When an administrator deletes your account and gives your albums to someone else, the photos in these albums join that person's own albums of the same kind. If a system album is moved to the trash, it is restored automatically the next time it is needed.

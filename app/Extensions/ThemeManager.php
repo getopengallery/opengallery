@@ -2,6 +2,7 @@
 
 namespace App\Extensions;
 
+use App\Models\Photo;
 use App\Models\Setting;
 use Illuminate\Mail\Markdown;
 use Illuminate\Pagination\Paginator;
@@ -421,16 +422,53 @@ class ThemeManager
         Setting::put(self::OPTIONS.$slug, $values);
     }
 
-    /** URL of an image chosen in the theme settings, if any. */
+    /**
+     * URL of an image chosen in the theme settings, if any: a photo from the
+     * media library, or (chosen in older versions) a file uploaded to "themes/{slug}".
+     */
     public function imageUrl(string $key): ?string
     {
-        $path = $this->option($key);
+        $value = $this->option($key);
 
-        if (! is_string($path) || $path === '' || ! Storage::disk(self::UPLOAD_DISK)->exists($path)) {
-            return null;
+        if (self::isUploadedFile($value)) {
+            return Storage::disk(self::UPLOAD_DISK)->exists($value) ? route('theme.upload', ['path' => $value]) : null;
         }
 
-        return route('theme.upload', ['path' => $path]);
+        $photo = self::isPhotoId($value) ? Photo::with('media')->find((int) $value) : null;
+
+        return $photo?->original()?->hasGeneratedConversion('preview') ? route('theme.photo', [$photo, 'preview']) : null;
+    }
+
+    /**
+     * Photos chosen in the active theme's image fields. Visitors may load
+     * them (ThemeAssetController::photo) even from private albums.
+     *
+     * @return list<int>
+     */
+    public function imagePhotoIds(): array
+    {
+        $options = $this->options();
+
+        return collect($this->settingFields())
+            ->where('type', 'image')
+            ->map(fn (array $field) => $options[$field['key']] ?? null)
+            ->filter(fn (mixed $value) => self::isPhotoId($value))
+            ->map(fn (mixed $value) => (int) $value)
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    /** An image field's value is a photo id. */
+    public static function isPhotoId(mixed $value): bool
+    {
+        return is_int($value) || (is_string($value) && ctype_digit($value) && $value !== '0');
+    }
+
+    /** An image field's value is a file path from before image fields used the media library. */
+    public static function isUploadedFile(mixed $value): bool
+    {
+        return is_string($value) && str_starts_with($value, 'themes/');
     }
 
     /** Whether a field's "visible_if" conditions hold for the given options. */

@@ -492,6 +492,8 @@ describe('deleting the account', function () {
         $unsortedOwn = Photo::factory()->inAlbum(Album::inbox($user))->create(['uploader_id' => $user->id]);
         $pageImages = Album::pageImages($user);
         $onPage = Photo::factory()->inAlbum($pageImages)->create(['uploader_id' => $user->id]);
+        $siteImages = Album::siteImages($user);
+        $onSite = Photo::factory()->inAlbum($siteImages)->create(['uploader_id' => $user->id]);
 
         $this->actingAs($user)
             ->delete('/profile', ['password' => 'password', 'delete_albums' => '1'])
@@ -509,6 +511,8 @@ describe('deleting the account', function () {
             ->and(Album::withTrashed()->where('owner_id', $user->id)->exists())->toBeFalse()
             ->and($pageImages->fresh()->owner_id)->toBeNull()
             ->and($onPage->fresh())->not->toBeNull()
+            ->and($siteImages->fresh()->owner_id)->toBeNull()
+            ->and($onSite->fresh())->not->toBeNull()
             ->and($othersSubAlbum->parent_id)->toBeNull()
             ->and($othersSubAlbum->depth())->toBe(0);
     });

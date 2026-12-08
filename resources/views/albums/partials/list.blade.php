@@ -1,11 +1,19 @@
 {{-- The albums at "/": search note, grid, empty state, matching photos. Shared with themes that override albums.index. --}}
-@php $collections ??= collect(); @endphp
+@php
+    $collections ??= collect();
+    $tags ??= collect();
+    $tag ??= null;
+@endphp
 <div class="og-container">
     @if ($search !== '')
         <p class="mb-6 text-muted" role="status">
             {{ trans_choice('{0} No albums match ":query".|{1} :count album matches ":query".|[2,*] :count albums match ":query".', $albums->total(), ['query' => $search]) }}
             <a href="{{ route('home') }}" class="og-link ms-2 text-ink">{{ __('Show all albums') }}</a>
         </p>
+    @endif
+
+    @if ($search === '' && $tags->isNotEmpty() && ! ($hideFilter ?? false))
+        <div class="mb-8"><x-block name="album-filter" :tags="$tags" :tag="$tag" /></div>
     @endif
 
     @if ($albums->isEmpty() && $collections->isEmpty())
@@ -25,14 +33,37 @@
         @endif
     @else
         @if ($albums->isNotEmpty())
-            <x-block name="album-grid" :albums="$albums" />
+            @if ($loadMore ?? false)
+                {{-- A theme asked for "Show N more" instead of page numbers (@include('albums.partials.list', ['loadMore' => true])). --}}
+                <div x-data="ogLoadMore" data-og-more="albums" x-on:click="more($event)">
+                    @unless ($albums->onFirstPage())
+                        {{-- Opened on a later page: a way back, outside the parts "Show more" copies from the next page. --}}
+                        <p class="mb-8 text-sm"><a href="{{ $albums->previousPageUrl() }}" rel="prev" class="text-muted underline decoration-line underline-offset-4 hover:text-ink">{{ __('Show earlier albums') }}</a></p>
+                    @endunless
+                    <div data-og-more-list><x-block name="album-grid" :albums="$albums" /></div>
+                    {{-- The button needs the script (x-cloak hides it until then); without it, the usual pager shows. --}}
+                    <div data-og-more-pager>
+                        @if ($albums->hasMorePages())
+                            <div x-cloak x-show="true"><x-block name="load-more" :paginator="$albums" /></div>
+                        @endif
+                        <div class="mt-14" x-show="false">{{ $albums->links() }}</div>
+                    </div>
+                </div>
+            @else
+                <x-block name="album-grid" :albums="$albums" />
 
-            <div class="mt-14">{{ $albums->links() }}</div>
+                <div class="mt-14">{{ $albums->links() }}</div>
+            @endif
         @endif
 
         @if ($collections->isNotEmpty())
             <section aria-labelledby="collections" @class(['mt-14' => $albums->isNotEmpty()])>
-                <h2 id="collections" class="mb-5 text-title font-semibold">{{ __('Collections') }}</h2>
+                <div class="mb-5 flex flex-wrap items-baseline justify-between gap-4">
+                    <h2 id="collections" class="text-title font-semibold">{{ __('Collections') }}</h2>
+                    @if ($search === '' && $collections instanceof \Illuminate\Contracts\Pagination\Paginator && $collections->hasPages())
+                        <a href="{{ route('collections.index') }}" class="og-link text-sm">{{ __('See all') }}</a>
+                    @endif
+                </div>
                 <x-block name="album-grid" :albums="$collections" />
 
                 @if ($collections instanceof \Illuminate\Contracts\Pagination\Paginator)

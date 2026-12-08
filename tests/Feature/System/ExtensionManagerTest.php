@@ -82,7 +82,8 @@ describe('theme seams', function () {
         expect($html)->toContain('Tom&#039;s &lt;b&gt;&quot;camp&quot;&lt;/b&gt; &amp; more');
     });
 
-    it('renders pagination through the themeable block, with theme tokens', function () {
+    it('renders the core pagination block with theme tokens when no theme overrides it', function () {
+        useCoreViews();
         $html = pagedItems()->links()->toHtml();
 
         expect($html)->toContain('border-line', 'bg-canvas')
@@ -103,6 +104,7 @@ describe('theme seams', function () {
     ]);
 
     it('sums up the shown results as one translated sentence', function (string $locale, string $full, string $pastTheEnd) {
+        useCoreViews();
         app()->setLocale($locale);
         $text = fn (LengthAwarePaginator $items): string => (string) str(strip_tags($items->links()->toHtml()))->squish();
 

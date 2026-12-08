@@ -440,6 +440,7 @@ describe('as an admin', function () {
             $trashed = tap(Album::factory()->for($user, 'owner')->create())->delete();
             $unsorted = Photo::factory()->inAlbum(Album::inbox($user))->create(['uploader_id' => $user->id]);
             $onPage = Photo::factory()->inAlbum(Album::pageImages($user))->create(['uploader_id' => $user->id]);
+            $onSite = Photo::factory()->inAlbum(Album::siteImages($user))->create(['uploader_id' => $user->id]);
 
             $page = Livewire::test(EditUser::class, ['record' => $user->id])
                 ->mountAction(DeleteAction::class)
@@ -448,7 +449,7 @@ describe('as an admin', function () {
             $notice = collect($page->instance()->getSchema('mountedActionSchema0')->getFlatComponents())
                 ->first(fn ($component) => $component instanceof Text)
                 ->getContent();
-            expect($notice)->toStartWith('Their albums (3):')->toContain('Summer camp', 'Unsorted uploads')->not->toContain('Page images');
+            expect($notice)->toStartWith('Their albums (3):')->toContain('Summer camp', 'Unsorted uploads')->not->toContain('Page images', 'Site images');
 
             $page->callMountedAction()->assertHasNoFormErrors();
 
@@ -459,7 +460,8 @@ describe('as an admin', function () {
                 // Their system albums are merged into the new owner's own.
                 ->and($unsorted->fresh()->album_id)->toBe(Album::inbox($this->admin)->id)
                 ->and($onPage->fresh()->album_id)->toBe(Album::pageImages($this->admin)->id)
-                ->and(Album::withTrashed()->where('owner_id', $this->admin->id)->whereNotNull('system_album')->count())->toBe(2);
+                ->and($onSite->fresh()->album_id)->toBe(Album::siteImages($this->admin)->id)
+                ->and(Album::withTrashed()->where('owner_id', $this->admin->id)->whereNotNull('system_album')->count())->toBe(3);
         });
 
         it('gives the albums to another chosen person', function () {
@@ -487,11 +489,12 @@ describe('as an admin', function () {
                 ->and($album->fresh()->owner_id)->toBe($heir->id);
         });
 
-        it('moves the albums to the trash without a new owner, but keeps "Page images"', function () {
+        it('moves the albums to the trash without a new owner, but keeps "Page images" and "Site images"', function () {
             $user = User::factory()->create();
             $album = Album::factory()->for($user, 'owner')->create();
             $inbox = Album::inbox($user);
             $pageImages = Album::pageImages($user);
+            $siteImages = Album::siteImages($user);
 
             Livewire::test(EditUser::class, ['record' => $user->id])
                 ->callAction(DeleteAction::class, ['new_owner_id' => null])
@@ -504,7 +507,9 @@ describe('as an admin', function () {
                 ->and($album->owner_id)->toBeNull()
                 ->and(Album::withTrashed()->find($inbox->id)->trashed())->toBeTrue()
                 ->and($pageImages->fresh()->trashed())->toBeFalse()
-                ->and($pageImages->fresh()->owner_id)->toBeNull();
+                ->and($pageImages->fresh()->owner_id)->toBeNull()
+                ->and($siteImages->fresh()->trashed())->toBeFalse()
+                ->and($siteImages->fresh()->owner_id)->toBeNull();
         });
 
         it('searches new owners without offering who is being deleted, or anyone for a wildcard or a single letter', function () {

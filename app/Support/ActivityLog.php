@@ -696,6 +696,14 @@ class ActivityLog
             return 'Cover focus point';
         }
 
+        if ($key === 'starts_on') {
+            return 'Taken from';
+        }
+
+        if ($key === 'ends_on') {
+            return 'Until';
+        }
+
         if ($subject instanceof License) {
             $label = match ($key) {
                 'name' => 'Short name',

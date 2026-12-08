@@ -35,6 +35,11 @@ Route::middleware('files')->group(function () {
         ->whereIn('conversion', array_keys(Photo::CONVERSION_SIZES))
         ->name('pages.photo');
 
+    Route::get('/theme-photos/{photo}/{conversion?}', [ThemeAssetController::class, 'photo'])
+        ->whereNumber('photo')
+        ->whereIn('conversion', array_keys(Photo::CONVERSION_SIZES))
+        ->name('theme.photo');
+
     Route::middleware('auth')->group(function () {
         Route::get('/avatars/{user}', AvatarController::class)->name('avatars.show');
 

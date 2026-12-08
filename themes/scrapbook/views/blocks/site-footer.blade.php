@@ -1,14 +1,12 @@
-{{-- Block: site-footer (Scrapbook theme). Torn zig-zag edge, the site name scribbled on, page links as tags. --}}
+{{-- Block: site-footer (Scrapbook theme). A dashed rule, the site name, a short line and the page links. --}}
 @php
     $pages = \App\Support\Theme::pages('footer_pages');
     $text = \App\Support\Theme::option('footer_text', __('theme-scrapbook::site.footer_tagline'));
 @endphp
 
-<footer class="sb-footer sb-doodled">
-    @include('blocks.partials.scrapbook-doodles', ['flip' => true])
-
+<footer class="sb-footer">
     <div class="og-container sb-footer-inner">
-        <div>
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-1">
             <p class="sb-footer-name">{{ config('app.name') }}</p>
             <p class="sb-footer-text">{{ $text }}</p>
         </div>

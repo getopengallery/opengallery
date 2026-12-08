@@ -21,7 +21,7 @@ A self-hosted, privacy-focused photo gallery for individuals, families, clubs an
 
 | Media library | Scrapbook theme |
 | --- | --- |
-| ![The media library as a photo grid with filters](docs/assets/photos-media-grid.webp) | ![The gallery in the playful Scrapbook theme](docs/assets/themes-scrapbook.webp) |
+| ![The media library as a photo grid with filters](docs/assets/photos-media-grid.webp) | ![The gallery in the Scrapbook theme: white prints with handwritten captions on dotted paper](docs/assets/themes-scrapbook.webp) |
 
 ## Features
 
@@ -50,7 +50,7 @@ A self-hosted, privacy-focused photo gallery for individuals, families, clubs an
 - **Installable web app** for the home screen of phones and computers.
 - **Languages**: English and German included; every person can choose their own.
 - **Updates from the admin** (optional): new stable or development versions are announced and can be installed in one click, with signature checks, a database backup and automatic rollback.
-- **Themes and plugins**: included are the Default and Scrapbook themes and the **Identity providers** plugin for sign-in with OpenID Connect / OAuth 2.0 services such as Keycloak, Microsoft Entra ID, Google or GitHub.
+- **Themes and plugins**: included are the Default (plain and neutral), Scrapbook (white prints with handwritten captions) and Salon (a quiet portfolio with a featured photograph) themes and the **Identity providers** plugin for sign-in with OpenID Connect / OAuth 2.0 services such as Keycloak, Microsoft Entra ID, Google or GitHub.
 
 ## Installing
 

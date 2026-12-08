@@ -20,19 +20,20 @@
 @endphp
 
 <x-filament-panels::page>
-    <div class="og-stats-range">
+    {{-- One control: the presets, then a custom From–To range (choosing dates clears the preset). --}}
+    <div class="og-stats-range" role="group" aria-label="{{ __('Period') }}">
         <x-filament::tabs :label="__('Period')">
             @foreach ($ranges as $range)
                 <x-filament::tabs.item :active="$preset === $range" wire:click="setRange({{ $range->value }})">{{ $range->getLabel() }}</x-filament::tabs.item>
             @endforeach
         </x-filament::tabs>
 
-        <div class="og-stats-dates">
-            <label class="og-filter-field">
+        <div @class(['og-stats-dates', 'is-active' => $preset === null])>
+            <label class="og-stats-date">
                 <span>{{ __('From') }}</span>
                 <x-filament::input.wrapper :valid="! $invalidDates"><x-filament::input type="date" wire:model.live="from" :max="$today" /></x-filament::input.wrapper>
             </label>
-            <label class="og-filter-field">
+            <label class="og-stats-date">
                 <span>{{ __('To') }}</span>
                 <x-filament::input.wrapper :valid="! $invalidDates"><x-filament::input type="date" wire:model.live="until" :max="$today" /></x-filament::input.wrapper>
             </label>

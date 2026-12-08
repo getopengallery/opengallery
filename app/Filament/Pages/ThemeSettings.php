@@ -5,9 +5,11 @@ namespace App\Filament\Pages;
 use App\Enums\Permission;
 use App\Extensions\Manifest;
 use App\Extensions\ThemeManager;
-use App\Filament\Forms\Components\ImageUpload;
+use App\Filament\Forms\Components\MediaPickerField;
 use App\Filament\Pages\Concerns\HasSaveForm;
 use App\Models\Page as ContentPage;
+use App\Models\Photo;
+use App\Models\Tag;
 use App\Support\ActivityLog;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CodeEditor;
@@ -35,7 +37,7 @@ use Livewire\Attributes\Url;
  * ("settings": sections of fields), rendered as a form.
  *
  * Field types: text, textarea, toggle, select (options), layout (options,
- * shown as buttons), image, pages, palette, colors (tokens), css.
+ * shown as buttons), image, pages, tags, palette, colors (tokens), css.
  * Optional keys: label, help, default, visible_if {key: value},
  * block (the field picks that block's variant), css_variable.
  *
@@ -70,7 +72,8 @@ class ThemeSettings extends Page
 
         abort_if($themes->settingSections($this->theme) === [], 404);
 
-        $this->form->fill($themes->options($this->theme));
+        // An image uploaded in older versions stays in use until a photo replaces it; the picker shows only photos.
+        $this->form->fill(collect($themes->options($this->theme))->map(fn (mixed $value) => ThemeManager::isUploadedFile($value) ? null : $value)->all());
     }
 
     public function getTitle(): string|Htmlable
@@ -120,11 +123,26 @@ class ThemeSettings extends Page
         $previous = $themes->options($this->theme);
         $values = $this->form->getState();
 
-        // Remove images that were replaced or cleared.
         foreach ($themes->settingFields($this->theme) as $field) {
-            $old = $previous[$field['key']] ?? null;
-            if ($field['type'] === 'image' && is_string($old) && $old !== ($values[$field['key']] ?? null)) {
-                Storage::disk(ThemeManager::UPLOAD_DISK)->delete($old);
+            if ($field['type'] !== 'image' || ! array_key_exists($field['key'], $values)) {
+                continue;
+            }
+
+            $key = $field['key'];
+            $old = $previous[$key] ?? null;
+
+            // Only photos this person can see (the picker offers no others).
+            if (filled($values[$key]) && ! Photo::query()->visibleTo(auth()->user())->whereKey((int) $values[$key])->exists()) {
+                $values[$key] = null;
+            }
+
+            // An image uploaded in older versions is kept until a photo replaces it, then its file is removed.
+            if (ThemeManager::isUploadedFile($old)) {
+                if (blank($values[$key])) {
+                    $values[$key] = $old;
+                } else {
+                    Storage::disk(ThemeManager::UPLOAD_DISK)->delete($old);
+                }
             }
         }
 
@@ -157,16 +175,20 @@ class ThemeSettings extends Page
             'toggle' => Toggle::make($key),
             'select' => Select::make($key)->options($options)->selectablePlaceholder(false),
             'layout' => ToggleButtons::make($key)->options($options)->inline(),
-            'image' => ImageUpload::make($key)
-                ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-                ->maxSize((int) ($field['max_kb'] ?? 4096))
-                ->disk(ThemeManager::UPLOAD_DISK)
-                ->directory('themes/'.$this->theme)
-                ->visibility('private'),
+            'image' => MediaPickerField::make($key)
+                ->chooseLabel(__('Choose image'))
+                ->confirmLabel(__('Use this image'))
+                ->pickerHeading(__('Choose an image'))
+                ->uploadTo('site-images'),
             'pages' => Select::make($key)
                 ->multiple()
                 ->options(fn () => ContentPage::published()->orderBy('sort_order')->pluck('title', 'id'))
                 ->helperText(Manifest::text($field['help'] ?? null) ?? __('Published pages, in the order you pick them. Create pages under Gallery → Pages.')),
+            'tags' => Select::make($key)
+                ->multiple()
+                ->searchable()
+                ->options(fn () => Tag::query()->orderBy('name')->pluck('name', 'id'))
+                ->helperText(Manifest::text($field['help'] ?? null) ?? __('Tags, in the order you pick them.')),
             'palette' => ToggleButtons::make($key)
                 ->options(collect(app(ThemeManager::class)->palettes($this->theme))->map(fn ($p, $k) => Manifest::text($p['label'] ?? $k))->all())
                 ->inline()
@@ -185,8 +207,12 @@ class ThemeSettings extends Page
             // Manifest texts are translated already (Manifest::text()).
             $component->label($label)->translateLabel(false)->default($field['default'] ?? null);
 
-            if (isset($field['help']) && $field['type'] !== 'pages') {
+            if (isset($field['help']) && ! in_array($field['type'], ['pages', 'tags'], true)) {
                 $component->helperText(Manifest::text($field['help']));
+            }
+
+            if ($field['type'] === 'image' && ThemeManager::isUploadedFile(app(ThemeManager::class)->options($this->theme)[$key] ?? null)) {
+                $component->helperText(trim(Manifest::text($field['help'] ?? null).' '.__('An image uploaded earlier is still shown. Choose one here to replace it.')));
             }
         }
 
@@ -204,7 +230,7 @@ class ThemeSettings extends Page
 
         // Let fields that others depend on refresh the form.
         $dependedOn = collect(app(ThemeManager::class)->settingFields($this->theme))->flatMap(fn ($f) => array_keys((array) ($f['visible_if'] ?? [])));
-        if ($dependedOn->contains($key) && method_exists($component, 'live')) {
+        if ($dependedOn->contains($key)) {
             $component->live();
         }
 

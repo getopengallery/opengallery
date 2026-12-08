@@ -48,4 +48,4 @@ it('keeps text readable (WCAG 4.5:1) in every palette of a bundled theme, light 
 
     expect($themes->palettes($slug))->not->toBeEmpty()
         ->and($failures)->toBe([]);
-})->with(['default', 'scrapbook']);
+})->with(['default', 'scrapbook', 'salon']);

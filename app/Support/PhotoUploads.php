@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Storage;
  * upload_max_filesize / post_max_size nor the request time limit caps how
  * large a photo or a batch may be:
  *
- * - where uploads may go ("album:{id}", "inbox", "page-images"),
+ * - where uploads may go ("album:{id}", "inbox", "page-images", "site-images"),
  * - the size of one chunk (fits the PHP limits) and of one photo,
  * - where unfinished uploads are kept (local disk, `upload-chunks/{user}`),
  * - whether this PHP process has the memory to decode an image with GD.
@@ -78,7 +78,7 @@ class PhotoUploads
                 && $user->can('upload', $album);
         }
 
-        return $usesAdmin && in_array($target, ['inbox', 'page-images'], true);
+        return $usesAdmin && in_array($target, ['inbox', 'page-images', 'site-images'], true);
     }
 
     /**
@@ -139,6 +139,7 @@ class PhotoUploads
         return match (true) {
             $target === 'inbox' => Album::inbox($user),
             $target === 'page-images' => Album::pageImages($user),
+            $target === 'site-images' => Album::siteImages($user),
             default => Album::find((int) substr($target, 6)),
         };
     }

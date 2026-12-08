@@ -21,7 +21,7 @@ it('gives everyone their own "Unsorted uploads" and "Page images"', function (st
 
     expect($annas->album)->owner_id->toBe($anna->id)->system_album->toBe($target)
         ->and($bens->album)->owner_id->toBe($ben->id)->system_album->toBe($target);
-})->with([Album::INBOX, Album::PAGE_IMAGES]);
+})->with([Album::INBOX, Album::PAGE_IMAGES, Album::SITE_IMAGES]);
 
 it('uses the "Unsorted uploads" a parallel upload has just created', function () {
     $owner = User::factory()->create();

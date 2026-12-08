@@ -94,8 +94,9 @@ return [
         ],
         'album_grid_layout' => [
             'label' => 'Album tiles',
-            'help' => 'Grid shows up to four albums per row. Large shows two, with bigger covers.',
+            'help' => 'Three per row gives each album room. Grid shows up to four albums per row. Large shows two, with bigger covers.',
             'options' => [
+                'three' => 'Three per row',
                 'grid' => 'Grid',
                 'large' => 'Large',
             ],
@@ -107,6 +108,18 @@ return [
                 'justified_rows' => 'Justified rows',
                 'square_crops' => 'Square crops',
             ],
+        ],
+        'tag_filter' => [
+            'label' => 'Tag filter',
+            'help' => 'The tags above the albums on the home page. All tags shows every tag of the listed albums. Only chosen tags shows the ones you pick below, in that order.',
+            'options' => [
+                'all' => 'All tags',
+                'chosen' => 'Only chosen tags',
+                'off' => 'Hidden',
+            ],
+        ],
+        'tag_filter_tags' => [
+            'label' => 'Tags to show',
         ],
         'landing_on_home' => [
             'label' => 'Show above the album list',

@@ -26,6 +26,7 @@ The tables OpenGallery creates, what each column means and how the models relate
 | `owner_id` | Owner (`users.id`), nullable. Deleting the user only clears it (`nullOnDelete`); `App\Support\AccountDeletion` decides beforehand what happens to the albums (see [Deleting users](access-model.md#deleting-users)). Albums without an owner are reachable by staff only. |
 | `created_by` | Who created the album (`users.id`), nullable, `nullOnDelete`, set on create and not fillable. Lets someone delete a sub-album they created through a collaborator role, because `owner_id` is the parent's owner. |
 | `title`, `description` | Shown on the site |
+| `place`, `starts_on`, `ends_on` | Optional place (string, 255) and date range (dates) of the photos, written in the album form and in `AlbumSettings::EDITOR_FIELDS`. `ends_on` is empty for a single day and not before `starts_on`. `Album::dateRange()` formats them in the reader's language ("12 August 2025" or "12 August 2025 – 19 August 2025"). |
 | `slug` | Unique; used in URLs (`getRouteKeyName()`). Generated from the title plus six random characters on create. |
 | `visibility` | `App\Enums\Visibility` value (see [Access model](access-model.md)) |
 | `share_token` | 40 characters while the album is unlisted, null otherwise |
@@ -42,7 +43,9 @@ The tables OpenGallery creates, what each column means and how the models relate
 
 Relations: `owner()`, `parent()`, `children()` (ordered by `sort_order`), `photos()`, `ownedPhotos()`, `collectedPhotos()`, `coverPhoto()`, `sharedUsers()`, `sharedGroups()`, `collaborators()`, `collaboratorGroups()`.
 
-Every person can have two **system albums**, created on demand by `Album::inbox(User)` ("Unsorted uploads") and `Album::pageImages(User)` ("Page images"). `system_album` (`inbox`, `page-images` or null) marks them, with a unique index on `owner_id` + `system_album`; a trashed system album is restored when it is needed again. Before migration `2026_11_14_215133_give_everyone_their_own_system_albums` there was one of each for the whole site (slugs `unsorted-uploads`, `page-images`); the migration moved other people's photos into their own.
+`Album::uploaderNames(?User $viewer, int $limit = 3)` lists, alphabetically, the members who uploaded the album's own photos; it is empty for guests, because names are for members.
+
+Every person can have three **system albums**, created on demand by `Album::inbox(User)` ("Unsorted uploads"), `Album::pageImages(User)` ("Page images") and `Album::siteImages(User)` ("Site images", photos uploaded in a theme's settings). `system_album` (`inbox`, `page-images`, `site-images` or null) marks them, with a unique index on `owner_id` + `system_album`; a trashed system album is restored when it is needed again. Before migration `2026_11_14_215133_give_everyone_their_own_system_albums` there was one of each for the whole site (slugs `unsorted-uploads`, `page-images`); the migration moved other people's photos into their own.
 
 ### `photos` (`App\Models\Photo`, soft deletes, implements `HasMedia`)
 

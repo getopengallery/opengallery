@@ -23,6 +23,12 @@ On small screens the links are collected behind a menu button. In that menu, you
 
 The home page lists the top-level albums the visitor may see, 24 per page, with their cover and number of photos. Top-level [collections](../content/albums.md#collections) follow in their own **Collections** section below, with their own page controls. Albums and collections inside other albums are listed on their parent album's page instead. An empty "Unsorted uploads" is not listed. While collections are switched off in the [site settings](../administration/settings.md#albums), no collections are shown anywhere.
 
+When collections fill more than one page (24), a **See all** link next to **Collections** opens `/collections`, a page that lists every collection. It exists only while collections are on, and, while public albums are off, visitors who are not logged in are sent to the home page.
+
+While tagging is on, a row of tag chips (**All** and the tags of the listed albums and collections) filters the home page: choose a tag to see only the albums with it, **All** to see everything again. Tags of albums behind a password the visitor has not entered are not offered. The Default theme can show only chosen tags or none (see [Customizing the Default theme](../administration/themes.md#customizing-the-default-theme)).
+
+Some themes add more to the home page. Scrapbook and Default show a line such as "12 albums and 340 photos" counting every listed album, not only the current page. Salon and Scrapbook show **Show 24 more albums** under the albums, which adds the next albums to the page instead of opening a new one (without JavaScript the usual page numbers remain). When someone opens such a list on a later page, for example from a link, **Show earlier albums** above the albums goes back to the previous page. See [Themes](../administration/themes.md).
+
 The search field at the top finds albums and collections by title, description or [tag](../content/tags.md), also albums inside other albums. While tagging is on it also finds photos by tag, shown below the albums. It only finds what the visitor could also reach by clicking through the lists: an album inside an album they may not see stays out of the results. **Show all albums** goes back to the full list.
 
 What visitors who are not logged in see depends on the [site settings](../administration/settings.md#users--visitors):
@@ -34,9 +40,13 @@ What visitors who are not logged in see depends on the [site settings](../admini
 
 ## Albums and photos
 
-An album's page shows its title and description, the albums and, in a separate **Collections in ...** section, the collections inside it that the visitor may see (24 per page each), and its photos in the album's photo order, 60 per page.
+An album's page shows its title and description, its place and dates when the album has them (see [Place and dates](../content/albums.md#place-and-dates)), the albums and, in a separate **Collections in ...** section, the collections inside it that the visitor may see (24 per page each), and its photos in the album's photo order, 60 per page.
 
 When downloads are turned on for the site and an album lets visitors download photos, everyone who may open it also sees **Download all**, which downloads all its photos as one zip file. People who manage the album also see buttons at the top of its page: **Add photos** (with the permission "Upload photos") opens the album in the admin with the photo picker already open, **Edit album** opens its settings, and for unlisted albums **Copy link** copies the link to send. Visitors never see these buttons.
+
+In the Salon theme, **Next series** at the foot of an album's page leads to the next album, or collection, in the same order as the list it sits in: the home page, or the page of the album it is inside. It is missing on the last one. The other themes show nothing there.
+
+Adding `#slideshow` to an album's address opens the photo viewer on the first photo and starts the slideshow, while the slideshow is turned on. Scrapbook uses it for **Start the slideshow** in the newest-album spread, shown when the album has more than one photo.
 
 Click a photo to view it large, on a dark background with its title and its position in the album (for example "62 / 140", counted across all pages). Below the photo, the viewer shows its description and the date it was taken, when there are any; an administrator can choose another detail, such as the image name, the license or the camera settings, or nothing (see [Photo information](../administration/settings.md#photo-information)). Photos and galleries placed in a page show nothing below the photo. In this view:
 
@@ -93,7 +103,7 @@ After logging in, people land on **My albums**, or on the page they were trying 
 
 **My albums** shows the albums you own and, under **Shared with you**, albums that were shared with you or one of your groups, and albums you [work on as a collaborator](../content/sharing.md#working-on-an-album-together), with your role. Your [collections](../content/albums.md#collections) follow under **Your collections** and the ones shared with you under **Collections shared with you**. Each part shows 24 per page.
 
-Your private [system albums](../content/albums.md#system-albums) are treated differently. "Page images" is listed among your own albums. "Unsorted uploads" is not: it sits in the first row next to the [Favorites](#favorites) tile, and, like Favorites, is only shown while it holds photos, so an empty one is hidden.
+Your private [system albums](../content/albums.md#system-albums) are treated differently. "Page images" and "Site images" are listed among your own albums. "Unsorted uploads" is not: it sits in the first row next to the [Favorites](#favorites) tile, and, like Favorites, is only shown while it holds photos, so an empty one is hidden.
 
 People who may create albums and open the admin area also see a **New album** button here, which opens the album form in the admin, and while collections are on a **New collection** button. The same button appears on the home page while it lists no albums.
 

@@ -40,7 +40,7 @@ These changes use `updateQuietly()`, so they never show up in the activity log. 
 
 ### System albums
 
-`Album::inbox(User)` ("Unsorted uploads", where uploads without a chosen album land and where photos taken out of an album go) and `Album::pageImages(User)` ("Page images") return that person's own system album, creating it (private) or restoring it from the trash when needed. `albums.system_album` (`Album::INBOX` = `inbox`, `Album::PAGE_IMAGES` = `page-images`) marks them, unique per owner; `Album::isSystem()` checks it. Never look them up by slug or title.
+`Album::inbox(User)` ("Unsorted uploads", where uploads without a chosen album land and where photos taken out of an album go), `Album::pageImages(User)` ("Page images") and `Album::siteImages(User)` ("Site images", uploads from a theme's `image` settings field) return that person's own system album, creating it (private) or restoring it from the trash when needed. `albums.system_album` (`Album::INBOX` = `inbox`, `Album::PAGE_IMAGES` = `page-images`, `Album::SITE_IMAGES` = `site-images`) marks them, unique per owner; `Album::isSystem()` checks it. Never look them up by slug or title.
 
 ## The media library
 
@@ -114,7 +114,7 @@ PickMediaAction::make('addFromLibrary')
 | `multiple()` | Allow several photos (default: one) |
 | `confirmLabel()` | Text of the confirm button (default "Use selected photos") |
 | `scopeAlbum($id, 'only'\|'exclude')` | Adds a filter, on by default, that shows only that album's photos or hides them |
-| `uploadTo()` | Where uploads go: `album:{id}`, `inbox` or `page-images`; null hides the drop zone |
+| `uploadTo()` | Where uploads go: `album:{id}`, `inbox`, `page-images` or `site-images`; null hides the drop zone |
 | `onPicked()` | JavaScript run after picking, with `ids` (photo ids) and `items` (`Photo::pickerItem()` of each) in scope |
 
 When the person confirms, `MediaPicker::pick()` dispatches the browser event `media-picked` with `{key, items}`; the action closes its modal and runs `onPicked`. Each item is `Photo::pickerItem()`: `{id, title, thumb, small, ratio}`, where `thumb` and `small` are addresses (null until the conversion exists). `MediaPickerField::getItems()` returns the same shape for the photos in the field's state, so add anything the field needs to know about a photo there.
@@ -142,7 +142,7 @@ For a single photo, `->focusPointIn('cover_focus')` opens the focus dialog (see 
 
 ### Uploads in the picker
 
-The drop zone appears when `PhotoUploads::allows($uploadTo, $user)` is true: the person has `access admin panel` and `upload photos`, and either may `upload` to the target album or the target is `inbox` or `page-images`. A collaborator needs neither permission for an `album:{id}` target, and gets a picker limited to that album's photos and their own uploads (see [Collaboration](../architecture/access-model.md#collaboration)). Finished uploads come back through `MediaPicker::addUploaded()`, which keeps only the person's own visible photos and selects them.
+The drop zone appears when `PhotoUploads::allows($uploadTo, $user)` is true: the person has `access admin panel` and `upload photos`, and either may `upload` to the target album or the target is `inbox`, `page-images` or `site-images`. A collaborator needs neither permission for an `album:{id}` target, and gets a picker limited to that album's photos and their own uploads (see [Collaboration](../architecture/access-model.md#collaboration)). Finished uploads come back through `MediaPicker::addUploaded()`, which keeps only the person's own visible photos and selects them.
 
 Core's openers use these targets:
 
@@ -151,6 +151,7 @@ Core's openers use these targets:
 | Album form: photos and cover (`AlbumForm`) | `inbox` |
 | Album's Photos section: "Add photos" (`PhotosRelationManager`) | `album:{id}` |
 | Page photo and gallery blocks (`PhotoBlock`, `GalleryBlock`) | `page-images` |
+| Theme settings `image` fields (`ThemeSettings`) | `site-images` |
 
 Photos uploaded in an existing album's picker go straight into that album (logged once per batch as uploaded). The album's grid shows them when the picker closes, even without choosing, because closing it renders the page behind it again. Photos uploaded for an album that does not exist yet, or for a cover, land in the uploader's "Unsorted uploads" first and leave it when an album adds them.
 

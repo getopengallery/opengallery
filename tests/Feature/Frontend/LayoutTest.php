@@ -79,17 +79,20 @@ describe('the site name and look', function () {
         expect(app(ThemeManager::class)->cssVariables())->toContain('--og-primary: 255 0 0;');
     });
 
-    it('lets a palette set corners and typeface until the owner picks their own, and keeps the header in view only when turned on', function () {
-        $this->get(route('home'))->assertDontSee('sticky top-0', false);
+    it('lets a palette set corners and typeface until the owner picks their own, and keeps the header in view unless turned off', function () {
+        $this->get(route('home'))->assertSee('sticky top-0', false);
 
         themeOptions(['palette' => 'neutral']);
         expect(app(ThemeManager::class)->cssVariables())->toContain('--og-radius: 6px;', "--og-font-sans: 'Hanken Grotesk Variable';")
             ->not->toContain('--og-header-canvas'); // header follows the page colours
 
-        themeOptions(['palette' => 'exp', 'header_sticky' => true]);
+        themeOptions(['palette' => 'exp']);
         expect(app(ThemeManager::class)->cssVariables())->toContain('--og-primary: 255 92 53;', '--og-radius: 14px;', '--og-font-sans: ui-serif, Georgia, serif;')
             ->toContain('--og-header-canvas: 255 92 53;', '--og-header-ink: 34 21 18;'); // dark text on the orange header from the logo
         $this->get(route('home'))->assertSee('class="og-header', false)->assertSee('sticky top-0', false);
+
+        themeOptions(['palette' => 'exp', 'header_sticky' => false]);
+        $this->get(route('home'))->assertSee('class="og-header', false)->assertDontSee('sticky top-0', false);
 
         themeOptions(['palette' => 'exp', 'radius' => '0px', 'font' => "'Hanken Grotesk Variable'"]);
         expect(app(ThemeManager::class)->cssVariables())->toContain('--og-radius: 0px;', "--og-font-sans: 'Hanken Grotesk Variable';")
@@ -159,6 +162,30 @@ describe('the landing page', function () {
             ->assertOk()
             ->assertHeader('X-Content-Type-Options', 'nosniff');
         $this->get(route('theme.upload', ['path' => 'branding/logo.png']))->assertNotFound();
+    });
+
+    it('shows a photo chosen in the theme settings to guests, even from a private album, and no other photo', function () {
+        Storage::fake('gallery');
+        applySiteSettings([SiteSettings::PUBLIC_ALBUMS => false]);
+        $private = Album::factory()->visibility(Visibility::Private)->create();
+        $chosen = galleryPhoto($private, name: 'Chosen.jpg', width: 300, height: 200);
+        $other = galleryPhoto($private, name: 'Other.jpg', width: 300, height: 200);
+        themeOptions(['landing_layout' => 'cover', 'landing_image' => $chosen->id]);
+        $url = route('theme.photo', [$chosen, 'preview']);
+
+        expect(app(ThemeManager::class)->imageUrl('landing_image'))->toBe($url);
+        $this->get(route('home'))->assertSee($url, false);
+        $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/webp');
+        $this->get(route('theme.photo', [$other, 'preview']))->assertNotFound();
+        $this->get(route('media.show', [$chosen->original(), 'preview']))->assertNotFound();
+    });
+
+    it('serves no photo that was chosen only for a theme that is not active', function () {
+        Storage::fake('gallery');
+        $photo = galleryPhoto(Album::factory()->visibility(Visibility::Private)->create(), name: 'Chosen.jpg', width: 300, height: 200);
+        app(ThemeManager::class)->saveOptions('scrapbook', ['landing_image' => $photo->id]);
+
+        $this->get(route('theme.photo', [$photo, 'preview']))->assertNotFound();
     });
 
     it('keeps the menu button, panel and log-in link in the header for a guest on the landing page', function () {

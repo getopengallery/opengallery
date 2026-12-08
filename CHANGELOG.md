@@ -6,8 +6,23 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 
 ### Added
 
+- New looks for the **Default** and **Scrapbook** themes (calmer, with three albums per row, a frosted header, white prints and handwritten captions), and a new **Salon** theme, a quiet portfolio with one big featured photograph. Saved theme settings are kept where the setting still exists.
+- Theme images (the landing and login images, Salon's featured photograph) are **chosen from the media library**, like album covers, or uploaded in the picker. New uploads go into a private **Site images** album. A chosen photo is shown to every visitor while the theme uses it; location data is left out for people who cannot edit it. Images uploaded in earlier versions keep showing until you choose a photo to replace them.
+- The **Default** theme can show all, only chosen or no **tag chips** above the albums (settings **Tag filter** and **Tags to show**). Theme authors get a new `tags` settings field type.
+- Albums can have a **place** and a **date range** ("Taken from" and "Until"), shown at the top of the album page.
+- **Tag chips** on the home page filter the albums by tag, and themes can show how many albums and photos are listed.
+- A page listing **every collection** at `/collections`, with a **See all** link on the home page when they fill more than one page.
+- In the Salon theme, each album page links to the next album at the bottom as **Next series**.
+- A link to an album ending in `#slideshow` starts the slideshow right away.
+- Themes can load **more albums in place** with a "Show more" button. Salon and Scrapbook do; visitors without JavaScript still get the page numbers. When such a list is opened on a later page, **Show earlier albums** goes back.
 - **App passwords** on the profile. Apps that cannot show a login page sign in with one instead of the account password. They are made with a name, shown once, listed with when they were last used and revoked one by one; changing the password or signing out other devices does not revoke them. They skip two-factor sign-in.
 - **WebDAV** at `/dav`: people can open the albums they may work on as a network drive in Finder, Windows Explorer, Linux file managers and apps such as Cyberduck, upload photos, create, rename and delete albums, and move and delete photos. Off by default; turn it on under **Settings → Users & visitors**. It needs the new permission "Use WebDAV", which admins, moderators and uploaders get, and an app password.
+
+### Changed
+
+- On the statistics page, the period presets and the **From** and **To** dates are one bar.
+- **For theme authors:** the top of the album page is now the `album-header` block, and there are new `album-next` (empty in core; Salon fills it), `album-filter` and `load-more` blocks. A theme that replaces `albums/show.blade.php` should use them. See **Blocks** in the developer documentation.
+- **For theme authors:** child themes of Scrapbook lose its old views, its doodles partial and its overrides of core wording. Default's defaults changed: the header stays visible while scrolling and albums are shown three per row. Saved settings are kept where the keys match. Theme `image` fields now store a photo id instead of a file, and `max_kb` is ignored. See **Writing themes** in the developer documentation.
 
 ### Fixed
 

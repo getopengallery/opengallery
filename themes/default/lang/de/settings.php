@@ -94,8 +94,9 @@ return [
         ],
         'album_grid_layout' => [
             'label' => 'Albumkacheln',
-            'help' => 'Raster zeigt bis zu vier Alben pro Reihe. Groß zeigt zwei mit größeren Titelbildern.',
+            'help' => 'Drei pro Zeile lässt jedem Album Platz. Raster zeigt bis zu vier Alben pro Reihe. Groß zeigt zwei mit größeren Titelbildern.',
             'options' => [
+                'three' => 'Drei pro Zeile',
                 'grid' => 'Raster',
                 'large' => 'Groß',
             ],
@@ -107,6 +108,18 @@ return [
                 'justified_rows' => 'Bündige Reihen',
                 'square_crops' => 'Quadratische Ausschnitte',
             ],
+        ],
+        'tag_filter' => [
+            'label' => 'Tag-Filter',
+            'help' => 'Die Tags über den Alben auf der Startseite. Alle Tags zeigt jeden Tag der aufgelisteten Alben. Nur ausgewählte Tags zeigt die unten gewählten, in dieser Reihenfolge.',
+            'options' => [
+                'all' => 'Alle Tags',
+                'chosen' => 'Nur ausgewählte Tags',
+                'off' => 'Ausgeblendet',
+            ],
+        ],
+        'tag_filter_tags' => [
+            'label' => 'Angezeigte Tags',
         ],
         'landing_on_home' => [
             'label' => 'Über der Albenliste zeigen',

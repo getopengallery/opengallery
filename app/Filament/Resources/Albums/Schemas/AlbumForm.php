@@ -19,6 +19,7 @@ use App\Support\Dashboard\DashboardLayout;
 use App\Support\FocusPoint;
 use App\Support\Mailing;
 use App\Support\SiteSettings;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Radio;
@@ -101,6 +102,17 @@ class AlbumForm
                 Textarea::make('description')
                     ->rows(3)
                     ->columnSpanFull(),
+                TextInput::make('place')
+                    ->label(__('Place'))
+                    ->placeholder(__('For example Dolomites, Italy'))
+                    ->maxLength(255)
+                    ->columnSpanFull(),
+                DatePicker::make('starts_on')
+                    ->label(__('Taken from'))
+                    ->helperText(__('Leave "Until" empty for a single day.')),
+                DatePicker::make('ends_on')
+                    ->label(__('Until'))
+                    ->afterOrEqual('starts_on'),
                 TagPicker::make('tag_names')
                     ->columnSpanFull(),
                 Toggle::make('tags_apply_to_sub_albums')

@@ -6,6 +6,7 @@ use App\Enums\AlbumKind;
 use App\Extensions\PinnedTiles;
 use App\Models\Album;
 use App\Models\Photo;
+use App\Models\Tag;
 use App\Support\ActivityLog;
 use App\Support\AlbumAccess;
 use App\Support\AlbumCollaboration;
@@ -23,6 +24,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -57,22 +60,73 @@ class AlbumController extends Controller
             ]);
         }
 
-        $listed = fn (AlbumKind $kind) => Album::query()
-            ->listableFor($request->user())
-            ->whereNull('parent_id')
-            ->where('albums.kind', $kind->value)
-            // An empty "Unsorted uploads" stays hidden, as on My albums.
-            ->where(fn ($query) => $query->whereNull('system_album')->orWhere('system_album', '!=', Album::INBOX)->orWhereHas('ownedPhotos'))
-            ->with('coverPhoto.media')
-            ->withPhotoCount()
-            ->orderBy('sort_order')
-            ->latest();
+        [$tags, $tag, $tagged] = $this->homeTags($request);
+
+        $listed = fn (AlbumKind $kind) => Album::query()->onHome($request->user(), $kind)
+            ->when($tag, fn ($query) => $query->whereIntegerInRaw('albums.id', $tagged));
 
         return view('albums.index', [
-            'albums' => $listed(AlbumKind::Album)->paginate(24)->withQueryString(),
-            'collections' => $listed(AlbumKind::Collection)->paginate(24, pageName: 'collections')->withQueryString(),
+            'albums' => $listed(AlbumKind::Album)->with('coverPhoto.media')->withPhotoCount()->paginate(24)->withQueryString(),
+            'collections' => $listed(AlbumKind::Collection)->with('coverPhoto.media')->withPhotoCount()->paginate(24, pageName: 'collections')->withQueryString(),
+            // Every listed album's photos, not only this page's (collections show photos that already sit in albums).
+            'photoTotal' => (int) DB::query()->fromSub($listed(AlbumKind::Album)->withPhotoCount()->reorder(), 'listed')->sum('photos_count'),
+            'tags' => $tags,
+            'tag' => $tag,
             'search' => '',
         ]);
+    }
+
+    /** Every collection the home page lists, on pages of their own ("See all" next to Collections). */
+    public function collections(Request $request): View|RedirectResponse
+    {
+        abort_unless(SiteSettings::collectionsEnabled(), 404);
+
+        if (! $request->user() && ! SiteSettings::publicAlbumsEnabled()) {
+            return redirect()->route('home');
+        }
+
+        return view('albums.collections', [
+            'collections' => Album::query()->onHome($request->user(), AlbumKind::Collection)
+                ->with('coverPhoto.media')->withPhotoCount()->paginate(24)->withQueryString(),
+        ]);
+    }
+
+    /**
+     * The tags of the albums and collections on the home page, the one chosen
+     * with ?tag= (ignored when unknown or tagging is off) and the IDs it keeps.
+     * A tag is part of an album's content, so, as in search, an album behind a
+     * password the visitor has not entered adds no tag and is never matched.
+     *
+     * @return array{0: Collection<int, Tag>, 1: ?Tag, 2: list<int>}
+     */
+    private function homeTags(Request $request): array
+    {
+        if (! SiteSettings::taggingEnabled()) {
+            return [collect(), null, []];
+        }
+
+        $user = $request->user();
+        // shortcut: loads every home album to check passwords; fine for hundreds, move the check into SQL for thousands.
+        $openIds = collect(AlbumKind::cases())
+            ->flatMap(fn (AlbumKind $kind) => Album::query()->onHome($user, $kind)->get())
+            ->filter(fn (Album $album) => AlbumSearch::canOpen($album, $user))
+            ->map(fn (Album $album) => $album->id)
+            ->values()
+            ->all();
+
+        $tags = Tag::query()
+            ->whereHas('albums', fn ($albums) => $albums->whereIntegerInRaw('albums.id', $openIds))
+            ->orderBy('name')
+            ->get();
+
+        $wanted = is_string($request->query('tag')) ? Tag::normalize($request->query('tag')) : '';
+        $tag = $wanted === '' ? null : $tags->firstWhere('normalized', $wanted);
+
+        $tagged = $tag
+            ? $tag->albums()->whereIntegerInRaw('albums.id', $openIds)->pluck('albums.id')->all()
+            : [];
+
+        return [$tags, $tag, $tagged];
     }
 
     /** Albums the user owns, and albums shared with them or that they work on as a collaborator. */
@@ -132,6 +186,7 @@ class AlbumController extends Controller
         $inside = fn (AlbumKind $kind, string $page) => $album->children()
             ->where(fn ($query) => $query->listableFor($request->user())->orWhereIn('albums.id', $unlocked))
             ->where('albums.kind', $kind->value)
+            ->orderBy('albums.id')
             ->withPhotoCount()->with('coverPhoto.media')->paginate(24, pageName: $page)->withQueryString();
         $children = $inside(AlbumKind::Album, 'albums');
         $collectionChildren = $inside(AlbumKind::Collection, 'collections');
@@ -139,7 +194,40 @@ class AlbumController extends Controller
 
         $meta = PageMeta::album($album, $photos->total(), $shareToken);
 
-        return view('albums.show', compact('album', 'children', 'collectionChildren', 'photos', 'meta'));
+        // Only looked up when the theme's album-next block asks for it (core shows nothing there).
+        $next = fn (): ?Album => $this->nextAlbum($request, $album);
+
+        return view('albums.show', compact('album', 'children', 'collectionChildren', 'photos', 'meta', 'next'));
+    }
+
+    /**
+     * The album after this one in the list it sits in (the home page, or its
+     * parent's page), with the same filters and order, or null at the end or
+     * when the album is not in that list (opened through a share link).
+     */
+    private function nextAlbum(Request $request, Album $album): ?Album
+    {
+        $user = $request->user();
+
+        if ($album->parent) {
+            $unlocked = $album->parent->children()->whereIn('albums.id', AlbumAccess::unlockedIds())->get()
+                ->filter(fn (Album $child) => AlbumAccess::canView($user, $child))->modelKeys();
+            $siblings = $album->parent->children()
+                ->where(fn ($query) => $query->listableFor($user)->orWhereIn('albums.id', $unlocked))
+                ->where('albums.kind', $album->kind->value)
+                ->orderBy('albums.id');
+        } else {
+            $siblings = Album::query()->onHome($user, $album->kind);
+        }
+
+        $ids = $siblings->pluck('albums.id');
+        $position = $ids->search($album->id);
+
+        if ($position === false || ! $ids->has($position + 1)) {
+            return null;
+        }
+
+        return Album::query()->with('coverPhoto.media')->withPhotoCount()->find($ids[$position + 1]);
     }
 
     /**

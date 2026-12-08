@@ -127,8 +127,19 @@
     "php": "App\\Models\\Setting::put('theme', 'scrapbook');",
     "after_php": "App\\Models\\Setting::put('theme', 'default');"
   },
+  "themes-salon": {
+    "url": "/", "as": null,
+    "php": "App\\Models\\Setting::put('theme', 'salon');",
+    "after_php": "App\\Models\\Setting::put('theme', 'default');"
+  },
 
   "site-home": { "url": "/", "as": null },
+  "site-album-header": {
+    "url": "/albums/{album:Landscapes}", "as": "admin@example.com",
+    "php": "App\\Models\\Album::where('title', 'Landscapes')->first()->updateQuietly(['place' => 'Dolomites, Italy', 'starts_on' => '2026-07-12', 'ends_on' => '2026-07-19']);",
+    "after_php": "App\\Models\\Album::where('title', 'Landscapes')->first()->updateQuietly(['place' => null, 'starts_on' => null, 'ends_on' => null]);",
+    "clip": "main > div.og-container:has(h1)", "pad": 8, "viewport": [1440, 700]
+  },
   "site-login": { "url": "/login", "as": null },
   "site-lightbox": { "url": "/albums/{album:Mountains}", "as": null, "steps": [{ "click": "section[aria-label='Photos'] a" }, { "wait": 1000 }] },
   "site-my-albums": { "url": "/my-albums", "as": "hana@example.com" },

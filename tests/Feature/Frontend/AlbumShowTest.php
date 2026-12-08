@@ -750,3 +750,51 @@ describe('the buttons on the album page', function () {
             ->assertDontSee($collaborator->name);
     });
 });
+
+it('leaves out the next-album link unless the theme draws one', function (?string $theme) {
+    $theme === null || useTheme($theme);
+    $first = Album::factory()->visibility(Visibility::Public)->create(['sort_order' => 1]);
+    Album::factory()->visibility(Visibility::Public)->create(['sort_order' => 2, 'title' => 'Winter light']);
+
+    $this->get(route('albums.show', $first))->assertOk()->assertDontSee('Winter light')->assertDontSee('Next album')->assertDontSee('Next series');
+})->with(['Default' => [null], 'Scrapbook' => ['scrapbook']]);
+
+describe('where and when the photos were taken', function () {
+    it('writes no date, one date or a range, in the reader\'s language', function (?string $starts, ?string $ends, ?string $expected) {
+        $album = new Album(['starts_on' => $starts, 'ends_on' => $ends]);
+
+        expect($album->dateRange())->toBe($expected);
+    })->with([
+        'none' => [null, null, null],
+        'a start only' => ['2025-08-12', null, 'August 12, 2025'],
+        'an end only' => [null, '2025-08-12', 'August 12, 2025'],
+        'one day' => ['2025-08-12', '2025-08-12', 'August 12, 2025'],
+        'a range' => ['2025-08-12', '2025-08-19', 'August 12, 2025 – August 19, 2025'],
+    ]);
+
+    it('shows the place and dates in the album header, and no buttons to a guest', function () {
+        $album = Album::factory()->visibility(Visibility::Public)->create(['place' => 'Dolomites, Italy', 'starts_on' => '2025-08-12', 'ends_on' => '2025-08-19']);
+
+        $this->get(route('albums.show', $album))
+            ->assertOk()
+            ->assertSee('Dolomites, Italy · August 12, 2025 – August 19, 2025')
+            ->assertDontSee('Edit album')
+            ->assertDontSee('Add photos');
+
+        $this->get(route('albums.show', Album::factory()->visibility(Visibility::Public)->create(['place' => null])))->assertOk()->assertDontSee(' · ');
+    });
+});
+
+describe('who uploaded the photos', function () {
+    it('names the uploaders, alphabetically and at most three, to signed-in viewers only', function () {
+        $album = Album::factory()->visibility(Visibility::Public)->create();
+        foreach (['Zed', 'Amy', 'Cat', 'Bob', 'Dan', 'Amy'] as $name) {
+            Photo::factory()->inAlbum($album)->create(['uploader_id' => User::firstOrCreate(['name' => $name], User::factory()->raw(['name' => $name]))->id]);
+        }
+        Photo::factory()->inAlbum(Album::factory()->create())->create(['uploader_id' => User::factory()->create(['name' => 'Aaron'])->id]);
+
+        expect($album->uploaderNames(null))->toBe([])
+            ->and($album->uploaderNames(User::factory()->create()))->toBe(['Amy', 'Bob', 'Cat'])
+            ->and($album->uploaderNames(User::factory()->create(), 10))->toBe(['Amy', 'Bob', 'Cat', 'Dan', 'Zed']);
+    });
+});
