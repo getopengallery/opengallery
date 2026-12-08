@@ -230,7 +230,7 @@ class ThemeSettings extends Page
 
         // Let fields that others depend on refresh the form.
         $dependedOn = collect(app(ThemeManager::class)->settingFields($this->theme))->flatMap(fn ($f) => array_keys((array) ($f['visible_if'] ?? [])));
-        if ($dependedOn->contains($key) && method_exists($component, 'live')) {
+        if ($dependedOn->contains($key)) {
             $component->live();
         }
 
