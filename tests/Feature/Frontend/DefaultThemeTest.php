@@ -3,6 +3,7 @@
 use App\Enums\Visibility;
 use App\Models\Album;
 use App\Models\Photo;
+use App\Models\Tag;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Storage;
 
@@ -77,4 +78,18 @@ it('counts the albums and photos on the home page under the heading, with tag ch
 
     $this->get(route('home'))->assertOk()->assertSee('2 albums and 3 photos')->assertSee('name="tag" value="Beach"', false);
     $this->get(route('home', ['tag' => 'Beach']))->assertOk()->assertSee('1 album and 2 photos');
+});
+
+it('shows only the chosen tags as chips, in the chosen order, or none when the tag filter is off', function () {
+    useTheme('default');
+    tagged(Album::factory()->visibility(Visibility::Public)->create(), 'Beach', 'City', 'Forest');
+    $ids = fn (string ...$names) => array_map(fn (string $name) => Tag::where('name', $name)->value('id'), $names);
+    $unused = Tag::create(['name' => 'Unused', 'normalized' => 'unused']);
+
+    themeOptions(['tag_filter' => 'chosen', 'tag_filter_tags' => [...$ids('Forest', 'Beach'), $unused->id]]);
+    $page = $this->get(route('home'))->assertOk()->assertSee('aria-label="Filter albums"', false)->assertDontSee('value="City"', false)->assertDontSee('value="Unused"', false)->getContent();
+    expect(strpos($page, 'value="Forest"'))->toBeLessThan(strpos($page, 'value="Beach"'));
+
+    themeOptions(['tag_filter' => 'off']);
+    $this->get(route('home'))->assertOk()->assertDontSee('aria-label="Filter albums"', false)->assertSee('1 album');
 });

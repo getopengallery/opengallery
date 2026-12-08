@@ -7,6 +7,7 @@ use App\Extensions\ThemeManager;
 use App\Filament\Pages\ThemeSettings;
 use App\Models\Album;
 use App\Models\Page as ContentPage;
+use App\Models\Tag;
 use Filament\Forms\Components\Select;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -79,6 +80,21 @@ describe('as an admin', function () {
 
         Livewire::test(ThemeSettings::class)
             ->assertFormFieldExists('header_pages', fn (Select $field) => $field->getOptions() === [$early->id => 'Zebra', $late->id => 'Apple']);
+    });
+
+    it('saves the Default theme\'s tag filter with the chosen tags by id', function () {
+        $beach = Tag::create(['name' => 'Beach', 'normalized' => 'beach']);
+        $city = Tag::create(['name' => 'City', 'normalized' => 'city']);
+
+        Livewire::test(ThemeSettings::class)
+            ->assertFormFieldExists('tag_filter_tags', fn (Select $field) => $field->getOptions() === [$beach->id => 'Beach', $city->id => 'City'])
+            ->set('data.tag_filter', 'chosen')
+            ->set('data.tag_filter_tags', [$city->id, $beach->id])
+            ->call('save')
+            ->assertHasNoErrors();
+
+        expect(app(ThemeManager::class)->option('tag_filter'))->toBe('chosen')
+            ->and(array_map('intval', app(ThemeManager::class)->option('tag_filter_tags')))->toBe([$city->id, $beach->id]);
     });
 
     it('saves the Scrapbook settings, including CSS values bound to its own tokens', function () {
