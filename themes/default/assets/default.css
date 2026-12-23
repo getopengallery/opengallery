@@ -1,19 +1,17 @@
 /*
- * Default: more air and a calmer look. A softly blurred
+ * Default: more air and a calmer look. An opaque
  * sticky header, softer headings, covers that zoom a little on hover and
  * collections drawn as a stack of sheets. Colours stay on the --og-* tokens.
  */
 
 /* shortcut: needs :has() (all current browsers); older ones keep the plain opaque header. */
 div:has(> header.og-header) {
-    background-color: rgb(var(--og-header-canvas) / 0.92);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
     border-bottom: 1px solid rgb(var(--og-header-line));
 }
 
-div:has(> header.og-header) > header.og-header {
-    background-color: transparent;
+/* The wrapper's bg-canvas is the page colour, so the header paints its own (palettes may colour it). */
+header.og-header {
+    background-color: rgb(var(--og-header-canvas));
 }
 
 /* The header's "Create account" button looks like .og-btn-secondary, so it does not shout over the photos. */
@@ -47,11 +45,19 @@ h2 {
     font-size: 0.9em;
 }
 
-/* Long German words break in narrow places (<html lang> is set). */
-.og-prose,
-.d2-tile h3 {
-    -webkit-hyphens: auto;
-    hyphens: auto;
+/* Long German words break only on phones, where lines are short (<html lang> is set). */
+@media (max-width: 639px) {
+    .og-prose,
+    .d2-tile h3 {
+        -webkit-hyphens: auto;
+        hyphens: auto;
+    }
+}
+
+/* A page photo is never taller than the screen; a tall one is letterboxed in its full-width box. Galleries and the lightbox are not direct children of the link. */
+.og-prose .og-figure > a > img {
+    max-height: 85svh;
+    object-fit: contain;
 }
 
 /* White focus ring on the dark photo hero (white is allowed here: it sits on a photo). */
