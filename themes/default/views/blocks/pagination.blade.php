@@ -4,7 +4,7 @@
     ->links() on the site. Props: paginator, elements.
 --}}
 @if ($paginator->hasPages())
-    <nav role="navigation" aria-label="{{ __('Pagination Navigation') }}" class="d2-pager">
+    <nav role="navigation" aria-label="{{ __('Pagination Navigation') }}" class="d2-pager tabular-nums">
         @if ($paginator->previousPageUrl())
             <a href="{{ $paginator->previousPageUrl() }}" rel="prev">{{ __('theme-default::site.previous') }}</a>
         @else

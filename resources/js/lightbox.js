@@ -50,6 +50,13 @@ export default (items) => {
         address: window.location.pathname + window.location.search,
         gridPage: items[0]?.page ?? null,
         loading: false,
+        /** The photo has loaded (or failed to), so it is shown; false while the next one is still coming. */
+        ready: false,
+        /** Last photo shown: kept while the viewer fades out. */
+        lastIndex: null,
+        favoriteBusy: false,
+        saveFailed: false,
+        failTimer: null,
 
         /** What Settings → Photos allows (see configure()). */
         slideshow: false,
@@ -82,7 +89,8 @@ export default (items) => {
         },
 
         get current() {
-            return this.index === null ? null : this.items[this.index];
+            // After closing it is still the last photo, so the viewer does not go blank while it fades out.
+            return this.items[this.index ?? this.lastIndex] ?? null;
         },
 
         /** "3 / 140": the place in the whole album, not just this page. */
@@ -137,7 +145,10 @@ export default (items) => {
         },
 
         show(index, delta) {
+            // Same photo again (reopened): no load event will come, so keep it visible.
+            if (this.items[index]?.src !== this.current?.src) this.ready = false;
             this.index = index;
+            this.lastIndex = index;
             this.schedule();
             // The next photo in the direction of travel first, then the one behind, so stepping back is instant too.
             this.preload(index + delta);
@@ -176,8 +187,9 @@ export default (items) => {
         /** Like or unlike the open photo; the heart changes at once and goes back if that fails. */
         async toggleFavorite() {
             const item = this.current;
-            if (!item?.favorite) return;
+            if (!item?.favorite || this.favoriteBusy) return;
 
+            this.favoriteBusy = true;
             const before = item.favorite.active;
             item.favorite.active = !before;
 
@@ -194,6 +206,11 @@ export default (items) => {
                 item.favorite.active = Boolean((await response.json()).favorite);
             } catch {
                 item.favorite.active = before;
+                this.saveFailed = true;
+                clearTimeout(this.failTimer);
+                this.failTimer = setTimeout(() => (this.saveFailed = false), 3000);
+            } finally {
+                this.favoriteBusy = false;
             }
         },
 

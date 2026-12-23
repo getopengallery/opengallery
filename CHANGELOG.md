@@ -6,7 +6,7 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 
 ### Added
 
-- New looks for the **Default** and **Scrapbook** themes (calmer, with three albums per row, a frosted header, white prints and handwritten captions), and a new **Salon** theme, a quiet portfolio with one big featured photograph. Saved theme settings are kept where the setting still exists.
+- New looks for the **Default** and **Scrapbook** themes (calmer, with three albums per row, a solid header, white prints and handwritten captions), and a new **Salon** theme, a quiet portfolio with one big featured photograph. Saved theme settings are kept where the setting still exists.
 - Theme images (the landing and login images, Salon's featured photograph) are **chosen from the media library**, like album covers, or uploaded in the picker. New uploads go into a private **Site images** album. A chosen photo is shown to every visitor while the theme uses it; location data is left out for people who cannot edit it. Images uploaded in earlier versions keep showing until you choose a photo to replace them.
 - The **Default** theme can show all, only chosen or no **tag chips** above the albums (settings **Tag filter** and **Tags to show**). Theme authors get a new `tags` settings field type.
 - Albums can have a **place** and a **date range** ("Taken from" and "Until"), shown at the top of the album page.
@@ -21,6 +21,7 @@ Notable changes to OpenGallery. The format follows [Keep a Changelog](https://ke
 ### Changed
 
 - On the statistics page, the period presets and the **From** and **To** dates are one bar.
+- A calmer, more consistent site, most of all in the **Default** theme: steadier type sizes, a faint edge around album covers, **Favorites** shown like an album tile, and page photos never taller than the screen. In the photo viewer, a click on the background closes it, a long title no longer hides the position and a long description scrolls. Checkboxes and choices show keyboard focus, buttons show when they are pressed or busy, phones get larger tap targets, and the error pages match the site.
 - **For theme authors:** the top of the album page is now the `album-header` block, and there are new `album-next` (empty in core; Salon fills it), `album-filter` and `load-more` blocks. A theme that replaces `albums/show.blade.php` should use them. See **Blocks** in the developer documentation.
 - **For theme authors:** child themes of Scrapbook lose its old views, its doodles partial and its overrides of core wording. Default's defaults changed: the header stays visible while scrolling and albums are shown three per row. Saved settings are kept where the keys match. Theme `image` fields now store a photo id instead of a file, and `max_kb` is ignored. See **Writing themes** in the developer documentation.
 

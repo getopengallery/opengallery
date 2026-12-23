@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Role;
 use App\Enums\Visibility;
 use App\Models\Album;
 use App\Models\Photo;
@@ -60,7 +61,7 @@ it('numbers its pages in one row, with Previous and Next switched off at either 
 
     $html = (new LengthAwarePaginator(range(1, 10), 50, 10, $page, ['path' => '/albums']))->links()->toHtml();
 
-    expect($html)->toContain('class="d2-pager"', '<span aria-current="page">'.$page.'</span>')
+    expect($html)->toContain('class="d2-pager tabular-nums"', '<span aria-current="page">'.$page.'</span>')
         ->and(str_contains($html, 'rel="prev"'))->toBe($hasPrevious)
         ->and(str_contains($html, 'rel="next"'))->toBe($hasNext)
         ->and(substr_count($html, 'class="d2-pager-off"'))->toBe((int) ! $hasPrevious + (int) ! $hasNext);
@@ -92,4 +93,17 @@ it('shows only the chosen tags as chips, in the chosen order, or none when the t
 
     themeOptions(['tag_filter' => 'off']);
     $this->get(route('home'))->assertOk()->assertDontSee('aria-label="Filter albums"', false)->assertSee('1 album');
+});
+
+it('draws the Favorites tile on My albums like an album tile and still links to the favorites page', function () {
+    useTheme('default');
+    $member = userWithRole(Role::User);
+    $member->favoritePhotos()->attach(favoritesPublicPhoto());
+
+    $this->actingAs($member)->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('<a href="'.route('favorites.index').'" class="d2-tile group block rounded-og">', false)
+        ->assertSee('d2-cover aspect-[4/3]', false)
+        ->assertDontSee('aspect-[3/2]', false)
+        ->assertSee('1 photo');
 });

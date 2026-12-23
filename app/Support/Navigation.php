@@ -16,7 +16,7 @@ class Navigation
 
         $links = array_values(array_filter([
             $user || config('gallery.public_albums_enabled') ? ['label' => __('Albums'), 'href' => route('home'), 'active' => request()->routeIs('home', 'albums.*')] : null,
-            $user ? ['label' => __('My albums'), 'href' => route('dashboard'), 'active' => request()->routeIs('dashboard')] : null,
+            $user ? ['label' => __('My albums'), 'href' => route('dashboard'), 'active' => request()->routeIs('dashboard', 'favorites.*')] : null,
         ]));
 
         foreach (Theme::pages($pagesOption) as $page) {

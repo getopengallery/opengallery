@@ -9,7 +9,9 @@
 
     <div class="og-container">
         @if ($collections->isEmpty())
-            <x-block name="empty-state" :message="__('There are no collections here yet.')" />
+            <x-block name="empty-state" :message="__('There are no collections here yet.')">
+                <a href="{{ route('home') }}" class="og-btn-secondary">{{ __('Browse albums') }}</a>
+            </x-block>
         @else
             <x-block name="album-grid" :albums="$collections" />
             <div class="mt-14">{{ $collections->links() }}</div>

@@ -87,6 +87,15 @@ describe('the heart', function () {
 });
 
 describe('the Favorites page', function () {
+    it('offers a way back to the albums when empty, and keeps "My albums" marked in the header', function () {
+        $page = $this->actingAs(User::factory()->create())->get(route('favorites.index'))->assertOk()
+            ->assertSee('Browse albums')
+            ->getContent();
+
+        expect($page)->toMatch('~<a href="'.preg_quote(route('home'), '~').'" class="og-btn-secondary">~')
+            ->and($page)->toMatch('~<a href="'.preg_quote(route('dashboard'), '~').'"[^>]*underline[^>]*aria-current="page"~');
+    });
+
     it('shows only the person\'s own favourites, newest liked first', function () {
         $user = User::factory()->create();
         [$first, $second, $theirs] = [favoritesPublicPhoto(), favoritesPublicPhoto(), favoritesPublicPhoto()];

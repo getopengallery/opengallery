@@ -103,7 +103,7 @@ If you uploaded photos, **Download my photos** downloads all of them (not those 
 
 ## Deleting your account
 
-**Delete account** removes your account permanently. You need to enter your password to confirm.
+**Delete account** (an outlined button; the confirm button in the dialog is red) removes your account permanently. You need to enter your password to confirm.
 
 If you own albums, the dialog lists them and your account is only deleted once you tick **Delete my albums and photos with my account**. Otherwise click **Cancel** or the cross in the corner: nothing is deleted. To keep your albums, ask an administrator to give them to someone else before you delete your account.
 

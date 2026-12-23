@@ -9,9 +9,9 @@
         <x-field name="current_password" id="update_password_current_password" bag="updatePassword" type="password" :label="__('Current password')"
             autocomplete="current-password" />
 
-        <x-field name="password" id="update_password_password" bag="updatePassword" type="password" :label="__('New password')" autocomplete="new-password" />
+        <x-field name="password" id="update_password_password" bag="updatePassword" type="password" :label="__('New password')" :hint="__('At least 12 characters.')" autocomplete="new-password" />
 
-        <x-field name="password_confirmation" id="update_password_password_confirmation" bag="updatePassword" type="password" :label="__('Confirm password')"
+        <x-field name="password_confirmation" id="update_password_password_confirmation" bag="updatePassword" type="password" :label="__('Repeat password')"
             autocomplete="new-password" />
 
         <div class="flex items-center gap-4">

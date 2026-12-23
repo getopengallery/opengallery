@@ -9,8 +9,8 @@
             </x-cover-image>
         </div>
     </div>
-    <h3 class="mt-3.5 flex items-center gap-1.5 text-lg font-semibold leading-snug text-ink">
-        <span class="decoration-1 underline-offset-4 group-hover:underline">{{ $album->title }}</span>
+    <h3 class="mt-3 flex items-center gap-1.5 text-body font-semibold leading-snug text-ink">
+        <span class="decoration-1 underline-offset-4 group-hover:underline group-focus-visible:underline">{{ $album->title }}</span>
         @if ($album->showsPasswordLock(auth()->user()))
             <svg viewBox="0 0 20 20" class="h-3.5 w-3.5 shrink-0 text-muted" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="{{ __('Needs a password') }}"><rect x="4" y="9" width="12" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>
         @endif

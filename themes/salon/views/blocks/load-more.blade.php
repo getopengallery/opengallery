@@ -12,5 +12,5 @@
         <span>{{ __('theme-salon::site.range', ['first' => 1, 'last' => $paginator->lastItem(), 'total' => $total]) }}</span>
     @endif
     <span class="flex-1"></span>
-    <a href="{{ $paginator->nextPageUrl() }}" rel="next" x-bind:aria-busy="loading.toString()">{{ __('theme-salon::site.next', ['count' => $nextCount]) }}</a>
+    <a href="{{ $paginator->nextPageUrl() }}" rel="next" x-bind:aria-busy="loading.toString()" x-bind:class="loading && 'opacity-40 pointer-events-none cursor-progress'">{{ __('theme-salon::site.next', ['count' => $nextCount]) }}</a>
 </nav>

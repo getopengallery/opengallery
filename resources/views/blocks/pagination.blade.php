@@ -5,7 +5,7 @@
 --}}
 @if ($paginator->hasPages())
     @php
-        $cell = 'inline-flex items-center border border-line py-2 text-sm font-medium leading-5';
+        $cell = 'inline-flex items-center tabular-nums border border-line py-2 text-sm font-medium leading-5';
         $link = 'bg-canvas transition duration-150 ease-in-out hover:bg-surface';
         $arrows = [
             'prev' => [$paginator->previousPageUrl(), __('pagination.previous'), 'rounded-l-og', 'M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z'],
@@ -30,7 +30,7 @@
             <div>
                 <p class="text-sm leading-5 text-muted">
                     @php
-                        $number = fn (int $value): string => '<span class="font-medium text-ink">'.$value.'</span>';
+                        $number = fn (int $value): string => '<span class="font-medium tabular-nums text-ink">'.$value.'</span>';
                     @endphp
                     @if ($paginator->firstItem())
                         {!! __('Showing :first to :last of :total results', ['first' => $number($paginator->firstItem()), 'last' => $number($paginator->lastItem()), 'total' => $number($paginator->total())]) !!}

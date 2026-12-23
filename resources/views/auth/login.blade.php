@@ -20,7 +20,7 @@
             <div class="flex items-baseline justify-between">
                 <x-input-label for="password" :value="__('Password')" />
                 @if (Route::has('password.request'))
-                    <a class="og-link rounded-og text-sm text-muted hover:text-ink" href="{{ route('password.request') }}">{{ __('Forgot password?') }}</a>
+                    <a class="og-link rounded-og text-sm text-muted hover:text-ink max-sm:inline-flex max-sm:min-h-11 max-sm:items-center" href="{{ route('password.request') }}">{{ __('Forgot password?') }}</a>
                 @endif
             </div>
             <x-text-input id="password" class="mt-1.5 w-full" type="password" name="password" required autocomplete="current-password" />

@@ -1,19 +1,28 @@
 /*
- * Default: more air and a calmer look. A frosted
+ * Default: more air and a calmer look. An opaque
  * sticky header, softer headings, covers that zoom a little on hover and
  * collections drawn as a stack of sheets. Colours stay on the --og-* tokens.
  */
 
 /* shortcut: needs :has() (all current browsers); older ones keep the plain opaque header. */
 div:has(> header.og-header) {
-    background-color: rgb(var(--og-header-canvas) / 0.72);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
     border-bottom: 1px solid rgb(var(--og-header-line));
 }
 
-div:has(> header.og-header) > header.og-header {
-    background-color: transparent;
+/* The wrapper's bg-canvas is the page colour, so the header paints its own (palettes may colour it). */
+header.og-header {
+    background-color: rgb(var(--og-header-canvas));
+}
+
+/* The header's "Create account" button looks like .og-btn-secondary, so it does not shout over the photos. */
+header.og-header a.og-btn-primary {
+    background-color: rgb(var(--og-header-surface));
+    color: rgb(var(--og-header-ink));
+    box-shadow: inset 0 0 0 1px rgb(var(--og-header-line));
+}
+
+header.og-header a.og-btn-primary:hover {
+    box-shadow: inset 0 0 0 1px rgb(var(--og-header-ink));
 }
 
 h1,
@@ -21,14 +30,72 @@ h2 {
     letter-spacing: -0.02em;
 }
 
-.d2-cover img {
-    transition: transform 0.4s ease;
+/* Type: scale reads 14 / 16 / 20 / 32; page heading is fluid so phones get ~29px. */
+.text-caption {
+    font-size: 0.875rem;
 }
 
-.d2-tile:hover .d2-cover img {
+/* Unitless line-height keeps the original 2.375/2 ratio (~1.19) at every size. */
+.text-heading {
+    font-size: clamp(1.75rem, 1.5rem + 1.25vw, 2rem);
+    line-height: 1.1875;
+}
+
+.og-prose code {
+    font-size: 0.9em;
+}
+
+/* Long German words break only on phones, where lines are short (<html lang> is set). */
+@media (max-width: 639px) {
+    .og-prose,
+    .d2-tile h3 {
+        -webkit-hyphens: auto;
+        hyphens: auto;
+    }
+}
+
+/* A page photo is never taller than the screen; a tall one is letterboxed in its full-width box, and the bands are page-coloured (no bg-surface slab). Galleries and the lightbox are not direct children of the link. */
+.og-prose .og-figure > a > img {
+    max-height: 85svh;
+    object-fit: contain;
+    background-color: transparent;
+}
+
+/* White focus ring on the dark photo hero (white is allowed here: it sits on a photo). */
+.d2-hero :focus-visible {
+    outline-color: #fff;
+}
+
+/* A hairline inner edge, so a very light photo does not blur into the page. */
+.d2-cover {
+    position: relative;
+}
+
+.d2-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgb(var(--og-ink) / 0.08);
+    pointer-events: none;
+}
+
+@media (hover: hover) {
+    .d2-cover img {
+        transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .d2-tile:hover .d2-cover img {
+        transform: scale(1.025);
+    }
+}
+
+.d2-tile:focus-visible .d2-cover img {
+    transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1);
     transform: scale(1.025);
 }
 
+/* A collection: two full-size sheets behind the cover, offset up and right. */
 .d2-stack {
     position: relative;
     padding-top: 0.75rem;
@@ -38,24 +105,42 @@ h2 {
 .d2-stack::after {
     content: "";
     position: absolute;
-    top: 0;
-    left: 1.5rem;
-    right: 1.5rem;
-    height: 1.25rem;
+    inset: 0.75rem 0 0;
+    border: 1px solid rgb(var(--og-line));
     border-radius: var(--og-radius);
-    background-color: rgb(var(--og-line));
+    background-color: rgb(var(--og-surface));
+    transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.d2-stack::before {
+    transform: translate(0.25rem, -0.25rem);
 }
 
 .d2-stack::after {
-    top: 0.375rem;
-    left: 0.75rem;
-    right: 0.75rem;
-    background-color: rgb(var(--og-ink) / 0.16);
+    transform: translate(0.5rem, -0.5rem);
 }
 
 .d2-stack .d2-cover {
     position: relative;
     z-index: 1;
+}
+
+.d2-tile:focus-visible .d2-stack::before {
+    transform: translate(0.4375rem, -0.4375rem);
+}
+
+.d2-tile:focus-visible .d2-stack::after {
+    transform: translate(0.875rem, -0.875rem);
+}
+
+@media (hover: hover) {
+    .d2-tile:hover .d2-stack::before {
+        transform: translate(0.4375rem, -0.4375rem);
+    }
+
+    .d2-tile:hover .d2-stack::after {
+        transform: translate(0.875rem, -0.875rem);
+    }
 }
 
 /* Pagination: rounded page numbers, the current one in the primary colour. */
@@ -79,6 +164,19 @@ h2 {
     border-radius: var(--og-radius);
 }
 
+@media (max-width: 639px) {
+    .d2-pager > * {
+        min-width: 2.75rem;
+        height: 2.75rem;
+    }
+
+    footer nav a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+    }
+}
+
 .d2-pager a:hover {
     background-color: rgb(var(--og-surface));
 }
@@ -95,10 +193,4 @@ h2 {
 
 .d2-pager-off {
     opacity: 0.5;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .d2-cover img {
-        transition: none;
-    }
 }

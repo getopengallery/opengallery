@@ -15,7 +15,7 @@
             <path d="M8.25 16.5a1.9 1.9 0 0 0 3.5 0"/>
         </svg>
         @if ($unread)
-            <span class="absolute end-0.5 top-0.5 min-w-[1rem] rounded-full bg-primary px-1 text-center text-[0.625rem] font-semibold leading-4 text-on-primary" aria-hidden="true">{{ $unread > 99 ? '99+' : $unread }}</span>
+            <span class="absolute end-0.5 top-0.5 min-w-[1rem] rounded-full bg-primary px-1 text-center text-[0.625rem] tabular-nums font-semibold leading-4 text-on-primary" aria-hidden="true">{{ $unread > 99 ? '99+' : $unread }}</span>
         @endif
     </a>
 @endauth

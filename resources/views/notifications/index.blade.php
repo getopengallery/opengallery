@@ -9,7 +9,8 @@
         <h1 class="text-heading font-semibold">{{ __('Notifications') }}</h1>
     </x-slot>
 
-    <div class="og-container max-w-3xl">
+    <div class="og-container">
+    <div class="max-w-3xl">
         @if ($items->isEmpty())
             <x-block name="empty-state" :message="__('Nothing here yet. You are told here when an album is shared with you and when something changes on your account.')" />
         @else
@@ -23,11 +24,11 @@
                         @endif
                             <span @class([
                                 'mt-2 h-2 w-2 shrink-0 rounded-full',
-                                'bg-primary' => $item['unread'],
+                                'bg-ink' => $item['unread'],
                                 'bg-transparent' => ! $item['unread'],
                             ])></span>
                             <span class="min-w-0 flex-1">
-                                <span class="block font-medium text-ink">
+                                <span @class(['block text-ink', 'font-semibold' => $item['unread'], 'font-medium' => ! $item['unread']])>
                                     @if ($item['unread'])
                                         <span class="sr-only">{{ __('New') }}: </span>
                                     @endif
@@ -55,5 +56,6 @@
                 {{ trans_choice('Notifications are kept for :count day.|Notifications are kept for :count days.', \App\Support\Inbox::KEEP_DAYS) }}
             </p>
         @endif
+    </div>
     </div>
 </x-app-layout>

@@ -8,7 +8,7 @@ The gallery tells people about things that concern them: an album shared with th
 
 ## Where to find them
 
-- **On the site**: after logging in, the header shows a bell next to the light/dark switch. A number on it shows how many notifications are new. Click it to open **Notifications**, a list of everything you were told, newest first. Opening the list marks the notifications on it as read; the new ones stay highlighted until you leave the page. Click a notification to go to what it is about.
+- **On the site**: after logging in, the header shows a bell next to the light/dark switch. A number on it shows how many notifications are new. Click it to open **Notifications**, a list of everything you were told, newest first. Opening the list marks the notifications on it as read; the new ones stay marked, with a dot and a bold title, until you leave the page. Click a notification to go to what it is about.
 - **In the admin**: the bell sits in the top bar, before the light/dark switch and your account menu. It opens a panel with the same notifications. Click **Open** on a notification to go to what it is about, **Mark all as read** to clear the number, or **Clear** to remove them all. The panel checks for new notifications every minute while a page is open.
 
 Both bells show the same notifications, so reading one on the site also marks it read in the admin. Notifications are shown in your own language (see [Your profile](profile.md#profile-information)) and are kept for 180 days.

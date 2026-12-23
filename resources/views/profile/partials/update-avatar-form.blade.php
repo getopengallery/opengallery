@@ -51,7 +51,7 @@
                     <form method="post" action="{{ route('profile.avatar.destroy') }}" x-show="! preview">
                         @csrf
                         @method('delete')
-                        <button type="submit" class="og-link text-sm text-muted hover:text-ink">{{ __('Remove') }}</button>
+                        <button type="submit" class="og-link text-sm text-muted hover:text-ink max-sm:inline-flex max-sm:min-h-11 max-sm:items-center">{{ __('Remove') }}</button>
                     </form>
                 @endif
 

@@ -61,9 +61,9 @@ Click **New album** in the albums list or **New album** on your "My albums" page
 
 ## Place and dates
 
-The optional **Place**, **Taken from** and **Until** fields, below the description, say where and when an album's photos were taken. They are shown at the top of the album's page: the Default theme prints them under the title as "place · date range", Scrapbook as a tilted stamp, and Salon in a short list with Place, Year and Photographs (the year is that of **Taken from**, or of the day the album was added when it is empty). Salon can also show place and year under the album titles on the home page (see [Themes](../administration/themes.md#home-page)). Editors of an album can change them. They are among the settings a collaborator can fill in when creating an album inside a shared album (see [Working on an album together](sharing.md#working-on-an-album-together)). Changes appear in the [activity log](../administration/activity.md).
+The optional **Place**, **Taken from** and **Until** fields, below the description, say where and when an album's photos were taken. They are shown at the top of the album's page: the Default theme prints them under the title as "place · date range · number of photos", Scrapbook as a tilted stamp, and Salon in a short list with Place, Year and Photographs (the year is that of **Taken from**, or of the day the album was added when it is empty). Salon can also show place and year under the album titles on the home page (see [Themes](../administration/themes.md#home-page)). Editors of an album can change them. They are among the settings a collaborator can fill in when creating an album inside a shared album (see [Working on an album together](sharing.md#working-on-an-album-together)). Changes appear in the [activity log](../administration/activity.md).
 
-![The top of an album's page in the Default theme: title, then place and date range](../../assets/site-album-header.webp)
+![The top of an album's page in the Default theme: title, then place, dates and photo count](../../assets/site-album-header.webp)
 
 ## Adding photos
 

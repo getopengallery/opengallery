@@ -9,7 +9,9 @@
 
     <div class="og-container space-y-14">
         @if ($photos->isEmpty())
-            <x-block name="empty-state" :message="__('Photos you mark with the heart in the photo viewer appear here.')" />
+            <x-block name="empty-state" :message="__('Photos you mark with the heart in the photo viewer appear here.')">
+                <a href="{{ route('home') }}" class="og-btn-secondary">{{ __('Browse albums') }}</a>
+            </x-block>
         @else
             <section aria-label="{{ __('Photos') }}">
                 <x-block name="photo-grid" :photos="$photos" />
