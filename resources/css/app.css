@@ -138,7 +138,7 @@
     }
 
     .og-checkbox {
-        @apply rounded-og-sm border-muted/80 bg-canvas text-ink focus:ring-0 focus:ring-offset-0;
+        @apply rounded-og-sm border-muted/80 bg-canvas text-ink focus:ring-0 focus:ring-offset-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink;
     }
 
     /* Keeps full-screen overlays (lightbox) clear of the notch and the home bar (needs viewport-fit=cover). */

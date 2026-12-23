@@ -143,6 +143,19 @@ h2 {
     border-radius: var(--og-radius);
 }
 
+@media (max-width: 639px) {
+    .d2-pager > * {
+        min-width: 2.75rem;
+        height: 2.75rem;
+    }
+
+    footer nav a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+    }
+}
+
 .d2-pager a:hover {
     background-color: rgb(var(--og-surface));
 }
