@@ -54,10 +54,11 @@ h2 {
     }
 }
 
-/* A page photo is never taller than the screen; a tall one is letterboxed in its full-width box. Galleries and the lightbox are not direct children of the link. */
+/* A page photo is never taller than the screen; a tall one is letterboxed in its full-width box, and the bands are page-coloured (no bg-surface slab). Galleries and the lightbox are not direct children of the link. */
 .og-prose .og-figure > a > img {
     max-height: 85svh;
     object-fit: contain;
+    background-color: transparent;
 }
 
 /* White focus ring on the dark photo hero (white is allowed here: it sits on a photo). */
