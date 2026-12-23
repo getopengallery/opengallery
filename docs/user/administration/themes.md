@@ -52,7 +52,7 @@ Settings you saved for Default or Scrapbook before they got their current look a
 
 The Default theme shows what themes can do and has the settings below. Other themes may offer different ones. Click **Save** when you are done, or **View site** to check the result.
 
-Default has a calm finish: soft grey borders and dividers, a frosted header that stays visible while scrolling, covers that zoom in slightly when you point at them or move the keyboard focus to them, and a collection (an album that contains other albums) drawn as a small stack of sheets behind the cover. On the dark photo at the top of the landing page, the keyboard focus shows as a white ring. The page navigation under long lists is a row of rounded page numbers. The home page shows a line under **Albums** that counts every listed album and its photos, for example "12 albums and 340 photos", and, while tagging is on, tag chips that filter the albums.
+Default has a calm finish: soft grey borders and dividers, a solid header, in the header colour of the palette, that stays visible while scrolling, covers that zoom in slightly when you point at them or move the keyboard focus to them, and a collection (an album that contains other albums) drawn as a small stack of sheets behind the cover. On the dark photo at the top of the landing page, the keyboard focus shows as a white ring. The page navigation under long lists is a row of rounded page numbers. The home page shows a line under **Albums** that counts every listed album and its photos, for example "12 albums and 340 photos", and, while tagging is on, tag chips that filter the albums.
 
 ![The settings of the Default theme, starting with colours and the header](../../assets/themes-settings.webp)
 
