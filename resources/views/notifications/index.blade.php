@@ -28,7 +28,7 @@
                                 'bg-transparent' => ! $item['unread'],
                             ])></span>
                             <span class="min-w-0 flex-1">
-                                <span @class(['block', 'font-semibold text-ink' => $item['unread'], 'text-muted' => ! $item['unread']])>
+                                <span @class(['block text-ink', 'font-semibold' => $item['unread'], 'font-medium' => ! $item['unread']])>
                                     @if ($item['unread'])
                                         <span class="sr-only">{{ __('New') }}: </span>
                                     @endif
