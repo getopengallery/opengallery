@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Role;
 use App\Enums\Visibility;
 use App\Models\Album;
 use App\Models\Photo;
@@ -92,4 +93,17 @@ it('shows only the chosen tags as chips, in the chosen order, or none when the t
 
     themeOptions(['tag_filter' => 'off']);
     $this->get(route('home'))->assertOk()->assertDontSee('aria-label="Filter albums"', false)->assertSee('1 album');
+});
+
+it('draws the Favorites tile on My albums like an album tile and still links to the favorites page', function () {
+    useTheme('default');
+    $member = userWithRole(Role::User);
+    $member->favoritePhotos()->attach(favoritesPublicPhoto());
+
+    $this->actingAs($member)->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('<a href="'.route('favorites.index').'" class="d2-tile group block rounded-og">', false)
+        ->assertSee('d2-cover aspect-[4/3]', false)
+        ->assertDontSee('aspect-[3/2]', false)
+        ->assertSee('1 photo');
 });
