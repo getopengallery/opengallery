@@ -60,7 +60,7 @@ it('numbers its pages in one row, with Previous and Next switched off at either 
 
     $html = (new LengthAwarePaginator(range(1, 10), 50, 10, $page, ['path' => '/albums']))->links()->toHtml();
 
-    expect($html)->toContain('class="d2-pager"', '<span aria-current="page">'.$page.'</span>')
+    expect($html)->toContain('class="d2-pager tabular-nums"', '<span aria-current="page">'.$page.'</span>')
         ->and(str_contains($html, 'rel="prev"'))->toBe($hasPrevious)
         ->and(str_contains($html, 'rel="next"'))->toBe($hasNext)
         ->and(substr_count($html, 'class="d2-pager-off"'))->toBe((int) ! $hasPrevious + (int) ! $hasNext);

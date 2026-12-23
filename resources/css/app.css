@@ -56,7 +56,21 @@
 
     html {
         @apply bg-canvas text-ink antialiased;
-        font-feature-settings: 'ss01', 'tnum';
+        font-feature-settings: 'ss01';
+        scrollbar-gutter: stable;
+    }
+
+    h1, h2, h3, h4 {
+        text-wrap: balance;
+    }
+
+    p, li, figcaption, blockquote {
+        text-wrap: pretty;
+    }
+
+    ::selection {
+        background-color: rgb(var(--og-ink));
+        color: rgb(var(--og-canvas));
     }
 
     :focus-visible {
@@ -99,7 +113,11 @@
     }
 
     .og-btn {
-        @apply inline-flex items-center justify-center gap-2 rounded-og px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-40;
+        @apply inline-flex items-center justify-center gap-2 rounded-og px-4 py-2 text-sm font-semibold transition-[color,background-color,box-shadow,transform] duration-100 ease-out active:scale-[0.98] disabled:opacity-40 max-sm:min-h-11;
+    }
+
+    .og-btn[aria-busy='true'] {
+        @apply pointer-events-none opacity-60;
     }
 
     .og-btn-primary {
@@ -107,7 +125,7 @@
     }
 
     .og-btn-secondary {
-        @apply og-btn bg-surface text-ink hover:bg-line;
+        @apply og-btn bg-surface text-ink ring-1 ring-inset ring-line hover:bg-line;
     }
 
     .og-btn-danger {
@@ -120,7 +138,7 @@
     }
 
     .og-checkbox {
-        @apply rounded-og-sm border-line bg-canvas text-ink focus:ring-0 focus:ring-offset-0;
+        @apply rounded-og-sm border-muted/80 bg-canvas text-ink focus:ring-0 focus:ring-offset-0;
     }
 
     /* Keeps full-screen overlays (lightbox) clear of the notch and the home bar (needs viewport-fit=cover). */
@@ -129,7 +147,7 @@
     }
 
     .og-input {
-        @apply block rounded-og border-line bg-canvas text-ink placeholder:text-muted focus:border-ink focus:ring-0;
+        @apply block rounded-og border-muted/80 bg-canvas text-ink placeholder:text-muted focus:border-ink focus:ring-0 aria-[invalid=true]:border-danger;
     }
 
     /*
@@ -168,7 +186,7 @@
     .og-prose > * + * { margin-top: 1em; }
     .og-prose h2 { @apply mt-10 text-title font-semibold; }
     .og-prose h3 { @apply mt-8 font-semibold; }
-    .og-prose a { @apply underline decoration-line underline-offset-4 hover:decoration-ink; }
+    .og-prose a { @apply underline decoration-1 decoration-muted/70 underline-offset-[0.2em] hover:decoration-ink; }
     .og-prose ul { @apply list-disc ps-6; }
     .og-prose ol { @apply list-decimal ps-6; }
     .og-prose li + li { margin-top: 0.25em; }
@@ -189,7 +207,7 @@
     .og-prose .og-figure li + li { margin-top: 0; }
 
     .og-link {
-        @apply underline decoration-line underline-offset-4 hover:decoration-ink;
+        @apply underline decoration-1 decoration-muted/70 underline-offset-[0.2em] hover:decoration-ink;
     }
 
     /* Profile picture or initials (x-avatar). */

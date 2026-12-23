@@ -23,7 +23,7 @@
     </div>
 
     <div class="flex flex-col items-start gap-3 sm:items-end">
-        <p class="text-sm text-muted">
+        <p class="text-sm tabular-nums text-muted">
             {{ trans_choice('{0} No photos|{1} :count photo|[2,*] :count photos', $photoCount) }}
             @if ($album->visibility !== \App\Enums\Visibility::Public)
                 <span class="ms-3 rounded-full bg-surface px-2.5 py-1 text-caption text-ink">{{ $album->visibility->getLabel() }}</span>
