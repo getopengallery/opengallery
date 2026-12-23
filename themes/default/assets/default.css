@@ -1,19 +1,30 @@
 /*
- * Default: more air and a calmer look. A frosted
+ * Default: more air and a calmer look. A softly blurred
  * sticky header, softer headings, covers that zoom a little on hover and
  * collections drawn as a stack of sheets. Colours stay on the --og-* tokens.
  */
 
 /* shortcut: needs :has() (all current browsers); older ones keep the plain opaque header. */
 div:has(> header.og-header) {
-    background-color: rgb(var(--og-header-canvas) / 0.72);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
+    background-color: rgb(var(--og-header-canvas) / 0.92);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
     border-bottom: 1px solid rgb(var(--og-header-line));
 }
 
 div:has(> header.og-header) > header.og-header {
     background-color: transparent;
+}
+
+/* The header's "Create account" button looks like .og-btn-secondary, so it does not shout over the photos. */
+header.og-header a.og-btn-primary {
+    background-color: rgb(var(--og-header-surface));
+    color: rgb(var(--og-header-ink));
+    box-shadow: inset 0 0 0 1px rgb(var(--og-header-line));
+}
+
+header.og-header a.og-btn-primary:hover {
+    box-shadow: inset 0 0 0 1px rgb(var(--og-header-ink));
 }
 
 h1,

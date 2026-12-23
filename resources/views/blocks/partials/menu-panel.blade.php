@@ -1,5 +1,5 @@
 {{-- Full menu panel (links + account), opened by a menu button. Expects Alpine "open". --}}
-<nav id="site-menu" x-show="open" x-cloak x-transition.opacity.duration.150ms class="border-t border-line" aria-label="{{ __('Main') }}">
+<nav id="site-menu" x-show="open" x-cloak x-transition.opacity.duration.150ms class="max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain border-t border-line" aria-label="{{ __('Main') }}">
     <div class="og-container flex flex-col py-2">
         @foreach (\App\Support\Navigation::links() as $link)
             <a href="{{ $link['href'] }}" @class(['py-2.5 text-body', 'text-ink underline decoration-2 underline-offset-8' => $link['active'], 'text-muted hover:text-ink' => ! $link['active']]) @if ($link['active']) aria-current="page" @endif>{{ $link['label'] }}</a>
