@@ -36,11 +36,11 @@ describe('the Collaborators card for an owner', function () {
 
         expect(CollaboratorRole::Editor->getDescription())->toContain('publish the album')->toContain('original files');
         $this->get(AlbumResource::getUrl('create'))->assertOk()->assertSee($card);
-        $this->get(AlbumResource::getUrl('edit', ['record' => $this->album]))
+        $this->get(AlbumResource::getUrl('edit', ['record' => $this->album, 'relation' => 'settings']))
             ->assertOk()
             ->assertSee($card)
             ->assertSee('Editors can publish the album and, by turning on downloads, reach the original files.');
-        $this->get(AlbumResource::getUrl('edit', ['record' => Album::inbox($this->owner)]))
+        $this->get(AlbumResource::getUrl('edit', ['record' => Album::inbox($this->owner), 'relation' => 'settings']))
             ->assertOk()
             ->assertDontSee($card);
     });
@@ -127,7 +127,7 @@ describe('the Collaborators card for an owner', function () {
         }
         addGroupCollaborator($this->album, CollaboratorRole::Editor)->update(['name' => 'Zebra crew']);
 
-        Livewire::test(EditAlbum::class, ['record' => $this->album->getRouteKey()])
+        albumPage($this->album)
             ->assertSee('Person 1')
             ->assertDontSee('Zebra crew')
             ->assertSeeHtml('nextPage('.e("'collaboratorPage'").')')
@@ -144,7 +144,7 @@ describe('the Collaborators card for an owner', function () {
             $last = addCollaborator($this->album, CollaboratorRole::Contributor, User::factory()->create(['name' => 'Person '.$number]));
         }
 
-        Livewire::test(EditAlbum::class, ['record' => $this->album->getRouteKey()])
+        albumPage($this->album)
             ->call('gotoPage', 2, 'collaboratorPage')
             ->assertSee($last->name)
             ->callAction(TestAction::make('removeCollaborator')->arguments(['key' => 'user:'.$last->id]))
@@ -160,7 +160,7 @@ describe('the Collaborators card for an owner without the permission', function 
         $person = addCollaborator($album, CollaboratorRole::Contributor, User::factory()->create(['name' => 'Zora Listed']));
         $this->actingAs($album->owner);
 
-        Livewire::test(EditAlbum::class, ['record' => $album->getRouteKey()])
+        albumPage($album)
             ->assertSee('Zora Listed')
             ->assertActionHidden('addCollaborators')
             ->assertActionHidden(TestAction::make('removeCollaborator')->arguments(['key' => 'user:'.$person->id]))

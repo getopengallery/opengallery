@@ -19,6 +19,13 @@ beforeEach(function () {
     actingAsRole(Role::Admin);
 });
 
+it('shows the menu group and the page as breadcrumbs', function () {
+    $page = Livewire::test(GeneralSettings::class)
+        ->assertSeeHtmlInOrder(['fi-breadcrumbs-item-label', 'Settings', 'fi-breadcrumbs-item-label', 'General']);
+
+    expect($page->instance()->getBreadcrumbs())->toBe(['Settings', 'General']);
+});
+
 it('saves the site name, favicon and logo, and tells the image fields their image is stored', function () {
     Livewire::test(GeneralSettings::class)
         ->set('data.name', 'Lighthouse Family Photos')

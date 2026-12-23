@@ -74,9 +74,9 @@ class TrashActions
     }
 
     /**
-     * List page header button to the trash page: an icon with the count
-     * (the label is its tooltip and accessible name). Shown
-     * while the trash holds something the person may see.
+     * List page header button to the trash page: icon, label and count (a
+     * tooltip would not show on touch screens). Shown while the trash holds
+     * something the person may see.
      *
      * @param  class-string<resource>  $resource
      */
@@ -86,9 +86,7 @@ class TrashActions
             ->label(__('Trash'))
             ->icon(Heroicon::OutlinedTrash)
             ->button()
-            ->hiddenLabel()
             ->extraAttributes(['class' => 'og-trash-button'])
-            ->tooltip(__('Trash'))
             ->color('gray')
             ->badge(fn (): ?string => ($count = self::count($resource)) > 0 ? (string) $count : null)
             ->badgeColor('gray')

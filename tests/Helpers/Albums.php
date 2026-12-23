@@ -50,10 +50,10 @@ function albumTree(bool $passesOn, array $parent = []): array
     return [$top, $bottom, Photo::factory()->inAlbum($bottom)->create()];
 }
 
-/** The Livewire test of the album edit page for $album. */
+/** The Livewire test of the album edit page for $album, on its Settings tab (the form); the page opens on Photos without ?relation=settings. */
 function albumPage(Album $album): mixed
 {
-    return Livewire::test(EditAlbum::class, ['record' => $album->getRouteKey()]);
+    return Livewire::withQueryParams(['relation' => 'settings'])->test(EditAlbum::class, ['record' => $album->getRouteKey()]);
 }
 
 /** The Livewire test of the Photos section on the edit page of $album. */

@@ -124,12 +124,11 @@
  */
 
 /*
- * Trash button in list headers: a regular gray Filament button showing only
- * the icon, kept square. Its count sits on the corner border (Filament's
- * badge) and the margin keeps that badge clear of the neighbouring
- * "Create" button.
+ * Trash button in list headers: a regular gray Filament button with icon and
+ * label. Its count sits on the corner border (Filament's badge) and the
+ * margin keeps that badge clear of the neighbouring "Create" button.
  */
-.fi-btn.og-trash-button { padding: 0.5rem; margin-inline-end: 0.75rem; }
+.fi-btn.og-trash-button { margin-inline-end: 0.75rem; }
 
 /* Sections side by side (photo page) grow to the height of their row. */
 .fi-sc-component:has(> .og-fill), .og-fill, .og-fill > .fi-section, .og-fill > .fi-grid { height: 100%; }
@@ -299,10 +298,11 @@ a.og-ledger-item:hover .og-ledger-label { color: inherit; }
 .og-bar { display: block; height: 3px; width: var(--share); border-radius: 2px; background: rgb(var(--og-ink) / 0.6); }
 .og-bar-row .og-num { color: rgb(var(--og-muted)); flex-shrink: 0; }
 
-/* Dashboard widgets (filament.widgets.*). Cards in one row end level: the
-   section fills the widget, which the grid stretches to the row's height. */
-.fi-wi-widget:has(> .fi-section) { display: flex; flex-direction: column; }
-.fi-wi-widget > .fi-section { flex: 1 1 auto; }
+/* A line shown on phones only, e.g. a table's e-mail address under the name while its column is hidden. */
+@media (min-width: 48rem) { .og-below-md { display: none; } }
+
+/* Dashboard widgets (filament.widgets.*). Each card keeps its own height, aligned to the top of its row. */
+.fi-wi-widget:has(> .fi-section) { align-self: start; }
 /* Album form: the same cards as the dashboard, level within a row. */
 .og-album-card, .og-album-card > .fi-section { height: 100%; }
 .og-album-card .og-mfield-frame { max-height: 16rem; }
@@ -932,7 +932,8 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
 .dark .og-tags-hint { color: var(--gray-400); }
 
 /* Filter chips above admin tables (App\Filament\Tables\FilterBar). */
-.og-filter-bar { padding: 0.75rem 1rem; border-bottom: 1px solid var(--gray-200); }
+/* The toolbar above (no divider of its own) and the chips read as one header strip. */
+.og-filter-bar { padding: 0.5rem 1rem; border-bottom: 1px solid var(--gray-200); }
 .dark .og-filter-bar { border-color: rgb(255 255 255 / 0.1); }
 @media (min-width: 40rem) { .og-filter-bar { padding-inline: 1.5rem; } }
 .og-filter-bar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
@@ -970,6 +971,7 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
 .dark .og-filter-summary { color: var(--gray-400); }
 
 /* Toolbar of tables with chips: actions, then search taking the room, then the rest (e.g. List / Grid) at the end. */
+.fi-ta-ctn:has(.og-filter-bar) .fi-ta-header-toolbar { padding-block: 0.5rem; border-bottom-width: 0; }
 .fi-ta-ctn:has(.og-filter-bar) .fi-ta-header-toolbar > :nth-child(2) { flex: 1 1 14rem; max-width: 30rem; margin-inline-start: 0; }
 .fi-ta-ctn:has(.og-filter-bar) .fi-ta-header-toolbar .fi-ta-search-field { flex: 1; }
 /* Lists that can be reordered: the order button goes to the right end, after the search. */
@@ -1039,7 +1041,7 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
 @media (max-width: 39.99rem) {
     .og-filter-bar-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -1rem; padding: 2px 1rem; }
     /* Toolbar: actions and the List / Grid switch share the first row, search gets its own row below. */
-    .fi-ta-ctn:has(.og-filter-bar) .fi-ta-header-toolbar { row-gap: 0.75rem; }
+    .fi-ta-ctn:has(.og-filter-bar) .fi-ta-header-toolbar { row-gap: 0.5rem; }
     .fi-ta-ctn:has(.og-filter-bar) .fi-ta-header-toolbar > :nth-child(2) { order: 1; flex-basis: 100%; max-width: none; }
     .og-filter-bar-row::-webkit-scrollbar { display: none; }
     .og-filter-chip-wrap { flex-shrink: 0; position: static; }

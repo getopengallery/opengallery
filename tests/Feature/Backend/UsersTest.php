@@ -78,6 +78,18 @@ describe('as a super admin', function () {
             ->and($columns['email']->isBadge())->toBeFalse();
     })->with(['site default' => [null], 'German' => ['de']]);
 
+    it('puts the e-mail address and the waiting-for-approval note under the name, escaped, for narrow screens', function () {
+        $this->actingAs(userWithRole(BuiltInRole::SuperAdmin));
+        $waiting = User::factory()->create(['email' => 'wait<b>ing@example.com']);
+        $waiting->forceFill(['awaiting_approval' => true])->save();
+        $settled = User::factory()->create(['email' => 'settled@example.com']);
+
+        Livewire::test(ListUsers::class)
+            ->assertSeeHtml('<span class="og-below-md">wait&lt;b&gt;ing@example.com · Waiting for approval</span>')
+            ->assertSeeHtml('<span class="og-below-md">settled@example.com</span>')
+            ->assertDontSeeHtml('wait<b>ing');
+    });
+
     it('filters users by role, group and verified address', function () {
         $this->actingAs(userWithRole(BuiltInRole::SuperAdmin));
         $team = Group::factory()->create();

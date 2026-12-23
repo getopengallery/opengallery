@@ -28,6 +28,7 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\HtmlString;
 
 class UsersTable
 {
@@ -40,19 +41,24 @@ class UsersTable
                 UserAvatarColumn::make(),
                 TextColumn::make('name')
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    // Below md the e-mail column is hidden; admin.css hides this line from md up.
+                    ->description(fn (User $record): HtmlString => new HtmlString('<span class="og-below-md">'.e($record->awaiting_approval ? $record->email.' · '.__('Waiting for approval') : $record->email).'</span>')),
                 TextColumn::make('email')
                     ->label(__('E-mail address'))
                     ->searchable()
+                    ->visibleFrom('md')
                     ->description(fn (User $record): ?string => $record->awaiting_approval ? __('Waiting for approval') : null),
                 TextColumn::make('roles.name')
                     ->badge()
+                    ->visibleFrom('md')
                     ->url(fn (?Role $relatedRecord): ?string => $relatedRecord !== null && RoleResource::canAccess()
                         ? RoleResource::getUrl('edit', ['record' => $relatedRecord])
                         : null),
                 TextColumn::make('groups.name')
                     ->badge()
                     ->color('gray')
+                    ->visibleFrom('md')
                     ->url(fn (?Group $relatedRecord): ?string => $relatedRecord !== null && GroupResource::canAccess()
                         ? GroupResource::getUrl('edit', ['record' => $relatedRecord])
                         : null),
@@ -60,7 +66,8 @@ class UsersTable
                     ->label(__('Verified'))
                     ->dateTime()
                     ->placeholder(__('Not verified'))
-                    ->sortable(),
+                    ->sortable()
+                    ->visibleFrom('md'),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()

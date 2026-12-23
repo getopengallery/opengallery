@@ -450,6 +450,47 @@ describe('the album page by role', function () {
     });
 });
 
+describe('the album page tabs', function () {
+    it('opens on Photos without the form, also for an unknown tab', function (?string $relation) {
+        actingAsRole();
+        $album = Album::factory()->create();
+
+        Livewire::withQueryParams(['relation' => $relation])->test(EditAlbum::class, ['record' => $album->getRouteKey()])
+            ->assertSet('activeRelationManager', 'photos')
+            ->assertDontSeeHtml('wire:model="data.title"')
+            ->assertDontSee(__('Save changes'));
+    })->with([null, 'nonsense']);
+
+    it('shows the form and saves it on the Settings tab', function () {
+        actingAsRole();
+        $album = Album::factory()->create(['title' => 'Before']);
+
+        albumPage($album)
+            ->assertSet('activeRelationManager', 'settings')
+            ->assertSeeHtml('wire:model="data.title"')
+            ->assertSee(__('Save changes'))
+            ->fillForm(['title' => 'After'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        expect($album->fresh()->title)->toBe('After');
+    });
+
+    it('keeps unsaved form data when switching to Photos and back', function () {
+        actingAsRole();
+        $album = Album::factory()->create(['title' => 'Before']);
+
+        albumPage($album)
+            ->set('data.title', 'Draft')
+            ->set('activeRelationManager', 'photos')
+            ->assertDontSeeHtml('wire:model="data.title"')
+            ->set('activeRelationManager', 'settings')
+            ->assertFormSet(['title' => 'Draft']);
+
+        expect($album->fresh()->title)->toBe('Before');
+    });
+});
+
 describe('the album settings', function () {
     it('does not offer an album or its sub-albums as its own parent', function () {
         actingAsRole();

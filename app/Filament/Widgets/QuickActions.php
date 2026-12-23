@@ -4,7 +4,6 @@ namespace App\Filament\Widgets;
 
 use App\Enums\Permission;
 use App\Enums\Role;
-use App\Filament\Clusters\Settings\SettingsCluster;
 use App\Filament\Pages\Documentation;
 use App\Filament\Pages\Plugins;
 use App\Filament\Pages\ThemeSettings;
@@ -54,11 +53,9 @@ class QuickActions extends DashboardWidget
             UserResource::canAccess() && UserResource::canCreate() ? ['label' => __('Add user'), 'url' => UserResource::getUrl('create'), 'icon' => Heroicon::OutlinedUserPlus] : null,
             ['label' => __('Media library'), 'url' => PhotoResource::getUrl(), 'icon' => Heroicon::OutlinedPhoto],
             ActivityEventResource::canAccess() ? ['label' => __('Activity log'), 'url' => ActivityEventResource::getUrl(), 'icon' => Heroicon::OutlinedClock] : null,
-            SettingsCluster::canAccess() ? ['label' => __('Settings'), 'url' => SettingsCluster::getUrl(), 'icon' => Heroicon::OutlinedCog6Tooth] : null,
             ThemeSettings::canAccess() ? ['label' => __('Theme settings'), 'url' => ThemeSettings::getUrl(), 'icon' => Heroicon::OutlinedPaintBrush] : null,
             Plugins::canAccess() ? ['label' => __('Plugins'), 'url' => Plugins::getUrl(), 'icon' => Heroicon::OutlinedPuzzlePiece] : null,
             ['label' => __('Documentation'), 'url' => Documentation::getUrl(), 'icon' => Heroicon::OutlinedBookOpen],
-            ['label' => __('View site'), 'url' => route('home'), 'icon' => Heroicon::OutlinedArrowTopRightOnSquare],
         ]));
     }
 

@@ -35,6 +35,7 @@ class DashboardWidgets
     /** @var array<string, array{0: class-string<DashboardWidget>, 1: int}> key => [widget, default position] */
     public const CORE = [
         'quick-actions' => [QuickActions::class, 0],
+        'library' => [LibraryOverview::class, 5],
         'your-albums' => [YourAlbums::class, 10],
         'recent-uploads' => [RecentUploads::class, 20],
         'albums-attention' => [AlbumsNeedingAttention::class, 30],
@@ -42,7 +43,6 @@ class DashboardWidgets
         'site-health' => [SiteHealth::class, 50],
         'members' => [MembersOverview::class, 60],
         'pages' => [PagesOverview::class, 70],
-        'library' => [LibraryOverview::class, 80],
         'activity-trends' => [ActivityTrends::class, 100],
         'recent-activity' => [RecentActivity::class, 110],
         'popular-albums' => [PopularAlbums::class, 120],

@@ -90,7 +90,8 @@ class AlbumsTable
                     ->placeholder(__('No owner'))
                     ->url(fn (Album $record): ?string => UserResource::editUrlFor($record->owner))
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->visibleFrom('md'),
                 TextColumn::make('collaborator_role')
                     ->label(__('Your role'))
                     ->state(fn (Album $record) => $record->collaboratorRole(auth()->user()))
@@ -98,7 +99,8 @@ class AlbumsTable
                 TextColumn::make('updated_at')
                     ->label(__('Last changed'))
                     ->dateTime()
-                    ->sortable(),
+                    ->sortable()
+                    ->visibleFrom('md'),
                 TextColumn::make('deleted_at')
                     ->label(__('In the trash since'))
                     ->dateTime()
