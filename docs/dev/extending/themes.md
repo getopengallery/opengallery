@@ -113,7 +113,7 @@ Set all five together, because a coloured background usually needs text colours 
 
 Set them in `variables` only to use the same header in light and dark mode, or in `variables_dark` too to change it there. Menus that open from the header (the account menu, the mobile menu) use the header colours as well.
 
-In views, use these tokens and the `og-*` component classes (`og-container`, `og-btn-primary`, `og-btn-secondary`, `og-btn-danger`, `og-input`, `og-link`, `og-prose`, `og-avatar`, `og-icon-btn`, `og-checkbox`, `og-safe-area`). `og-icon-btn` is a square icon-only button (44px on phones, 36px from `sm` up; colours come from the classes you add). `og-checkbox` styles a checkbox. `og-safe-area` pads a full-screen overlay by the device's safe-area insets, so it stays clear of the notch and the home bar; core's layouts set `viewport-fit=cover` for this, so a theme that replaces a layout keeps that in its viewport meta tag. Use `100dvh` rather than `100vh` for full-screen covers, so they do not overflow under a mobile browser's address bar. Never use raw Tailwind colours such as `gray-*` or `red-*`, and never hard-code hex colours.
+In views, use these tokens and the `og-*` component classes (`og-container`, `og-btn-primary`, `og-btn-secondary`, `og-btn-danger`, `og-input` (it shows the danger border while `aria-invalid="true"`), `og-link`, `og-prose`, `og-avatar`, `og-icon-btn`, `og-checkbox`, `og-safe-area`). `og-icon-btn` is a square icon-only button (44px on phones, 36px from `sm` up; colours come from the classes you add). `og-checkbox` styles a checkbox. `og-safe-area` pads a full-screen overlay by the device's safe-area insets, so it stays clear of the notch and the home bar; core's layouts set `viewport-fit=cover` for this, so a theme that replaces a layout keeps that in its viewport meta tag. Use `100dvh` rather than `100vh` for full-screen covers, so they do not overflow under a mobile browser's address bar. Never use raw Tailwind colours such as `gray-*` or `red-*`, and never hard-code hex colours.
 
 Values must be hex colours or plain CSS values (letters, digits, spaces, commas, quotes, `%`, `.`, `/`, `(`, `)`, `-`). Anything else is dropped.
 
@@ -222,12 +222,12 @@ The same folder also reaches the parts of the site that do not come from `resour
 
 | Theme path | Replaces |
 | --- | --- |
-| `views/errors/{status}.blade.php` | Error pages (404, 403, 419, 500, 503, ...) |
+| `views/errors/{status}.blade.php` | Error pages. Core ships 403, 404, 419, 429, 500 and 503 |
 | `views/offline.blade.php` | The page the installed app shows without a connection. It is kept on the device, so it must not show anything personal |
 | `views/vendor/{namespace}/...` | Views of a package, the same path Laravel uses for published views, for example `vendor/notifications/email.blade.php` |
 | `views/vendor/mail/html/...` and `views/vendor/mail/text/...` | E-mail layout and components (`button`, `header`, `footer`, `themes/default.css`, ...) |
 
-An error page may be shown because the database is unavailable. Keep error pages self-contained: static markup and the theme's own CSS, without reading theme or site settings. The one exception is core's 403 page (`resources/views/errors/403.blade.php`), which uses the guest layout: a refusal only happens in a working application. An album that a logged-in person may not see has its own page, `albums/forbidden.blade.php`, which themes override like any other view; it gets no album data on purpose.
+An error page may be shown because the database is unavailable. Core's 403, 404, 419 and 429 pages are short views around `<x-notice>` (the guest layout with a **Go to the gallery** button), because they only happen in a working application. The 500 and 503 (maintenance) pages must stay self-contained: static markup and the theme's own CSS, with no database, site or theme settings, `route()` or DB-backed components (core's use `url('/')` and the built core stylesheet). A theme can override any of them with `views/errors/{status}.blade.php`. An album that a logged-in person may not see has its own page, `albums/forbidden.blade.php`, which themes override like any other view; it gets no album data on purpose.
 
 Album, password and page views pass search engine and link preview details to the layout (`<x-app-layout :meta="$meta">`). Keep that attribute when you override them, and include `partials.page-meta` in the `<head>` of a layout you replace (see [Search engines and link previews](../internals/search-engines.md)).
 
@@ -430,6 +430,7 @@ The theme's own texts (its settings form, words in its own views) belong in `lan
 
 Recent changes that affect existing themes:
 
+- Core now has error views for 404, 419, 429, 500 and 503 next to 403 (see [Views](#views)); a theme without its own `views/errors/` gets them. `app.js` adds a submit guard to every POST form: while it is sent, `aria-busy="true"` is set on its submit button and `.og-btn[aria-busy=true]` dims it. Forms that already cancel the submit, have a `target` or carry `data-no-busy` are skipped. `.og-input` shows the danger border when `aria-invalid="true"`. The global `tnum` was removed from `html`: use `tabular-nums` where digits must line up. The `empty-state` block keeps its props, and core now passes an action in its slot (a **Browse albums** button).
 - **Default 3.0.0 and Scrapbook 2.0.0** are the former "Default 2" and "Scrapbook 2" looks; the `-2` folders no longer exist. A child theme of `scrapbook` loses its old views, the `scrapbook-doodles` partial and the core-copy overrides in `lang/{en,de}.json`, so it must use the new views and the `theme-scrapbook::` texts. Default's defaults changed (`header_sticky` on, `album_grid_layout` `three`, `--og-line` `#E8E8E8`). Saved settings are kept where the keys still match, others fall back to the defaults.
 - **`image` fields store a photo id** instead of a path (see [Settings](#settings)): read it with `Theme::option()` (an integer) or `Theme::image()` (a URL), and do not read the file yourself. `max_kb` is ignored.
 - [Two-factor sign-in](../architecture/security.md#two-factor-sign-in): a theme that replaces `profile/edit.blade.php` should include `profile.partials.two-factor`, or people cannot set it up. The code page is the new view `auth/two-factor-challenge.blade.php`, which uses the guest layout.

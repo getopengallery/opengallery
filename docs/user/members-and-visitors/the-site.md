@@ -11,8 +11,10 @@ This page describes what people see on the site, the part of OpenGallery outside
 The header shows the site name or logo, which leads back to the home page, and these links:
 
 - **Albums**: the home page. Shown to everyone while public albums are on, otherwise only after logging in.
-- **My albums**: shown after logging in.
+- **My albums**: shown after logging in. It stays the current link on **Favorites** too.
 - The [pages](../content/pages.md) chosen for the header in the theme settings.
+
+The link of the page you are on is underlined.
 - **Log in** and, while sign-up is open, **Create account**. After logging in, these are replaced by your picture and name, which open a menu with **Profile**, **Admin** (only for people who may open the admin area) and **Log out**.
 - After logging in, a bell that opens your [notifications](notifications.md), with the number of new ones.
 - A light/dark switch, if the theme settings turn it on.
@@ -25,7 +27,7 @@ The home page lists the top-level albums the visitor may see, 24 per page, with 
 
 When collections fill more than one page (24), a **See all** link next to **Collections** opens `/collections`, a page that lists every collection. It exists only while collections are on, and, while public albums are off, visitors who are not logged in are sent to the home page.
 
-While tagging is on, a row of tag chips (**All** and the tags of the listed albums and collections) filters the home page: choose a tag to see only the albums with it, **All** to see everything again. Tags of albums behind a password the visitor has not entered are not offered. The Default theme can show only chosen tags or none (see [Customizing the Default theme](../administration/themes.md#customizing-the-default-theme)).
+While tagging is on, a row of tag chips (**All** and the tags of the listed albums and collections; on a phone one row that scrolls sideways) filters the home page: choose a tag to see only the albums with it, **All** to see everything again. Tags of albums behind a password the visitor has not entered are not offered. The Default theme can show only chosen tags or none (see [Customizing the Default theme](../administration/themes.md#customizing-the-default-theme)).
 
 Some themes add more to the home page. Scrapbook and Default show a line such as "12 albums and 340 photos" counting every listed album, not only the current page. Salon and Scrapbook show **Show 24 more albums** under the albums, which adds the next albums to the page instead of opening a new one (without JavaScript the usual page numbers remain). When someone opens such a list on a later page, for example from a link, **Show earlier albums** above the albums goes back to the previous page. See [Themes](../administration/themes.md).
 
@@ -40,7 +42,7 @@ What visitors who are not logged in see depends on the [site settings](../admini
 
 ## Albums and photos
 
-An album's page shows its title and description, its place and dates when the album has them (see [Place and dates](../content/albums.md#place-and-dates)), the albums and, in a separate **Collections in ...** section, the collections inside it that the visitor may see (24 per page each), and its photos in the album's photo order, 60 per page.
+An album's page shows its title, with its place, dates and number of photos in one line under it (see [Place and dates](../content/albums.md#place-and-dates)), its description, the albums and, in a separate **Collections in ...** section, the collections inside it that the visitor may see (24 per page each), and its photos in the album's photo order, 60 per page.
 
 When downloads are turned on for the site and an album lets visitors download photos, everyone who may open it also sees **Download all**, which downloads all its photos as one zip file. People who manage the album also see buttons at the top of its page: **Add photos** (with the permission "Upload photos") opens the album in the admin with the photo picker already open, **Edit album** opens its settings, and for unlisted albums **Copy link** copies the link to send. Visitors never see these buttons.
 
@@ -55,7 +57,7 @@ Click a photo to view it large, on a dark background with its title and its posi
 - after the last photo of a page, the view goes on with the photos of the album's next page (and the other way round at the first photo); closing the view on a photo from another page opens that page of the album;
 - the cross, or the Escape key, closes it; the Tab key moves between the buttons and links of the view without leaving it;
 - the download button saves the original file, if downloads are turned on for the site and the album lets visitors download photos (see [Sharing albums](../content/sharing.md#letting-visitors-download-photos));
-- the heart, for people who are logged in, adds the photo to your private **Favorites** or takes it out again (see [Favorites](#favorites));
+- the heart, for people who are logged in, adds the photo to your private **Favorites** or takes it out again (see [Favorites](#favorites)); if saving fails, the viewer says "Couldn't save. Try again.";
 - the **i** button shows or hides a panel (on a phone a sheet that slides up from the bottom, with its own close button) with the photo's title, description, the date it was taken and the camera details saved in the file: camera make and model, lens, focal length, aperture, exposure time and ISO. While licenses are in use, the panel also shows the photo's license, linked to its text (see [Licenses](../content/licenses.md)). It never shows the location, and the button is missing for photos that have none of these details or a license;
 - the play button starts a slideshow that moves on by itself after the number of seconds set by an administrator. Using the arrows or swiping starts the timer again, the space bar plays and pauses, and closing the view stops it.
 
@@ -71,7 +73,7 @@ If an album asks for a password, visitors enter it once per browser session. If 
 
 ## Creating an account
 
-While **Allow people to create accounts** is on in the site settings, the **Create account** link leads to a form for name, e-mail address and password (at least 12 characters, entered twice). New accounts get the role "user": they see public albums, albums for registered users, and albums shared with them or their groups.
+While **Allow people to create accounts** is on in the site settings, the **Create account** link leads to a form for name, e-mail address and password (at least 12 characters, as a hint under the field says, entered twice). New accounts get the role "user": they see public albums, albums for registered users, and albums shared with them or their groups.
 
 When e-mail is set up, the form then asks people to check their inbox, and new members get an e-mail with a link to confirm their address. They open it and log in. If the address already has an account, the form looks the same and the account's owner gets an e-mail about the attempt, so nobody can find out who has an account. Until new members click the link, they only see a page asking them to do so, with a button to send the link again. If the site asks for approval, they then see "Your account is waiting for approval" until an administrator approves them; they get an e-mail when that happens.
 
@@ -107,7 +109,7 @@ Your private [system albums](../content/albums.md#system-albums) are treated dif
 
 People who may create albums and open the admin area also see a **New album** button here, which opens the album form in the admin, and while collections are on a **New collection** button. The same button appears on the home page while it lists no albums.
 
-People who cannot create albums only see the albums shared with them. Until there are any, the page explains that shared albums will appear there.
+People who cannot create albums only see the albums shared with them. Until there are any, the page explains that shared albums will appear there and offers a **Browse albums** button. Empty **Favorites** and **Collections** pages offer the same button.
 
 ![My albums with the albums shared with you](../../assets/site-my-albums.webp)
 
@@ -132,6 +134,14 @@ Unless an administrator has turned it off (see [Site settings](../administration
 - **Computer (Chrome, Edge)**: click the install icon at the right of the address bar, or choose **Install** in the browser menu.
 
 The app shows the same albums as the site and you stay logged in as in the browser. It needs a connection: without one, it shows a short "You are offline" page with a **Try again** button. Photos are not stored on the device, so uninstalling the app removes nothing from the gallery.
+
+## Error pages
+
+A page that does not exist (404), a page that expired because the form stayed open too long (419) and too many requests (429) are shown in the site's own look with a **Go to the gallery** button. Server errors and maintenance mode show a plain page with the same button, which still works when the database is down. Themes may style these pages (see [Themes](../../dev/extending/themes.md#views)).
+
+## Forms
+
+A form can only be sent once: after you click its button, the button dims until the next page has loaded.
 
 ## Pages
 

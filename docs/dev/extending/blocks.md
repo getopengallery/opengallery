@@ -41,7 +41,7 @@ Every attribute is passed to the block's view as a camel-cased variable (`on-hom
 | `pinned-tile` | `href`, `title`, `count`, `photo` (a `Photo` shown as the cover, or null), `icon` (the path of a filled 20×20 icon shown before the title) | An entry among the albums on "My albums" that is no album: Favorites and [plugin tiles](plugins.md#pinned-tiles-on-my-albums) |
 | `photo-grid` | `photos` | Photos of an album (use `App\Support\PhotoGridItems::from($photos)`) |
 | `lightbox` | none | Full-screen photo viewer, inside an `ogLightbox` Alpine scope |
-| `empty-state` | `message`, slot | Empty lists |
+| `empty-state` | `message`, slot (optional action) | Empty lists |
 | `pagination` | `paginator`, `elements` | Every `->links()` call |
 | `page-content` | `page` | Body of a content page |
 | `page-photo` | `src`, `alt`, `caption`, `wide`, `ratio` | Photo in page content |
