@@ -74,11 +74,11 @@ describe('who may open an album', function () {
             ->assertDontSee('Secret plans');
     });
 
-    it('links a top-level album back to the album list, and a child album to its parent', function () {
+    it('links a child album back to its parent, and gives a top-level album no back link', function () {
         $camp = frontendPublicAlbum('Camp');
         $day = frontendPublicAlbum('Day 3', ['parent_id' => $camp->id]);
 
-        $this->get(route('albums.show', $camp))->assertSee('<a href="'.route('home').'" class="mb-3 inline-flex', false);
+        $this->get(route('albums.show', $camp))->assertDontSee('<a href="'.route('home').'" class="mb-3 inline-flex', false);
         $this->get(route('albums.show', $day))->assertSee('<a href="'.route('albums.show', $camp).'" class="mb-3 inline-flex', false);
     });
 

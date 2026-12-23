@@ -6,8 +6,6 @@
 --}}
 @if ($album->parent)
     <x-back-link :href="route('albums.show', $album->parent)">{{ $album->parent->title }}</x-back-link>
-@else
-    <x-back-link :href="route('home')">{{ __('Albums') }}</x-back-link>
 @endif
 
 <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
