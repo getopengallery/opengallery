@@ -8,7 +8,7 @@
     $nextCount = $total === null ? $paginator->perPage() : min($paginator->perPage(), $total - $paginator->lastItem());
 @endphp
 <div class="mt-14 flex justify-center">
-    <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="og-btn-secondary" x-bind:aria-busy="loading.toString()">
+    <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="og-btn-secondary" x-bind:aria-busy="loading.toString()" x-bind:class="loading && 'opacity-40 pointer-events-none cursor-progress'">
         {{ trans_choice('{1} Show :count more album|[2,*] Show :count more albums', $nextCount) }}
     </a>
 </div>

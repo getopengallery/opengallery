@@ -6,7 +6,6 @@
 <button type="button"
         x-data
         @click="$store.appearance.toggle()"
-        :aria-pressed="$store.appearance.isDark.toString()"
         :aria-label="$store.appearance.isDark ? @js(__('Switch to light mode')) : @js(__('Switch to dark mode'))"
         :title="$store.appearance.isDark ? @js(__('Switch to light mode')) : @js(__('Switch to dark mode'))"
         aria-label="{{ __('Switch between light and dark mode') }}"

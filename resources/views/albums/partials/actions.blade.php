@@ -17,7 +17,7 @@
     <a href="{{ route('albums.download', $album) }}" class="og-btn-secondary" download>{{ __('Download all') }}</a>
 @endif
 @if ($can['shareUrl'])
-    <button type="button" class="og-btn-secondary"
+    <button type="button" class="og-btn-secondary inline-grid place-items-center"
             x-data="{
                 copied: false,
                 copy() {
@@ -30,7 +30,8 @@
                 },
             }"
             x-on:click="copy()">
-        <span x-show="! copied">{{ __('Copy link') }}</span>
-        <span x-show="copied" x-cloak role="status">{{ __('Link copied') }}</span>
+        {{-- Both labels share one grid cell, so the button keeps its width. --}}
+        <span class="[grid-area:1/1]" :class="copied && 'invisible'">{{ __('Copy link') }}</span>
+        <span class="[grid-area:1/1]" x-cloak :class="copied ? '' : 'invisible'" role="status">{{ __('Link copied') }}</span>
     </button>
 @endif
