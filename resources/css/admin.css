@@ -33,12 +33,82 @@
     --radius-xl: calc(var(--og-radius) * 1.5);
 }
 
+/* In dark mode the shades Filament uses for fills, rings and checked inputs follow the theme's dark primary. */
+.dark { --primary-400: rgb(var(--og-primary)); --primary-500: rgb(var(--og-primary)); --primary-600: rgb(var(--og-primary)); --primary-700: rgb(var(--og-primary)); }
+
+/* Dark primary buttons: the fill comes from the shades above; hover and text are set here because Filament's would not show. */
 .dark .fi-btn.fi-color-primary:not(.fi-outlined) {
-    --dark-bg: rgb(var(--og-primary)) !important;
     --dark-hover-bg: rgb(var(--og-primary) / 0.85) !important;
     --dark-text: rgb(var(--og-on-primary)) !important;
     --dark-hover-text: rgb(var(--og-on-primary)) !important;
 }
+
+/* The accent is a fill (buttons, toggles, selection). Text, links and the active marks use ink so any accent stays readable. */
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label,
+.fi-tabs-item.fi-active .fi-tabs-item-label,
+.fi-tabs-item.fi-active > .fi-icon,
+.fi-pagination-item.fi-active .fi-pagination-item-label { color: rgb(var(--og-ink)); }
+.fi-link.fi-color-primary { color: rgb(var(--og-ink)); }
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-grouped-border > .fi-sidebar-item-grouped-border-part { background-color: rgb(var(--og-ink)); }
+
+/* Field outlines: muted mixed into the canvas, about 3.5:1 against the field in light and dark. */
+:root { --og-field-line: color-mix(in srgb, rgb(var(--og-muted)) 80%, rgb(var(--og-canvas))); }
+.fi-input-wrp:not(.fi-disabled):not(.fi-invalid), .fi-checkbox-input:not(:checked):not(.fi-invalid), .fi-radio-input:not(:checked):not(.fi-invalid) { --tw-ring-color: var(--og-field-line); }
+.fi-input::placeholder, .fi-fo-textarea textarea::placeholder, .fi-select-input .fi-select-input-placeholder { color: rgb(var(--og-muted)); }
+
+/* One focus style: ink. Controls take it through Filament's ring colour; ones with no ring of their own get an outline. */
+.fi-input-wrp:not(.fi-disabled):not(.fi-invalid):not(:has(.fi-input-wrp-actions :focus)):focus-within,
+.fi-toggle:focus-visible,
+.fi-ta-header-cell-sort-btn:focus-visible,
+.fi-icon-btn:focus-visible,
+.fi-pagination-item-btn:focus-visible,
+.fi-pagination-previous-btn:focus-visible,
+.fi-pagination-next-btn:focus-visible,
+.fi-sc-tabs-tab:focus-visible,
+.fi-sc-tabs-header-overflow-open:focus-visible,
+.fi-badge-delete-btn:focus-visible,
+.fi-theme-switcher-btn:focus-visible,
+.fi-wi-stats-overview-stat:focus-visible,
+.fi-copyable:focus-visible,
+.fi-fo-rich-editor-custom-block-btn:focus-visible,
+.fi-fo-rich-editor-content:focus-visible,
+.fi-sc-fused-group > .fi-sc:focus-within,
+.fi-skip-link:focus { --tw-ring-color: rgb(var(--og-ink)); }
+.fi-one-time-code-input-digit:focus { --tw-ring-color: rgb(var(--og-ink)); border-color: rgb(var(--og-ink)); }
+/* Filled buttons get a gap between fill and ring, so the ring shows even when the fill is ink too. */
+.fi-btn:focus-visible, input:focus-visible + .fi-btn { --tw-ring-color: rgb(var(--og-ink)); --tw-ring-offset-width: 2px; --tw-ring-offset-shadow: 0 0 0 2px rgb(var(--og-canvas)); }
+.fi-tabs-item:focus-visible, .fi-sidebar-item-btn:focus-visible, .fi-dropdown-list-item:focus-visible { outline: 2px solid rgb(var(--og-ink)); outline-offset: -2px; }
+.og-topbar-icon-btn:focus-visible, .og-account-trigger:focus-visible { outline: 2px solid rgb(var(--og-ink)); outline-offset: 2px; }
+
+/* Checkbox and radio: the ring is replaced by an outline that shows for keyboard focus only. */
+.fi-checkbox-input:focus:not(.fi-invalid), .fi-radio-input:focus:not(.fi-invalid) { --tw-ring-color: transparent; }
+.fi-checkbox-input:focus-visible:not(.fi-invalid), .fi-radio-input:focus-visible:not(.fi-invalid) { outline: 2px solid rgb(var(--og-ink)); outline-offset: 2px; }
+
+/* Ticks, dashes and dots are masks, not Filament's white images, so they take the on-primary colour on any accent. */
+.fi-checkbox-input, .fi-radio-input { position: relative; }
+.fi-checkbox-input:checked, .fi-checkbox-input:indeterminate, .fi-radio-input:checked { background-image: none; }
+.fi-checkbox-input:checked::before, .fi-checkbox-input:indeterminate::before, .fi-radio-input:checked::before {
+    content: ''; position: absolute; inset: 0; background-color: rgb(var(--og-on-primary));
+    -webkit-mask: var(--og-mark) center / 100% 100% no-repeat; mask: var(--og-mark) center / 100% 100% no-repeat;
+}
+.fi-checkbox-input:checked::before { --og-mark: url("data:image/svg+xml;charset=utf-8,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.207 4.793a1 1 0 0 1 0 1.414l-5 5a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L6.5 9.086l4.293-4.293a1 1 0 0 1 1.414 0z'/%3E%3C/svg%3E"); }
+.fi-checkbox-input:indeterminate::before { --og-mark: url("data:image/svg+xml;charset=utf-8,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4.5 6.75a1.25 1.25 0 0 0 0 2.5h7a1.25 1.25 0 0 0 0-2.5h-7z'/%3E%3C/svg%3E"); }
+.fi-radio-input:checked::before { --og-mark: url("data:image/svg+xml;charset=utf-8,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='8' cy='8' r='3'/%3E%3C/svg%3E"); }
+/* Invalid and disabled boxes are not filled with the accent, so their marks stay white. */
+.fi-checkbox-input.fi-invalid::before, .fi-radio-input.fi-invalid::before, .fi-checkbox-input:disabled::before, .fi-radio-input:disabled::before { background-color: white; }
+
+/* Switch: the on track is the accent itself, the knob is on-primary; the off track reaches the field outline contrast. */
+.fi-toggle.fi-toggle-on.fi-color-primary { background-color: rgb(var(--og-primary)); }
+.fi-toggle.fi-toggle-on.fi-color-primary > :first-child { background-color: rgb(var(--og-on-primary)); }
+.fi-toggle.fi-toggle-off { background-color: var(--og-field-line); }
+
+/* Page and table typography: quiet labels, calm subheading, figures that line up. */
+.fi-header-subheading { max-width: 40rem; font-size: 0.875rem; line-height: 1.375rem; color: rgb(var(--og-muted)); }
+.fi-sidebar-group-label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em; }
+.fi-ta-header-cell, .fi-ta-header-cell-sort-btn { font-size: 0.8125rem; font-weight: 500; color: rgb(var(--og-muted)); }
+.fi-ta-header-cell-sorted, .fi-ta-header-cell-sorted .fi-ta-header-cell-sort-btn { color: rgb(var(--og-ink)); }
+.fi-ta-table { font-variant-numeric: tabular-nums; }
 
 /*
  * Custom admin UI. Cards, tabs, badges, callouts and empty states are
@@ -204,12 +274,12 @@ a.og-ledger-item:hover .og-ledger-label { color: inherit; }
 .og-calendar-month { grid-row: 1; white-space: nowrap; line-height: 1rem; }
 .og-calendar-weekday { grid-column: 1; align-self: center; font-size: 0.6875rem; line-height: 1; }
 
-/* Shades run from the theme's rule colour to its primary colour. */
+/* Shades run from the theme's rule colour to its ink colour, in steps of ink. */
 .og-cell { display: inline-block; width: 11px; height: 11px; border-radius: 2px; background: rgb(var(--og-line)); }
-.og-cell[data-level='1'] { background: rgb(var(--og-primary) / 0.25); }
-.og-cell[data-level='2'] { background: rgb(var(--og-primary) / 0.45); }
-.og-cell[data-level='3'] { background: rgb(var(--og-primary) / 0.7); }
-.og-cell[data-level='4'] { background: rgb(var(--og-primary)); }
+.og-cell[data-level='1'] { background: rgb(var(--og-ink) / 0.3); }
+.og-cell[data-level='2'] { background: rgb(var(--og-ink) / 0.5); }
+.og-cell[data-level='3'] { background: rgb(var(--og-ink) / 0.75); }
+.og-cell[data-level='4'] { background: rgb(var(--og-ink)); }
 
 .og-calendar-legend { display: flex; align-items: center; justify-content: flex-end; gap: 3px; margin-top: 0.75rem; font-size: 0.75rem; color: rgb(var(--og-muted)); }
 .og-calendar-legend .og-cell { margin-inline: 1px; }
@@ -226,7 +296,7 @@ a.og-ledger-item:hover .og-ledger-label { color: inherit; }
 .og-list time { flex-shrink: 0; font-variant-numeric: tabular-nums; }
 
 .og-bar-row .og-bar-label { display: flex; flex-direction: column; gap: 0.375rem; flex: 1; min-width: 0; }
-.og-bar { display: block; height: 3px; width: var(--share); border-radius: 2px; background: rgb(var(--og-primary) / 0.5); }
+.og-bar { display: block; height: 3px; width: var(--share); border-radius: 2px; background: rgb(var(--og-ink) / 0.6); }
 .og-bar-row .og-num { color: rgb(var(--og-muted)); flex-shrink: 0; }
 
 /* Dashboard widgets (filament.widgets.*). Cards in one row end level: the
@@ -264,11 +334,12 @@ a.og-ledger-item:hover .og-ledger-label { color: inherit; }
 .og-trend-col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; height: 100%; padding-bottom: 2px; }
 .og-trend-col:hover .og-trend-bar { opacity: 0.75; }
 .og-trend-bar { display: block; width: 100%; max-width: 1.75rem; height: var(--share); min-height: 2px; border-radius: 4px 4px 1px 1px; }
-.og-trend-bar.is-members, .og-swatch.is-members { background: rgb(var(--og-primary)); }
-.og-trend-bar.is-guests, .og-swatch.is-guests { background: rgb(var(--og-primary) / 0.35); }
-.og-trend-col.is-current .og-trend-bar { background: repeating-linear-gradient(135deg, rgb(var(--og-primary) / 0.55) 0 2px, transparent 2px 5px); box-shadow: inset 0 0 0 1px rgb(var(--og-primary) / 0.45); }
+/* Each series sets --series (ink, muted, ink at 60%: all 3:1 or more on the card); the running week hatches it. */
+.og-trend-bar.is-members, .og-swatch.is-members { --series: rgb(var(--og-ink)); background: var(--series); }
+.og-trend-bar.is-guests, .og-swatch.is-guests { --series: rgb(var(--og-muted)); background: var(--series); }
+.og-trend-col.is-current .og-trend-bar { background: repeating-linear-gradient(135deg, var(--series) 0 2px, transparent 2px 5px); box-shadow: inset 0 0 0 1px var(--series); }
 .og-trend-axis { display: flex; justify-content: space-between; font-size: 0.75rem; color: rgb(var(--og-muted)); margin-top: -0.375rem; }
-.og-trend-bar.is-downloads, .og-swatch.is-downloads { background: rgb(var(--og-primary) / 0.6); }
+.og-trend-bar.is-downloads, .og-swatch.is-downloads { --series: rgb(var(--og-ink) / 0.6); background: var(--series); }
 .og-trend-chart.is-dense { gap: 2px; }
 .og-trend-chart.is-dense .og-trend-bar { border-radius: 2px 2px 0 0; }
 /* Presets and the custom range share one bar, styled like Filament's tabs. */
@@ -319,7 +390,7 @@ a.og-ledger-item:hover .og-ledger-label { color: inherit; }
 .fi-ta-ctn:has(.og-pick) .fi-ta-content-header .fi-ta-page-checkbox { display: none; }
 .fi-ta-ctn:has(.og-pick) .fi-ta-content-header:not(:has(select, button)) { display: none; }
 .fi-ta-record:has(.og-pick) { padding: 0.5rem; }
-.fi-ta-record:has(.og-pick .is-selected), .fi-ta-record:has(.og-pick.is-selected) { box-shadow: 0 0 0 2px rgb(var(--og-primary)); }
+.fi-ta-record:has(.og-pick .is-selected), .fi-ta-record:has(.og-pick.is-selected) { box-shadow: 0 0 0 2px rgb(var(--og-ink)); }
 
 .og-pick { position: relative; }
 .og-pick-photo {
@@ -339,7 +410,10 @@ a.og-ledger-item:hover .og-ledger-label { color: inherit; }
     transition: transform 120ms ease-out, border-radius 120ms ease-out;
 }
 .og-pick-empty { display: grid; place-items: center; height: 100%; font-size: 0.8125rem; color: rgb(var(--og-muted)); }
-.og-pick-photo:focus-visible { outline: 2px solid rgb(var(--og-primary)); outline-offset: 2px; }
+.og-pick-photo:focus-visible { outline: 2px solid rgb(var(--og-ink)); outline-offset: 2px; }
+/* Compact tiles clip their photo: the ring is drawn inside it, ink then canvas, so it shows over any photo. */
+.og-pick.is-compact .og-pick-photo:focus-visible { outline-offset: -2px; }
+.og-pick.is-compact .og-pick-photo:focus-visible::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 4px rgb(var(--og-canvas)); pointer-events: none; }
 
 /* Check mark: hidden until hover/focus, always shown while selecting. */
 .og-pick-mark {
@@ -399,7 +473,8 @@ a.og-ledger-item:hover .og-ledger-label { color: inherit; }
 }
 .og-pick-open svg { width: 0.95rem; height: 0.95rem; }
 .og-pick:hover .og-pick-open, .og-pick-open:focus-visible { opacity: 1; }
-.og-pick-open:focus-visible { outline: 2px solid rgb(var(--og-primary)); outline-offset: 2px; }
+/* Two tones inside the button (ink, then canvas), so the ring shows over any photo and is not clipped by the tile. */
+.og-pick-open:focus-visible { outline: 2px solid rgb(var(--og-ink)); outline-offset: -2px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.3), inset 0 0 0 4px rgb(var(--og-canvas)); }
 @media (hover: none) { .og-pick-open, .og-pick-mark { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
@@ -438,7 +513,7 @@ a.og-ledger-item:hover .og-ledger-label { color: inherit; }
 .og-iu-frame.is-empty { border-style: dashed; border-color: var(--gray-300); }
 .dark .og-iu-frame.is-empty { border-color: var(--gray-600); }
 .og-iu-frame.is-empty:not(.is-disabled):hover { border-color: rgb(var(--og-muted)); }
-.og-iu-frame.is-dragging, .og-iu-frame.is-dragging:hover, .dark .og-iu-frame.is-dragging { border-style: solid; border-color: rgb(var(--og-primary)); box-shadow: 0 0 0 1px rgb(var(--og-primary)); }
+.og-iu-frame.is-dragging, .og-iu-frame.is-dragging:hover, .dark .og-iu-frame.is-dragging { border-style: solid; border-color: rgb(var(--og-ink)); box-shadow: 0 0 0 1px rgb(var(--og-ink)); }
 .og-iu-frame.is-failed, .dark .og-iu-frame.is-failed { border-color: rgb(var(--og-danger)); }
 
 .og-iu-stage { position: relative; display: flex; align-items: center; justify-content: center; gap: 1.5rem; width: 100%; height: 8rem; padding: 1.375rem; overflow: hidden; background-color: rgb(var(--og-surface)); }
@@ -477,7 +552,7 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
     .og-iu-prompt-touch { display: inline; }
 }
 .og-iu-frame.is-dragging .og-iu-drop { background-color: transparent; color: rgb(var(--og-ink)); }
-.og-iu-drop:focus-visible, .og-iu-btn:focus-visible { outline: 2px solid rgb(var(--og-primary)); outline-offset: -2px; }
+.og-iu-drop:focus-visible, .og-iu-btn:focus-visible { outline: 2px solid rgb(var(--og-ink)); outline-offset: -2px; }
 
 .og-iu-meta { position: relative; display: flex; align-items: center; gap: 0.375rem; min-height: 3.5rem; padding: 0.375rem 0.375rem 0.375rem 0.75rem; border-top: 1px solid rgb(var(--og-line)); font-size: 0.875rem; line-height: 1.25rem; }
 .og-iu-frame.is-empty .og-iu-meta { justify-content: space-between; padding-inline-end: 0.75rem; border-top-color: transparent; background: rgb(var(--og-surface)); color: rgb(var(--og-muted)); font-size: 0.8125rem; }
@@ -515,7 +590,7 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
 .og-member-stack img { object-fit: cover; }
 .og-member-stack > a { display: inline-flex; border-radius: 9999px; position: relative; transition: transform 0.1s; }
 .og-member-stack > a:hover, .og-member-stack > a:focus-visible { transform: translateY(-2px); z-index: 1; }
-.og-member-stack > a:focus-visible { outline: 2px solid rgb(var(--og-primary)); outline-offset: 2px; }
+.og-member-stack > a:focus-visible { outline: 2px solid rgb(var(--og-ink)); outline-offset: 2px; }
 .og-member-more { display: inline-grid; place-items: center; min-width: 1.875rem; width: auto; padding-inline: 0.375rem; font-size: 0.6875rem; font-weight: 600; background: rgb(var(--og-surface)); color: rgb(var(--og-ink)); }
 
 /* ---- Role form: permission groups, two per row of equal height ------ */
@@ -638,7 +713,7 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
 .fi-ta-record:has(.og-pick.is-compact) > .fi-ta-reorder-handle { position: absolute; top: 0.375rem; left: 0.375rem; z-index: 1; margin: 0; border-radius: 9999px; background: rgb(255 255 255 / 0.92); color: #1a1a1a; box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); }
 .fi-ta-record:has(.og-pick.is-compact):has(> .fi-ta-reorder-handle) .og-pick-mark { display: none; }
 .fi-ta-record:has(.og-pick.is-compact) { padding: 0; border-radius: var(--radius-lg); overflow: hidden; box-shadow: none; background: transparent; }
-.fi-ta-record:has(.og-pick.is-compact.is-selected) { box-shadow: 0 0 0 2px rgb(var(--og-primary)); }
+.fi-ta-record:has(.og-pick.is-compact.is-selected) { box-shadow: 0 0 0 2px rgb(var(--og-ink)); }
 .fi-ta-record:has(.og-pick.is-compact) .fi-ta-record-content-ctn,
 .fi-ta-record:has(.og-pick.is-compact) .fi-ta-record-content { padding: 0; }
 .og-pick.is-compact .og-pick-photo { border-radius: var(--radius-lg); }
@@ -659,7 +734,7 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
 .fi-modal-window:has(.og-picker) { min-width: 0; }
 .og-uploader { margin-bottom: 1rem; padding: 1.25rem 1.5rem; border-radius: var(--radius-lg); background: rgb(var(--og-surface)); border: 1.5px dashed rgb(var(--og-line)); font-size: 0.875rem; color: rgb(var(--og-muted)); transition: border-color 0.15s, background-color 0.15s; }
 .dark .og-uploader { background: color-mix(in oklab, var(--gray-800) 40%, transparent); border-color: var(--gray-700); }
-.og-uploader.is-dragging { border-color: rgb(var(--og-primary)); }
+.og-uploader.is-dragging { border-color: rgb(var(--og-ink)); }
 /* Waiting and uploading share one cell, so the box and the grid below it do not move when an upload starts or ends. */
 .og-uploader-stage { display: grid; }
 .og-uploader-stage > * { grid-area: 1 / 1; min-width: 0; }
@@ -865,16 +940,20 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
 /* Chips look like the admin's buttons: same height, corners (theme radius), ring and shadow. */
 .og-filter-chip { display: inline-flex; align-items: center; gap: 0.375rem; height: 2.25rem; padding: 0 0.75rem; border-radius: var(--radius-lg); background: white; box-shadow: 0 0 0 1px color-mix(in oklab, var(--gray-950) 10%, transparent), 0 1px 2px rgb(0 0 0 / 0.05); font-size: 0.875rem; font-weight: 500; line-height: 1; color: var(--gray-700); white-space: nowrap; cursor: pointer; }
 .og-filter-chip:hover { background: var(--gray-50); color: var(--gray-950); }
-.og-filter-chip:focus-visible, .og-filter-chip-remove:focus-visible, .og-filter-pill:focus-visible, .og-filter-link:focus-visible, .og-segmented-btn:focus-visible { outline: 2px solid rgb(var(--og-primary)); outline-offset: 2px; }
+.og-filter-chip:focus-visible, .og-filter-chip-remove:focus-visible, .og-filter-pill:focus-visible, .og-filter-link:focus-visible { outline: 2px solid rgb(var(--og-ink)); outline-offset: 2px; }
+/* Inside the joined control, which clips anything drawn outside it. */
+.og-segmented-btn:focus-visible { outline: 2px solid rgb(var(--og-ink)); outline-offset: -2px; }
 .dark .og-filter-chip { background: color-mix(in oklab, white 5%, transparent); box-shadow: 0 0 0 1px color-mix(in oklab, white 20%, transparent); color: var(--gray-200); }
 .dark .og-filter-chip:hover { background: color-mix(in oklab, white 10%, transparent); color: white; }
-.og-filter-chip.is-active, .og-filter-chip[aria-expanded="true"] { box-shadow: 0 0 0 1.5px rgb(var(--og-primary)); color: var(--gray-950); }
+.og-filter-chip.is-active, .og-filter-chip[aria-expanded="true"] { box-shadow: 0 0 0 1.5px rgb(var(--og-ink)); color: var(--gray-950); }
 .og-filter-chip.is-active { background: rgb(var(--og-primary) / 0.05); }
+.og-filter-chip.is-active:hover { background: rgb(var(--og-primary) / 0.1); }
 .dark .og-filter-chip.is-active, .dark .og-filter-chip[aria-expanded="true"] { box-shadow: 0 0 0 1.5px var(--gray-200); color: white; }
 .og-filter-chip-wrap:has(.og-filter-chip-remove) .og-filter-chip { padding-inline-end: 2.125rem; }
 .og-filter-chip.is-ghost { background: transparent; box-shadow: none; outline: 1px dashed var(--gray-300); outline-offset: -1px; color: var(--gray-600); }
 .og-filter-chip.is-ghost:hover { background: var(--gray-50); }
 .dark .og-filter-chip.is-ghost { background: transparent; outline-color: var(--gray-600); color: var(--gray-300); }
+.dark .og-filter-chip.is-ghost:hover { background: color-mix(in oklab, white 5%, transparent); }
 .og-filter-chip-value { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
 .og-filter-chip-icon { width: 1rem; height: 1rem; flex-shrink: 0; }
 .og-filter-chip-remove { position: absolute; inset-inline-end: 0.375rem; width: 1.5rem; height: 1.5rem; color: var(--gray-600); cursor: pointer; }
@@ -931,7 +1010,9 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
 .og-filter-options { display: flex; flex-direction: column; padding: 0 0.25rem 0.25rem; }
 .og-filter-more-menu .og-filter-options { padding: 0.25rem 0.5rem 0.5rem; }
 .og-filter-option { display: flex; align-items: center; gap: 0.625rem; width: 100%; min-height: 2.25rem; padding: 0.25rem 0.5rem; border-radius: var(--radius-md); font-size: 0.875rem; color: var(--gray-800); text-align: start; cursor: pointer; }
-.og-filter-option:hover, .og-filter-option:focus-within, .og-filter-option:focus-visible { background: var(--gray-100); outline: none; }
+.og-filter-option:hover, .og-filter-option:focus-within, .og-filter-option:focus-visible { background: var(--gray-100); }
+/* Keyboard focus only: a label shows it when its input has it, a mouse click on the label does not. */
+.og-filter-option:focus-visible, .og-filter-option:has(:focus-visible) { outline: 2px solid rgb(var(--og-ink)); outline-offset: -2px; }
 .dark .og-filter-option { color: var(--gray-100); }
 .dark .og-filter-option:hover, .dark .og-filter-option:focus-within, .dark .og-filter-option:focus-visible { background: var(--gray-800); }
 .og-filter-option input { width: 1rem; height: 1rem; margin: 0; flex-shrink: 0; accent-color: rgb(var(--og-primary)); }
@@ -946,6 +1027,8 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
 .og-filter-pill:hover { border-color: var(--gray-400); color: var(--gray-950); }
 .og-filter-pill.is-active { border-color: rgb(var(--og-primary)); background: rgb(var(--og-primary)); color: rgb(var(--og-on-primary)); }
 .dark .og-filter-pill:not(.is-active) { border-color: var(--gray-700); color: var(--gray-200); }
+.dark .og-filter-pill:not(.is-active):hover { border-color: var(--gray-500); color: white; }
+.og-filter-pill.is-active:hover { border-color: transparent; background: rgb(var(--og-primary) / 0.85); }
 .og-filter-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0 0.375rem; }
 .og-filter-field { display: flex; flex-direction: column; gap: 0.25rem; padding: 0 0.375rem; font-size: 0.8125rem; font-weight: 500; color: var(--gray-600); }
 .og-filter-dates .og-filter-field { padding: 0; }
@@ -972,4 +1055,22 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
     .og-filter-popover-footer { display: block; padding: 0.75rem 1rem 1rem; border-top: 1px solid var(--gray-200); }
     .dark .og-filter-popover-footer { border-color: var(--gray-700); }
     .og-filter-done { width: 100%; height: 2.75rem; border-radius: var(--radius-lg); background: rgb(var(--og-primary)); color: rgb(var(--og-on-primary)); font-size: 1rem; font-weight: 600; cursor: pointer; }
+}
+
+/* Touch: controls reach 44px and the small remove buttons get a larger hit area without changing how they look. */
+@media (pointer: coarse) {
+    .og-filter-chip, .og-filter-pill, .og-segmented, .og-topbar-icon-btn, .fi-btn:not(.fi-input-wrp .fi-btn) { min-height: 2.75rem; }
+    .og-filter-chip, .og-segmented { height: 2.75rem; }
+    .og-topbar-icon-btn { width: 2.75rem; height: 2.75rem; }
+    /* Icon buttons sit in inputs and table cells with negative margins: only their hit area grows. */
+    .fi-icon-btn::after { content: ''; position: absolute; inset: -0.25rem; }
+    .og-tag-remove { position: relative; }
+    .og-tag-remove::after, .og-filter-chip-remove::after, .og-mfield-remove::after, .og-pick-open::after { content: ''; position: absolute; inset: -0.5rem; }
+    /* Wrapped rows sit 6px apart: a taller area would reach the next row's control. */
+    .og-tag-remove::after { inset: -0.125rem -0.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .og-uploader, .og-uploader-bar span, .og-docs-main.is-loading, .og-iu-cropped, .og-member-stack > a { transition: none; }
+    .og-member-stack > a:hover, .og-member-stack > a:focus-visible { transform: none; }
 }
