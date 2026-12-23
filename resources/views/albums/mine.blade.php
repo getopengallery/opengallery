@@ -81,7 +81,9 @@
         @endif
 
         @if ($shared->isEmpty() && $sharedCollections->isEmpty() && $own->isEmpty() && $ownCollections->isEmpty() && ! $createsAlbums)
-            <x-block name="empty-state" :message="__('Albums that are shared with you will appear here. Ask the people who run this gallery to share an album with you.')" />
+            <x-block name="empty-state" :message="__('Albums that are shared with you will appear here. Ask the people who run this gallery to share an album with you.')">
+                <a href="{{ route('home') }}" class="og-btn-secondary">{{ __('Browse albums') }}</a>
+            </x-block>
         @endif
     </div>
 </x-app-layout>

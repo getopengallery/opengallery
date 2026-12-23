@@ -17,7 +17,7 @@
             @foreach ($links as $link)
                 <a href="{{ $link['href'] }}" @class([
                     'rounded-og px-3 py-2 text-sm font-medium',
-                    'text-ink' => $link['active'],
+                    'text-ink underline decoration-2 underline-offset-8' => $link['active'],
                     'text-muted hover:text-ink' => ! $link['active'],
                 ]) @if ($link['active']) aria-current="page" @endif>{{ $link['label'] }}</a>
             @endforeach
