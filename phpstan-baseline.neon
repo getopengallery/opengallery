@@ -643,18 +643,6 @@ parameters:
 			path: app/Providers/AppServiceProvider.php
 
 		-
-			message: '#^Instanceof between Illuminate\\Database\\Eloquent\\Model and Illuminate\\Database\\Eloquent\\Model will always evaluate to true\.$#'
-			identifier: instanceof.alwaysTrue
-			count: 2
-			path: app/Support/ActivityLog.php
-
-		-
-			message: '#^Result of \|\| is always false\.$#'
-			identifier: booleanOr.alwaysFalse
-			count: 1
-			path: app/Support/ActivityLog.php
-
-		-
 			message: '#^Binary operation "\+" between non\-empty\-string and float results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
