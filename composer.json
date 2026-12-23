@@ -112,6 +112,11 @@
         "platform": {
             "php": "8.4.1"
         },
+        "audit": {
+            "ignore": {
+                "PKSA-fzw3-cjhk-3239": "openspout's ODS/XLSX readers (GHSA-84qc-g7hh-cwgg): fixed only in 5.16.1, but Filament 5 requires ^4. OpenGallery has no importers; Filament uses openspout only to write exports. Remove once Filament allows openspout 5."
+            }
+        },
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,
