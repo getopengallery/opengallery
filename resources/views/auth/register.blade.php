@@ -15,7 +15,7 @@
 
         <x-field name="email" type="email" :label="__('E-mail')" :value="old('email')" required autocomplete="username" />
 
-        <x-field name="password" type="password" :label="__('Password')" required autocomplete="new-password" />
+        <x-field name="password" type="password" :label="__('Password')" :hint="__('At least 12 characters.')" required autocomplete="new-password" />
 
         <x-field name="password_confirmation" type="password" :label="__('Repeat password')" required autocomplete="new-password" />
 

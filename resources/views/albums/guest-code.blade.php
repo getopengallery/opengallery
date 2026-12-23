@@ -78,7 +78,7 @@
         @csrf
         <p class="text-sm text-muted">
             {{ trans_choice('The code works for :count minute.|The code works for :count minutes.', \App\Support\AlbumGuests::CODE_MINUTES) }}
-            <button type="submit" class="og-link text-ink">{{ __('Send a new code') }}</button>
+            <button type="submit" class="og-link text-ink max-sm:py-3">{{ __('Send a new code') }}</button>
         </p>
     </form>
 </x-guest-layout>

@@ -4,6 +4,6 @@
 <header>
     <h2 {{ $attributes->class('text-title font-semibold text-ink') }}>{{ $title }}</h2>
     @if ($text || $slot->isNotEmpty())
-        <p class="mt-1 text-sm text-muted">{{ $text ?? $slot }}</p>
+        <p class="mt-1 max-w-[60ch] text-sm text-muted">{{ $text ?? $slot }}</p>
     @endif
 </header>

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 
 it('shows the registration form to guests', function () {
-    $this->get('/register')->assertOk();
+    $this->get('/register')->assertOk()->assertSee('At least 12 characters.');
 });
 
 it('signs new users up and logs them in while e-mail does not work', function () {

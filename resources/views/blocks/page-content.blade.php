@@ -1,5 +1,5 @@
 {{-- Block: page-content. Props: page. Body is rich text written in the admin. --}}
-<article class="og-prose max-w-2xl">
+<article class="og-prose max-w-[65ch]">
     {!! \Filament\Forms\Components\RichEditor\RichContentRenderer::make($page->body)
         ->customBlocks([
             \App\Filament\RichEditor\PhotoBlock::class => ['page' => $page],

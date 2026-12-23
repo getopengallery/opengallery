@@ -6,6 +6,8 @@
 --}}
 @if ($album->parent)
     <x-back-link :href="route('albums.show', $album->parent)">{{ $album->parent->title }}</x-back-link>
+@else
+    <x-back-link :href="route('home')">{{ __('Albums') }}</x-back-link>
 @endif
 
 <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
@@ -14,21 +16,16 @@
             <p class="mb-1 text-caption text-muted">{{ __('Collection') }}</p>
         @endif
         <h1 class="text-heading font-semibold">{{ $album->title }}</h1>
-        @if ($album->place || $album->dateRange())
-            <p class="mt-1 text-sm text-muted">{{ collect([$album->place, $album->dateRange()])->filter()->implode(' · ') }}</p>
-        @endif
+        <p class="mt-1 text-sm tabular-nums text-muted">{{ collect([$album->place, $album->dateRange(), trans_choice('{0} No photos|{1} :count photo|[2,*] :count photos', $photoCount)])->filter()->implode(' · ') }}</p>
         @if ($album->description)
-            <p class="mt-3 text-muted">{{ $album->description }}</p>
+            <p class="mt-3 max-w-[65ch] text-muted">{{ $album->description }}</p>
         @endif
     </div>
 
     <div class="flex flex-col items-start gap-3 sm:items-end">
-        <p class="text-sm tabular-nums text-muted">
-            {{ trans_choice('{0} No photos|{1} :count photo|[2,*] :count photos', $photoCount) }}
-            @if ($album->visibility !== \App\Enums\Visibility::Public)
-                <span class="ms-3 rounded-full bg-surface px-2.5 py-1 text-caption text-ink">{{ $album->visibility->getLabel() }}</span>
-            @endif
-        </p>
+        @if ($album->visibility !== \App\Enums\Visibility::Public)
+            <p class="rounded-full bg-surface px-2.5 py-1 text-caption text-ink">{{ $album->visibility->getLabel() }}</p>
+        @endif
 
         @if (array_filter($can))
             <div class="flex flex-wrap gap-2">
