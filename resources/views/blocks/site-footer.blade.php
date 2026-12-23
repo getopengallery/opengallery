@@ -16,7 +16,7 @@
             <nav aria-label="{{ __('Footer') }}">
                 <ul class="flex flex-wrap gap-x-5 gap-y-2">
                     @foreach ($pages as $page)
-                        <li><a href="{{ route('pages.show', $page) }}" class="hover:text-ink">{{ $page->title }}</a></li>
+                        <li><a href="{{ route('pages.show', $page) }}" class="underline-offset-4 hover:text-ink hover:underline">{{ $page->title }}</a></li>
                     @endforeach
                 </ul>
             </nav>

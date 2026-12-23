@@ -18,7 +18,7 @@
                 <h2 id="footer-pages" class="font-semibold text-ink">{{ __('theme-default::site.footer_pages_heading') }}</h2>
                 <ul class="mt-3 space-y-2">
                     @foreach ($pages as $page)
-                        <li><a href="{{ route('pages.show', $page) }}" class="text-muted hover:text-ink">{{ $page->title }}</a></li>
+                        <li><a href="{{ route('pages.show', $page) }}" class="text-muted underline-offset-4 hover:text-ink hover:underline">{{ $page->title }}</a></li>
                     @endforeach
                 </ul>
             </nav>
@@ -28,10 +28,10 @@
             <h2 id="footer-gallery" class="font-semibold text-ink">{{ config('app.name') }}</h2>
             <ul class="mt-3 space-y-2">
                 @foreach (\App\Support\Navigation::links('none') as $link)
-                    <li><a href="{{ $link['href'] }}" class="text-muted hover:text-ink">{{ $link['label'] }}</a></li>
+                    <li><a href="{{ $link['href'] }}" class="text-muted underline-offset-4 hover:text-ink hover:underline">{{ $link['label'] }}</a></li>
                 @endforeach
                 @guest
-                    <li><a href="{{ route('login') }}" class="text-muted hover:text-ink">{{ __('Log in') }}</a></li>
+                    <li><a href="{{ route('login') }}" class="text-muted underline-offset-4 hover:text-ink hover:underline">{{ __('Log in') }}</a></li>
                 @endguest
             </ul>
         </nav>
