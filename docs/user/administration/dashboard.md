@@ -12,7 +12,7 @@ The dashboard is the first page of the admin. It is made of panels, and each per
 
 | Panel | What it shows | Shown to people who may |
 | --- | --- | --- |
-| **Welcome** | Shortcuts to the parts of the admin you may use, such as **New album**, **New page**, **Add user**, **Settings** or **Activity log**, plus the media library, the documentation and the site | Open the admin area |
+| **Welcome** | Shortcuts to the parts of the admin you may use, such as **New album**, **New page**, **Add user**, **Activity log** or **Theme settings**, plus the documentation. The first shortcut is highlighted. Settings, Media, Plugins and the site are in the sidebar | Open the admin area |
 | **Your albums** | Your most recently changed albums, marked when a share link has expired or expires soon, how many photos wait in "Unsorted uploads", and the **Upload photos** and **New album** buttons | Create albums or upload photos |
 | **Your recent uploads** | Your latest photos and how many you uploaded in the last 7 days | Upload photos |
 | **Albums needing attention** | Albums that are empty, have no cover, or whose share link has expired or expires within 14 days | Edit every album |
@@ -26,14 +26,14 @@ The dashboard is the first page of the admin. It is made of panels, and each per
 
 ## The standard arrangement for each role
 
-Until you [arrange your dashboard](#arranging-your-dashboard) yourself, the panels come in an order made for what you do. What needs your attention comes first, then your own work, then the overview:
+Until you [arrange your dashboard](#arranging-your-dashboard) yourself, the panels come in an order made for what you do. The library figures come right after the welcome panel, then what needs your attention, then your own work, then the activity overview. Layouts people saved themselves are not changed:
 
 | Who | Order of the panels |
 | --- | --- |
-| **Administrators** | Welcome; site health, members and albums needing attention side by side; library figures; your albums, your recent uploads and pages; trends; recent activity and most viewed albums; trash |
-| **Moderators** | Welcome; albums needing attention, your albums and your recent uploads; trends; recent activity and most viewed albums; library figures; trash |
+| **Administrators** | Welcome; library figures; site health, members and albums needing attention side by side; your albums, your recent uploads and pages; trends; recent activity and most viewed albums; trash |
+| **Moderators** | Welcome; library figures; albums needing attention, your albums and your recent uploads; trends; recent activity and most viewed albums; trash |
 | **Uploaders** | Welcome; your albums (wide) next to your recent uploads; trash |
-| **Activity only** ("See the dashboard and activity log") | Welcome; trends; recent activity and most viewed albums; library figures |
+| **Activity only** ("See the dashboard and activity log") | Welcome; library figures; trends; recent activity and most viewed albums |
 | **Managing users** | Welcome; members (full width) |
 | **Site settings** | Welcome; site health (full width) |
 | **Editing pages** | Welcome; pages (full width) |

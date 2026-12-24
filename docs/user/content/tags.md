@@ -12,12 +12,12 @@ Tagging is on by default. An administrator can turn it off or limit it under [Se
 
 You can tag what you may edit:
 
-- **Albums**: open the album in the admin, or create a new one, and use the **Tags** field in the **Album** card. Owners, staff and collaborators with the Editor role can change it.
-- **Photos**: open a photo in the media library, choose **Edit** and use the **Tags** field. The person who uploaded the photo and people who manage one of its albums can change it.
+- **Albums**: open the album in the admin (the **Settings** tab), or create a new one, and use the **Tags** field in the **Album** card. Owners, staff and collaborators with the Editor role can change it.
+- **Photos**: open a photo in Media, choose **Edit** and use the **Tags** field. The person who uploaded the photo and people who manage one of its albums can change it.
 
 Click into the field to open a list of existing tags, scroll through it and click one to add it. To create a new tag, type its name and choose **Create tag** in the list, or press Enter or type a comma. Text you leave in the field without confirming it is discarded. To remove a tag, click the **x** on it. Changes are stored when you save the form.
 
-![The Tags field of an album with three tags and the switch that applies them to sub-albums](../../assets/tags-field.webp)
+![The Tags field of an album with three tags and the switch that applies them to albums inside](../../assets/tags-field.webp)
 
 A tag can have up to 50 characters and needs at least one letter or number. An album or photo can have up to 30 tags.
 
@@ -30,7 +30,7 @@ In the media library, select photos and choose **Add tags** or **Remove tags** (
 - **Add tags** gives every selected photo the tags you choose and keeps the tags it has. The same settings apply as in the field: with **Allow new tags** turned off, only predefined tags are added. A photo that already has 30 tags does not get more; the message says how many photos were at the limit.
 - **Remove tags** removes the tags you choose from the photos' own tags. Tags a photo gets from its albums stay (see [Album tags and their photos](#album-tags-and-their-photos)). A tag that nothing uses any more is deleted.
 
-To find the photos first, use the **Tags** filter of the media library (its **Without tags** choice finds photos with no tag) (see [Finding photos](photos.md#finding-photos)).
+To find the photos first, use the **Tags** filter of Media (its **Without tags** choice finds photos with no tag) (see [Finding photos](photos.md#finding-photos)).
 
 ## Reusing existing tags
 
@@ -51,7 +51,7 @@ Which tags you are shown depends on the settings:
 
 A tag on an album also applies to the photos directly in it. If you remove the tag from the album, or a photo leaves the album, the photo no longer has that tag.
 
-Albums inside the album do not get its tags unless you turn on **Also apply these tags to sub-albums** below the **Tags** field. Then all albums inside it, at every level, and their photos get the tags too. Moving an album out, turning the switch off or removing the tag ends this at once.
+Albums inside the album do not get its tags unless you turn on **Also apply these tags to albums inside** below the **Tags** field. Then all albums inside it, at every level, and their photos get the tags too. Moving an album out, turning the switch off or removing the tag ends this at once.
 
 The edit pages of a photo and of a sub-album list the tags they get from other albums below the **Tags** field. They can only be changed on the album they come from. You only see tags from albums you can open.
 

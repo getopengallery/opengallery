@@ -9,7 +9,7 @@ Site-wide settings are in the admin menu, with one page per topic. You need the 
 - **Settings**: [General](#general) (with the [app](#app) and [search engines](#search-engines) settings), [Users & visitors](#users--visitors) (with the [storage per user](#storage-per-user)), [Photos](#photos) (with [tags](#tags) and [licenses](#licenses)) and [E-mail](#e-mail). Each is one long page; older addresses such as `/admin/settings/tags` open the page that now holds the setting.
 - **System**: [Background jobs](#background-jobs) and [Updates](#updates). The [log settings](#activity-log) open with the **Log settings** button on the activity log.
 
-Each page has its own **Save** button and saves only that page. If you try to leave a page with changes you have not saved, the browser asks first. To find a setting, type its name in the search field at the top of the admin, for example "favicon".
+Each page has its own **Save** button and saves only that page. The button stays in view at the bottom of the screen while you scroll. If you try to leave a page with changes you have not saved, the admin asks first. The menu group opens on the page you are on, and a breadcrumb above the title shows the group and the page, for example "Settings > General" or "System > Updates". To find a setting, type its name in the search field at the top of the admin, for example "favicon".
 
 ![The site settings page](../../assets/settings-page.webp)
 

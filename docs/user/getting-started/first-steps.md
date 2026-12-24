@@ -41,13 +41,13 @@ Go to **Gallery → Albums** and click **New album**. Enter a **Title**, leave *
 
 ## 5. Add photos
 
-On the album's page, scroll to **Photos** and click **Add photos**. Drop photos or whole folders onto the upload area; they go straight into the album. To also add photos that are already in the library, select them and click **Add to album**. Large photos and big batches are fine. See [Adding photos](../content/albums.md#adding-photos).
+The album's page opens on its **Photos** tab. Click **Add photos**. Drop photos or whole folders onto the upload area; they go straight into the album. To also add photos that are already in Media, select them and click **Add to album**. Large photos and big batches are fine. See [Adding photos](../content/albums.md#adding-photos).
 
 ![Adding photos to an album in the media picker](../../assets/albums-add-photos.webp)
 
 ## 6. Share the album
 
-Back in the album's **Visibility & sharing** section, choose who may see it:
+Open the album's **Settings** tab and, in **Visibility & sharing**, choose who may see it:
 
 - **Public**: everyone.
 - **Unlisted (link only)**: everyone who has the share link. Save, then copy the **Share link** and send it.

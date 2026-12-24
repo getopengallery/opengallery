@@ -6,7 +6,7 @@ order: 40
 
 A theme decides how the site looks. Themes are managed under **Appearance & extensions → Themes** in the admin. You need the permission "Choose and set up themes", and to [upload new themes](#installing-a-theme) also "Upload themes and plugins".
 
-The admin area follows the active theme's colours and corner style too, including the colour of delete buttons and error messages.
+The admin area follows the active theme's colours and corner style too, including the colour of delete buttons and error messages. The theme's accent colour fills buttons, switches and selections in the admin, while text, links and focus outlines use the text colour. In dark mode the admin uses the theme's dark accent.
 
 ## Choosing a theme
 
@@ -50,7 +50,7 @@ Settings you saved for Default or Scrapbook before they got their current look a
 
 ## Customizing the Default theme
 
-The Default theme shows what themes can do and has the settings below. Other themes may offer different ones. Click **Save** when you are done, or **View site** to check the result.
+The Default theme shows what themes can do and has the settings below. Other themes may offer different ones. Click **Save** when you are done (it stays in view at the bottom while you scroll, and you are warned before leaving with unsaved changes), or **View site** to check the result.
 
 Default has a calm finish: soft grey borders and dividers, a solid header, in the header colour of the palette, that stays visible while scrolling, covers that zoom in slightly when you point at them or move the keyboard focus to them, and a collection (an album that contains other albums) drawn as a small stack of sheets behind the cover. On the dark photo at the top of the landing page, the keyboard focus shows as a white ring. The page navigation under long lists is a row of rounded page numbers. The home page shows a line under **Albums** that counts every listed album and its photos, for example "12 albums and 340 photos", and, while tagging is on, tag chips that filter the albums.
 

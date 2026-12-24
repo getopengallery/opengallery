@@ -39,7 +39,7 @@ Moving between admin pages is quick: only the page changes, without reloading th
 | **System → Test mailbox** | [The test mailbox](../administration/settings.md#the-test-mailbox): e-mails kept instead of sent; only listed while the test mailbox is on or still holds e-mails | Super administrators only |
 | **Help → Documentation** | This documentation | Everyone with "Open the admin area" |
 
-Click a group's name to fold it away. Most plugin settings have no entry of their own; open them by clicking the plugin's row in the plugins list. [Face tagging](../administration/face-tagging.md) also has one, **Settings → Face tagging**.
+Click a group's name to fold it away; the group of the page you are on is open. Most plugin settings have no entry of their own; open them by clicking the plugin's row in the plugins list. [Face tagging](../administration/face-tagging.md) also has one, **Settings → Face tagging**.
 
 ## Your menu, notifications, light and dark mode
 
@@ -77,7 +77,8 @@ Every list in the admin (albums, media, pages, users, groups, roles, the activit
 - Filters you need less often are under **+ More filters**. Once you set one, it gets its own chip.
 - A list of related items (all your albums or people) shows only the 100 most used ones, with a note saying so. The search field in the window looks only through the entries listed there (those 100 and the ones you picked), so a very rarely used item may not be found; narrow the list down with other filters or the main search instead. The ones you picked always stay in the list.
 - On a phone the chips scroll sideways, and a filter opens as a sheet from the bottom of the screen. Close it with the cross, with the **Show N results** button or by tapping outside it. The **+ More filters** sheet has a **Done** button instead of **Show N results**.
-- Lists with a trash (albums and media) show only what is not in the trash. While the trash holds something, a trash can button (**Trash**) with the number of items appears at the top; it opens the trash, which offers **Restore** and **Delete permanently** (and **View** for photos).
+- On a phone some lists show less: the users list shows the e-mail address under the name, the albums list shows the visibility under the name, and columns such as owner, last changed, roles, groups and verified only appear on wider screens.
+- Lists with a trash (albums and media) show only what is not in the trash. While the trash holds something, a trash can button (**Trash**) with the number of items appears at the top; it opens the trash (the button always shows its label), which offers **Restore** and **Delete permanently** (and **View** for photos).
 - **Move to trash** can be undone from the trash. **Delete** (for pages, users, groups and roles, which have no trash) and **Delete permanently** cannot; their confirmation says so.
 
 ![The albums list with the Visibility chip open](../../assets/admin-list-filters.webp)
@@ -102,13 +103,13 @@ Names in a list that belong to something else open it when you click them:
 
 Names are plain text when you may not open what they point to: a person's page needs "Manage users" and the right to manage that account, a role needs "Manage roles", a group "Manage groups", and for an album you need to own it or have "Edit any album". Click anywhere else in a row to open the row itself. For users, albums, pages, groups and roles that is their edit page; a photo opens its own page, editable if you may edit it (see [A single photo](../content/photos.md#a-single-photo)).
 
-An empty list says what it is for and offers its first step, for example **New album**. If the search or a filter hides every row, it says "Nothing matches" instead; change the search or the filters.
+An empty list says what it is for and offers its first step, for example **New album**; its search, filters and column headers appear once there is something to show. If the search or a filter hides every row, it says "Nothing matches" instead; change the search or the filters.
 
 The media library keeps its search and filters when you switch between list and grid. It has the most filters, for example tags, license, shape, resolution and file name (see [Finding photos](../content/photos.md#finding-photos)); the photo picker ("Add photos" in an album, choosing a cover) uses the same chips and filters.
 
 ## Breadcrumbs
 
-List pages show no breadcrumbs. The page of a single record shows the name of its list and the record, for example "Albums > Mountains". The name of the record is not a link, and there is no extra "Edit" or "View" step; use the list's name to go back.
+List pages show no breadcrumbs. Settings pages show their group and the page, for example "Settings > General" or "System > Updates". The page of a single record shows the name of its list and the record, for example "Albums > Mountains". The name of the record is not a link, and there is no extra "Edit" or "View" step; use the list's name to go back.
 
 ## Finding the documentation
 

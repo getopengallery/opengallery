@@ -12,7 +12,7 @@ The installed plugins are listed with their name and description, version and au
 
 ![The plugins list with the Active switches](../../assets/plugins-list.webp)
 
-- A plugin with settings shows a gear icon in its row while it is on. Click the row (or the gear) to open its settings.
+- A plugin with settings shows a gear icon in its row while it is on. Click the row (or the gear) to open its settings. Like the site settings, its **Save** button stays in view and the admin warns you before you leave with unsaved changes.
 - Some plugins are switched on in the server configuration. Their switch is locked (hover over it: "Enabled in the server configuration"), and they cannot be turned off in the admin. They cannot be selected for the bulk actions either.
 - To switch several plugins at once, tick them (or use **Select all** in the table toolbar) and choose **Turn on** or **Turn off** from the bulk actions. Once something is selected, the toolbar shows "N selected · Select all · ×" with the bulk actions; the cross clears the selection. Plugins that are already in the chosen state, or cannot be turned on (see below), are skipped.
 
