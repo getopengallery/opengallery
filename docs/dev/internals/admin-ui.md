@@ -165,8 +165,14 @@ Resource pages use `App\Filament\Resources\Concerns\ShortBreadcrumbs` (a trait o
 
 ## Settings forms
 
-- A page with one form and a **Save** button uses the trait `App\Filament\Pages\Concerns\HasSaveForm` (`SettingsPage`, `PluginSettingsPage`, `ThemeSettings`). It provides `content()`: the `form` schema with **Save** (also Ctrl/Cmd+S), which calls the page's `save()`. Return more actions from `extraFormActions()` to show them next to it, as `ThemeSettings` does with **View site**.
+- A page with one form and a **Save** button uses the trait `App\Filament\Pages\Concerns\HasSaveForm` (`SettingsPage`, `PluginSettingsPage`, `ThemeSettings`). It provides `content()`: the `form` schema with a sticky **Save** bar (also Ctrl/Cmd+S) that stays in view while the page scrolls. The form submits `saveAndRemember()`, which calls the page's `save()` and then `rememberData()`. Return more actions from `extraFormActions()` to show them next to it, as `ThemeSettings` does with **View site**.
+- The unsaved changes alert comes from Filament's `HasUnsavedDataChangesAlert`, which the three page types above use. It compares the form state in `$data` with the state remembered at the last save, so keep the form on `statePath('data')`, and call `saveAndRemember()` (not only `save()`) from a custom action that saves the form, such as an extra button from `extraFormActions()`; otherwise the page still warns after saving.
+- `AdminPanelProvider` enables `->unsavedChangesAlerts()` for the whole panel (edit and create pages of resources ask before leaving too) and `BasePage::stickyFormActions()`, so the action bar of every long form is sticky. `SettingsPage::getBreadcrumbs()` returns the menu group and the page title ("Settings > General"); `PluginSettingsPage` and `ThemeSettings` have their own title and breadcrumbs.
 - On a settings page, make a whole-number field with `self::numberField($name, $label, $min, $max, $suffix)` (`SettingsPage::numberField()`, the suffix is optional): a required integer within those bounds in a narrow field. It returns the `TextInput`, so add help texts or conditions to it.
+
+## Edit pages with tabs
+
+`EditAlbum` (albums and collections) shows the Photos relation manager and the form as tabs of one page (`hasCombinedRelationManagerTabsWithContent()`). `AlbumResource::getRelations()` keys the manager (`'photos' => PhotosRelationManager::class`); the key is the tab's name in the address (`?relation=photos`), and the form is the tab `settings` (`?relation=settings`, label "Settings"). Filament's default would put the form first under an empty key, so `EditAlbum::getTabComponents()` lists the managers first and `renderingHasRelationManagers()` makes Photos the tab to open when the address names none (or Settings, for someone without the Photos section). Use the same pattern, and the same keys, when you link to an album's settings.
 
 ## Selects on a relationship
 

@@ -6,6 +6,7 @@ use App\Enums\Permission;
 use App\Extensions\PluginManager;
 use App\Extensions\PluginSettings;
 use App\Filament\Pages\Concerns\HasSaveForm;
+use Filament\Pages\Concerns\HasUnsavedDataChangesAlert;
 use Filament\Pages\Page;
 use Filament\Panel;
 use Illuminate\Contracts\Support\Htmlable;
@@ -22,6 +23,7 @@ use Illuminate\Contracts\Support\Htmlable;
 abstract class PluginSettingsPage extends Page
 {
     use HasSaveForm;
+    use HasUnsavedDataChangesAlert;
 
     /** The plugin's slug (its folder name in /plugins). */
     protected static string $plugin;

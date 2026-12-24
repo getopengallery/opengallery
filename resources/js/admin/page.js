@@ -188,6 +188,33 @@
 })()
 
 /*
+ * Opens the sidebar group of the current page. Settings and System start
+ * folded, so without this a page reached by a link, a search result or a
+ * reload shows no active menu item. The group stays open until it is folded.
+ */
+;(() => {
+    if (window.ogOpensActiveGroup) {
+        return
+    }
+
+    window.ogOpensActiveGroup = true
+
+    const openActiveGroup = () => {
+        const store = window.Alpine?.store('sidebar')
+
+        document.querySelectorAll('.fi-sidebar-group.fi-active').forEach((group) => {
+            if (store?.groupIsCollapsed(group.dataset.groupLabel)) {
+                store.toggleCollapsedGroup(group.dataset.groupLabel)
+            }
+        })
+    }
+
+    document.addEventListener('alpine:initialized', openActiveGroup)
+    document.addEventListener('livewire:navigated', openActiveGroup)
+    openActiveGroup()
+})()
+
+/*
  * Reloads a page that was left open during an update. Its scripts are then
  * older than the markup the next page change brings, and its stylesheet stays
  * in the head next to the new one. Livewire only notices a changed ?query of

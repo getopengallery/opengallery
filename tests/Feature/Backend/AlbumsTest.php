@@ -13,6 +13,7 @@ use App\Filament\Resources\Albums\Pages\EditAlbum;
 use App\Filament\Resources\Albums\Pages\ListAlbums;
 use App\Filament\Resources\Albums\Pages\ListTrashedAlbums;
 use App\Filament\Resources\Albums\RelationManagers\PhotosRelationManager;
+use App\Filament\Resources\Albums\Schemas\AlbumDeletionForm;
 use App\Filament\Resources\Users\UserResource;
 use App\Filament\Tables\FilterBar;
 use App\Livewire\MediaPicker;
@@ -447,6 +448,47 @@ describe('the album page by role', function () {
         $this->actingAs($member);
 
         albumPage($album)->assertSee('Zora Parent')->assertSee(__('from a parent album'));
+    });
+});
+
+describe('the album page tabs', function () {
+    it('opens on Photos without the form, also for an unknown tab', function (?string $relation) {
+        actingAsRole();
+        $album = Album::factory()->create();
+
+        Livewire::withQueryParams(['relation' => $relation])->test(EditAlbum::class, ['record' => $album->getRouteKey()])
+            ->assertSet('activeRelationManager', 'photos')
+            ->assertDontSeeHtml('wire:model="data.title"')
+            ->assertDontSee(__('Save changes'));
+    })->with([null, 'nonsense']);
+
+    it('shows the form and saves it on the Settings tab', function () {
+        actingAsRole();
+        $album = Album::factory()->create(['title' => 'Before']);
+
+        albumPage($album)
+            ->assertSet('activeRelationManager', 'settings')
+            ->assertSeeHtml('wire:model="data.title"')
+            ->assertSee(__('Save changes'))
+            ->fillForm(['title' => 'After'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        expect($album->fresh()->title)->toBe('After');
+    });
+
+    it('keeps unsaved form data when switching to Photos and back', function () {
+        actingAsRole();
+        $album = Album::factory()->create(['title' => 'Before']);
+
+        albumPage($album)
+            ->set('data.title', 'Draft')
+            ->set('activeRelationManager', 'photos')
+            ->assertDontSeeHtml('wire:model="data.title"')
+            ->set('activeRelationManager', 'settings')
+            ->assertFormSet(['title' => 'Draft']);
+
+        expect($album->fresh()->title)->toBe('Before');
     });
 });
 
@@ -924,6 +966,14 @@ describe('the photos section', function () {
             ->assertSee('Cover');
     });
 
+    it('labels the reorder trigger "Change order" when photos can be dragged', function () {
+        actingAsRole();
+        $album = Album::factory()->create(['photo_order' => PhotoOrder::Manual]);
+        galleryPhoto($album);
+
+        albumPhotosSection($album)->assertSee('Change order');
+    });
+
     it('adds photos chosen in the media picker to the album', function () {
         actingAsRole(attributes: ['name' => 'Ada']);
         $album = Album::factory()->create(['title' => 'Best of']);
@@ -1279,7 +1329,14 @@ describe('the trash', function () {
         $page = albumPage($album)->mountAction('delete');
 
         expect($page->instance()->getMountedAction()->getModalDescription())
-            ->toBe('2 photos are in no other album. They are hidden on the site until you restore the album. You can restore it from the trash.');
+            ->toBe('2 photos are in no other album. They are hidden on the site until you restore the album.');
+    });
+
+    it('only says it can be restored from the trash when nothing else is named', function () {
+        $album = Album::factory()->create();
+
+        expect(AlbumDeletionForm::trashDescription([$album->id]))->toBe('You can restore it from the trash.')
+            ->and(AlbumDeletionForm::trashDescription([$album->id, Album::factory()->create()->id]))->toBe('You can restore them from the trash.');
     });
 
     it('moves the albums inside an album to the trash with it and brings them back together', function () {
@@ -1294,7 +1351,7 @@ describe('the trash', function () {
             ->mountAction(DeleteAction::class)
             ->assertActionMounted(DeleteAction::class);
         expect($page->instance()->getMountedAction()->getModalDescription())
-            ->toBe('The 2 albums inside it go to the trash too, and come back when you restore this one. You can restore it from the trash.');
+            ->toBe('The 2 albums inside it go to the trash too, and come back when you restore this one.');
         $page->callMountedAction();
 
         expect(Album::onlyTrashed()->pluck('title')->sort()->values()->all())->toBe(['Camp', 'Day 3', 'Evening', 'Rejects'])

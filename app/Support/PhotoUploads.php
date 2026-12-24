@@ -125,6 +125,9 @@ class PhotoUploads
             'chunkTooLarge' => __('The server refused the upload size. Ask the administrator to lower the upload chunk size.'),
             'failed' => __('The upload failed several times. Check your connection and try again.'),
             'status' => __('Uploading :current of :total · :sent of :size'),
+            'retrying' => __('Retrying… :current of :total'),
+            'problemOne' => __(':count file could not be added'),
+            'problemMany' => __(':count files could not be added'),
             'leave' => __('Photos are still uploading. Leave this page and stop the upload?'),
         ];
     }

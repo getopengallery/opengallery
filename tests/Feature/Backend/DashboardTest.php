@@ -44,7 +44,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Once;
 use Livewire\Livewire;
 
-$activity = ['library', 'activity-trends', 'recent-activity', 'popular-albums'];
+$activity = ['activity-trends', 'recent-activity', 'popular-albums'];
 
 $n = DashboardLayout::NORMAL;
 $w = DashboardLayout::WIDE;
@@ -69,15 +69,15 @@ describe('who sees which widget', function () use ($activity) {
         in_array('your-albums', $expected, true) ? $response->assertSee('Your albums') : $response->assertDontSee('Your albums');
         in_array('recent-activity', $expected, true) ? $response->assertSee('Recent activity') : $response->assertDontSee('Recent activity')->assertDontSee('of photos stored');
     })->with([
-        'super-admin' => [Role::SuperAdmin, ['quick-actions', 'your-albums', 'recent-uploads', 'albums-attention', 'site-health', 'members', 'pages', ...$activity]],
-        'admin' => [Role::Admin, ['quick-actions', 'your-albums', 'recent-uploads', 'albums-attention', 'site-health', 'members', 'pages', ...$activity]],
-        'moderator' => [Role::Moderator, ['quick-actions', 'your-albums', 'recent-uploads', 'albums-attention', ...$activity]],
+        'super-admin' => [Role::SuperAdmin, ['quick-actions', 'library', 'your-albums', 'recent-uploads', 'albums-attention', 'site-health', 'members', 'pages', ...$activity]],
+        'admin' => [Role::Admin, ['quick-actions', 'library', 'your-albums', 'recent-uploads', 'albums-attention', 'site-health', 'members', 'pages', ...$activity]],
+        'moderator' => [Role::Moderator, ['quick-actions', 'library', 'your-albums', 'recent-uploads', 'albums-attention', ...$activity]],
         'uploader' => [Role::Uploader, ['quick-actions', 'your-albums', 'recent-uploads']],
         'admin access only' => [[Permission::AccessAdmin], ['quick-actions']],
         'user manager' => [[Permission::AccessAdmin, Permission::ManageUsers, Permission::ManageGroups], ['quick-actions', 'members']],
         'content editor' => [[Permission::AccessAdmin, Permission::ManagePages], ['quick-actions', 'pages']],
         'site operator' => [[Permission::AccessAdmin, Permission::ManageSettings, Permission::ManageThemes, Permission::ManagePlugins], ['quick-actions', 'site-health']],
-        'analyst' => [[Permission::AccessAdmin, Permission::ViewActivity], ['quick-actions', ...$activity]],
+        'analyst' => [[Permission::AccessAdmin, Permission::ViewActivity], ['quick-actions', 'library', ...$activity]],
         'permissions without admin access' => [[Permission::ViewActivity, Permission::ManageUsers, Permission::UploadPhotos], []],
     ]);
 
@@ -85,8 +85,8 @@ describe('who sees which widget', function () use ($activity) {
         $this->actingAs(userWithRoleOrPermissions([Permission::AccessAdmin]))
             ->get('/admin')
             ->assertOk()
-            ->assertSee('Your account can open the media library and the documentation.')
-            ->assertSee('Media library')
+            ->assertSee('Your account can open Media and the documentation.')
+            ->assertSee('Media')
             ->assertSee('Documentation')
             ->assertDontSee('Settings');
     });
@@ -94,7 +94,7 @@ describe('who sees which widget', function () use ($activity) {
     it('offers only shortcuts the user may follow', function (array $permissions, string $offered, array $notOffered) {
         $this->actingAs(userWithRoleOrPermissions([Permission::AccessAdmin, ...$permissions]));
 
-        $shortcuts = Livewire::test(QuickActions::class)->assertSee($offered)->assertDontSee('Your account can open the media library');
+        $shortcuts = Livewire::test(QuickActions::class)->assertSee($offered)->assertDontSee('Your account can open Media');
 
         foreach ($notOffered as $text) {
             $shortcuts->assertDontSee($text);
@@ -103,6 +103,15 @@ describe('who sees which widget', function () use ($activity) {
         'pages' => [[Permission::ManagePages], 'New page', ['New album', 'Add user', 'Activity log']],
         'albums' => [[Permission::CreateAlbums], 'New album', ['New page', 'Add user', 'Activity log']],
     ]);
+
+    it('leaves out "View site", "Settings", "Media" and "Plugins", and makes only the first shortcut the primary button', function () {
+        $this->actingAs(userWithRoleOrPermissions([Permission::AccessAdmin, Permission::CreateAlbums, Permission::ManageSettings, Permission::ManagePlugins]));
+
+        $html = Livewire::test(QuickActions::class)->assertSee('New album')->assertDontSee('View site')->assertDontSee('Settings')->assertDontSee('Media')->assertDontSee('Plugins')->html();
+
+        expect(substr_count($html, 'fi-color-primary'))->toBe(1)
+            ->and($html)->toMatch('/fi-color-primary[^>]*>\s*(<[^>]+>\s*)*New album/s');
+    });
 
     it('links the new album shortcut to the create form', function () {
         $this->actingAs(userWithRoleOrPermissions([Permission::AccessAdmin, Permission::CreateAlbums]));
@@ -516,18 +525,18 @@ describe('the dashboard layout', function () use ($n, $w, $f) {
             ->and(defaultsOf($user))->toBe($expected)
             ->and($user->fresh()->dashboard_layout)->toBeNull();
     })->with([
-        'super-admin' => [Role::SuperAdmin, 'administrator', ['quick-actions' => $f, 'site-health' => $n, 'members' => $n, 'albums-attention' => $n, 'library' => $f, 'your-albums' => $n, 'recent-uploads' => $n, 'pages' => $n, 'activity-trends' => $f, 'recent-activity' => $w, 'popular-albums' => $n]],
-        'admin' => [Role::Admin, 'administrator', ['quick-actions' => $f, 'site-health' => $n, 'members' => $n, 'albums-attention' => $n, 'library' => $f, 'your-albums' => $n, 'recent-uploads' => $n, 'pages' => $n, 'activity-trends' => $f, 'recent-activity' => $w, 'popular-albums' => $n]],
-        'moderator' => [Role::Moderator, 'moderator', ['quick-actions' => $f, 'albums-attention' => $n, 'your-albums' => $n, 'recent-uploads' => $n, 'activity-trends' => $f, 'recent-activity' => $w, 'popular-albums' => $n, 'library' => $f]],
+        'super-admin' => [Role::SuperAdmin, 'administrator', ['quick-actions' => $f, 'library' => $f, 'site-health' => $n, 'members' => $n, 'albums-attention' => $n, 'your-albums' => $n, 'recent-uploads' => $n, 'pages' => $n, 'activity-trends' => $f, 'recent-activity' => $w, 'popular-albums' => $n]],
+        'admin' => [Role::Admin, 'administrator', ['quick-actions' => $f, 'library' => $f, 'site-health' => $n, 'members' => $n, 'albums-attention' => $n, 'your-albums' => $n, 'recent-uploads' => $n, 'pages' => $n, 'activity-trends' => $f, 'recent-activity' => $w, 'popular-albums' => $n]],
+        'moderator' => [Role::Moderator, 'moderator', ['quick-actions' => $f, 'library' => $f, 'albums-attention' => $n, 'your-albums' => $n, 'recent-uploads' => $n, 'activity-trends' => $f, 'recent-activity' => $w, 'popular-albums' => $n]],
         'uploader' => [Role::Uploader, 'uploader', ['quick-actions' => $f, 'your-albums' => $w, 'recent-uploads' => $n]],
-        'analyst' => [[Permission::AccessAdmin, Permission::ViewActivity], 'analyst', ['quick-actions' => $f, 'activity-trends' => $f, 'recent-activity' => $w, 'popular-albums' => $n, 'library' => $f]],
+        'analyst' => [[Permission::AccessAdmin, Permission::ViewActivity], 'analyst', ['quick-actions' => $f, 'library' => $f, 'activity-trends' => $f, 'recent-activity' => $w, 'popular-albums' => $n]],
         'user manager' => [[Permission::AccessAdmin, Permission::ManageUsers, Permission::ManageGroups], 'user-manager', ['quick-actions' => $f, 'members' => $f]],
         'site operator' => [[Permission::AccessAdmin, Permission::ManageSettings, Permission::ManageThemes], 'site-operator', ['quick-actions' => $f, 'site-health' => $f]],
         'content editor' => [[Permission::AccessAdmin, Permission::ManagePages], 'content-editor', ['quick-actions' => $f, 'pages' => $f]],
         'admin access only' => [[Permission::AccessAdmin], 'user-manager', ['quick-actions' => $f]],
         // Mixed custom roles take the broadest preset that covers them, in its order.
         'uploader who edits pages' => [[Permission::AccessAdmin, Permission::UploadPhotos, Permission::CreateAlbums, Permission::ManagePages], 'administrator', ['quick-actions' => $f, 'your-albums' => $n, 'recent-uploads' => $n, 'pages' => $n]],
-        'analyst who manages users' => [[Permission::AccessAdmin, Permission::ViewActivity, Permission::ManageUsers], 'administrator', ['quick-actions' => $f, 'members' => $n, 'library' => $f, 'activity-trends' => $f, 'recent-activity' => $w, 'popular-albums' => $n]],
+        'analyst who manages users' => [[Permission::AccessAdmin, Permission::ViewActivity, Permission::ManageUsers], 'administrator', ['quick-actions' => $f, 'library' => $f, 'members' => $n, 'activity-trends' => $f, 'recent-activity' => $w, 'popular-albums' => $n]],
     ]);
 
     it('puts the trash where the preset plans it once it holds something', function () {

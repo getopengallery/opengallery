@@ -22,9 +22,13 @@
         isSheet() {
             return window.matchMedia('(max-width: 39.99rem)').matches
         },
-        /** Escape closes the popover and goes back to the chip that opened it, or to More filters if that chip is hidden again. */
-        escape() {
-            if (this.open === null && ! this.more) return
+        /** Whether focus moved out of a desktop popover and its chip (a phone sheet holds the focus itself). A click on empty space has no target and is left to the outside click. */
+        leftChip(event, el) {
+            return ! this.isSheet() && event.relatedTarget !== null && ! el.closest('.og-filter-chip-wrap').contains(event.relatedTarget)
+        },
+        /** Escape closes the popover and goes back to the chip that opened it, or to More filters if that chip is hidden again. A dialog above the page (a Filament modal) keeps its own Escape. */
+        escape(event) {
+            if ((this.open === null && ! this.more) || event.target.closest?.('.fi-modal')) return
             const trigger = this.$root.querySelector(`.og-filter-chip[aria-expanded='true']`)
             this.open = null
             this.more = false
@@ -47,9 +51,9 @@
         },
     }"
     x-init="$watch('open', (name) => load(name))"
-    x-on:keydown.escape.window="escape()"
+    x-on:keydown.escape.window="escape($event)"
 >
-    <div class="og-filter-bar-row" role="toolbar" aria-label="{{ __('Filters') }}">
+    <div class="og-filter-bar-row" role="group" aria-label="{{ __('Filters') }}">
         @foreach ($chips as $chip)
             @php
                 $path = 'tableFilters.'.$chip['name'];
@@ -60,17 +64,20 @@
                 class="og-filter-chip-wrap"
                 wire:key="og-filter-chip-{{ $chip['name'] }}"
                 @unless ($visible) x-show="open === @js($chip['name'])" x-cloak @endunless
+                @if ($chip['kind'] === 'toggle') x-data="{ on: @js($chip['active']) }" @endif
             >
                 @if ($chip['kind'] === 'toggle')
+                    {{-- Shows the new state at once; the marker hands over what the server rendered. --}}
+                    <span hidden wire:key="og-filter-on-{{ $chip['name'] }}-{{ $chip['active'] ? 1 : 0 }}" x-init="on = @js($chip['active'])"></span>
                     <button
                         type="button"
                         class="og-filter-chip @if ($chip['active']) is-active @endif"
+                        x-bind:class="{ 'is-active': on }"
                         aria-pressed="{{ $chip['active'] ? 'true' : 'false' }}"
-                        x-on:click="open = null; $wire.$set(@js($path.'.isActive'), {{ $chip['active'] ? 'false' : 'true' }})"
+                        x-bind:aria-pressed="on ? 'true' : 'false'"
+                        x-on:click="open = null; on = ! on; $wire.$set(@js($path.'.isActive'), on)"
                     >
-                        @if ($chip['active'])
-                            <x-filament::icon icon="heroicon-m-check" class="og-filter-chip-icon" />
-                        @endif
+                        <span x-show="on" @unless ($chip['active']) style="display: none" @endunless><x-filament::icon icon="heroicon-m-check" class="og-filter-chip-icon" /></span>
                         {{ $chip['label'] }}
                     </button>
                 @else
@@ -114,6 +121,7 @@
                         x-show="open === @js($chip['name'])"
                         x-cloak
                         x-on:click.outside="if (open === @js($chip['name']) && ! $event.target.closest('.og-filter-more-menu')) open = null"
+                        x-on:focusout="if (open === @js($chip['name']) && leftChip($event, $el)) open = null"
                         x-data="{ q: '' }"
                     >
                         <div class="og-filter-popover-header">
@@ -162,16 +170,20 @@
                                     @break
 
                                 @case('date')
-                                    <div class="og-filter-presets">
-                                        @foreach ($chip['presets'] as $preset)
-                                            @php
-                                                $isPreset = ($chip['state']['from'] ?? null) === $preset['from'] && ($chip['state']['until'] ?? null) === $preset['until'];
-                                            @endphp
+                                    @php
+                                        $activePreset = collect($chip['presets'])->keys()->first(fn ($key) => ($chip['state']['from'] ?? null) === $chip['presets'][$key]['from'] && ($chip['state']['until'] ?? null) === $chip['presets'][$key]['until']);
+                                    @endphp
+                                    <div class="og-filter-presets" x-data="{ preset: @js($activePreset) }">
+                                        {{-- The pressed pill changes at once; the marker hands over what the server rendered. --}}
+                                        <span hidden wire:key="og-filter-preset-{{ $chip['name'] }}-{{ $activePreset }}" x-init="preset = @js($activePreset)"></span>
+                                        @foreach ($chip['presets'] as $key => $preset)
                                             <button
                                                 type="button"
-                                                class="og-filter-pill @if ($isPreset) is-active @endif"
-                                                aria-pressed="{{ $isPreset ? 'true' : 'false' }}"
-                                                x-on:click="$wire.$set(@js($path.'.from'), @js($preset['from']), false); $wire.$set(@js($path.'.until'), @js($preset['until']))"
+                                                class="og-filter-pill @if ($key === $activePreset) is-active @endif"
+                                                x-bind:class="{ 'is-active': preset === @js($key) }"
+                                                aria-pressed="{{ $key === $activePreset ? 'true' : 'false' }}"
+                                                x-bind:aria-pressed="preset === @js($key) ? 'true' : 'false'"
+                                                x-on:click="preset = @js($key); $wire.$set(@js($path.'.from'), @js($preset['from']), false); $wire.$set(@js($path.'.until'), @js($preset['until']))"
                                             >{{ $preset['label'] }}</button>
                                         @endforeach
                                     </div>
@@ -241,6 +253,7 @@
                     x-show="more"
                     x-cloak
                     x-on:click.outside="more = false"
+                    x-on:focusout="if (more && leftChip($event, $el)) more = false"
                 >
                     <div class="og-filter-popover-header">
                         <span class="og-filter-popover-title">{{ __('More filters') }}</span>

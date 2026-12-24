@@ -34,3 +34,17 @@ it('allows only one default login', function () {
         ->call('save')
         ->assertHasErrors(['data.providers' => 'Only one provider can be the default login.']);
 });
+
+it('warns about unsaved changes and counts the saved data as saved', function () {
+    $page = Livewire::test(Settings::class);
+    $opened = $page->get('savedDataHash');
+
+    $page->set('data.providers', [[
+        'id' => 'p1', 'name' => 'Keycloak', 'key' => 'Keycloak', 'type' => 'oidc', 'issuer' => IDP_ISSUER,
+        'client_id' => 'gallery', 'client_secret' => 'top-secret', 'enabled' => true, 'show_on_login' => true,
+    ]])->assertSet('savedDataHash', $opened);
+
+    $page->call('saveAndRemember')->assertHasNoErrors();
+
+    expect($page->get('savedDataHash'))->not->toBe($opened);
+});

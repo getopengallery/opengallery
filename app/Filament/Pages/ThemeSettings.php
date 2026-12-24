@@ -21,6 +21,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\ToggleButtons;
 use Filament\Notifications\Notification;
+use Filament\Pages\Concerns\HasUnsavedDataChangesAlert;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Grid;
@@ -49,6 +50,7 @@ use Livewire\Attributes\Url;
 class ThemeSettings extends Page
 {
     use HasSaveForm;
+    use HasUnsavedDataChangesAlert;
 
     protected static ?string $slug = 'themes/settings';
 

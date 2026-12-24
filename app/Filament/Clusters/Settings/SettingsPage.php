@@ -81,10 +81,16 @@ abstract class SettingsPage extends Page
         return (string) static::getNavigationLabel();
     }
 
-    /** @return array<string, string> */
+    /**
+     * The menu group and the page ("Settings › General"); there is no overview page to link to.
+     *
+     * @return array<string>
+     */
     public function getBreadcrumbs(): array
     {
-        return [];
+        $group = static::getNavigationGroup();
+
+        return [$group instanceof NavigationGroup ? $group->getLabel() : (string) ($group ?? __('Settings')), $this->getTitle()];
     }
 
     /** Where the page is in the admin menu, for links such as "System → Updates". */

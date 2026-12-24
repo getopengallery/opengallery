@@ -111,6 +111,50 @@ describe('for an administrator', function () {
             ->assertActionExists(TestAction::make('selectAll')->table());
     });
 
+    it('rebuilds the table only when the layout really changes', function () {
+        galleryPhoto(Album::factory()->create(), name: 'Layout.jpg', width: 300, height: 200);
+
+        Livewire::test(ListPhotos::class)
+            ->set('tableRecordsPerPage', 50)
+            ->call('setLayout', ListPhotos::GRID)
+            ->assertSet('tableRecordsPerPage', 50)
+            ->call('setLayout', ListPhotos::LIST)
+            ->assertSet('tableRecordsPerPage', 25);
+    });
+
+    it('disables "Select all" while the library has no photos', function () {
+        $selectAllTag = fn (string $html): string => preg_match('/class="og-selection">.*?(<button[^>]*>)/s', $html, $match) ? $match[1] : '';
+
+        expect($selectAllTag(Livewire::test(ListPhotos::class)->html()))->toContain('disabled="disabled"');
+
+        galleryPhoto(Album::factory()->create(), name: 'Pick.jpg', width: 300, height: 200);
+
+        expect($selectAllTag(Livewire::test(ListPhotos::class)->html()))->toContain('<button')->not->toContain('disabled="disabled"');
+    });
+
+    it('adds photos to a collection or an album with a hint on what happens to them', function () {
+        $album = Album::factory()->create(['title' => 'Camp']);
+        $collection = Album::factory()->collection()->create(['title' => 'Set']);
+        $photo = galleryPhoto($album, name: 'Hint.jpg', width: 300, height: 200);
+
+        $page = Livewire::test(ListPhotos::class)
+            ->selectTableRecords([$photo->id])
+            ->mountAction(TestAction::make('addToAlbum')->table()->bulk());
+
+        expect($page->getMountedActionModalHtml())
+            ->toContain('Choose an album or a collection.')
+            ->not->toContain('Links the photos')
+            ->not->toContain('Moves the photos here');
+
+        expect($page->fillForm(['album_id' => $collection->id])->getMountedActionModalHtml())
+            ->toContain('Links the photos; they stay where they are.')
+            ->not->toContain('Moves the photos here');
+
+        expect($page->fillForm(['album_id' => $album->id])->getMountedActionModalHtml())
+            ->toContain('Moves the photos here, files included.')
+            ->not->toContain('Links the photos');
+    });
+
     it('links the albums and the uploader in the list layout and cuts long titles and names short', function () {
         $album = Album::factory()->create(['title' => 'Summer trip']);
         $uploader = User::factory()->create(['name' => str_repeat('Long name ', 8)]);
@@ -843,6 +887,16 @@ describe('for an uploader', function () {
 
         expect($target)->toBe("album:{$camp->id}")
             ->and(Photo::find($photoId)->album_id)->toBe($camp->id);
+    });
+
+    it('names the place in the heading of the upload step', function () {
+        $camp = Album::factory()->for($this->uploader, 'owner')->create(['title' => 'Camp']);
+
+        $page = Livewire::test(ListPhotos::class)->callAction('uploadPhotos');
+        expect($page->instance()->getMountedAction()->getModalHeading())->toBe('Upload to Unsorted uploads');
+
+        $page = Livewire::test(ListPhotos::class)->callAction('uploadPhotos', data: ['target' => "album:{$camp->id}"]);
+        expect($page->instance()->getMountedAction()->getModalHeading())->toBe('Upload to Camp');
     });
 
     it('uploads into "Unsorted uploads" unless an album is chosen', function () {

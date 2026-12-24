@@ -6,7 +6,7 @@ order: 30
 
 Every album has its own visibility, and the photos inside an album can be seen by everyone who can see the album. Everything on this page applies to [collections](albums.md#collections) too. A photo can be seen by anyone who can see its album or at least one of the collections that show it, so putting a photo in a public collection makes that photo public, even if its album is private. For that reason you can only add photos you may edit yourself to a collection.
 
-Visibility and sharing are set in the **Visibility & sharing** section when you create or edit an album or collection.
+Visibility and sharing are set in the **Visibility & sharing** section when you create an album or collection, or in the **Settings** tab of an existing one.
 
 ![Visibility and sharing settings of an album](../../assets/sharing-settings.webp)
 
@@ -96,7 +96,7 @@ No collaborator can change the owner or the list of collaborators, or move the a
 
 ### Inviting people and groups
 
-On a new album or an existing one, find the **Collaborators** card next to **Visibility & sharing**. It lists people and groups together. Click **Add people or groups**, search by name, choose a role and click **Add**. Each row has a list to change the role and a button to remove the person or group. On an existing album these changes apply right away, without **Save changes**. On a new album, the people and groups you choose are invited when you click **Create**.
+On a new album, or in the **Settings** tab of an existing one, find the **Collaborators** card next to **Visibility & sharing**. It lists people and groups together. Click **Add people or groups**, search by name, choose a role and click **Add**. Each row has a list to change the role and a button to remove the person or group. On an existing album these changes apply right away, without **Save changes**. On a new album, the people and groups you choose are invited when you click **Create**.
 
 ![The Collaborators card of an album](../../assets/sharing-collaborators.webp)
 
@@ -113,9 +113,9 @@ People you add, and members of groups you add, get a [notification](../members-a
 
 ### Working as a collaborator
 
-Collaborators use the same album pages in the admin as the album's owner, and see what their role allows. People without other admin rights get a reduced admin with only **Albums**: no dashboard, media library, documentation or search. They find it under **Admin** in their account menu, with **Manage albums** on "My albums", or with **Manage album** on the album's page on the site.
+Collaborators use the same album pages in the admin as the album's owner, and see what their role allows. People without other admin rights get a reduced admin with only **Albums**: no dashboard, Media, documentation or search. They find it under **Admin** in their account menu, with **Manage albums** on "My albums", or with **Manage album** on the album's page on the site.
 
-The albums list shows the albums you work on, with **Your role**. On an album's page:
+The albums list shows the albums you work on, with **Your role**. On an album's page (the first two rows are in its **Settings** tab, **Add photos** and **Remove from album** in its **Photos** tab):
 
 | What | Contributor | Organizer | Editor |
 | --- | --- | --- | --- |

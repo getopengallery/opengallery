@@ -47,6 +47,11 @@ afterEach(function () {
 describe('as an admin', function () {
     beforeEach(fn () => actingAsRole(Role::Admin));
 
+    it('shows the System menu group and the page as breadcrumbs', function () {
+        Livewire::test(UpdateSettings::class)
+            ->assertSeeHtmlInOrder(['fi-breadcrumbs-item-label', 'System', 'fi-breadcrumbs-item-label', 'Updates']);
+    });
+
     it('saves the choice and checks right away when turned on', function () {
         Http::fake([UPDATE_API => Http::response([githubRelease('v1.2.0-dev.1', prerelease: true)])]);
 

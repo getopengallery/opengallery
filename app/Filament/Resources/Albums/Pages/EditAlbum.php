@@ -16,6 +16,8 @@ use App\Support\ShareNotices;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Resources\Pages\EditRecord;
+use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Support\Components\Attributes\Unexposed;
 use Filament\Support\Icons\Heroicon;
@@ -34,6 +36,50 @@ class EditAlbum extends EditRecord
     use ShortBreadcrumbs;
 
     protected static string $resource = AlbumResource::class;
+
+    /** The Settings tab's name in the page address (?relation=settings); Photos is the relation manager's key. */
+    private const SETTINGS_TAB = 'settings';
+
+    /** Photos and Settings are tabs of one page, switched through ?relation=. */
+    public function hasCombinedRelationManagerTabsWithContent(): bool
+    {
+        return true;
+    }
+
+    public function getContentTabLabel(): string
+    {
+        return __('Settings');
+    }
+
+    /**
+     * Photos first, the form after it. Filament keys the form tab '' (an empty
+     * address means "form"), but here an empty address means Photos.
+     *
+     * @return array<string|int, Tab|null>
+     */
+    #[Unexposed]
+    public function getTabComponents(): array
+    {
+        return $this->getRelationManagerTabComponents() + [self::SETTINGS_TAB => $this->getContentTabComponent()];
+    }
+
+    /** The Photos | Settings tab bar lines up with the title and the toolbar (admin.css, .og-album-tabs). */
+    #[Unexposed]
+    public function getRelationManagersContentComponent(): Component
+    {
+        return parent::getRelationManagersContentComponent()->extraAttributes(['class' => 'og-album-tabs']);
+    }
+
+    /** Opens on Photos (or Settings for someone without the Photos section) when the address names no tab. */
+    #[Unexposed]
+    public function renderingHasRelationManagers(): void
+    {
+        $managers = $this->getCachedRelationManagers();
+
+        if (! array_key_exists($this->activeRelationManager ?? '', $managers) && $this->activeRelationManager !== self::SETTINGS_TAB) {
+            $this->activeRelationManager = array_key_first($managers) ?? self::SETTINGS_TAB;
+        }
+    }
 
     public function getSubheading(): ?string
     {
@@ -161,10 +207,19 @@ class EditAlbum extends EditRecord
         }
     }
 
-    /** The Photos section changed the cover ("Use as cover"): show it in the form. */
+    /**
+     * The Photos section changed the cover ("Use as cover"): show it in the form. The cover is
+     * already stored, so a form without other edits stays "saved" for the unsaved changes warning.
+     */
     #[On('album-cover-updated')]
     public function coverUpdated(): void
     {
+        $wasSaved = ($this->savedDataHash ?? null) === md5((string) str(json_encode($this->data, JSON_UNESCAPED_UNICODE))->replace('\\', ''));
+
         $this->refreshFormData(['cover_photo_id']);
+
+        if ($wasSaved) {
+            $this->rememberData();
+        }
     }
 }

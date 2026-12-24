@@ -16,14 +16,22 @@ trait HasSaveForm
         return $schema->components([
             Form::make([EmbeddedSchema::make('form')])
                 ->id('form')
-                ->livewireSubmitHandler('save')
+                ->livewireSubmitHandler('saveAndRemember')
                 ->footer([
                     Actions::make([
                         Action::make('save')->label(__('Save'))->submit('save')->keyBindings(['mod+s']),
                         ...$this->extraFormActions(),
-                    ]),
+                    ])->sticky(),
                 ]),
         ]);
+    }
+
+    /** Save, then the page's data counts as saved (the unsaved changes warning). */
+    public function saveAndRemember(): void
+    {
+        $this->save();
+
+        $this->rememberData();
     }
 
     /** @return list<Action> shown next to Save */

@@ -122,8 +122,9 @@ class AlbumResource extends Resource
 
     public static function getRelations(): array
     {
+        // The key names the tab in the edit page's address (?relation=photos).
         return [
-            PhotosRelationManager::class,
+            'photos' => PhotosRelationManager::class,
         ];
     }
 

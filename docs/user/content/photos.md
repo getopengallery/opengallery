@@ -6,11 +6,11 @@ order: 20
 
 The media library under **Gallery → Media** lists every photo you have access to, across all albums and collections. Every photo belongs to one album, which stores its files, and can also be shown in any number of [collections](albums.md#collections); it is stored only once.
 
-New photos are usually uploaded inside an album: open the album and use **Add photos** (see [Albums](albums.md#adding-photos)). You can also upload here: see [Uploading in the media library](#uploading-in-the-media-library). When photos are uploaded, OpenGallery creates thumbnails and reads the camera data (such as the date taken) automatically.
+New photos are usually uploaded inside an album: open the album and use **Add photos** in its **Photos** tab (see [Albums](albums.md#adding-photos)). You can also upload here: see [Uploading in the media library](#uploading-in-the-media-library). When photos are uploaded, OpenGallery creates thumbnails and reads the camera data (such as the date taken) automatically.
 
 ## Uploading in the media library
 
-Click **Upload photos** at the top (you need the permission "Upload photos"). First choose where the photos go in **Upload to**: "Unsorted uploads" (the default; move them into albums later) or one of the albums you may add photos to (not a collection, which stores no photos). Click **Continue**, drop the photos on the upload area, and click **Done** when the upload has finished.
+Click **Upload photos** at the top (you need the permission "Upload photos"). First choose where the photos go in **Upload to**: "Unsorted uploads" (the default; move them into albums later) or one of the albums you may add photos to (not a collection, which stores no photos). Click **Continue**. The next step is titled "Upload to" with the place you chose; drop the photos there, and click **Done** when the upload has finished. While photos are uploading, the status line counts the files that could not be added; the list of problems appears when the upload ends.
 
 The **Upload photos** button on the dashboard opens the same dialog.
 
@@ -54,7 +54,7 @@ The filters are the same in the list and the grid. The photo picker ("Add photos
 
 Select photos (in the list with the checkboxes, in the grid by clicking them), then open the **Actions** menu and choose an action. In both layouts, **Actions** sits left of **Select all**. **Select all** selects every photo that matches the current search and filters, on all pages, not only the page you see; in the list, the checkbox in the header selects just the photos on the page. Once photos are selected, **Select all** turns into one control that reads "N selected · Select all · ×": click **Select all** again to select more, or the cross to clear the selection. Use the filters first to narrow the library down to the photos you mean.
 
-- **Add to album**: choose an album or a collection (collections are marked "(Collection)"). Photos added to an album **move** there, files included, and leave the album they were in; photos added to a collection stay where they are and are only linked.
+- **Add to album**: choose an album or a collection (collections are marked "(Collection)"). Photos added to an album **move** there, files included, and leave the album they were in; photos added to a collection stay where they are and are only linked. Once you have chosen, the dialog says which of the two happens ("Moves the photos here, files included." or "Links the photos; they stay where they are.").
 - **New collection from selection**: creates a private collection of yours with the selected photos (you enter its title) and opens it, where you can choose its cover and how it is shared. The photos are not moved. Needs the permission "Create albums", and is only shown while collections are on.
 - **Remove from album**: choose an album or collection. From a collection the photos are only taken off the list. From an album they move to the "Unsorted uploads" of the person who uploaded them; move them to the trash instead to get rid of them.
 - **Set license**: gives them a [license](licenses.md); only shown while licenses are on and you may choose a license.

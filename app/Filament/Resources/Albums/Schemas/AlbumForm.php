@@ -116,7 +116,7 @@ class AlbumForm
                 TagPicker::make('tag_names')
                     ->columnSpanFull(),
                 Toggle::make('tags_apply_to_sub_albums')
-                    ->label(__('Also apply these tags to sub-albums'))
+                    ->label(__('Also apply these tags to albums inside'))
                     ->helperText(__('Albums inside this one, at every level, and their photos get these tags too.'))
                     ->visible(fn (): bool => SiteSettings::taggingEnabled())
                     ->columnSpanFull(),
@@ -182,7 +182,7 @@ class AlbumForm
                     ->helperText(fn (?Album $record) => match (true) {
                         ! self::editsSettings($record) => null,
                         AlbumCollaboration::pickerAlbumId($record, auth()->user()) !== null => __('Choose a photo from this album or one of your own uploads. Your own upload joins the album.'),
-                        default => __('A photo from elsewhere in the library is added to this album too, so visitors can see the cover.'),
+                        default => __('A photo from elsewhere in Media is added to this album too, so visitors can see the cover.'),
                     })
                     ->disabled(fn (?Album $record) => ! self::editsSettings($record))
                     ->focusPointIn('cover_focus'),
@@ -317,7 +317,7 @@ class AlbumForm
     {
         return Section::make(__('Photos'))
             ->extraAttributes(['class' => 'og-album-card'])
-            ->description(__('Choose photos from the library or upload new ones. You can add more later.'))
+            ->description(__('Choose photos from Media or upload new ones. You can add more later.'))
             ->visible(fn (?Album $record, mixed $livewire): bool => $record === null && ! self::isSubAlbumThroughRole($livewire))
             ->schema([
                 MediaPickerField::make('photo_ids')
@@ -326,7 +326,7 @@ class AlbumForm
                     ->multiple()
                     ->chooseLabel(__('Add photos'))
                     ->confirmLabel(fn (mixed $livewire) => self::isCollection(null, $livewire) ? __('Add to collection') : __('Add to album'))
-                    ->pickerHeading(__('Add photos from the library'))
+                    ->pickerHeading(__('Add photos from Media'))
                     // A collection owns no files: upload to an album first, then add the photos here.
                     ->uploadTo(fn (mixed $livewire) => self::isCollection(null, $livewire) ? null : 'inbox'),
             ]);

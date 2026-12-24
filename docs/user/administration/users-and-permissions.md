@@ -47,7 +47,7 @@ Collections they own are treated like albums. The same applies when you delete s
 
 People can also delete their own account in their profile. There, albums they own are deleted with the account if they confirm it (see [Deleting your account](../members-and-visitors/profile.md#deleting-your-account)).
 
-Search the list by name or e-mail address, or filter it by **Role**, **Group**, **E-mail address** (verified or not) and **Registered** (a date range). See [Searching and filtering lists](../getting-started/admin-area.md#searching-and-filtering-lists).
+Search the list by name or e-mail address, or filter it by **Role**, **Group**, **Verified** (Yes or No) and **Registered** (a date range). See [Searching and filtering lists](../getting-started/admin-area.md#searching-and-filtering-lists).
 
 ### Two-factor sign-in
 

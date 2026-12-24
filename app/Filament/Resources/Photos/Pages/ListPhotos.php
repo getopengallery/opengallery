@@ -31,6 +31,13 @@ class ListPhotos extends ListRecords
         return __('All photos you have access to. Each photo is in one album and can also appear in collections.');
     }
 
+    /** Lets admin.css hide the description on phones for this page only (the trash page keeps it). */
+    #[Unexposed]
+    public function getPageClasses(): array
+    {
+        return [...parent::getPageClasses(), 'og-media-list'];
+    }
+
     /** The resource query includes the trash (for the view page and search); the list does not. */
     #[Unexposed]
     public function table(Table $table): Table
@@ -71,8 +78,8 @@ class ListPhotos extends ListRecords
     public function uploadIntoAction(): PickMediaAction
     {
         return PickMediaAction::make('uploadInto')
-            ->modalHeading(__('Upload photos'))
-            ->modalDescription(__('Drop photos on the upload area. They are added to the place you chose; choose "Done" when the upload has finished.'))
+            ->modalHeading(fn (array $arguments): string => __('Upload to :place', ['place' => self::uploadTargets()[$arguments['target'] ?? 'inbox'] ?? __('Unsorted uploads')]))
+            ->modalDescription(__('Drop photos here. Choose "Done" when the upload has finished.'))
             ->pickerKey('media-upload')
             ->multiple()
             ->confirmLabel(__('Done'))

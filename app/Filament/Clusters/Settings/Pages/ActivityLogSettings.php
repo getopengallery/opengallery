@@ -44,7 +44,7 @@ class ActivityLogSettings extends SettingsPage
         return ! ActivityEventResource::canAccess();
     }
 
-    /** @return array<string, string> */
+    /** @return array<string> */
     public function getBreadcrumbs(): array
     {
         return ActivityEventResource::canAccess()

@@ -111,3 +111,15 @@ it('deletes a collection for good without touching the photos it showed', functi
         ->and($photo->fresh())->album_id->toBe($this->album->id)->deleted_at->toBeNull()
         ->and(Album::find($this->album->id))->not->toBeNull();
 });
+
+it('explains the collections trash, and what goes there when it is empty', function () {
+    Livewire::test(ListTrashedCollections::class)
+        ->assertSee('Collections in the trash are hidden on the site. The photos in them stay in their albums.')
+        ->assertSee('Collections you move to the trash appear here until you restore or delete them.');
+
+    $this->collection->delete();
+
+    Livewire::test(ListTrashedCollections::class)
+        ->assertSee('Collections in the trash are hidden on the site. The photos in them stay in their albums.')
+        ->assertDontSee('Collections you move to the trash appear here');
+});

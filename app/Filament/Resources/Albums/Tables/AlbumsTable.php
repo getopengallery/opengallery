@@ -27,6 +27,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Support\Enums\Alignment;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Contracts\HasTable;
@@ -71,13 +72,15 @@ class AlbumsTable
                     ->html()
                     ->formatStateUsing(fn (Album $record, HasTable $livewire) => self::treeTitle($record, self::isTree($livewire)))
                     // In the tree the counts are part of the indented title block.
+                    // Below md the visibility column is hidden; admin.css hides this part from md up.
                     ->description(fn (Album $record, HasTable $livewire) => match (true) {
                         self::isTree($livewire) => null,
-                        $record->parent === null => self::counts($record),
-                        default => __('In :album, :counts', ['album' => $record->parent->path(), 'counts' => self::counts($record)]),
+                        $record->parent === null => new HtmlString(e(self::counts($record)).self::visibilityBelowMd($record)),
+                        default => new HtmlString(e(__('In :album, :counts', ['album' => $record->parent->path(), 'counts' => self::counts($record)])).self::visibilityBelowMd($record)),
                     }),
                 TextColumn::make('visibility')
                     ->badge()
+                    ->visibleFrom('md')
                     ->icon(fn (Album $record) => $record->hasPassword() ? Heroicon::LockClosed : null)
                     ->tooltip(fn (Album $record) => $record->hasPassword() ? __('Needs a password') : null)
                     ->description(fn (Album $record) => match (true) {
@@ -90,7 +93,8 @@ class AlbumsTable
                     ->placeholder(__('No owner'))
                     ->url(fn (Album $record): ?string => UserResource::editUrlFor($record->owner))
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->visibleFrom('md'),
                 TextColumn::make('collaborator_role')
                     ->label(__('Your role'))
                     ->state(fn (Album $record) => $record->collaboratorRole(auth()->user()))
@@ -98,7 +102,8 @@ class AlbumsTable
                 TextColumn::make('updated_at')
                     ->label(__('Last changed'))
                     ->dateTime()
-                    ->sortable(),
+                    ->sortable()
+                    ->visibleFrom('md'),
                 TextColumn::make('deleted_at')
                     ->label(__('In the trash since'))
                     ->dateTime()
@@ -197,6 +202,8 @@ class AlbumsTable
     /** Says what goes to the trash with the albums (EditAlbum uses it too). */
     public static function moveToTrash(DeleteAction|DeleteBulkAction $action): DeleteAction|DeleteBulkAction
     {
+        $action->modalAlignment(Alignment::Start);
+
         return $action instanceof BulkAction
             ? $action->modalDescription(fn (Collection $records): string => AlbumDeletionForm::trashDescription(array_values($records->modelKeys())))
             : $action->modalDescription(fn (Album $record): string => AlbumDeletionForm::trashDescription([$record->id]));
@@ -205,6 +212,8 @@ class AlbumsTable
     /** Asks what happens to photos in no other album (EditAlbum uses it too). */
     public static function deletePermanently(ForceDeleteAction|ForceDeleteBulkAction $action): ForceDeleteAction|ForceDeleteBulkAction
     {
+        $action->modalAlignment(Alignment::Start);
+
         return $action instanceof BulkAction
             ? $action
                 ->schema(fn (Collection $records): array => AlbumDeletionForm::schema(array_values($records->modelKeys())))
@@ -230,12 +239,18 @@ class AlbumsTable
         $depth = $tree ? $album->depth() : 0;
         $branch = $depth > 0 ? '<span class="og-tree-branch" aria-hidden="true">└</span>' : '';
 
-        $counts = $tree ? '<span class="og-muted">'.e(self::counts($album)).'</span>' : '';
+        $counts = $tree ? '<span class="og-muted">'.e(self::counts($album)).self::visibilityBelowMd($album).'</span>' : '';
 
         return new HtmlString(
             '<span class="og-tree" style="--og-depth: '.$depth.'">'
             .'<span class="og-tree-title">'.$branch.'<span>'.e($album->title).'</span></span>'.$counts.'</span>'
         );
+    }
+
+    /** The visibility as plain text after the counts, only on phones. */
+    private static function visibilityBelowMd(Album $album): string
+    {
+        return '<span class="og-below-md"> · '.e($album->visibility->getLabel()).'</span>';
     }
 
     private static function counts(Album $album): string

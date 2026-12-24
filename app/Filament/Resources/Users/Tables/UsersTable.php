@@ -20,6 +20,7 @@ use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Notifications\Notification;
+use Filament\Support\Enums\Alignment;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
@@ -28,6 +29,7 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\HtmlString;
 
 class UsersTable
 {
@@ -40,19 +42,24 @@ class UsersTable
                 UserAvatarColumn::make(),
                 TextColumn::make('name')
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    // Below md the e-mail column is hidden; admin.css hides this line from md up.
+                    ->description(fn (User $record): HtmlString => new HtmlString('<span class="og-below-md">'.e($record->awaiting_approval ? $record->email.' · '.__('Waiting for approval') : $record->email).'</span>')),
                 TextColumn::make('email')
                     ->label(__('E-mail address'))
                     ->searchable()
+                    ->visibleFrom('md')
                     ->description(fn (User $record): ?string => $record->awaiting_approval ? __('Waiting for approval') : null),
                 TextColumn::make('roles.name')
                     ->badge()
+                    ->visibleFrom('md')
                     ->url(fn (?Role $relatedRecord): ?string => $relatedRecord !== null && RoleResource::canAccess()
                         ? RoleResource::getUrl('edit', ['record' => $relatedRecord])
                         : null),
                 TextColumn::make('groups.name')
                     ->badge()
                     ->color('gray')
+                    ->visibleFrom('md')
                     ->url(fn (?Group $relatedRecord): ?string => $relatedRecord !== null && GroupResource::canAccess()
                         ? GroupResource::getUrl('edit', ['record' => $relatedRecord])
                         : null),
@@ -60,7 +67,8 @@ class UsersTable
                     ->label(__('Verified'))
                     ->dateTime()
                     ->placeholder(__('Not verified'))
-                    ->sortable(),
+                    ->sortable()
+                    ->visibleFrom('md'),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -89,11 +97,9 @@ class UsersTable
                     ->toggle()
                     ->query(fn (Builder $query) => $query->where('awaiting_approval', true)),
                 TernaryFilter::make('email_verified_at')
-                    ->label(__('E-mail address'))
+                    ->label(__('Verified'))
                     ->nullable()
-                    ->placeholder(__('All'))
-                    ->trueLabel(__('Verified'))
-                    ->falseLabel(__('Not verified')),
+                    ->placeholder(__('All')),
                 DateRangeFilter::make('registered')
                     ->label(__('Registered'))
                     ->column('users.created_at'),
@@ -117,6 +123,7 @@ class UsersTable
                         ->deselectRecordsAfterCompletion(),
                     // Skips people the editor may not manage (UserPolicy::delete()).
                     DeleteBulkAction::make()
+                        ->modalAlignment(Alignment::Start)
                         ->authorizeIndividualRecords('delete')
                         ->schema(fn (Collection $records): array => UserDeletionForm::schema($records->modelKeys()))
                         ->using(fn (Collection $records, array $data) => $records->each(fn (User $record) => UserDeletionForm::delete($record, $data))),
