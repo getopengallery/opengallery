@@ -84,7 +84,7 @@ abstract class SettingsPage extends Page
     /**
      * The menu group and the page ("Settings › General"); there is no overview page to link to.
      *
-     * @return array<int, string>
+     * @return array<string>
      */
     public function getBreadcrumbs(): array
     {

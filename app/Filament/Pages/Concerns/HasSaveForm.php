@@ -26,14 +26,12 @@ trait HasSaveForm
         ]);
     }
 
-    /** Save, then the page's data counts as saved (the unsaved changes warning), also for pages whose save() does not remember it. */
+    /** Save, then the page's data counts as saved (the unsaved changes warning). */
     public function saveAndRemember(): void
     {
         $this->save();
 
-        if (method_exists($this, 'rememberData')) {
-            $this->rememberData();
-        }
+        $this->rememberData();
     }
 
     /** @return list<Action> shown next to Save */
