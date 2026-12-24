@@ -966,6 +966,14 @@ describe('the photos section', function () {
             ->assertSee('Cover');
     });
 
+    it('labels the reorder trigger "Change order" when photos can be dragged', function () {
+        actingAsRole();
+        $album = Album::factory()->create(['photo_order' => PhotoOrder::Manual]);
+        galleryPhoto($album);
+
+        albumPhotosSection($album)->assertSee('Change order');
+    });
+
     it('adds photos chosen in the media picker to the album', function () {
         actingAsRole(attributes: ['name' => 'Ada']);
         $album = Album::factory()->create(['title' => 'Best of']);

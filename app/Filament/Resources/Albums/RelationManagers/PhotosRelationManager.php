@@ -15,6 +15,7 @@ use App\Models\Album;
 use App\Models\Photo;
 use App\Support\ActivityLog;
 use App\Support\AlbumCollaboration;
+use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Notifications\Notification;
@@ -140,6 +141,11 @@ class PhotosRelationManager extends RelationManager
             // Drag to reorder only with "Manual" order; otherwise the album's
             // chosen order (by date or name) is applied by the relationship.
             ->reorderable('sort_order', fn () => $album->photo_order === PhotoOrder::Manual && $this->arrangesPhotos($album))
+            // Same button as the albums list, but it stays at the left of the toolbar.
+            ->reorderRecordsTriggerAction(fn (Action $action, bool $isReordering) => $action
+                ->button()
+                ->label($isReordering ? __('Done') : __('Change order'))
+                ->icon($isReordering ? Heroicon::OutlinedCheck : Heroicon::OutlinedArrowsUpDown))
             ->description(fn () => $album->photo_order === PhotoOrder::Manual || ! $this->arrangesPhotos($album) ? null : __('Sorted by: :order. Choose "Manual" under "Sort photos by" to drag photos into order.', ['order' => $album->photo_order->getLabel()]))
             ->modifyQueryUsing(fn ($query) => $query->with(['media', 'album']))
             ->tap(fn (Table $table) => MediaGrid::configure($table, ['coverId' => $album->cover_photo_id, 'openable' => $openable]))

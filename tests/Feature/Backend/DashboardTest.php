@@ -104,10 +104,10 @@ describe('who sees which widget', function () use ($activity) {
         'albums' => [[Permission::CreateAlbums], 'New album', ['New page', 'Add user', 'Activity log']],
     ]);
 
-    it('leaves out "View site" and "Settings", and makes only the first shortcut the primary button', function () {
-        $this->actingAs(userWithRoleOrPermissions([Permission::AccessAdmin, Permission::CreateAlbums, Permission::ManageSettings]));
+    it('leaves out "View site", "Settings", "Media" and "Plugins", and makes only the first shortcut the primary button', function () {
+        $this->actingAs(userWithRoleOrPermissions([Permission::AccessAdmin, Permission::CreateAlbums, Permission::ManageSettings, Permission::ManagePlugins]));
 
-        $html = Livewire::test(QuickActions::class)->assertSee('New album')->assertDontSee('View site')->assertDontSee('Settings')->html();
+        $html = Livewire::test(QuickActions::class)->assertSee('New album')->assertDontSee('View site')->assertDontSee('Settings')->assertDontSee('Media')->assertDontSee('Plugins')->html();
 
         expect(substr_count($html, 'fi-color-primary'))->toBe(1)
             ->and($html)->toMatch('/fi-color-primary[^>]*>\s*(<[^>]+>\s*)*New album/s');

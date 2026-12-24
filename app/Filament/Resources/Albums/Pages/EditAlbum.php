@@ -16,6 +16,7 @@ use App\Support\ShareNotices;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Resources\Pages\EditRecord;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Support\Components\Attributes\Unexposed;
@@ -60,6 +61,13 @@ class EditAlbum extends EditRecord
     public function getTabComponents(): array
     {
         return $this->getRelationManagerTabComponents() + [self::SETTINGS_TAB => $this->getContentTabComponent()];
+    }
+
+    /** The Photos | Settings tab bar lines up with the title and the toolbar (admin.css, .og-album-tabs). */
+    #[Unexposed]
+    public function getRelationManagersContentComponent(): Component
+    {
+        return parent::getRelationManagersContentComponent()->extraAttributes(['class' => 'og-album-tabs']);
     }
 
     /** Opens on Photos (or Settings for someone without the Photos section) when the address names no tab. */

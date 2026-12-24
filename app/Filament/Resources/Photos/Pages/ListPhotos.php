@@ -31,6 +31,13 @@ class ListPhotos extends ListRecords
         return __('All photos you have access to. Each photo is in one album and can also appear in collections.');
     }
 
+    /** Lets admin.css hide the description on phones for this page only (the trash page keeps it). */
+    #[Unexposed]
+    public function getPageClasses(): array
+    {
+        return [...parent::getPageClasses(), 'og-media-list'];
+    }
+
     /** The resource query includes the trash (for the view page and search); the list does not. */
     #[Unexposed]
     public function table(Table $table): Table

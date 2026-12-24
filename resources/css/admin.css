@@ -1091,7 +1091,21 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
     .og-member-stack > a:hover, .og-member-stack > a:focus-visible { transform: none; }
 }
 
-/* The sticky save bar keeps clear of the home indicator on phones. */
+/* The floating bar keeps clear of the home indicator on phones. */
 .fi-sc-actions.fi-sticky {
     padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
+/* Its edges are the content column's: no side margin, so the width measured from the column is the width it gets. */
+.fi-sc-actions.fi-sticky .fi-ac { margin-inline: 0; }
+
+/* Phones: this page drops its intro line so the grid starts higher. */
+@media (max-width: 39.99rem) { .og-media-list .fi-header-subheading { display: none; } }
+
+/* The tab bar of a record page starts at the left edge like the content below it. */
+.og-album-tabs > .fi-tabs:not(.fi-contained) { margin-inline: 0 auto; }
+
+/* A table with no rows and nothing narrowing it (no text typed, no chip on, no native indicator) shows only its notice.
+   The toolbar stays when it holds the page's main action; typing keeps it so the field is not pulled away. */
+.fi-ta-ctn:has(.fi-ta-empty-state):not(:has(.fi-ta-search-field input:not(:placeholder-shown), .fi-ta-search-field input:focus, .og-filter-chip.is-active, .fi-ta-filter-indicators)) .og-filter-bar,
+.fi-ta-ctn:has(.fi-ta-empty-state):not(:has(.fi-ta-search-field input:not(:placeholder-shown), .fi-ta-search-field input:focus, .og-filter-chip.is-active, .fi-ta-filter-indicators)) thead,
+.fi-ta-ctn:has(.fi-ta-empty-state):not(:has(.fi-ta-search-field input:not(:placeholder-shown), .fi-ta-search-field input:focus, .og-filter-chip.is-active, .fi-ta-filter-indicators)) .fi-ta-header-toolbar:not(:has(.og-toolbar-end)) { display: none; }

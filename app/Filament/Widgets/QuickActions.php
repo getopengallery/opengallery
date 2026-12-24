@@ -5,12 +5,10 @@ namespace App\Filament\Widgets;
 use App\Enums\Permission;
 use App\Enums\Role;
 use App\Filament\Pages\Documentation;
-use App\Filament\Pages\Plugins;
 use App\Filament\Pages\ThemeSettings;
 use App\Filament\Resources\ActivityEvents\ActivityEventResource;
 use App\Filament\Resources\Albums\AlbumResource;
 use App\Filament\Resources\Pages\PageResource;
-use App\Filament\Resources\Photos\PhotoResource;
 use App\Filament\Resources\Users\UserResource;
 use App\Support\Dashboard\DashboardLayout;
 use Filament\Support\Icons\Heroicon;
@@ -51,10 +49,8 @@ class QuickActions extends DashboardWidget
             AlbumResource::canAccess() && AlbumResource::canCreate() ? ['label' => __('New album'), 'url' => AlbumResource::getUrl('create'), 'icon' => Heroicon::OutlinedFolderPlus] : null,
             PageResource::canAccess() && PageResource::canCreate() ? ['label' => __('New page'), 'url' => PageResource::getUrl('create'), 'icon' => Heroicon::OutlinedDocumentPlus] : null,
             UserResource::canAccess() && UserResource::canCreate() ? ['label' => __('Add user'), 'url' => UserResource::getUrl('create'), 'icon' => Heroicon::OutlinedUserPlus] : null,
-            ['label' => __('Media'), 'url' => PhotoResource::getUrl(), 'icon' => Heroicon::OutlinedPhoto],
             ActivityEventResource::canAccess() ? ['label' => __('Activity log'), 'url' => ActivityEventResource::getUrl(), 'icon' => Heroicon::OutlinedClock] : null,
             ThemeSettings::canAccess() ? ['label' => __('Theme settings'), 'url' => ThemeSettings::getUrl(), 'icon' => Heroicon::OutlinedPaintBrush] : null,
-            Plugins::canAccess() ? ['label' => __('Plugins'), 'url' => Plugins::getUrl(), 'icon' => Heroicon::OutlinedPuzzlePiece] : null,
             ['label' => __('Documentation'), 'url' => Documentation::getUrl(), 'icon' => Heroicon::OutlinedBookOpen],
         ]));
     }
