@@ -135,32 +135,14 @@ class PhotosRelationManager extends RelationManager
 
         return $table
             ->recordTitleAttribute('title')
+            // The tab already says "Photos"; the toolbar is the only row above the grid.
+            ->heading(null)
             // Drag to reorder only with "Manual" order; otherwise the album's
             // chosen order (by date or name) is applied by the relationship.
             ->reorderable('sort_order', fn () => $album->photo_order === PhotoOrder::Manual && $this->arrangesPhotos($album))
             ->description(fn () => $album->photo_order === PhotoOrder::Manual || ! $this->arrangesPhotos($album) ? null : __('Sorted by: :order. Choose "Manual" under "Sort photos by" to drag photos into order.', ['order' => $album->photo_order->getLabel()]))
             ->modifyQueryUsing(fn ($query) => $query->with(['media', 'album']))
             ->tap(fn (Table $table) => MediaGrid::configure($table, ['coverId' => $album->cover_photo_id, 'openable' => $openable]))
-            ->headerActions([
-                // One way in: the picker shows the library and takes new uploads,
-                // which go straight into this album.
-                PickMediaAction::make('addFromLibrary')
-                    ->label(__('Add photos'))
-                    ->color('primary')
-                    ->visible(fn () => $editable && auth()->user()->can('upload', $album))
-                    ->modalHeading(__('Add photos'))
-                    ->pickerKey('album-photos-'.$album->id)
-                    ->multiple()
-                    ->modalDescription($album->isCollection()
-                        ? __('The photos stay where they are and appear in this collection too.')
-                        : __('Photos from other albums move into this album, files included. Use a collection to show photos without moving them.'))
-                    ->confirmLabel($album->isCollection() ? __('Add to collection') : __('Add to album'))
-                    ->scopeAlbum($album->id, 'exclude')
-                    // A collection owns no files: upload to an album, then add the photos here.
-                    ->uploadTo($album->isCollection() ? null : 'album:'.$album->id)
-                    ->limitToAlbum(AlbumCollaboration::pickerAlbumId($album, $user))
-                    ->onPicked('$wire.call("addPickedPhotos", ids)'),
-            ])
             // All bulk actions in one "Actions" menu, then the selection control, like the media library.
             ->toolbarActions(! $editable ? [] : [
                 BulkActionGroup::make([
@@ -202,6 +184,28 @@ class PhotosRelationManager extends RelationManager
                     ->icon(Heroicon::OutlinedEllipsisVertical)
                     ->button(),
                 ...MediaGrid::selectionActions(),
+            ])
+            ->pushToolbarActions([
+                // One way in: the picker shows the library and takes new uploads,
+                // which go straight into this album.
+                PickMediaAction::make('addFromLibrary')
+                    ->label(__('Add photos'))
+                    ->color('primary')
+                    // admin.css puts it at the right end of the toolbar, after the search.
+                    ->extraAttributes(['class' => 'og-toolbar-end'])
+                    ->visible(fn () => $editable && auth()->user()->can('upload', $album))
+                    ->modalHeading(__('Add photos'))
+                    ->pickerKey('album-photos-'.$album->id)
+                    ->multiple()
+                    ->modalDescription($album->isCollection()
+                        ? __('The photos stay where they are and appear in this collection too.')
+                        : __('Photos from other albums move into this album, files included. Use a collection to show photos without moving them.'))
+                    ->confirmLabel($album->isCollection() ? __('Add to collection') : __('Add to album'))
+                    ->scopeAlbum($album->id, 'exclude')
+                    // A collection owns no files: upload to an album, then add the photos here.
+                    ->uploadTo($album->isCollection() ? null : 'album:'.$album->id)
+                    ->limitToAlbum(AlbumCollaboration::pickerAlbumId($album, $user))
+                    ->onPicked('$wire.call("addPickedPhotos", ids)'),
             ])
             ->tap(fn (Table $table) => EmptyState::apply(
                 $table,

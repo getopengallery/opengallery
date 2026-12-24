@@ -72,13 +72,15 @@ class AlbumsTable
                     ->html()
                     ->formatStateUsing(fn (Album $record, HasTable $livewire) => self::treeTitle($record, self::isTree($livewire)))
                     // In the tree the counts are part of the indented title block.
+                    // Below md the visibility column is hidden; admin.css hides this part from md up.
                     ->description(fn (Album $record, HasTable $livewire) => match (true) {
                         self::isTree($livewire) => null,
-                        $record->parent === null => self::counts($record),
-                        default => __('In :album, :counts', ['album' => $record->parent->path(), 'counts' => self::counts($record)]),
+                        $record->parent === null => new HtmlString(e(self::counts($record)).self::visibilityBelowMd($record)),
+                        default => new HtmlString(e(__('In :album, :counts', ['album' => $record->parent->path(), 'counts' => self::counts($record)])).self::visibilityBelowMd($record)),
                     }),
                 TextColumn::make('visibility')
                     ->badge()
+                    ->visibleFrom('md')
                     ->icon(fn (Album $record) => $record->hasPassword() ? Heroicon::LockClosed : null)
                     ->tooltip(fn (Album $record) => $record->hasPassword() ? __('Needs a password') : null)
                     ->description(fn (Album $record) => match (true) {
@@ -237,12 +239,18 @@ class AlbumsTable
         $depth = $tree ? $album->depth() : 0;
         $branch = $depth > 0 ? '<span class="og-tree-branch" aria-hidden="true">└</span>' : '';
 
-        $counts = $tree ? '<span class="og-muted">'.e(self::counts($album)).'</span>' : '';
+        $counts = $tree ? '<span class="og-muted">'.e(self::counts($album)).self::visibilityBelowMd($album).'</span>' : '';
 
         return new HtmlString(
             '<span class="og-tree" style="--og-depth: '.$depth.'">'
             .'<span class="og-tree-title">'.$branch.'<span>'.e($album->title).'</span></span>'.$counts.'</span>'
         );
+    }
+
+    /** The visibility as plain text after the counts, only on phones. */
+    private static function visibilityBelowMd(Album $album): string
+    {
+        return '<span class="og-below-md"> · '.e($album->visibility->getLabel()).'</span>';
     }
 
     private static function counts(Album $album): string
