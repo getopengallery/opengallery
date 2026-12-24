@@ -27,6 +27,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Support\Enums\Alignment;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Contracts\HasTable;
@@ -199,6 +200,8 @@ class AlbumsTable
     /** Says what goes to the trash with the albums (EditAlbum uses it too). */
     public static function moveToTrash(DeleteAction|DeleteBulkAction $action): DeleteAction|DeleteBulkAction
     {
+        $action->modalAlignment(Alignment::Start);
+
         return $action instanceof BulkAction
             ? $action->modalDescription(fn (Collection $records): string => AlbumDeletionForm::trashDescription(array_values($records->modelKeys())))
             : $action->modalDescription(fn (Album $record): string => AlbumDeletionForm::trashDescription([$record->id]));
@@ -207,6 +210,8 @@ class AlbumsTable
     /** Asks what happens to photos in no other album (EditAlbum uses it too). */
     public static function deletePermanently(ForceDeleteAction|ForceDeleteBulkAction $action): ForceDeleteAction|ForceDeleteBulkAction
     {
+        $action->modalAlignment(Alignment::Start);
+
         return $action instanceof BulkAction
             ? $action
                 ->schema(fn (Collection $records): array => AlbumDeletionForm::schema(array_values($records->modelKeys())))

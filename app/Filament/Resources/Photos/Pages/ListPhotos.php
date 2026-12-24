@@ -71,8 +71,8 @@ class ListPhotos extends ListRecords
     public function uploadIntoAction(): PickMediaAction
     {
         return PickMediaAction::make('uploadInto')
-            ->modalHeading(__('Upload photos'))
-            ->modalDescription(__('Drop photos on the upload area. They are added to the place you chose; choose "Done" when the upload has finished.'))
+            ->modalHeading(fn (array $arguments): string => __('Upload to :place', ['place' => self::uploadTargets()[$arguments['target'] ?? 'inbox'] ?? __('Unsorted uploads')]))
+            ->modalDescription(__('Drop photos here. Choose "Done" when the upload has finished.'))
             ->pickerKey('media-upload')
             ->multiple()
             ->confirmLabel(__('Done'))

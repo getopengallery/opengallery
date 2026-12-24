@@ -220,7 +220,7 @@
         async work() {
             while (this.queue.length && !this.controller.signal.aborted) {
                 const file = this.queue.shift()
-                this.active.push({ name: file.name, size: file.size, sent: 0 })
+                this.active.push({ name: file.name, size: file.size, sent: 0, retrying: false })
                 const slot = this.active[this.active.length - 1]
 
                 try {
@@ -283,6 +283,7 @@
                 }
 
                 if ((response?.ok || response?.status === 409) && Number.isInteger(data.received)) {
+                    slot.retrying = false
                     // Next chunk, or resume from what the server already has.
                     if (response.status === 409 && ++attempt > MAX_ATTEMPTS) {
                         throw new Error(t('notResumed'))
@@ -316,6 +317,7 @@
                     throw new Error(t('failed'))
                 }
 
+                slot.retrying = true
                 await sleep(Math.min(30000, 1000 * 2 ** attempt))
             }
         },
@@ -436,15 +438,22 @@
             return this.totalBytes ? Math.min(100, Math.round((sent / this.totalBytes) * 100)) : 0
         },
 
+        /** "2 files could not be added", or an empty text without problems. */
+        problemTitle() {
+            return this.problemCount ? plural(this.problemCount, 'problemOne', 'problemMany') : ''
+        },
+
         statusText() {
             const sent = this.doneBytes + this.active.reduce((sum, slot) => sum + slot.sent, 0)
 
-            return t('status', {
+            const status = t(this.active.some((slot) => slot.retrying) ? 'retrying' : 'status', {
                 current: Math.min(this.finished + 1, this.total),
                 total: this.total,
                 sent: formatBytes(sent),
                 size: formatBytes(this.totalBytes),
             })
+
+            return this.problemCount ? `${status} · ${this.problemTitle()}` : status
         },
         }
     }

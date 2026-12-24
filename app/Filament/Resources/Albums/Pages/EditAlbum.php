@@ -199,10 +199,19 @@ class EditAlbum extends EditRecord
         }
     }
 
-    /** The Photos section changed the cover ("Use as cover"): show it in the form. */
+    /**
+     * The Photos section changed the cover ("Use as cover"): show it in the form. The cover is
+     * already stored, so a form without other edits stays "saved" for the unsaved changes warning.
+     */
     #[On('album-cover-updated')]
     public function coverUpdated(): void
     {
+        $wasSaved = ($this->savedDataHash ?? null) === md5((string) str(json_encode($this->data, JSON_UNESCAPED_UNICODE))->replace('\\', ''));
+
         $this->refreshFormData(['cover_photo_id']);
+
+        if ($wasSaved) {
+            $this->rememberData();
+        }
     }
 }

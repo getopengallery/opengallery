@@ -51,7 +51,7 @@ class QuickActions extends DashboardWidget
             AlbumResource::canAccess() && AlbumResource::canCreate() ? ['label' => __('New album'), 'url' => AlbumResource::getUrl('create'), 'icon' => Heroicon::OutlinedFolderPlus] : null,
             PageResource::canAccess() && PageResource::canCreate() ? ['label' => __('New page'), 'url' => PageResource::getUrl('create'), 'icon' => Heroicon::OutlinedDocumentPlus] : null,
             UserResource::canAccess() && UserResource::canCreate() ? ['label' => __('Add user'), 'url' => UserResource::getUrl('create'), 'icon' => Heroicon::OutlinedUserPlus] : null,
-            ['label' => __('Media library'), 'url' => PhotoResource::getUrl(), 'icon' => Heroicon::OutlinedPhoto],
+            ['label' => __('Media'), 'url' => PhotoResource::getUrl(), 'icon' => Heroicon::OutlinedPhoto],
             ActivityEventResource::canAccess() ? ['label' => __('Activity log'), 'url' => ActivityEventResource::getUrl(), 'icon' => Heroicon::OutlinedClock] : null,
             ThemeSettings::canAccess() ? ['label' => __('Theme settings'), 'url' => ThemeSettings::getUrl(), 'icon' => Heroicon::OutlinedPaintBrush] : null,
             Plugins::canAccess() ? ['label' => __('Plugins'), 'url' => Plugins::getUrl(), 'icon' => Heroicon::OutlinedPuzzlePiece] : null,

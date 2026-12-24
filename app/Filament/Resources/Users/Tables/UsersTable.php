@@ -20,6 +20,7 @@ use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Notifications\Notification;
+use Filament\Support\Enums\Alignment;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
@@ -96,11 +97,9 @@ class UsersTable
                     ->toggle()
                     ->query(fn (Builder $query) => $query->where('awaiting_approval', true)),
                 TernaryFilter::make('email_verified_at')
-                    ->label(__('E-mail address'))
+                    ->label(__('Verified'))
                     ->nullable()
-                    ->placeholder(__('All'))
-                    ->trueLabel(__('Verified'))
-                    ->falseLabel(__('Not verified')),
+                    ->placeholder(__('All')),
                 DateRangeFilter::make('registered')
                     ->label(__('Registered'))
                     ->column('users.created_at'),
@@ -124,6 +123,7 @@ class UsersTable
                         ->deselectRecordsAfterCompletion(),
                     // Skips people the editor may not manage (UserPolicy::delete()).
                     DeleteBulkAction::make()
+                        ->modalAlignment(Alignment::Start)
                         ->authorizeIndividualRecords('delete')
                         ->schema(fn (Collection $records): array => UserDeletionForm::schema($records->modelKeys()))
                         ->using(fn (Collection $records, array $data) => $records->each(fn (User $record) => UserDeletionForm::delete($record, $data))),

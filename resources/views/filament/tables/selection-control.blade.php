@@ -7,6 +7,8 @@
 --}}
 @php
     $selectAll = $acrossPages ? 'selectAllRecords()' : 'selectRecords(getRecordsOnPage())';
+    // Nothing to select in an empty table: the button stays, but disabled.
+    $hasRecords = $action->getLivewire()->getTableRecords()->isNotEmpty();
     $canSelectMore = $acrossPages ? 'canSelectAllRecords()' : '! areRecordsSelected(getRecordsOnPage())';
 @endphp
 
@@ -14,6 +16,7 @@
     <x-filament::button
         color="gray"
         icon="heroicon-o-check-circle"
+        :disabled="! $hasRecords"
         x-show="! getSelectedRecordsCount()"
         x-on:click="{{ $selectAll }}"
     >

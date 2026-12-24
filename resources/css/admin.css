@@ -251,6 +251,8 @@
     box-shadow: -1px -1px 0 rgb(var(--og-line));
 }
 a.og-ledger-item:hover .og-ledger-label { color: inherit; }
+a.og-ledger-item:hover { background: rgb(var(--og-surface)); }
+a.og-ledger-item:focus-visible { outline: 2px solid rgb(var(--og-ink)); outline-offset: -2px; }
 .og-ledger-value { font-size: 2rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .og-ledger-label { font-size: 0.875rem; color: rgb(var(--og-muted)); }
 .og-ledger-change { font-size: 0.8125rem; color: rgb(var(--og-muted)); }
@@ -320,6 +322,9 @@ a.og-ledger-item:hover .og-ledger-label { color: inherit; }
 .og-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr)); gap: 0.5rem; }
 .og-thumbs a { display: block; }
 .og-thumbs .og-thumb { display: block; width: 100%; aspect-ratio: 1; }
+.og-thumbs a { border-radius: var(--radius-md); }
+.og-thumbs a:hover .og-thumb { box-shadow: 0 0 0 2px rgb(var(--og-line)); }
+.og-thumbs a:focus-visible { outline: 2px solid rgb(var(--og-ink)); outline-offset: 2px; }
 .og-thumb-missing { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; padding: 0.25rem; overflow: hidden; font-size: 0.6875rem; text-align: center; border-radius: var(--radius-md); color: rgb(var(--og-muted)); background: rgb(var(--og-line)); }
 
 /* Trends: per measure a headline figure, then slim weekly bars on a baseline.
@@ -944,6 +949,8 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
 .og-filter-chip:focus-visible, .og-filter-chip-remove:focus-visible, .og-filter-pill:focus-visible, .og-filter-link:focus-visible { outline: 2px solid rgb(var(--og-ink)); outline-offset: 2px; }
 /* Inside the joined control, which clips anything drawn outside it. */
 .og-segmented-btn:focus-visible { outline: 2px solid rgb(var(--og-ink)); outline-offset: -2px; }
+/* A busy button stays focusable and announces itself as unavailable; it only looks and acts waiting. */
+.og-segmented-btn.is-busy { cursor: progress; }
 .dark .og-filter-chip { background: color-mix(in oklab, white 5%, transparent); box-shadow: 0 0 0 1px color-mix(in oklab, white 20%, transparent); color: var(--gray-200); }
 .dark .og-filter-chip:hover { background: color-mix(in oklab, white 10%, transparent); color: white; }
 .og-filter-chip.is-active, .og-filter-chip[aria-expanded="true"] { box-shadow: 0 0 0 1.5px rgb(var(--og-ink)); color: var(--gray-950); }
@@ -1075,4 +1082,9 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
 @media (prefers-reduced-motion: reduce) {
     .og-uploader, .og-uploader-bar span, .og-docs-main.is-loading, .og-iu-cropped, .og-member-stack > a { transition: none; }
     .og-member-stack > a:hover, .og-member-stack > a:focus-visible { transform: none; }
+}
+
+/* The sticky save bar keeps clear of the home indicator on phones. */
+.fi-sc-actions.fi-sticky {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }

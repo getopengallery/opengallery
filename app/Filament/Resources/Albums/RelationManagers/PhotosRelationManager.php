@@ -188,8 +188,8 @@ class PhotosRelationManager extends RelationManager
                         ->visible(fn () => auth()->user()->can('update', $album) || auth()->user()->can('removePhotos', $album))
                         ->requiresConfirmation()
                         ->modalDescription($album->isCollection()
-                            ? __('The photos stay in the media library and in their albums.')
-                            : __('The photos move to the "Unsorted uploads" of the person who uploaded them. They stay in the media library and in their collections.'))
+                            ? __('The photos stay in Media and in their albums.')
+                            : __('The photos move to the "Unsorted uploads" of the person who uploaded them. They stay in Media and in their collections.'))
                         ->action(fn (Collection $records) => $this->removeFromAlbum($album, $records))
                         ->deselectRecordsAfterCompletion(),
                     TrashActions::moveToTrashBulk()
@@ -206,7 +206,7 @@ class PhotosRelationManager extends RelationManager
             ->tap(fn (Table $table) => EmptyState::apply(
                 $table,
                 $album->isCollection() ? __('This collection has no photos yet') : __('This album has no photos yet'),
-                $editable ? __('Use "Add photos" to choose photos from the library or upload new ones.') : null,
+                $editable ? __('Use "Add photos" to choose photos from Media or upload new ones.') : null,
                 Heroicon::OutlinedPhoto,
             ));
     }

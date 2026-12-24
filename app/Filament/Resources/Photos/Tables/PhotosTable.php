@@ -29,6 +29,7 @@ use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\Column;
 use Filament\Tables\Columns\ImageColumn;
@@ -160,8 +161,16 @@ class PhotosTable
             BulkAction::make('addToAlbum')
                 ->label(__('Add to album'))
                 ->icon(Heroicon::OutlinedPlusCircle)
-                ->modalDescription(__('Adding a photo to an album moves it there; adding it to a collection only links it.'))
-                ->schema([self::albumSelect(__('Add to'), 'upload')])
+                ->modalDescription(__('Choose an album or a collection.'))
+                ->schema([
+                    self::albumSelect(__('Add to'), 'upload')
+                        ->live()
+                        ->helperText(fn (Get $get): ?string => match (Album::find($get('album_id'))?->isCollection()) {
+                            null => null,
+                            true => __('Links the photos; they stay where they are.'),
+                            false => __('Moves the photos here, files included.'),
+                        }),
+                ])
                 ->action(fn (Collection $records, array $data) => self::addToAlbum($records, (int) $data['album_id']))
                 ->deselectRecordsAfterCompletion(),
             BulkAction::make('newCollection')

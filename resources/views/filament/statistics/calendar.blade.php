@@ -53,6 +53,21 @@
         </div>
     </div>
 
+    {{-- The grid is a picture; the days with activity are listed for screen readers. --}}
+    <table class="fi-sr-only">
+        <caption>{{ $summary }}</caption>
+        <thead><tr><th scope="col">{{ __('Period') }}</th><th scope="col">{{ $guests ? __('Guests') : __('Members') }}</th></tr></thead>
+        <tbody>
+            @foreach ($weeks as $week)
+                @foreach ($week as $day)
+                    @if (! $day['future'] && $day['count'])
+                        <tr><th scope="row">{{ \App\Support\DateFormat::date($day['date']) }}</th><td>{{ $day['count'] }}</td></tr>
+                    @endif
+                @endforeach
+            @endforeach
+        </tbody>
+    </table>
+
     <footer class="og-calendar-legend" aria-hidden="true">
         {{ __('Fewer') }}
         @foreach (range(0, 4) as $level)

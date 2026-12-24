@@ -45,7 +45,12 @@ class AlbumDeletionForm
                 $single => trans_choice(':count photo is in no other album. It is hidden on the site until you restore the album.|:count photos are in no other album. They are hidden on the site until you restore the album.', $hidden),
                 default => trans_choice(':count photo is in no other album. It is hidden on the site until you restore the albums.|:count photos are in no other album. They are hidden on the site until you restore the albums.', $hidden),
             },
-            $single ? __('You can restore it from the trash.') : __('You can restore them from the trash.'),
+            // Restoring is already said above when albums or photos are named.
+            match (true) {
+                $inside->isNotEmpty() || $hidden > 0 => null,
+                $single => __('You can restore it from the trash.'),
+                default => __('You can restore them from the trash.'),
+            },
         ])->filter()->implode(' ');
     }
 

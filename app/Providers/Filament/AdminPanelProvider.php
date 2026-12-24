@@ -28,6 +28,7 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationItem;
+use Filament\Pages\BasePage;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Icons\Heroicon;
@@ -47,6 +48,9 @@ class AdminPanelProvider extends PanelProvider
     /** The admin search covers pages, the library and the docs, so collaborators with only the Albums section do not get it. */
     public function boot(): void
     {
+        // The Save bar of long forms (settings, users, albums, ...) stays in view; a shared Filament setting.
+        BasePage::stickyFormActions();
+
         Filament::serving(function (): void {
             $user = auth()->user();
 
@@ -75,6 +79,8 @@ class AdminPanelProvider extends PanelProvider
             // Admin pages change without a full reload; links that leave the admin still
             // load a whole page (App\Support\AdminNavigation).
             ->spa()
+            // Leaving an edit or create form with changes that are not saved asks first (settings pages already do).
+            ->unsavedChangesAlerts()
             ->spaUrlExceptions(fn (): array => AdminNavigation::fullPageUrls(Filament::getCurrentOrDefaultPanel()->getPath()))
             ->brandName(fn () => config('app.name'))
             ->brandLogo(fn () => view('filament.partials.brand', ['dark' => false]))

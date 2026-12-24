@@ -85,8 +85,8 @@ describe('who sees which widget', function () use ($activity) {
         $this->actingAs(userWithRoleOrPermissions([Permission::AccessAdmin]))
             ->get('/admin')
             ->assertOk()
-            ->assertSee('Your account can open the media library and the documentation.')
-            ->assertSee('Media library')
+            ->assertSee('Your account can open Media and the documentation.')
+            ->assertSee('Media')
             ->assertSee('Documentation')
             ->assertDontSee('Settings');
     });
@@ -94,7 +94,7 @@ describe('who sees which widget', function () use ($activity) {
     it('offers only shortcuts the user may follow', function (array $permissions, string $offered, array $notOffered) {
         $this->actingAs(userWithRoleOrPermissions([Permission::AccessAdmin, ...$permissions]));
 
-        $shortcuts = Livewire::test(QuickActions::class)->assertSee($offered)->assertDontSee('Your account can open the media library');
+        $shortcuts = Livewire::test(QuickActions::class)->assertSee($offered)->assertDontSee('Your account can open Media');
 
         foreach ($notOffered as $text) {
             $shortcuts->assertDontSee($text);

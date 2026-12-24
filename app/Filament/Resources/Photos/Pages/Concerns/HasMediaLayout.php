@@ -25,7 +25,14 @@ trait HasMediaLayout
 
     public function setLayout(string $layout): void
     {
-        $this->mediaLayout = $layout === self::GRID ? self::GRID : self::LIST;
+        $layout = $layout === self::GRID ? self::GRID : self::LIST;
+
+        // A repeat click on the active option has nothing to rebuild.
+        if ($layout === $this->mediaLayout) {
+            return;
+        }
+
+        $this->mediaLayout = $layout;
 
         // Rebuild only the table (keeps search and filters), with the page size of the new layout.
         $this->table = $this->table($this->makeTable());

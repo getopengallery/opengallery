@@ -13,6 +13,7 @@ use App\Filament\Resources\Albums\Pages\EditAlbum;
 use App\Filament\Resources\Albums\Pages\ListAlbums;
 use App\Filament\Resources\Albums\Pages\ListTrashedAlbums;
 use App\Filament\Resources\Albums\RelationManagers\PhotosRelationManager;
+use App\Filament\Resources\Albums\Schemas\AlbumDeletionForm;
 use App\Filament\Resources\Users\UserResource;
 use App\Filament\Tables\FilterBar;
 use App\Livewire\MediaPicker;
@@ -1320,7 +1321,14 @@ describe('the trash', function () {
         $page = albumPage($album)->mountAction('delete');
 
         expect($page->instance()->getMountedAction()->getModalDescription())
-            ->toBe('2 photos are in no other album. They are hidden on the site until you restore the album. You can restore it from the trash.');
+            ->toBe('2 photos are in no other album. They are hidden on the site until you restore the album.');
+    });
+
+    it('only says it can be restored from the trash when nothing else is named', function () {
+        $album = Album::factory()->create();
+
+        expect(AlbumDeletionForm::trashDescription([$album->id]))->toBe('You can restore it from the trash.')
+            ->and(AlbumDeletionForm::trashDescription([$album->id, Album::factory()->create()->id]))->toBe('You can restore them from the trash.');
     });
 
     it('moves the albums inside an album to the trash with it and brings them back together', function () {
@@ -1335,7 +1343,7 @@ describe('the trash', function () {
             ->mountAction(DeleteAction::class)
             ->assertActionMounted(DeleteAction::class);
         expect($page->instance()->getMountedAction()->getModalDescription())
-            ->toBe('The 2 albums inside it go to the trash too, and come back when you restore this one. You can restore it from the trash.');
+            ->toBe('The 2 albums inside it go to the trash too, and come back when you restore this one.');
         $page->callMountedAction();
 
         expect(Album::onlyTrashed()->pluck('title')->sort()->values()->all())->toBe(['Camp', 'Day 3', 'Evening', 'Rejects'])

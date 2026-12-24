@@ -29,7 +29,7 @@
             <div class="og-uploader-idle">
                 <div class="og-uploader-prompt" x-bind:class="{ 'is-off': running }">
                 @php
-                    $browse = '<button type="button" class="og-uploader-browse" x-on:click="$refs.input.click()">'.e(__('browse')).'</button>';
+                    $browse = '<button type="button" class="og-uploader-browse" x-ref="browse" x-on:click="$refs.input.click()">'.e(__('browse')).'</button>';
                 @endphp
                 <p>
                     {!! $uploader['multiple']
@@ -69,10 +69,14 @@
             </div>
             </div>
 
-            <div x-show="problems.length" x-cloak class="og-uploader-problems">
+            {{-- Said aloud once the upload has ended; this region exists before it has any text. --}}
+            <div class="fi-sr-only" role="alert" x-text="running ? '' : problemTitle()"></div>
+
+            {{-- Shown when the upload has ended, together with the grid's one redraw, so it never pushes the photos mid-upload. --}}
+            <div x-show="problems.length && ! running" x-cloak class="og-uploader-problems">
                 <div class="og-uploader-status">
-                    <strong x-text="(problemCount === 1 ? @js(__(':count file could not be added')) : @js(__(':count files could not be added'))).replace(':count', problemCount)"></strong>
-                    <button type="button" class="og-uploader-browse" x-on:click="problems = []; problemCount = 0">{{ __('Dismiss') }}</button>
+                    <strong x-text="problemTitle()"></strong>
+                    <button type="button" class="og-uploader-browse" x-on:click="problems = []; problemCount = 0; $nextTick(() => $refs.browse?.focus())">{{ __('Dismiss') }}</button>
                 </div>
                 <ul>
                     <template x-for="(problem, index) in problems" x-bind:key="index">

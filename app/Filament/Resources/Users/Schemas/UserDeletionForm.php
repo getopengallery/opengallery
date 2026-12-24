@@ -8,6 +8,7 @@ use App\Support\PeopleAndGroups;
 use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\Select;
 use Filament\Schemas\Components\Text;
+use Filament\Support\Enums\Alignment;
 
 /**
  * The confirmation form for deleting users in the admin: when they own albums,
@@ -54,6 +55,7 @@ class UserDeletionForm
     public static function deleteAction(): DeleteAction
     {
         return DeleteAction::make()
+            ->modalAlignment(Alignment::Start)
             ->schema(fn (User $record): array => self::schema([$record->id]))
             ->using(fn (User $record, array $data): bool => self::delete($record, $data));
     }

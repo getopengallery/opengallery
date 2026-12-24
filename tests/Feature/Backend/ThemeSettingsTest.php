@@ -39,6 +39,17 @@ describe('as an admin', function () {
         Storage::disk('local')->assertExists('themes/default/old.jpg');
     });
 
+    it('warns about unsaved changes and counts the saved data as saved', function () {
+        $page = Livewire::test(ThemeSettings::class);
+        $opened = $page->get('savedDataHash');
+
+        $page->set('data.palette', 'exp')->assertSet('savedDataHash', $opened);
+
+        $page->call('saveAndRemember')->assertHasNoErrors();
+
+        expect($page->get('savedDataHash'))->not->toBe($opened);
+    });
+
     it('replaces an image uploaded in older versions with a chosen photo and removes the old file', function () {
         Storage::fake('gallery');
         Storage::disk('local')->put('themes/default/old.jpg', 'x');

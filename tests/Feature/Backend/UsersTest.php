@@ -108,7 +108,11 @@ describe('as a super admin', function () {
             ->resetTableFilters()
             ->filterTable('email_verified_at', false)
             ->assertCanSeeTableRecords([$unverifiedMember])
-            ->assertCanNotSeeTableRecords([$verifiedUploader]);
+            ->assertCanNotSeeTableRecords([$verifiedUploader])
+            ->resetTableFilters()
+            ->filterTable('email_verified_at', true)
+            ->assertCanSeeTableRecords([$verifiedUploader])
+            ->assertCanNotSeeTableRecords([$unverifiedMember]);
     });
 
     it('lets a super admin give the super admin role', function () {
