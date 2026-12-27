@@ -28,7 +28,7 @@
 
         <div class="flex items-center gap-3">
             <x-primary-button x-bind:disabled="busy">{{ __('Finish setup') }}</x-primary-button>
-            <span x-show="busy" x-cloak class="text-sm text-muted" role="status">{{ __('Working…') }}</span>
+            <span x-show="busy" x-cloak class="text-caption text-muted" role="status">{{ __('Working…') }}</span>
         </div>
     </form>
 </x-setup.layout>

@@ -76,7 +76,7 @@
 
     <form method="POST" action="{{ route('albums.guest.resend', [$album, $token]) }}" class="mt-6">
         @csrf
-        <p class="text-sm text-muted">
+        <p class="text-caption text-muted">
             {{ trans_choice('The code works for :count minute.|The code works for :count minutes.', \App\Support\AlbumGuests::CODE_MINUTES) }}
             <button type="submit" class="og-link text-ink max-sm:py-3">{{ __('Send a new code') }}</button>
         </p>

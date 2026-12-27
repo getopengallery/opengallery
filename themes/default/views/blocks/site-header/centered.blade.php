@@ -23,7 +23,7 @@
         <nav class="mt-4 hidden flex-wrap justify-center gap-1 md:col-span-3 md:flex" aria-label="{{ __('Main') }}">
             @foreach ($links as $link)
                 <a href="{{ $link['href'] }}" @class([
-                    'border-b-2 px-3 pb-3 pt-1 text-sm font-medium',
+                    'border-b-2 px-3 pb-3 pt-1 text-caption font-medium',
                     'border-ink text-ink' => $link['active'],
                     'border-transparent text-muted hover:text-ink' => ! $link['active'],
                 ]) @if ($link['active']) aria-current="page" @endif>{{ $link['label'] }}</a>

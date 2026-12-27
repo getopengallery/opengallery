@@ -13,7 +13,7 @@
         <x-primary-button class="w-full py-2.5">{{ __('Log in') }}</x-primary-button>
     </form>
 
-    <p class="mt-6 text-sm">
+    <p class="mt-6 text-caption">
         <a class="text-muted underline hover:text-ink" href="{{ route('login', ['local' => 1]) }}">{{ __('Back to log in') }}</a>
     </p>
 </x-guest-layout>

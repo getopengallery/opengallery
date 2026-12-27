@@ -16,7 +16,7 @@
     </form>
 
     @guest
-        <p class="mt-8 text-sm text-muted">
+        <p class="mt-8 text-caption text-muted">
             {{ __('Have an account with access?') }}
             <a href="{{ route('login') }}" class="og-link text-ink">{{ __('Log in') }}</a>
         </p>

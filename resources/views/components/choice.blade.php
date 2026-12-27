@@ -5,7 +5,7 @@
     <input type="radio" name="{{ $name }}" value="{{ $value }}" @checked($checked)
         {{ $attributes->class('mt-1 border-muted/80 bg-canvas text-ink focus:ring-0 focus:ring-offset-0') }}>
     <span>
-        <span class="block text-sm font-medium">{{ $label }}</span>
+        <span class="block text-caption font-medium">{{ $label }}</span>
         <span class="block text-caption text-muted">{{ $description }}</span>
     </span>
 </label>

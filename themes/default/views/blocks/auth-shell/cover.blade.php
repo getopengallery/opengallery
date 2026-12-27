@@ -18,6 +18,6 @@
     </div>
 
     @if ($caption)
-        <p class="px-6 pb-6 text-center text-sm text-white/85">{{ $caption }}</p>
+        <p class="px-6 pb-6 text-center text-caption text-white/85">{{ $caption }}</p>
     @endif
 </div>

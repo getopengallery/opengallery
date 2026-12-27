@@ -38,7 +38,7 @@
                 <div x-data="ogLoadMore" data-og-more="albums" x-on:click="more($event)">
                     @unless ($albums->onFirstPage())
                         {{-- Opened on a later page: a way back, outside the parts "Show more" copies from the next page. --}}
-                        <p class="mb-8 text-sm"><a href="{{ $albums->previousPageUrl() }}" rel="prev" class="text-muted underline decoration-1 decoration-muted/70 underline-offset-[0.2em] hover:text-ink hover:decoration-ink">{{ __('Show earlier albums') }}</a></p>
+                        <p class="mb-8 text-caption"><a href="{{ $albums->previousPageUrl() }}" rel="prev" class="text-muted underline decoration-1 decoration-muted/70 underline-offset-[0.2em] hover:text-ink hover:decoration-ink">{{ __('Show earlier albums') }}</a></p>
                     @endunless
                     <div data-og-more-list><x-block name="album-grid" :albums="$albums" /></div>
                     {{-- The button needs the script (x-cloak hides it until then); without it, the usual pager shows. --}}
@@ -61,7 +61,7 @@
                 <div class="mb-5 flex flex-wrap items-baseline justify-between gap-4">
                     <h2 id="collections" class="text-title font-semibold">{{ __('Collections') }}</h2>
                     @if ($search === '' && $collections instanceof \Illuminate\Contracts\Pagination\Paginator && $collections->hasPages())
-                        <a href="{{ route('collections.index') }}" class="og-link text-sm">{{ __('See all') }}</a>
+                        <a href="{{ route('collections.index') }}" class="og-link text-caption">{{ __('See all') }}</a>
                     @endif
                 </div>
                 <x-block name="album-grid" :albums="$collections" />

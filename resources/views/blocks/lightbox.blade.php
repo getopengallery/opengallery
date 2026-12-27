@@ -9,7 +9,7 @@
      @keydown.window="onKey($event)"
      role="dialog" aria-modal="true" :aria-label="current?.title || @js(__('Photo'))"
      class="og-safe-area fixed inset-0 z-50 flex flex-col bg-black text-white">
-    <div class="flex h-14 shrink-0 items-center justify-between gap-2 px-2 text-sm sm:px-4">
+    <div class="flex h-14 shrink-0 items-center justify-between gap-2 px-2 text-caption sm:px-4">
         <p class="flex min-w-0 items-baseline gap-2 ps-2 text-white/70 sm:ps-0">
             <span class="truncate" x-text="current?.title"></span>
             <span class="shrink-0 text-white/50" x-text="counter"></span>
@@ -48,7 +48,7 @@
              x-on:load="ready = true" x-on:error="ready = true"
              :class="ready ? 'opacity-100 scale-100 transition duration-200 ease-out' : 'opacity-0 scale-[1.01]'">
 
-        <p role="status" aria-live="polite" class="pointer-events-none absolute inset-x-0 bottom-1 text-center text-sm text-white/85" x-text="saveFailed ? @js(__("Couldn't save. Try again.")) : ''"></p>
+        <p role="status" aria-live="polite" class="pointer-events-none absolute inset-x-0 bottom-1 text-center text-caption text-white/85" x-text="saveFailed ? @js(__("Couldn't save. Try again.")) : ''"></p>
 
         <template x-if="items.length > 1 || current?.nextPage || current?.previousPage">
             <div>
@@ -64,7 +64,7 @@
         </template>
 
         <aside id="og-lightbox-info" x-show="infoOpen && hasInfo" x-transition.opacity.duration.150ms
-               class="absolute inset-x-0 bottom-0 z-10 max-h-[60%] overflow-y-auto rounded-t-og bg-black/90 p-5 text-sm sm:inset-x-auto sm:inset-y-0 sm:end-4 sm:max-h-none sm:w-full sm:max-w-xs sm:rounded-none"
+               class="absolute inset-x-0 bottom-0 z-10 max-h-[60%] overflow-y-auto rounded-t-og bg-black/90 p-5 text-caption sm:inset-x-auto sm:inset-y-0 sm:end-4 sm:max-h-none sm:w-full sm:max-w-xs sm:rounded-none"
                aria-label="{{ __('Photo information') }}">
             {{-- On phones the panel is a bottom sheet over the photo, so it gets its own close button. --}}
             <div class="flex items-start justify-between gap-2">
@@ -98,7 +98,7 @@
     </div>
 
     {{-- What shows below the photo is chosen in Settings → Photos; each item carries it as `footer` (text, note, license). --}}
-    <div x-show="!! current?.footer" class="max-h-[30vh] shrink-0 overflow-y-auto px-4 pb-6 text-center text-sm sm:px-16">
+    <div x-show="!! current?.footer" class="max-h-[30vh] shrink-0 overflow-y-auto px-4 pb-6 text-center text-caption sm:px-16">
         <p x-show="!! current?.footer?.text" x-text="current?.footer?.text" class="mx-auto max-w-2xl whitespace-pre-line text-white/85"></p>
         <p x-show="!! current?.footer?.note" x-text="current?.footer?.note" class="mt-1 text-white/50"></p>
         <p x-show="!! current?.footer?.license" class="text-white/70">

@@ -16,7 +16,7 @@
         <nav class="hidden items-center gap-1 md:flex" aria-label="{{ __('Main') }}">
             @foreach ($links as $link)
                 <a href="{{ $link['href'] }}" @class([
-                    'rounded-og px-3 py-2 text-sm font-medium',
+                    'rounded-og px-3 py-2 text-caption font-medium',
                     'text-ink underline decoration-2 underline-offset-8' => $link['active'],
                     'text-muted hover:text-ink' => ! $link['active'],
                 ]) @if ($link['active']) aria-current="page" @endif>{{ $link['label'] }}</a>

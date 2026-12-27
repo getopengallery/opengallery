@@ -57,13 +57,13 @@
                         @endphp
                         <li>
                             @if ($canOpen)
-                                <a href="{{ route($item->route()) }}" class="flex items-center gap-3 rounded-og px-2 py-1.5 text-sm text-ink hover:bg-surface">
+                                <a href="{{ route($item->route()) }}" class="flex items-center gap-3 rounded-og px-2 py-1.5 text-caption text-ink hover:bg-surface">
                                     @include('setup.partials.step-badge')
                                     {{ $item->label() }}
                                 </a>
                             @else
                                 <span @if ($isCurrent) aria-current="step" @endif @class([
-                                    'flex items-center gap-3 rounded-og px-2 py-1.5 text-sm',
+                                    'flex items-center gap-3 rounded-og px-2 py-1.5 text-caption',
                                     'font-semibold text-ink' => $isCurrent,
                                     'text-muted' => ! $isCurrent,
                                 ])>

@@ -4,9 +4,9 @@
         :text="__('If you do not recognise a device, sign it out and choose a new password.')" />
 
     @if (session('status') === 'session-signed-out')
-        <p class="mt-4 text-sm text-muted" role="status">{{ __('Device signed out.') }}</p>
+        <p class="mt-4 text-caption text-muted" role="status">{{ __('Device signed out.') }}</p>
     @elseif (session('status') === 'sessions-signed-out')
-        <p class="mt-4 text-sm text-muted" role="status">{{ __('All other devices signed out.') }}</p>
+        <p class="mt-4 text-caption text-muted" role="status">{{ __('All other devices signed out.') }}</p>
     @endif
 
     <ul class="mt-6 divide-y divide-line">
@@ -14,7 +14,7 @@
             <li class="flex items-center justify-between gap-4 py-3">
                 <div class="min-w-0">
                     <p class="font-medium text-ink">{{ $session->deviceLabel() }}</p>
-                    <p class="text-sm text-muted">
+                    <p class="text-caption text-muted">
                         @if ($session->isCurrent())
                             {{ __('This device') }}
                         @else

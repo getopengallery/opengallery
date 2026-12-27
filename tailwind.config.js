@@ -18,6 +18,9 @@ export default {
         './themes/**/*.blade.php',
     ],
 
+    // Core views use the type scale below, but themes and plugins built against earlier releases may use Tailwind's sizes.
+    safelist: ['text-sm', 'text-lg', 'text-xl', 'text-2xl'],
+
     theme: {
         extend: {
             fontFamily: {

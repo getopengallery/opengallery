@@ -15,6 +15,6 @@
     <form method="POST" action="{{ route('logout') }}" class="mt-4 text-center">
         @csrf
 
-        <button type="submit" class="og-link rounded-og text-sm text-muted hover:text-ink">{{ __('Log out') }}</button>
+        <button type="submit" class="og-link rounded-og text-caption text-muted hover:text-ink">{{ __('Log out') }}</button>
     </form>
 </x-guest-layout>

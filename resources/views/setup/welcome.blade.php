@@ -17,7 +17,7 @@
             <x-section-heading :title="__('Server check')" />
             <ul class="mt-3 divide-y divide-line rounded-og border border-line">
                 @foreach ($checks as $check)
-                    <li class="flex items-start gap-3 px-4 py-2.5 text-sm">
+                    <li class="flex items-start gap-3 px-4 py-2.5 text-caption">
                         @if ($check['passed'])
                             <svg class="mt-0.5 h-4 w-4 shrink-0 text-ink" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>
                             <span class="sr-only">{{ __('OK') }}:</span>
@@ -45,7 +45,7 @@
                 <x-primary-button>{{ __('Start setup') }}</x-primary-button>
             @else
                 <a href="{{ route('setup.welcome') }}" class="og-btn-primary">{{ __('Check again') }}</a>
-                <p class="text-sm text-muted">{{ __('Fix the items marked above, for example in your hosting panel, then check again.') }}</p>
+                <p class="text-caption text-muted">{{ __('Fix the items marked above, for example in your hosting panel, then check again.') }}</p>
             @endif
         </div>
     </form>
