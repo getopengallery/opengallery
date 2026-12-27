@@ -87,10 +87,15 @@ Tokens are CSS variables named `--og-*`. Colours are written as hex in `theme.js
 | `--og-on-mark` | `on-mark` | A tick or icon drawn on the mark. Default `--og-canvas` |
 | `--og-radius` | `rounded-og` | Corner radius (not a colour, any CSS length) |
 | `--og-font-sans` | `font-sans` | Typeface stack (not a colour) |
+| `--og-font-display` | none | Face of page and section titles. Default `var(--og-font-sans)` (not a colour) |
+| `--og-font-display-weight` | none | Weight of page and section titles. Default `600` (a number, not a colour) |
+| `--og-font-display-stretch` | none | Width of page and section titles. Default `100%`; only has an effect with a font that has a width axis |
 
 `variables_dark` applies when the `<html>` element has the `dark` class. Only list the tokens that change in dark mode.
 
-None of the bundled themes sets `--og-field`, `--og-mark` or `--og-on-mark`; they use the defaults. These defaults are declared in `resources/css/tokens.css` under `:where(:root)`, so a value from the theme always wins. A derived default (`var(--og-muted)`) is resolved on `:root`: it follows the theme's values and dark mode, but not a class that swaps the page tokens further down the tree. `.og-header` therefore declares `--og-field: var(--og-header-muted)` again. A theme that sets `--og-field` explicitly sees the header use `--og-header-muted` for its field borders, not its own value.
+None of the bundled themes sets `--og-field`, `--og-mark` or `--og-on-mark`; they use the defaults. These defaults are declared in `resources/css/tokens.css` under `:where(:root)`, so a value from the theme always wins. The three `--og-font-display*` tokens default in the same file. They are plain CSS values, not RGB channels, and a theme sets them in `variables` like `--og-font-sans`. Core's page titles (`h1 text-heading`) and section titles (`h2 text-title`, including `components/section-heading`) carry the `og-display` class, which sets `font-family`, `font-weight` and `font-stretch` from them. With the defaults they look as before: the sans face at weight 600. Because `og-display` is a class, it beats element selectors such as `h1 { font-weight: 300 }` in a theme stylesheet; to change the weight or face of headings, set the tokens instead.
+
+A derived default (`var(--og-muted)`) is resolved on `:root`: it follows the theme's values and dark mode, but not a class that swaps the page tokens further down the tree. `.og-header` therefore declares `--og-field: var(--og-header-muted)` again. A theme that sets `--og-field` explicitly sees the header use `--og-header-muted` for its field borders, not its own value.
 
 ### Header colours
 
@@ -165,7 +170,6 @@ A theme may add tokens of its own. Any key named `--og-{name}` in `variables`, `
 | `--og-pop-1` to `--og-pop-4` | Sticker, tape and doodle colours |
 | `--og-on-pop` | Text on a sticker colour |
 | `--og-print` | Photo frames and notebook paper |
-| `--og-font-display` | Headline lettering |
 | `--og-paper` | Page background, a CSS image such as `radial-gradient(...)` |
 
 A select field bound to such a token lets administrators pick whole CSS values, for example Scrapbook's paper patterns:
@@ -203,6 +207,23 @@ Scrapbook and Salon self-host their fonts: woff2 files in `assets/fonts/` next t
 
 Then name the font in `--og-font-sans` (with a system fallback) in `theme.json`. Only the active theme's own `styles` are loaded; a child theme does not inherit its parent's stylesheets, so list every stylesheet it needs.
 
+### Type scale
+
+Views use the token scale, not Tailwind's default sizes:
+
+| Class | Size / line height | Used for |
+| --- | --- | --- |
+| `text-micro` | 12px / 16px | Badges and small avatar initials |
+| `text-caption` | 14px / 20px | Small text, buttons (`.og-btn`) |
+| `text-body` | 16px / 25.6px | Running text |
+| `text-title` | 20px / 28px | Section titles |
+| `text-heading` | 32px / 38px | Page titles |
+| `text-display` | `clamp(2.5rem, 1.9rem + 1.5vw, 3.25rem)` / 1.1, letter-spacing -0.025em | Large titles such as a landing page: 40px on phones, 52px at 1440px. No core view uses it yet |
+
+Use `text-caption` instead of `text-sm` in new theme views. Add `og-display` to a title that should follow the `--og-font-display*` tokens.
+
+Long words do not overflow: `body` has `overflow-wrap: break-word`, and `h1`, `h2`, `h3`, `label`, `.og-btn` and the `callout` component use `overflow-wrap: anywhere`. Below 640px they also hyphenate (`hyphens: auto`), which relies on `<html lang>`; wider screens do not hyphenate.
+
 ### Tailwind classes in theme views
 
 Built assets ship with each release, and Tailwind only compiles classes it finds in `resources/views` and `themes/**` at build time. A theme installed later may only use classes that already exist in the build. To be safe, style a theme's own markup with the tokens and `og-*` classes, or with plain CSS in a stylesheet listed in `styles`:
@@ -214,6 +235,8 @@ Built assets ship with each release, and Tailwind only compiles classes it finds
     box-shadow: 0 0 0 1px rgb(var(--og-line));
 }
 ```
+
+The classes `text-sm`, `text-lg`, `text-xl` and `text-2xl` are safelisted in `tailwind.config.js`, so themes and plugins written against earlier releases keep them even though core no longer uses them. New views should use the [type scale](#type-scale).
 
 ## Palettes
 
@@ -451,6 +474,7 @@ The theme's own texts (its settings form, words in its own views) belong in `lan
 Recent changes that affect existing themes:
 
 - New tokens `--og-field`, `--og-mark` and `--og-on-mark` (Tailwind `field`, `mark`, `on-mark`) and the photo view tokens `--og-viewer-*`, all with defaults in `resources/css/tokens.css`, so no theme has to change (see [Tokens](#tokens) and [Photo view tokens](#photo-view-tokens)). The `text-caption` step is now 14px with a 20px line height (it was 13px). The Default theme already used 14px and its override was removed; Salon, Scrapbook and any theme without its own `.text-caption` rule get the 1px larger caption.
+- New font sizes `text-micro` and `text-display`, new tokens `--og-font-display`, `--og-font-display-weight` and `--og-font-display-stretch` and the class `og-display` (see [Type scale](#type-scale) and [Tokens](#tokens)). Core views, the bundled themes and the face-tagging plugin now use `text-caption` instead of `text-sm`; small avatar initials and the notification badge are 12px (`text-micro`). A theme that already sets `--og-font-display` (Scrapbook does) now also changes core's page and section titles. A stylesheet rule such as `h1 { font-weight: 300 }` still does not change core headings (`font-semibold` won before, `og-display` wins now): set `--og-font-display-weight` instead. Long words now wrap, and hyphenate on phones. The classes `text-sm`, `text-lg`, `text-xl` and `text-2xl` stay in the shipped CSS through a safelist, so existing views keep working.
 - Core now has error views for 404, 419, 429, 500 and 503 next to 403 (see [Views](#views)); a theme without its own `views/errors/` gets them. `app.js` adds a submit guard to every POST form: while it is sent, `aria-busy="true"` is set on its submit button and `.og-btn[aria-busy=true]` dims it. Forms that already cancel the submit, have a `target` or carry `data-no-busy` are skipped. `.og-input` shows the danger border when `aria-invalid="true"`. The global `tnum` was removed from `html`: use `tabular-nums` where digits must line up. The `empty-state` block keeps its props, and core now passes an action in its slot (a **Browse albums** button).
 - **Default 3.0.0 and Scrapbook 2.0.0** are the former "Default 2" and "Scrapbook 2" looks; the `-2` folders no longer exist. A child theme of `scrapbook` loses its old views, the `scrapbook-doodles` partial and the core-copy overrides in `lang/{en,de}.json`, so it must use the new views and the `theme-scrapbook::` texts. Default's defaults changed (`header_sticky` on, `album_grid_layout` `three`, `--og-line` `#E8E8E8`). Saved settings are kept where the keys still match, others fall back to the defaults.
 - **`image` fields store a photo id** instead of a path (see [Settings](#settings)): read it with `Theme::option()` (an integer) or `Theme::image()` (a URL), and do not read the file yourself. `max_kb` is ignored.
