@@ -53,13 +53,14 @@
 
         <template x-if="items.length > 1 || current?.nextPage || current?.previousPage">
             <div>
+                {{-- The arrows sit on a round backdrop, so they show over a light sky; the ring keeps the circle whole over the dark margin. --}}
                 <button type="button" @click="step(-1)" aria-label="{{ __('Previous photo') }}"
-                        class="og-viewer-prev absolute inset-y-0 start-0 flex w-12 items-center justify-center text-muted hover:text-ink sm:w-16">
-                    <svg class="h-6 w-6 drop-shadow rtl:-scale-x-100" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4l-6 6 6 6"/></svg>
+                        class="og-viewer-prev group absolute inset-y-0 start-0 flex w-12 items-center justify-center sm:w-16">
+                    <svg class="box-content h-6 w-6 rounded-full bg-canvas/55 p-2 ring-1 ring-line transition-colors group-hover:bg-canvas/85 rtl:-scale-x-100" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4l-6 6 6 6"/></svg>
                 </button>
                 <button type="button" @click="step(1)" aria-label="{{ __('Next photo') }}"
-                        class="og-viewer-next absolute inset-y-0 end-0 flex w-12 items-center justify-center text-muted hover:text-ink sm:w-16">
-                    <svg class="h-6 w-6 drop-shadow rtl:-scale-x-100" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg>
+                        class="og-viewer-next group absolute inset-y-0 end-0 flex w-12 items-center justify-center sm:w-16">
+                    <svg class="box-content h-6 w-6 rounded-full bg-canvas/55 p-2 ring-1 ring-line transition-colors group-hover:bg-canvas/85 rtl:-scale-x-100" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg>
                 </button>
             </div>
         </template>
