@@ -52,7 +52,7 @@
         <span x-show="! ready" class="og-spinner pointer-events-none absolute inset-0 m-auto text-muted" aria-hidden="true"></span>
 
         <p role="status" aria-live="polite"
-           class="pointer-events-none absolute bottom-6 left-1/2 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-og text-ink"
+           class="pointer-events-none absolute bottom-6 left-1/2 z-20 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-og text-ink"
            :class="saveFailed && 'bg-surface px-3.5 py-2 ring-1 ring-line'"
            x-text="saveFailed ? @js(__("Couldn't save. Try again.")) : ''"></p>
 
