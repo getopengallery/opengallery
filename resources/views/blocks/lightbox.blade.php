@@ -68,8 +68,9 @@
                         class="og-viewer-prev group absolute inset-y-0 start-0 flex w-12 items-center justify-center sm:w-16">
                     <svg class="box-content h-6 w-6 rounded-full bg-canvas/55 p-2 ring-1 ring-line transition-colors group-hover:bg-canvas/85 rtl:-scale-x-100" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4l-6 6 6 6"/></svg>
                 </button>
+                {{-- Beside the open information panel (max-w-xs at end-4), not under it. --}}
                 <button type="button" @click="step(1)" aria-label="{{ __('Next photo') }}"
-                        class="og-viewer-next group absolute inset-y-0 end-0 flex w-12 items-center justify-center sm:w-16">
+                        class="og-viewer-next group absolute inset-y-0 end-0 flex w-12 items-center justify-center sm:w-16" :class="infoOpen && hasInfo && 'sm:end-[21rem]'">
                     <svg class="box-content h-6 w-6 rounded-full bg-canvas/55 p-2 ring-1 ring-line transition-colors group-hover:bg-canvas/85 rtl:-scale-x-100" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg>
                 </button>
             </div>
