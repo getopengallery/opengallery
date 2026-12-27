@@ -49,6 +49,8 @@
              x-on:load="ready = true" x-on:error="ready = true"
              :class="ready ? 'opacity-100 scale-100 transition duration-200 ease-out' : 'opacity-0 scale-[1.01]'">
 
+        <span x-show="! ready" class="og-spinner pointer-events-none absolute inset-0 m-auto text-muted" aria-hidden="true"></span>
+
         <p role="status" aria-live="polite" class="pointer-events-none absolute inset-x-0 bottom-1 text-center text-caption text-ink" x-text="saveFailed ? @js(__("Couldn't save. Try again.")) : ''"></p>
 
         <template x-if="items.length > 1 || current?.nextPage || current?.previousPage">
