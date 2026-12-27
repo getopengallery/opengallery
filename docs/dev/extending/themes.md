@@ -69,7 +69,7 @@ Everything except `theme.json` is optional. Administrators install a theme by co
 
 ## Tokens
 
-Tokens are CSS variables named `--og-*`. Colours are written as hex in `theme.json` and turned into RGB channels, so Tailwind opacity modifiers work. Defaults live in `resources/css/app.css` and in the Default theme; those of the [overlay and shadow tokens](#overlays-and-shadows) in `resources/css/tokens.css`.
+Tokens are CSS variables named `--og-*`. Colours are written as hex in `theme.json` and turned into RGB channels, so Tailwind opacity modifiers work. Defaults live in `resources/css/app.css` and in the Default theme; those of the tokens below that have a derived default (`--og-field`, `--og-mark`, `--og-on-mark`), of the [photo view tokens](#photo-view-tokens) and of the [overlay and shadow tokens](#overlays-and-shadows) in `resources/css/tokens.css`.
 
 | Variable | Tailwind | Used for |
 | --- | --- | --- |
@@ -82,10 +82,15 @@ Tokens are CSS variables named `--og-*`. Colours are written as hex in `theme.js
 | `--og-on-primary` | `on-primary` | Text on primary |
 | `--og-danger` | `danger` | Errors and destructive buttons; its light value is also the admin's danger colour |
 | `--og-on-danger` | `on-danger` | Text on danger |
+| `--og-field` | `field` | Borders of inputs, checkboxes, radios and the off switch track. Default `--og-muted`. At least 3:1 against canvas and surface |
+| `--og-mark` | `mark` | Only "selected, current and favourite": the admin's selection ring and tick, the current photo in the viewer strip, a filled favourite heart. Default `--og-ink`. Never for buttons, text or focus. At least 3:1 |
+| `--og-on-mark` | `on-mark` | A tick or icon drawn on the mark. Default `--og-canvas` |
 | `--og-radius` | `rounded-og` | Corner radius (not a colour, any CSS length) |
 | `--og-font-sans` | `font-sans` | Typeface stack (not a colour) |
 
 `variables_dark` applies when the `<html>` element has the `dark` class. Only list the tokens that change in dark mode.
+
+None of the bundled themes sets `--og-field`, `--og-mark` or `--og-on-mark`; they use the defaults. These defaults are declared in `resources/css/tokens.css` under `:where(:root)`, so a value from the theme always wins. A derived default (`var(--og-muted)`) is resolved on `:root`: it follows the theme's values and dark mode, but not a class that swaps the page tokens further down the tree. `.og-header` therefore declares `--og-field: var(--og-header-muted)` again. A theme that sets `--og-field` explicitly sees the header use `--og-header-muted` for its field borders, not its own value.
 
 ### Header colours
 
@@ -135,6 +140,21 @@ A theme can set them in `variables`, `variables_dark` or a palette, which reache
 - `--og-shadow-pop` set in `variables` also replaces the darker default in dark mode, so give it a value in `variables_dark` too.
 
 There is also the radius `rounded-og-sm` for menu items, checkboxes and thumbnails: half of `--og-radius`, at most 4px.
+
+### Photo view tokens
+
+The photo view (lightbox) has tokens of its own, so it can stay dark whatever the page colours are. Their defaults are in `resources/css/tokens.css` and give today's black viewer:
+
+| Variable | Default | Used for |
+| --- | --- | --- |
+| `--og-viewer-canvas` | `0 0 0` | Background |
+| `--og-viewer-surface` | `26 26 26` | Panels and hover backgrounds |
+| `--og-viewer-ink` | `255 255 255` | Text and icons |
+| `--og-viewer-muted` | `179 179 179` | Secondary text |
+| `--og-viewer-line` | `51 51 51` | Borders and dividers |
+| `--og-viewer-mark` | `--og-viewer-ink` | The "selected, current and favourite" mark inside the viewer |
+
+They have no Tailwind class. Write them as RGB channels. A later change makes the lightbox swap the page tokens for these inside the viewer, as `.og-header` does for the header tokens; until then nothing reads them.
 
 ### Theme tokens
 
@@ -430,6 +450,7 @@ The theme's own texts (its settings form, words in its own views) belong in `lan
 
 Recent changes that affect existing themes:
 
+- New tokens `--og-field`, `--og-mark` and `--og-on-mark` (Tailwind `field`, `mark`, `on-mark`) and the photo view tokens `--og-viewer-*`, all with defaults in `resources/css/tokens.css`, so no theme has to change (see [Tokens](#tokens) and [Photo view tokens](#photo-view-tokens)). The `text-caption` step is now 14px with a 20px line height (it was 13px). The Default theme already used 14px and its override was removed; Salon, Scrapbook and any theme without its own `.text-caption` rule get the 1px larger caption.
 - Core now has error views for 404, 419, 429, 500 and 503 next to 403 (see [Views](#views)); a theme without its own `views/errors/` gets them. `app.js` adds a submit guard to every POST form: while it is sent, `aria-busy="true"` is set on its submit button and `.og-btn[aria-busy=true]` dims it. Forms that already cancel the submit, have a `target` or carry `data-no-busy` are skipped. `.og-input` shows the danger border when `aria-invalid="true"`. The global `tnum` was removed from `html`: use `tabular-nums` where digits must line up. The `empty-state` block keeps its props, and core now passes an action in its slot (a **Browse albums** button).
 - **Default 3.0.0 and Scrapbook 2.0.0** are the former "Default 2" and "Scrapbook 2" looks; the `-2` folders no longer exist. A child theme of `scrapbook` loses its old views, the `scrapbook-doodles` partial and the core-copy overrides in `lang/{en,de}.json`, so it must use the new views and the `theme-scrapbook::` texts. Default's defaults changed (`header_sticky` on, `album_grid_layout` `three`, `--og-line` `#E8E8E8`). Saved settings are kept where the keys still match, others fall back to the defaults.
 - **`image` fields store a photo id** instead of a path (see [Settings](#settings)): read it with `Theme::option()` (an integer) or `Theme::image()` (a URL), and do not read the file yourself. `max_kb` is ignored.
