@@ -156,8 +156,46 @@
         @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-og transition-colors sm:h-9 sm:w-9;
     }
 
+    /* Checkbox and radio. Checked, the box is primary. */
+    .og-checkbox,
+    .og-radio {
+        @apply relative border-field bg-canvas text-primary focus:ring-0 focus:ring-offset-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-45;
+    }
+
     .og-checkbox {
-        @apply rounded-og-sm border-muted/80 bg-canvas text-ink focus:ring-0 focus:ring-offset-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink;
+        @apply rounded-og-sm;
+    }
+
+    /* The tick and dot are masks in on-primary, not the forms plugin's white images, so they show on any primary (dark mode too). */
+    .og-checkbox:checked,
+    .og-radio:checked {
+        background-image: none;
+    }
+
+    .og-checkbox:checked::before,
+    .og-radio:checked::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: rgb(var(--og-on-primary));
+        -webkit-mask: var(--og-tick-mask) center / 100% 100% no-repeat;
+        mask: var(--og-tick-mask) center / 100% 100% no-repeat;
+    }
+
+    .og-checkbox:checked::before {
+        --og-tick-mask: url("data:image/svg+xml;charset=utf-8,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.207 4.793a1 1 0 0 1 0 1.414l-5 5a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L6.5 9.086l4.293-4.293a1 1 0 0 1 1.414 0z'/%3E%3C/svg%3E");
+    }
+
+    .og-radio:checked::before {
+        --og-tick-mask: url("data:image/svg+xml;charset=utf-8,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='8' cy='8' r='3'/%3E%3C/svg%3E");
+    }
+
+    /* With forced colours the forms plugin lets the browser draw checked controls, tick included. */
+    @media (forced-colors: active) {
+        .og-checkbox:checked::before,
+        .og-radio:checked::before {
+            content: none;
+        }
     }
 
     /* Keeps full-screen overlays (lightbox) clear of the notch and the home bar (needs viewport-fit=cover). */
