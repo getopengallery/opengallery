@@ -12,7 +12,7 @@
     <x-slot:title>{{ $frame }}</x-slot:title>
 
     <x-slot:header>
-        <h1 class="text-heading font-semibold">{{ $fx->album()?->title ?? __('Albums') }}</h1>
+        <h1 class="text-heading og-display">{{ $fx->album()?->title ?? __('Albums') }}</h1>
     </x-slot:header>
 
     <div class="og-container">

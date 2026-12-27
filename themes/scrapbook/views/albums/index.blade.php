@@ -76,7 +76,7 @@
     @else
         <x-slot name="header">
             <div class="flex flex-wrap items-end justify-between gap-4">
-                <h1 class="text-heading font-semibold">{{ __('Albums') }}</h1>
+                <h1 class="text-heading og-display">{{ __('Albums') }}</h1>
                 @if ($hasAlbums)
                     <x-block name="album-search" :query="$search" />
                 @endif
