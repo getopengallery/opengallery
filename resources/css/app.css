@@ -126,6 +126,22 @@
         color: rgb(var(--og-ink));
     }
 
+    /* The photo view (lightbox block): the page tokens become the --og-viewer-* set, derived ones included. */
+    .og-viewer {
+        --og-canvas: var(--og-viewer-canvas);
+        --og-surface: var(--og-viewer-surface);
+        --og-ink: var(--og-viewer-ink);
+        --og-muted: var(--og-viewer-muted);
+        --og-line: var(--og-viewer-line);
+        --og-field: var(--og-viewer-muted);
+        --og-mark: var(--og-viewer-mark);
+        --og-on-mark: var(--og-viewer-canvas);
+        --og-primary: var(--og-viewer-ink);
+        --og-on-primary: var(--og-viewer-canvas);
+        background-color: rgb(var(--og-canvas));
+        color: rgb(var(--og-ink));
+    }
+
     .og-container {
         @apply mx-auto w-full max-w-screen-xl px-4 sm:px-6 lg:px-8;
     }
