@@ -22,4 +22,4 @@ For developers who customize or extend OpenGallery with themes and plugins, or w
 - [Architecture](dev/architecture/README.md): how the code is put together, the access model, the data model and site settings.
 - [Extending OpenGallery](dev/extending/README.md): plugins, themes, blocks, languages and translations.
 - [Internals](dev/internals/README.md): media library and photo picker, uploads, activity log and admin UI conventions.
-- [Working on the core](dev/contributing/README.md): frontend build, testing, commands and schedule, demo data and writing documentation.
+- [Working on the core](dev/contributing/README.md): frontend build, testing, commands and schedule, demo data, the UI inventory and writing documentation.
