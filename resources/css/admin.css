@@ -90,11 +90,11 @@
 .fi-checkbox-input:checked, .fi-checkbox-input:indeterminate, .fi-radio-input:checked { background-image: none; }
 .fi-checkbox-input:checked::before, .fi-checkbox-input:indeterminate::before, .fi-radio-input:checked::before {
     content: ''; position: absolute; inset: 0; background-color: rgb(var(--og-on-primary));
-    -webkit-mask: var(--og-mark) center / 100% 100% no-repeat; mask: var(--og-mark) center / 100% 100% no-repeat;
+    -webkit-mask: var(--og-tick-mask) center / 100% 100% no-repeat; mask: var(--og-tick-mask) center / 100% 100% no-repeat;
 }
-.fi-checkbox-input:checked::before { --og-mark: url("data:image/svg+xml;charset=utf-8,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.207 4.793a1 1 0 0 1 0 1.414l-5 5a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L6.5 9.086l4.293-4.293a1 1 0 0 1 1.414 0z'/%3E%3C/svg%3E"); }
-.fi-checkbox-input:indeterminate::before { --og-mark: url("data:image/svg+xml;charset=utf-8,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4.5 6.75a1.25 1.25 0 0 0 0 2.5h7a1.25 1.25 0 0 0 0-2.5h-7z'/%3E%3C/svg%3E"); }
-.fi-radio-input:checked::before { --og-mark: url("data:image/svg+xml;charset=utf-8,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='8' cy='8' r='3'/%3E%3C/svg%3E"); }
+.fi-checkbox-input:checked::before { --og-tick-mask: url("data:image/svg+xml;charset=utf-8,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.207 4.793a1 1 0 0 1 0 1.414l-5 5a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L6.5 9.086l4.293-4.293a1 1 0 0 1 1.414 0z'/%3E%3C/svg%3E"); }
+.fi-checkbox-input:indeterminate::before { --og-tick-mask: url("data:image/svg+xml;charset=utf-8,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4.5 6.75a1.25 1.25 0 0 0 0 2.5h7a1.25 1.25 0 0 0 0-2.5h-7z'/%3E%3C/svg%3E"); }
+.fi-radio-input:checked::before { --og-tick-mask: url("data:image/svg+xml;charset=utf-8,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='8' cy='8' r='3'/%3E%3C/svg%3E"); }
 /* Invalid and disabled boxes are not filled with the accent, so their marks stay white. */
 .fi-checkbox-input.fi-invalid::before, .fi-radio-input.fi-invalid::before, .fi-checkbox-input:disabled::before, .fi-radio-input:disabled::before { background-color: white; }
 

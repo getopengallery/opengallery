@@ -30,12 +30,7 @@ h2 {
     letter-spacing: -0.02em;
 }
 
-/* Type: scale reads 14 / 16 / 20 / 32; page heading is fluid so phones get ~29px. */
-.text-caption {
-    font-size: 0.875rem;
-}
-
-/* Unitless line-height keeps the original 2.375/2 ratio (~1.19) at every size. */
+/* Type: the page heading is fluid so phones get ~29px. Unitless line-height keeps the original 2.375/2 ratio (~1.19) at every size. */
 .text-heading {
     font-size: clamp(1.75rem, 1.5rem + 1.25vw, 2rem);
     line-height: 1.1875;

@@ -25,7 +25,7 @@ export default {
             },
             // Scale ≈ 1.25 from a 16px base.
             fontSize: {
-                caption: ['0.8125rem', { lineHeight: '1.25rem' }],
+                caption: ['0.875rem', { lineHeight: '1.25rem' }],
                 body: ['1rem', { lineHeight: '1.6rem' }],
                 title: ['1.25rem', { lineHeight: '1.75rem', letterSpacing: '-0.01em' }],
                 heading: ['2rem', { lineHeight: '2.375rem', letterSpacing: '-0.02em' }],
@@ -36,6 +36,9 @@ export default {
                 ink: token('ink'),
                 muted: token('muted'),
                 line: token('line'),
+                field: token('field'),
+                mark: token('mark'),
+                'on-mark': token('on-mark'),
                 primary: token('primary'),
                 'on-primary': token('on-primary'),
                 danger: token('danger'),

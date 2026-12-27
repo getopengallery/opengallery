@@ -102,6 +102,7 @@
         --og-ink: var(--og-header-ink);
         --og-muted: var(--og-header-muted);
         --og-line: var(--og-header-line);
+        --og-field: var(--og-header-muted);
         --og-primary: var(--og-header-ink);
         --og-on-primary: var(--og-header-canvas);
         background-color: rgb(var(--og-canvas));
