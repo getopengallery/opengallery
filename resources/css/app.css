@@ -166,7 +166,7 @@
     }
 
     .og-input {
-        @apply block rounded-og border-muted/80 bg-canvas text-ink placeholder:text-muted focus:border-ink focus:ring-0 aria-[invalid=true]:border-danger;
+        @apply block rounded-og border-field bg-canvas text-ink placeholder:text-muted focus:border-ink focus:ring-1 focus:ring-inset focus:ring-ink aria-[invalid=true]:border-danger aria-[invalid=true]:ring-danger disabled:cursor-not-allowed disabled:border-line disabled:bg-surface disabled:text-muted;
     }
 
     /*
