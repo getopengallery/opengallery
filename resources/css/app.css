@@ -91,6 +91,13 @@
 }
 
 @layer components {
+    /* Headings: a theme sets the face, weight and width with --og-font-display(-weight, -stretch). */
+    .og-display {
+        font-family: var(--og-font-display);
+        font-weight: var(--og-font-display-weight);
+        font-stretch: var(--og-font-display-stretch);
+    }
+
     /*
      * The site header. Inside it the page tokens are swapped for the header
      * tokens, so every header layout follows a coloured header without

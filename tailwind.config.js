@@ -25,10 +25,13 @@ export default {
             },
             // Scale ≈ 1.25 from a 16px base.
             fontSize: {
+                micro: ['0.75rem', { lineHeight: '1rem' }],
                 caption: ['0.875rem', { lineHeight: '1.25rem' }],
                 body: ['1rem', { lineHeight: '1.6rem' }],
                 title: ['1.25rem', { lineHeight: '1.75rem', letterSpacing: '-0.01em' }],
                 heading: ['2rem', { lineHeight: '2.375rem', letterSpacing: '-0.02em' }],
+                // 40px on phones, growing with the window to 52px at 1440px.
+                display: ['clamp(2.5rem, 1.9rem + 1.5vw, 3.25rem)', { lineHeight: '1.1', letterSpacing: '-0.025em' }],
             },
             colors: {
                 canvas: token('canvas'),
