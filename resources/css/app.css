@@ -272,3 +272,16 @@
         @apply inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-line font-semibold leading-none text-ink;
     }
 }
+
+/* The tooltip of icon-only buttons (resources/js/tooltip.js). Outside the layers: only the script uses the class, so Tailwind would drop it from the components layer. */
+.og-tooltip {
+    @apply pointer-events-auto fixed z-[60] whitespace-nowrap bg-ink px-2 py-1 text-micro font-medium text-canvas;
+    border-radius: min(calc(var(--og-radius) * 0.5), 4px);
+}
+
+/* Bridges the gap to the button, so the pointer can move onto the tooltip without closing it. */
+.og-tooltip::before {
+    content: '';
+    position: absolute;
+    inset: -6px 0;
+}

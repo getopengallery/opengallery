@@ -17,22 +17,22 @@
         <div class="flex shrink-0 items-center sm:gap-1">
             <button type="button" x-show="slideshow && (items.length > 1 || current?.nextPage || current?.previousPage)" @click="togglePlay()"
                     class="og-icon-btn hover:bg-white/10 focus-visible:outline-white"
-                    :aria-label="playing ? @js(__('Pause slideshow')) : @js(__('Play slideshow'))" :title="playing ? @js(__('Pause slideshow')) : @js(__('Play slideshow'))">
+                    :aria-label="playing ? @js(__('Pause slideshow')) : @js(__('Play slideshow'))">
                 <svg x-show="! playing" class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.5v11l9-5.5z"/></svg>
                 <svg x-show="playing" class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.5h2.5v11H6zM11.5 4.5H14v11h-2.5z"/></svg>
             </button>
             <button type="button" x-show="hasInfo" @click="infoOpen = ! infoOpen" :aria-expanded="infoOpen.toString()" aria-controls="og-lightbox-info"
                     class="og-icon-btn hover:bg-white/10 focus-visible:outline-white" :class="infoOpen && 'bg-white/10'"
-                    aria-label="{{ __('Photo information') }}" title="{{ __('Photo information') }}">
+                    aria-label="{{ __('Photo information') }}">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5M10 6.2v.1"/></svg>
             </button>
             <button type="button" x-show="current?.favorite" @click="toggleFavorite()" :aria-pressed="(current?.favorite?.active ?? false).toString()"
                     class="og-icon-btn hover:bg-white/10 focus-visible:outline-white"
-                    aria-label="{{ __('Favorite') }}" :title="current?.favorite?.active ? @js(__('Remove from favorites')) : @js(__('Add to favorites'))">
+                    aria-label="{{ __('Favorite') }}" :data-tooltip="current?.favorite?.active ? @js(__('Remove from favorites')) : @js(__('Add to favorites'))">
                 <svg class="h-5 w-5" :fill="current?.favorite?.active ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17s-6.5-3.9-6.5-8.6A3.6 3.6 0 0 1 10 6.1a3.6 3.6 0 0 1 6.5 2.3C16.5 13.1 10 17 10 17Z"/></svg>
             </button>
             <a x-show="current?.download" :href="current?.download" download
-               class="og-icon-btn hover:bg-white/10 focus-visible:outline-white" aria-label="{{ __('Download') }}" title="{{ __('Download') }}">
+               class="og-icon-btn hover:bg-white/10 focus-visible:outline-white" aria-label="{{ __('Download') }}">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M6 9l4 4 4-4M4 16h12"/></svg>
             </a>
             <button type="button" x-ref="close" @click="close()"
