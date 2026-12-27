@@ -3,13 +3,14 @@
     Settings → Photos decides about the slideshow and the "i" panel (configure()); the heart and
     download button appear for items that carry `favorite` / `download`.
     og-viewer swaps the page tokens for the --og-viewer-* set; the og-viewer-* classes are hooks for themes.
+    Full screen (is-full) shows the photo only: black in every theme, without the text below the photo.
 --}}
 <div x-ref="viewer" x-show="index !== null" x-cloak
      x-init="configure(@js(['slideshow' => \App\Support\SiteSettings::slideshowEnabled(), 'seconds' => \App\Support\SiteSettings::slideshowSeconds(), 'info' => \App\Support\SiteSettings::photoInfoEnabled()]))"
      x-transition.opacity.duration.150ms
-     @keydown.window="onKey($event)"
+     @keydown.window="onKey($event)" @fullscreenchange.document="onFullscreenChange()"
      role="dialog" aria-modal="true" :aria-label="current?.title || @js(__('Photo'))"
-     class="og-viewer og-safe-area fixed inset-0 z-50 flex flex-col">
+     class="og-viewer og-safe-area fixed inset-0 z-50 flex flex-col" :class="full && 'is-full'">
     <div class="og-viewer-bar flex h-14 shrink-0 items-center justify-between gap-2 px-2 text-caption sm:px-4">
         <p class="flex min-w-0 items-baseline gap-2 ps-2 sm:ps-0">
             <span class="truncate" x-text="current?.title"></span>
@@ -36,6 +37,10 @@
                class="og-icon-btn hover:bg-surface" aria-label="{{ __('Download') }}">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M6 9l4 4 4-4M4 16h12"/></svg>
             </a>
+            <button type="button" x-show="! full" @click="enterFull()"
+                    class="og-viewer-fullscreen og-icon-btn hover:bg-surface" aria-label="{{ __('Full screen') }}">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15"/></svg>
+            </button>
             <button type="button" x-ref="close" @click="close()"
                     class="og-viewer-close og-icon-btn hover:bg-surface" aria-label="{{ __('Close') }}">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
@@ -43,7 +48,7 @@
         </div>
     </div>
 
-    <div class="og-viewer-stage relative flex min-h-0 flex-1 touch-pan-y items-center justify-center px-4 pb-6 sm:px-16"
+    <div class="og-viewer-stage relative flex min-h-0 flex-1 touch-pan-y items-center justify-center px-4 pb-6 sm:px-16" :class="full && 'max-sm:px-0'"
          @pointerdown="swipeStart($event)" @click.self="swiped || close()" @pointerup="swipeEnd($event)" @pointercancel="swipeCancel()">
         <img :src="current?.src" :alt="current?.title || ''" class="max-h-full max-w-full select-none object-contain" draggable="false" @click="tap()"
              x-on:load="ready = true" x-on:error="ready = true"
@@ -105,7 +110,7 @@
     </div>
 
     {{-- What shows below the photo is chosen in Settings → Photos; each item carries it as `footer` (text, note, license). --}}
-    <div x-show="!! current?.footer" class="max-h-[30vh] shrink-0 overflow-y-auto px-4 pb-6 text-center text-caption sm:px-16">
+    <div x-show="!! current?.footer && ! full" class="max-h-[30vh] shrink-0 overflow-y-auto px-4 pb-6 text-center text-caption sm:px-16">
         <p x-show="!! current?.footer?.text" x-text="current?.footer?.text" class="mx-auto max-w-2xl whitespace-pre-line"></p>
         <p x-show="!! current?.footer?.note" x-text="current?.footer?.note" class="mt-1 text-muted"></p>
         <p x-show="!! current?.footer?.license" class="text-muted">

@@ -17,6 +17,10 @@
  * the heart (items carry `favorite`: {url, active}), the "i" panel (items
  * carry `info`: camera details) and the slideshow (seconds per photo).
  *
+ * Full screen shows the photo only, on black, with every tool still in the bar.
+ * It also asks the browser for real full screen where it can (not on iPhone).
+ * Esc or the browser's own exit brings the view back; Close ends both.
+ *
  * @param {{id: number, src: string, title: string|null, description: string|null, taken: string|null, download?: string|null, favorite?: {url: string, active: boolean}|null, info?: {label: string, value: string}[]|null, footer?: {text: string|null, note: string|null, license: {name: string, title: string|null, url: string|null}|null}|null, position?: number, total?: number, page?: string, previousPage?: string, nextPage?: string, previousItems?: string, nextItems?: string}[]} items
  */
 export default (items) => {
@@ -65,6 +69,7 @@ export default (items) => {
         infoOpen: false,
         playing: false,
         timer: null,
+        full: false,
 
         configure(options) {
             this.slideshow = Boolean(options?.slideshow);
@@ -115,6 +120,7 @@ export default (items) => {
             }
 
             this.pause();
+            this.exitFull();
             this.infoOpen = false;
             this.index = null;
             document.body.classList.remove('overflow-hidden');
@@ -214,6 +220,23 @@ export default (items) => {
             }
         },
 
+        enterFull() {
+            this.full = true;
+            // The Full screen button is hidden now, so focus moves to Close.
+            this.$nextTick(() => this.$refs.close?.focus());
+            this.$refs.viewer.requestFullscreen?.().catch(() => {});
+        },
+
+        exitFull() {
+            this.full = false;
+            if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        },
+
+        /** The browser keeps Esc for leaving real full screen, so the view comes back from here. */
+        onFullscreenChange() {
+            if (!document.fullscreenElement) this.full = false;
+        },
+
         play() {
             if (!this.slideshow || this.index === null) return;
             this.playing = true;
@@ -311,6 +334,7 @@ export default (items) => {
             if (event.key === 'Tab') this.keepFocus(event);
             if (event.key === 'Escape') {
                 if (this.infoOpen) this.infoOpen = false;
+                else if (this.full) this.exitFull();
                 else this.close();
             }
             if (event.key === ' ' && this.slideshow && !event.target.closest?.('button, a, input, textarea')) {

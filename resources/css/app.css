@@ -141,6 +141,11 @@
         background-color: rgb(var(--og-canvas));
         color: rgb(var(--og-ink));
     }
+    /* Full screen shows the photo on black in every theme: the core viewer values. */
+    .og-viewer.is-full {
+        --og-viewer-canvas: 0 0 0; --og-viewer-surface: 26 26 26; --og-viewer-ink: 255 255 255;
+        --og-viewer-muted: 179 179 179; --og-viewer-line: 51 51 51; --og-viewer-mark: 255 255 255;
+    }
 
     /* A turning ring while something loads, in the text colour. It shows after 300 ms, so a quick load never flashes it. */
     .og-spinner {
