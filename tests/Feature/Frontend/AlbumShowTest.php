@@ -306,6 +306,20 @@ describe('the photos on the album page', function () {
 });
 
 describe('the lightbox', function () {
+    it('offers a translated Full screen button in the photo view', function (string $locale, string $label) {
+        $album = frontendPublicAlbum();
+        photoOnFreshDisk($album);
+
+        $this->actingAs(User::factory()->create(['locale' => $locale]))
+            ->get(route('albums.show', $album))
+            ->assertOk()
+            ->assertSee('og-viewer-fullscreen', false)
+            ->assertSee('aria-label="'.$label.'"', false);
+    })->with([
+        'English' => ['en', 'Full screen'],
+        'German' => ['de', 'Vollbild'],
+    ]);
+
     it('numbers photos across pages, links to the neighbouring pages and loads their photos', function () {
         $album = frontendPublicAlbum();
         $photos = collect(range(1, 3))->map(fn () => photoOnFreshDisk($album));
