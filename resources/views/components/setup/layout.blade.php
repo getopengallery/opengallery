@@ -77,7 +77,7 @@
             </nav>
 
             <main class="max-w-xl">
-                <h1 class="text-heading font-semibold">{{ $title }}</h1>
+                <h1 class="text-heading og-display">{{ $title }}</h1>
                 {{ $slot }}
             </main>
         </div>

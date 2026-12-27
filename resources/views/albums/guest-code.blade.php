@@ -5,7 +5,7 @@
         <svg viewBox="0 0 20 20" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="10" rx="1.5"/><path d="m3.5 5.5 6.5 5 6.5-5"/></svg>
     </div>
 
-    <h1 class="text-heading font-semibold">{{ $album->title }}</h1>
+    <h1 class="text-heading og-display">{{ $album->title }}</h1>
     <p class="mt-2 text-muted">
         @if ($failed)
             {{ __('We could not send your code. Try again in a moment.') }}

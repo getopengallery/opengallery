@@ -1,7 +1,7 @@
 <x-guest-layout>
     <x-slot:title>{{ __('Log in') }}</x-slot:title>
 
-    <h1 class="text-heading font-semibold">{{ __('Log in') }}</h1>
+    <h1 class="text-heading og-display">{{ __('Log in') }}</h1>
     @if (config('gallery.registration_enabled'))
         <p class="mt-2 text-muted">
             {{ __('New here?') }}

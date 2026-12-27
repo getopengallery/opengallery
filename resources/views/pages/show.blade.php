@@ -2,7 +2,7 @@
     <x-slot:title>{{ $page->title }}</x-slot:title>
 
     <x-slot name="header">
-        <h1 class="text-heading font-semibold">{{ $page->title }}</h1>
+        <h1 class="text-heading og-display">{{ $page->title }}</h1>
     </x-slot>
 
     <div class="og-container">

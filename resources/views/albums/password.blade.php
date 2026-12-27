@@ -5,7 +5,7 @@
         <svg viewBox="0 0 20 20" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="12" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>
     </div>
 
-    <h1 class="text-heading font-semibold">{{ $album->title }}</h1>
+    <h1 class="text-heading og-display">{{ $album->title }}</h1>
     <p class="mt-2 text-muted">{{ __('This album is protected. Enter its password to see the photos.') }}</p>
 
     <form method="POST" action="{{ route('albums.unlock', $album) }}" class="mt-8 space-y-5">

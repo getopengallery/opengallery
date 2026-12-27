@@ -3,7 +3,7 @@
 
     <x-slot name="header">
         <x-back-link :href="route('dashboard')">{{ __('My albums') }}</x-back-link>
-        <h1 class="text-heading font-semibold">{{ __('Favorites') }}</h1>
+        <h1 class="text-heading og-display">{{ __('Favorites') }}</h1>
         <p class="mt-2 text-caption text-muted">{{ __('Only you can see this album. Photos leave it when you remove the heart, or when you can no longer see them.') }}</p>
     </x-slot>
 

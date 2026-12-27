@@ -1,7 +1,7 @@
 <x-guest-layout>
     <x-slot:title>{{ __('Two-factor sign-in') }}</x-slot:title>
 
-    <h1 class="text-heading font-semibold">{{ __('Enter your code') }}</h1>
+    <h1 class="text-heading og-display">{{ __('Enter your code') }}</h1>
     <p class="mt-2 text-muted">{{ __('Enter the code your authenticator app shows. Without your phone, use one of your recovery codes.') }}</p>
 
     <form method="POST" action="{{ route('two-factor.challenge') }}" class="mt-8 space-y-5">

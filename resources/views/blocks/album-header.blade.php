@@ -13,7 +13,7 @@
         @if ($album->isCollection())
             <p class="mb-1 text-caption text-muted">{{ __('Collection') }}</p>
         @endif
-        <h1 class="text-heading font-semibold">{{ $album->title }}</h1>
+        <h1 class="text-heading og-display">{{ $album->title }}</h1>
         <p class="mt-1 text-caption tabular-nums text-muted">{{ collect([$album->place, $album->dateRange(), trans_choice('{0} No photos|{1} :count photo|[2,*] :count photos', $photoCount)])->filter()->implode(' · ') }}</p>
         @if ($album->description)
             <p class="mt-3 max-w-[65ch] text-muted">{{ $album->description }}</p>

@@ -2,7 +2,7 @@
 @props(['title', 'text' => null])
 
 <header>
-    <h2 {{ $attributes->class('text-title font-semibold text-ink') }}>{{ $title }}</h2>
+    <h2 {{ $attributes->class('text-title og-display text-ink') }}>{{ $title }}</h2>
     @if ($text || $slot->isNotEmpty())
         <p class="mt-1 max-w-[60ch] text-caption text-muted">{{ $text ?? $slot }}</p>
     @endif

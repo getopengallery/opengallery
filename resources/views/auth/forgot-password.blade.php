@@ -1,7 +1,7 @@
 <x-guest-layout>
     <x-slot:title>{{ __('Forgot password?') }}</x-slot:title>
 
-    <h1 class="text-heading font-semibold">{{ __('Forgot password?') }}</h1>
+    <h1 class="text-heading og-display">{{ __('Forgot password?') }}</h1>
     <p class="mt-2 text-muted">{{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}</p>
 
     <x-auth-session-status class="mt-6" :status="session('status')" />

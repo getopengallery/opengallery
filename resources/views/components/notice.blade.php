@@ -4,7 +4,7 @@
 <x-guest-layout>
     <x-slot:title>{{ $title }}</x-slot:title>
 
-    <h1 class="text-heading font-semibold">{{ $heading }}</h1>
+    <h1 class="text-heading og-display">{{ $heading }}</h1>
     <p class="mt-2 text-muted">{{ $slot }}</p>
 
     <a href="{{ route('home') }}" class="og-btn-secondary mt-8">{{ __('Go to the gallery') }}</a>

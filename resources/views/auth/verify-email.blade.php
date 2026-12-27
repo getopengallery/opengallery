@@ -1,7 +1,7 @@
 <x-guest-layout>
     <x-slot:title>{{ __('Verify your e-mail address') }}</x-slot:title>
 
-    <h1 class="text-heading font-semibold">{{ __('Verify your e-mail address') }}</h1>
+    <h1 class="text-heading og-display">{{ __('Verify your e-mail address') }}</h1>
     <p class="mt-2 text-muted">{{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}</p>
 
     <x-auth-session-status class="mt-6" :status="session('status') === 'verification-link-sent' ? __('A new verification link has been sent to the email address you provided during registration.') : null" />
