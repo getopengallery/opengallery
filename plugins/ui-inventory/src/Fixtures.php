@@ -89,9 +89,18 @@ final class Fixtures
         return $this->memo['photos'.$count] ??= (function () use ($count) {
             $photos = Photo::query()->visibleTo($this->viewer)->with('media')->latest('id')->limit(200)->get()
                 ->filter(fn (Photo $photo) => $photo->getFirstMedia(Photo::COLLECTION) !== null);
-            $byRatio = $photos->unique(fn (Photo $photo) => round($photo->aspectRatio(), 2));
+            // Portrait, square, landscape and wide in turn, so every grid shows mixed shapes.
+            $shapes = $photos->groupBy(fn (Photo $photo) => match (true) {
+                $photo->aspectRatio() < 0.9 => 'portrait',
+                $photo->aspectRatio() <= 1.1 => 'square',
+                $photo->aspectRatio() <= 2 => 'landscape',
+                default => 'wide',
+            })->map->values();
+            $longest = $shapes->max(fn (Collection $shape) => $shape->count()) ?? 0;
 
-            return $byRatio->concat($photos->diff($byRatio))->take($count)->values();
+            return collect(range(0, max($longest - 1, 0)))
+                ->flatMap(fn (int $index) => $shapes->map(fn (Collection $shape) => $shape->get($index))->filter())
+                ->take($count)->values();
         })();
     }
 
