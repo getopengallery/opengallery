@@ -5,28 +5,43 @@
     "author": "OpenGallery",
     "styles": ["default.css"],
     "variables": {
-        "--og-canvas": "#FFFFFF",
-        "--og-surface": "#F3F3F3",
-        "--og-ink": "#1A1A1A",
-        "--og-muted": "#6B6B6B",
-        "--og-line": "#E8E8E8",
-        "--og-primary": "#1A1A1A",
+        "--og-canvas": "#EEF0F0",
+        "--og-surface": "#FFFFFF",
+        "--og-ink": "#1B1D1F",
+        "--og-muted": "#5A6066",
+        "--og-line": "#D3D7DA",
+        "--og-field": "#80878D",
+        "--og-mark": "#C42B1C",
+        "--og-on-mark": "#FFFFFF",
+        "--og-primary": "#1B1D1F",
         "--og-on-primary": "#FFFFFF",
-        "--og-danger": "#DC2626",
+        "--og-danger": "#B3261E",
         "--og-on-danger": "#FFFFFF",
         "--og-radius": "6px",
-        "--og-font-sans": "'Hanken Grotesk Variable'"
+        "--og-radius-photo": "0px",
+        "--og-mark-shape": "10px 5px 11px 6px / 6px 11px 5px 10px",
+        "--og-mark-tilt": "-0.6deg",
+        "--og-font-sans": "'Hanken Grotesk Variable'",
+        "--og-viewer-canvas": "var(--og-canvas)",
+        "--og-viewer-surface": "var(--og-surface)",
+        "--og-viewer-ink": "var(--og-ink)",
+        "--og-viewer-muted": "var(--og-muted)",
+        "--og-viewer-line": "var(--og-line)",
+        "--og-viewer-mark": "var(--og-mark)"
     },
     "variables_dark": {
-        "--og-canvas": "#1B1B1B",
-        "--og-surface": "#252525",
-        "--og-ink": "#EDEDED",
-        "--og-muted": "#9B9B9B",
-        "--og-line": "#323232",
-        "--og-primary": "#EDEDED",
-        "--og-on-primary": "#1B1B1B",
+        "--og-canvas": "#1E2124",
+        "--og-surface": "#272B2F",
+        "--og-ink": "#E8EAEC",
+        "--og-muted": "#A2A9B0",
+        "--og-line": "#3A4046",
+        "--og-field": "#7B838A",
+        "--og-mark": "#FF7A66",
+        "--og-on-mark": "#1E2124",
+        "--og-primary": "#E8EAEC",
+        "--og-on-primary": "#1E2124",
         "--og-danger": "#F87171",
-        "--og-on-danger": "#1B1B1B"
+        "--og-on-danger": "#1E2124"
     },
     "palettes": {
         "neutral": {
@@ -41,7 +56,10 @@
                 "--og-muted": "#626B5F",
                 "--og-line": "#E1E5DC",
                 "--og-primary": "#3F5A3C",
-                "--og-on-primary": "#FFFFFF"
+                "--og-on-primary": "#FFFFFF",
+                "--og-field": "#626B5F",
+                "--og-mark": "#3F5A3C",
+                "--og-on-mark": "#FFFFFF"
             },
             "variables_dark": {
                 "--og-canvas": "#171A16",
@@ -50,7 +68,10 @@
                 "--og-muted": "#9DA699",
                 "--og-line": "#30362E",
                 "--og-primary": "#B5C9A8",
-                "--og-on-primary": "#171A16"
+                "--og-on-primary": "#171A16",
+                "--og-field": "#9DA699",
+                "--og-mark": "#B5C9A8",
+                "--og-on-mark": "#171A16"
             }
         },
         "exp": {
@@ -69,7 +90,10 @@
                 "--og-header-surface": "#FF7A57",
                 "--og-header-ink": "#221512",
                 "--og-header-muted": "#3D1A10",
-                "--og-header-line": "#FF7A57"
+                "--og-header-line": "#FF7A57",
+                "--og-field": "#7A625A",
+                "--og-mark": "#221512",
+                "--og-on-mark": "#FFFFFF"
             },
             "variables_dark": {
                 "--og-canvas": "#181210",
@@ -78,7 +102,10 @@
                 "--og-muted": "#B39C93",
                 "--og-line": "#33241F",
                 "--og-primary": "#FF7A5A",
-                "--og-on-primary": "#181210"
+                "--og-on-primary": "#181210",
+                "--og-field": "#B39C93",
+                "--og-mark": "#F5E9E4",
+                "--og-on-mark": "#181210"
             }
         }
     },
