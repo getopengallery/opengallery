@@ -119,6 +119,12 @@ describe('as an admin', function () {
         Livewire::withQueryParams(['theme' => 'scrapbook'])->test(ThemeSettings::class)->assertSee('Field borders')->assertSee('Marks');
     });
 
+    it('labels the header colour pickers of the Default theme', function () {
+        themeOptions(['custom_colors' => true]);
+
+        Livewire::test(ThemeSettings::class)->assertSee('Header background')->assertSee('Header text')->assertSee('Header lines');
+    });
+
     it('saves the Scrapbook settings, including CSS values bound to its own tokens', function () {
         useScrapbookTheme();
         $grid = 'linear-gradient(rgb(var(--og-ink) / 0.08) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--og-ink) / 0.08) 1px, transparent 1px)';

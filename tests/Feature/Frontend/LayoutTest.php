@@ -104,6 +104,55 @@ describe('the site name and look', function () {
         'custom colours off' => [['custom_colors' => false, 'colors' => ['light' => ['mark' => '#F5D90A'], 'dark' => ['mark' => '#7A1F5C']]]],
     ]);
 
+    it('derives the header colours from the picked colours, per mode', function (array $colors, array $light, array $dark) {
+        themeOptions(['custom_colors' => true, 'colors' => $colors]);
+
+        [$lightVariables, $darkVariables] = app(ThemeManager::class)->resolvedVariables();
+
+        expect(array_intersect_key($lightVariables, $light))->toBe($light)
+            ->and(array_intersect_key($darkVariables, $dark))->toBe($dark);
+    })->with([
+        'a dark background alone gets the page canvas as text, and surface and secondary text follow' => [
+            ['light' => ['header-canvas' => '#0B1F3A']],
+            ['--og-header-surface' => '#0B1F3A', '--og-header-ink' => '#EEF0F0', '--og-header-muted' => '#EEF0F0'],
+            [],
+        ],
+        'a light background alone gets the page ink' => [
+            ['light' => ['header-canvas' => '#F5D90A']],
+            ['--og-header-surface' => '#F5D90A', '--og-header-ink' => '#1B1D1F', '--og-header-muted' => '#1B1D1F'],
+            [],
+        ],
+        'a picked text, surface and secondary text win' => [
+            ['light' => ['header-canvas' => '#0B1F3A', 'header-surface' => '#123456', 'header-ink' => '#FFD700', 'header-muted' => '#AABBCC']],
+            ['--og-header-surface' => '#123456', '--og-header-ink' => '#FFD700', '--og-header-muted' => '#AABBCC'],
+            [],
+        ],
+        'a picked text alone becomes the secondary text' => [
+            ['light' => ['header-ink' => '#FFD700']],
+            ['--og-header-ink' => '#FFD700', '--og-header-muted' => '#FFD700'],
+            [],
+        ],
+        'a dark-mode pick leaves light mode alone and contrasts against the dark page colours' => [
+            ['dark' => ['header-canvas' => '#F5D90A']],
+            [],
+            ['--og-header-surface' => '#F5D90A', '--og-header-ink' => '#1E2124', '--og-header-muted' => '#1E2124'],
+        ],
+    ]);
+
+    it('leaves the header colours alone without a header pick or while custom colours are off', function (array $options) {
+        themeOptions(['palette' => 'exp', ...$options]);
+
+        [$light] = app(ThemeManager::class)->resolvedVariables();
+
+        expect($light['--og-header-canvas'])->toBe('#FF5C35')
+            ->and($light['--og-header-surface'])->toBe('#FF7A57')
+            ->and($light['--og-header-ink'])->toBe('#221512')
+            ->and($light['--og-header-muted'])->toBe('#3D1A10');
+    })->with([
+        'no header colour picked' => [['custom_colors' => true, 'colors' => ['light' => ['primary' => '#FF0000']]]],
+        'custom colours off' => [['custom_colors' => false, 'colors' => ['light' => ['header-canvas' => '#0B1F3A', 'header-ink' => '#FFD700']]]],
+    ]);
+
     it('lets a palette set corners and typeface until the owner picks their own, and keeps the header in view unless turned off', function () {
         $this->get(route('home'))->assertSee('sticky top-0', false);
 
