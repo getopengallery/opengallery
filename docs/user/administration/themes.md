@@ -177,6 +177,7 @@ The transparent header needs a reasonably recent browser. In an older one the he
 
 - **Palette**: Grey wall (the default, a cool grey page) or Linen (a warm, stone-coloured page that keeps the dark grey wall in dark mode). Sites that had the former White palette selected now show the grey wall; nothing needs to be changed.
 - **Use my own colours**: set your own page, text, secondary text, line, field border, header background and header text colours. Field borders are the outlines of inputs, checkboxes and radio buttons and the track of a switch that is off; they need at least 3:1 contrast against the background to be seen. Salon has no mark colour. The header colours work as described for the [Default theme](#colours), but Salon has no header lines. On the home page the header stays transparent with white text over the featured photograph, whatever colours you pick; they apply on every other page and while the phone menu is open.
+- **Heading typeface**: Archivo (the default, narrow lettering) or Serif, a serif font already on the visitor's device. It changes the site name, the page and album titles and the titles of the landing and login pages; the menu links and the text stay in narrow Archivo. Serif is set in regular weight and normal width, because serif faces have no narrow cut.
 
 ### Home page
 
@@ -212,9 +213,10 @@ Beside a photograph shows the form on the wall and the whole photograph next to 
 - **Footer**: a **Text** next to the name, for example what you photograph, and **Pages in the footer**.
 - **Photo layout**: One column (each photograph on its own), Pairs (two side by side) or Exhibition (a rhythm of large, paired and small photographs, each with its number and title).
 - **Photographs in**: Colour (the default) or Black and white. Black and white applies to the featured photograph, the covers and the photographs on the site, but not to the full-size view.
+- **Photo view**: The wall (the default) shows each photograph on the page colour, as in the album. Always dark shows it on black, as in full screen, in light and dark mode and with every palette. **Photographs in** applies to the site only, not to the photo view.
 - **Custom CSS**: as in the Default theme.
 
-The photo view uses the page colours, with its bar under the photo (see [Albums and photos](../members-and-visitors/the-site.md#albums-and-photos)). The admin area uses Archivo too.
+Unless **Photo view** is set to Always dark, the photo view uses the page colours, with its bar under the photo (see [Albums and photos](../members-and-visitors/the-site.md#albums-and-photos)). The admin area uses Archivo too.
 
 On an album's page, a quiet bar with the album's buttons (shown only to the people who may use them) sits above the title, and a short list of Place, Year and Photographs stands beside it. At the foot of the page, **Next series** leads to the next album. Under the album index, **Show 24 more albums** adds the next albums in place; the page navigation below remains for visitors without JavaScript.
 
