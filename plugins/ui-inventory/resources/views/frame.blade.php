@@ -47,6 +47,7 @@
                     if (frame === 'lightbox-slideshow') state.togglePlay();
                     if (frame === 'lightbox-loading') state.ready = false;
                     if (frame === 'lightbox-error') state.saveFailed = true;
+                    if (frame === 'lightbox-full') state.full = true;
                 }, 400);
             }
         }, 100));

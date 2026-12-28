@@ -126,6 +126,41 @@
         color: rgb(var(--og-ink));
     }
 
+    /* The photo view (lightbox block): the page tokens become the --og-viewer-* set, derived ones included. */
+    .og-viewer {
+        --og-canvas: var(--og-viewer-canvas);
+        --og-surface: var(--og-viewer-surface);
+        --og-ink: var(--og-viewer-ink);
+        --og-muted: var(--og-viewer-muted);
+        --og-line: var(--og-viewer-line);
+        --og-field: var(--og-viewer-muted);
+        --og-mark: var(--og-viewer-mark);
+        --og-on-mark: var(--og-viewer-canvas);
+        --og-primary: var(--og-viewer-ink);
+        --og-on-primary: var(--og-viewer-canvas);
+        background-color: rgb(var(--og-canvas));
+        color: rgb(var(--og-ink));
+    }
+    /* Full screen shows the photo on black in every theme: the core viewer values. */
+    .og-viewer.is-full {
+        --og-viewer-canvas: 0 0 0; --og-viewer-surface: 26 26 26; --og-viewer-ink: 255 255 255;
+        --og-viewer-muted: 179 179 179; --og-viewer-line: 51 51 51; --og-viewer-mark: 255 255 255;
+    }
+
+    /* A turning ring while something loads, in the text colour. It shows after 300 ms, so a quick load never flashes it. */
+    .og-spinner {
+        @apply inline-block h-7 w-7 rounded-full border-2 border-current border-e-transparent opacity-0;
+        animation: og-spin 0.8s linear infinite, og-appear 0s 300ms forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        /* Slower instead of the near-zero duration every other animation gets, which would make it flicker. */
+        .og-spinner,
+        :is(.og-btn, .og-btn-primary, .og-btn-secondary, .og-btn-danger)[aria-busy='true']::before {
+            animation-duration: 2.4s, 0s !important;
+        }
+    }
+
     .og-container {
         @apply mx-auto w-full max-w-screen-xl px-4 sm:px-6 lg:px-8;
     }
@@ -135,8 +170,15 @@
         overflow-wrap: anywhere;
     }
 
+    /* Busy (a form on its way, more albums loading): the button keeps its colour and a turning ring comes before the label. */
     .og-btn[aria-busy='true'] {
-        @apply pointer-events-none opacity-60;
+        @apply pointer-events-none;
+    }
+
+    .og-btn[aria-busy='true']::before {
+        @apply h-[1em] w-[1em] shrink-0 rounded-full border-2 border-current border-e-transparent;
+        content: '';
+        animation: og-spin 0.8s linear infinite;
     }
 
     .og-btn-primary {
@@ -156,8 +198,46 @@
         @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-og transition-colors sm:h-9 sm:w-9;
     }
 
+    /* Checkbox and radio. Checked, the box is primary. */
+    .og-checkbox,
+    .og-radio {
+        @apply relative border-field bg-canvas text-primary focus:ring-0 focus:ring-offset-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-45;
+    }
+
     .og-checkbox {
-        @apply rounded-og-sm border-muted/80 bg-canvas text-ink focus:ring-0 focus:ring-offset-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink;
+        @apply rounded-og-sm;
+    }
+
+    /* The tick and dot are masks in on-primary, not the forms plugin's white images, so they show on any primary (dark mode too). */
+    .og-checkbox:checked,
+    .og-radio:checked {
+        background-image: none;
+    }
+
+    .og-checkbox:checked::before,
+    .og-radio:checked::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: rgb(var(--og-on-primary));
+        -webkit-mask: var(--og-tick-mask) center / 100% 100% no-repeat;
+        mask: var(--og-tick-mask) center / 100% 100% no-repeat;
+    }
+
+    .og-checkbox:checked::before {
+        --og-tick-mask: url("data:image/svg+xml;charset=utf-8,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.207 4.793a1 1 0 0 1 0 1.414l-5 5a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L6.5 9.086l4.293-4.293a1 1 0 0 1 1.414 0z'/%3E%3C/svg%3E");
+    }
+
+    .og-radio:checked::before {
+        --og-tick-mask: url("data:image/svg+xml;charset=utf-8,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='8' cy='8' r='3'/%3E%3C/svg%3E");
+    }
+
+    /* With forced colours the forms plugin lets the browser draw checked controls, tick included. */
+    @media (forced-colors: active) {
+        .og-checkbox:checked::before,
+        .og-radio:checked::before {
+            content: none;
+        }
     }
 
     /* Keeps full-screen overlays (lightbox) clear of the notch and the home bar (needs viewport-fit=cover). */
@@ -166,7 +246,7 @@
     }
 
     .og-input {
-        @apply block rounded-og border-muted/80 bg-canvas text-ink placeholder:text-muted focus:border-ink focus:ring-0 aria-[invalid=true]:border-danger;
+        @apply block rounded-og border-field bg-canvas text-ink placeholder:text-muted focus:border-ink focus:ring-1 focus:ring-inset focus:ring-ink aria-[invalid=true]:border-danger aria-[invalid=true]:ring-danger disabled:cursor-not-allowed disabled:border-line disabled:bg-surface disabled:text-muted;
     }
 
     /*
@@ -232,5 +312,30 @@
     /* Profile picture or initials (x-avatar). */
     .og-avatar {
         @apply inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-line font-semibold leading-none text-ink;
+    }
+}
+
+/* The tooltip of icon-only buttons (resources/js/tooltip.js). Outside the layers: only the script uses the class, so Tailwind would drop it from the components layer. */
+.og-tooltip {
+    @apply pointer-events-auto fixed z-[60] whitespace-nowrap bg-ink px-2 py-1 text-micro font-medium text-canvas;
+    border-radius: min(calc(var(--og-radius) * 0.5), 4px);
+}
+
+/* Bridges the gap to the button, so the pointer can move onto the tooltip without closing it. */
+.og-tooltip::before {
+    content: '';
+    position: absolute;
+    inset: -6px 0;
+}
+
+@keyframes og-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes og-appear {
+    to {
+        opacity: 1;
     }
 }

@@ -3,6 +3,7 @@ import appearance from './appearance';
 import lightbox from './lightbox';
 import loadMore from './load-more';
 import './image-dialogs';
+import './tooltip';
 
 window.Alpine = Alpine;
 

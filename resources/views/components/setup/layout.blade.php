@@ -35,7 +35,7 @@
         <header class="border-b border-line">
             <div class="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4 sm:px-6">
                 <x-logo-mark class="h-7 w-7 shrink-0" />
-                <span class="text-[1.0625rem] font-semibold tracking-[-0.01em]">OpenGallery</span>
+                <span class="og-display text-body tracking-[-0.01em]">OpenGallery</span>
                 <span class="text-muted">{{ __('Setup') }}</span>
             </div>
         </header>

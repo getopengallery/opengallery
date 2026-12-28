@@ -41,7 +41,7 @@
             </div>
 
             <div>
-                <span class="inline-flex rounded-og shadow-sm rtl:flex-row-reverse">
+                <span class="inline-flex rounded-og rtl:flex-row-reverse">
                     @foreach (['prev', 'numbers', 'next'] as $part)
                         @if ($part === 'numbers')
                             @foreach ($elements as $element)
@@ -51,7 +51,7 @@
                                 @else
                                     @foreach ($element as $page => $url)
                                         @if ($page == $paginator->currentPage())
-                                            <span aria-current="page" class="{{ $cell }} -ml-px cursor-default bg-surface px-4 text-ink">{{ $page }}</span>
+                                            <span aria-current="page" class="{{ $cell }} -ml-px cursor-default bg-primary px-4 font-semibold text-on-primary">{{ $page }}</span>
                                         @else
                                             <a href="{{ $url }}" class="{{ $cell }} {{ $link }} -ml-px px-4 text-ink" aria-label="{{ __('Go to page :page', ['page' => $page]) }}">{{ $page }}</a>
                                         @endif

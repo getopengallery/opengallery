@@ -19,6 +19,6 @@
     @endif
 
     @if ($showName)
-        <span class="text-[1.0625rem] font-semibold tracking-[-0.01em]">{{ config('app.name') }}</span>
+        <span class="og-display text-body tracking-[-0.01em]">{{ config('app.name') }}</span>
     @endif
 </span>

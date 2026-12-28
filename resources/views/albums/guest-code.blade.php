@@ -63,7 +63,7 @@
                         pattern="[0-9]*"
                         @if ($index === 0) autocomplete="one-time-code" autofocus @else autocomplete="off" @endif
                         aria-label="{{ __('Digit :number of 6', ['number' => $index + 1]) }}"
-                        class="og-input h-14 w-full min-w-0 p-0 text-center text-2xl font-semibold tabular-nums"
+                        class="og-input h-14 w-full min-w-0 p-0 text-center text-heading font-semibold tabular-nums"
                     >
                 @endforeach
             </div>
