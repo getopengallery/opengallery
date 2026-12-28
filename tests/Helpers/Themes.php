@@ -5,6 +5,7 @@ use App\Extensions\ThemeManager;
 use App\Models\Album;
 use Filament\Support\Colors\Color;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\View;
 
 /** Uses the fixture themes in tests/Fixtures/themes ("plain" as default), optionally activating and booting $activate. */
@@ -17,6 +18,28 @@ function useFixtureThemes(?string $activate = null): ThemeManager
         $themes->activate($activate);
         $themes->boot();
     }
+
+    return $themes;
+}
+
+/**
+ * Writes the given theme.json manifests (by slug) to a temporary themes folder, binds a ThemeManager for it
+ * and activates $activate. Delete the folder afterwards with `File::deleteDirectory(app(ThemeManager::class)->path())`.
+ *
+ * @param  array<string, array<string, mixed>>  $manifests
+ */
+function useThemeManifests(array $manifests, string $activate): ThemeManager
+{
+    $root = storage_path('framework/testing/themes-'.uniqid());
+
+    foreach ($manifests as $slug => $manifest) {
+        File::ensureDirectoryExists("{$root}/{$slug}");
+        File::put("{$root}/{$slug}/theme.json", json_encode($manifest));
+    }
+
+    $themes = new ThemeManager($root, $activate);
+    app()->instance(ThemeManager::class, $themes);
+    $themes->activate($activate);
 
     return $themes;
 }
