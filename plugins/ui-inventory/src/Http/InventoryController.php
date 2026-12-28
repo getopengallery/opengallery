@@ -34,7 +34,7 @@ class InventoryController
     /** @var list<string> */
     public const FRAMES = [
         'menu', 'account', 'modal', 'crop', 'focus',
-        'lightbox', 'lightbox-info', 'lightbox-slideshow', 'lightbox-loading', 'lightbox-error',
+        'lightbox', 'lightbox-info', 'lightbox-slideshow', 'lightbox-loading', 'lightbox-error', 'lightbox-full',
         'landing', 'login', 'login-error', 'register', 'forgot-password', 'two-factor',
         'album-password', 'guest-code', 'expired', 'guest-expired', 'forbidden',
         'error-403', 'error-404', 'error-419', 'error-429', 'error-500', 'error-503',
