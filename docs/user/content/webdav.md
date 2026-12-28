@@ -17,6 +17,18 @@ The address is your site's address followed by `/dav`, for example `https://gall
 - **Linux**: enter the address in your file manager, usually as `davs://` followed by the site name and `/dav`.
 - **Apps** such as Cyberduck or WinSCP: choose WebDAV and enter the site name, the path `/dav` and your login.
 
+Opening the address in a web browser shows only a short XML message. That is expected: WebDAV is meant for file managers and apps, not for browsers.
+
+### If Finder or Windows cannot connect
+
+On a site that runs on Apache or LiteSpeed, macOS Finder and Windows cannot connect when the file `public/.htaccess` in the gallery's folder lacks the line below, even though the browser shows the XML message at `/dav`. The web server then redirects the folder address, and these programs do not follow that redirect. An administrator fixes it once by adding the line directly under the comment `# Redirect Trailing Slashes If Not A Folder...`:
+
+```apache
+RewriteCond %{REQUEST_URI} !/dav(/|$)
+```
+
+Updates keep your existing `public/.htaccess`, so they do not add the line for you. New installations already have it. Sites on nginx are not affected.
+
 ## What you see
 
 - **Folders** are the albums you may work on: your own, albums you work on as a collaborator (see [Working on an album together](sharing.md#working-on-an-album-together)) and, with the permission "Edit every album", all albums. Sub-albums appear inside their album, like in the album tree. Collections and the system albums ("Unsorted uploads", "Page images" and "Site images") never appear.
