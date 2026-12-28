@@ -179,7 +179,7 @@ jobs:
       # broker needs an app key.
       - name: Analyse the code
         env:
-          GALLERY_PLUGINS: example,face-tagging,identity-providers
+          GALLERY_PLUGINS: example,face-tagging,identity-providers,ui-inventory
         run: APP_KEY="base64:$(openssl rand -base64 32)" vendor/bin/phpstan analyse --memory-limit=1G --no-progress
 
       # Also stops release tags. An advisory without a fix goes into config.audit.ignore in composer.json.

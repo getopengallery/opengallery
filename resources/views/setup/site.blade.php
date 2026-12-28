@@ -29,7 +29,7 @@
                         <input type="checkbox" name="{{ $field }}" value="1" @checked(old($field, $values[$field]))
                             class="og-checkbox mt-1">
                         <span>
-                            <span class="block text-sm font-medium">{{ $label }}</span>
+                            <span class="block text-caption font-medium">{{ $label }}</span>
                             <span class="block text-caption text-muted">{{ $help }}</span>
                         </span>
                     </label>
@@ -96,7 +96,7 @@
                 <input type="hidden" name="update_checks" value="0">
                 <input type="checkbox" name="update_checks" value="1" x-model="checks" @checked(old('update_checks', $values['update_checks']))
                     class="og-checkbox mt-1">
-                <span class="block text-sm font-medium">{{ __('Check for new versions') }}</span>
+                <span class="block text-caption font-medium">{{ __('Check for new versions') }}</span>
             </label>
             <x-input-error :messages="$errors->get('update_checks')" class="mt-2" />
 

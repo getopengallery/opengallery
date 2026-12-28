@@ -1,0 +1,10 @@
+{
+    "name": "UI inventory (development only)",
+    "version": "0.1.0",
+    "description": "Shows every site and admin component in every theme and state, for design work. Opens only with APP_ENV=local and APP_DEBUG=true; it is left out of release builds.",
+    "author": "OpenGallery",
+    "autoload": {
+        "Plugins\\UiInventory\\": "src/"
+    },
+    "provider": "Plugins\\UiInventory\\UiInventoryServiceProvider"
+}

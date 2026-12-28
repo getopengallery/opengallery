@@ -15,4 +15,4 @@ Everything an administrator does by clicking through the admin belongs in the [u
 - [Architecture](architecture/README.md): how the code is put together, the access model, the data model and site settings.
 - [Extending OpenGallery](extending/README.md): writing plugins and themes, blocks, and languages and translations.
 - [Internals](internals/README.md): the media library and photo picker, uploads, the activity log and the admin UI conventions.
-- [Working on the core](contributing/README.md): the frontend build, testing, commands and schedule, demo data and writing documentation.
+- [Working on the core](contributing/README.md): the frontend build, testing, commands and schedule, demo data, the UI inventory and writing documentation.

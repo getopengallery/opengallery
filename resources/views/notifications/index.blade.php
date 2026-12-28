@@ -6,7 +6,7 @@
     <x-slot:title>{{ __('Notifications') }}</x-slot:title>
 
     <x-slot name="header">
-        <h1 class="text-heading font-semibold">{{ __('Notifications') }}</h1>
+        <h1 class="text-heading og-display">{{ __('Notifications') }}</h1>
     </x-slot>
 
     <div class="og-container">

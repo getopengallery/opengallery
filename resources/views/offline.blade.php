@@ -6,7 +6,7 @@
 <x-guest-layout>
     <x-slot:title>{{ __('You are offline') }}</x-slot:title>
 
-    <h1 class="text-heading font-semibold">{{ __('You are offline') }}</h1>
+    <h1 class="text-heading og-display">{{ __('You are offline') }}</h1>
     <p class="mt-2 text-muted">
         {{ __('This page could not be loaded because there is no internet connection. Check your connection and try again.') }}
     </p>

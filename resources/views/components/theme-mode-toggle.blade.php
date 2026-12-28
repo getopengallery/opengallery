@@ -7,7 +7,6 @@
         x-data
         @click="$store.appearance.toggle()"
         :aria-label="$store.appearance.isDark ? @js(__('Switch to light mode')) : @js(__('Switch to dark mode'))"
-        :title="$store.appearance.isDark ? @js(__('Switch to light mode')) : @js(__('Switch to dark mode'))"
         aria-label="{{ __('Switch between light and dark mode') }}"
         {{ $attributes->merge(['class' => 'og-icon-btn text-muted hover:bg-surface hover:text-ink']) }}>
     {{-- Shown in light mode: sun. In dark mode: moon. Pure CSS, so it is right before Alpine loads. --}}

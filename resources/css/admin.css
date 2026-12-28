@@ -25,6 +25,19 @@
     --og-radius: 6px;
 }
 
+/* Admin-only tokens. Themes set them in theme.json `variables`, because the admin cannot load a theme stylesheet. */
+:where(:root) {
+    --og-font-admin: 'Hanken Grotesk Variable'; /* the admin's font (fonts.css ships Hanken) */
+    --og-radius-photo: var(--og-radius); /* corners of the photo tiles only; the rest of the admin keeps Corners */
+    --og-photo-mat: 0px; /* surface around the photo inside a tile */
+    --og-mark-shape: var(--og-radius-photo); /* corners of the selection ring */
+    --og-mark-tilt: 0deg; /* rotation of the selection ring */
+    --og-selected-photo-scale: 0.88; /* how far a selected photo steps back inside its tile */
+}
+
+/* The admin's font comes from the token, not only from the panel's ->font(). */
+:root { --font-family: var(--og-font-admin); }
+
 /* Corners follow the theme ("Corners" setting / --og-radius); Filament's scale is derived from it. */
 :root {
     --radius-sm: calc(var(--og-radius) * 0.5);
@@ -52,9 +65,8 @@
 .fi-link.fi-color-primary { color: rgb(var(--og-ink)); }
 .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-grouped-border > .fi-sidebar-item-grouped-border-part { background-color: rgb(var(--og-ink)); }
 
-/* Field outlines: muted mixed into the canvas, about 3.5:1 against the field in light and dark. */
-:root { --og-field-line: color-mix(in srgb, rgb(var(--og-muted)) 80%, rgb(var(--og-canvas))); }
-.fi-input-wrp:not(.fi-disabled):not(.fi-invalid), .fi-checkbox-input:not(:checked):not(.fi-invalid), .fi-radio-input:not(:checked):not(.fi-invalid) { --tw-ring-color: var(--og-field-line); }
+/* Field outlines take the field token (core: muted, at least 3:1 against the field in light and dark). */
+.fi-input-wrp:not(.fi-disabled):not(.fi-invalid), .fi-checkbox-input:not(:checked):not(.fi-invalid), .fi-radio-input:not(:checked):not(.fi-invalid) { --tw-ring-color: rgb(var(--og-field)); }
 .fi-input::placeholder, .fi-fo-textarea textarea::placeholder, .fi-select-input .fi-select-input-placeholder { color: rgb(var(--og-muted)); }
 
 /* One focus style: ink. Controls take it through Filament's ring colour; ones with no ring of their own get an outline. */
@@ -90,18 +102,18 @@
 .fi-checkbox-input:checked, .fi-checkbox-input:indeterminate, .fi-radio-input:checked { background-image: none; }
 .fi-checkbox-input:checked::before, .fi-checkbox-input:indeterminate::before, .fi-radio-input:checked::before {
     content: ''; position: absolute; inset: 0; background-color: rgb(var(--og-on-primary));
-    -webkit-mask: var(--og-mark) center / 100% 100% no-repeat; mask: var(--og-mark) center / 100% 100% no-repeat;
+    -webkit-mask: var(--og-tick-mask) center / 100% 100% no-repeat; mask: var(--og-tick-mask) center / 100% 100% no-repeat;
 }
-.fi-checkbox-input:checked::before { --og-mark: url("data:image/svg+xml;charset=utf-8,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.207 4.793a1 1 0 0 1 0 1.414l-5 5a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L6.5 9.086l4.293-4.293a1 1 0 0 1 1.414 0z'/%3E%3C/svg%3E"); }
-.fi-checkbox-input:indeterminate::before { --og-mark: url("data:image/svg+xml;charset=utf-8,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4.5 6.75a1.25 1.25 0 0 0 0 2.5h7a1.25 1.25 0 0 0 0-2.5h-7z'/%3E%3C/svg%3E"); }
-.fi-radio-input:checked::before { --og-mark: url("data:image/svg+xml;charset=utf-8,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='8' cy='8' r='3'/%3E%3C/svg%3E"); }
+.fi-checkbox-input:checked::before { --og-tick-mask: url("data:image/svg+xml;charset=utf-8,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.207 4.793a1 1 0 0 1 0 1.414l-5 5a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L6.5 9.086l4.293-4.293a1 1 0 0 1 1.414 0z'/%3E%3C/svg%3E"); }
+.fi-checkbox-input:indeterminate::before { --og-tick-mask: url("data:image/svg+xml;charset=utf-8,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4.5 6.75a1.25 1.25 0 0 0 0 2.5h7a1.25 1.25 0 0 0 0-2.5h-7z'/%3E%3C/svg%3E"); }
+.fi-radio-input:checked::before { --og-tick-mask: url("data:image/svg+xml;charset=utf-8,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='8' cy='8' r='3'/%3E%3C/svg%3E"); }
 /* Invalid and disabled boxes are not filled with the accent, so their marks stay white. */
 .fi-checkbox-input.fi-invalid::before, .fi-radio-input.fi-invalid::before, .fi-checkbox-input:disabled::before, .fi-radio-input:disabled::before { background-color: white; }
 
 /* Switch: the on track is the accent itself, the knob is on-primary; the off track reaches the field outline contrast. */
 .fi-toggle.fi-toggle-on.fi-color-primary { background-color: rgb(var(--og-primary)); }
 .fi-toggle.fi-toggle-on.fi-color-primary > :first-child { background-color: rgb(var(--og-on-primary)); }
-.fi-toggle.fi-toggle-off { background-color: var(--og-field-line); }
+.fi-toggle.fi-toggle-off { background-color: rgb(var(--og-field)); }
 
 /* Page and table typography: quiet labels, calm subheading, figures that line up. */
 .fi-header-subheading { max-width: 40rem; font-size: 0.875rem; line-height: 1.375rem; color: rgb(var(--og-muted)); }
@@ -394,8 +406,13 @@ a.og-ledger-item:focus-visible { outline: 2px solid rgb(var(--og-ink)); outline-
 .fi-ta-record:has(.og-pick) > .fi-ta-record-checkbox,
 .fi-ta-ctn:has(.og-pick) .fi-ta-content-header .fi-ta-page-checkbox { display: none; }
 .fi-ta-ctn:has(.og-pick) .fi-ta-content-header:not(:has(select, button)) { display: none; }
-.fi-ta-record:has(.og-pick) { padding: 0.5rem; }
-.fi-ta-record:has(.og-pick .is-selected), .fi-ta-record:has(.og-pick.is-selected) { box-shadow: 0 0 0 2px rgb(var(--og-ink)); }
+.fi-ta-record:has(.og-pick) { position: relative; padding: 0.5rem; }
+/* Selected: a ring in the mark colour just outside the tile, in --og-mark-shape and --og-mark-tilt. */
+.fi-ta-record:has(.og-pick .is-selected), .fi-ta-record:has(.og-pick.is-selected) { overflow: visible; }
+.fi-ta-record:has(.og-pick .is-selected)::after, .fi-ta-record:has(.og-pick.is-selected)::after {
+    content: ''; position: absolute; inset: -2px; z-index: 2; pointer-events: none;
+    border: 2.5px solid rgb(var(--og-mark)); border-radius: var(--og-mark-shape); rotate: var(--og-mark-tilt);
+}
 
 .og-pick { position: relative; }
 .og-pick-photo {
@@ -404,7 +421,8 @@ a.og-ledger-item:focus-visible { outline: 2px solid rgb(var(--og-ink)); outline-
     width: 100%;
     aspect-ratio: 4 / 3;
     overflow: hidden;
-    border-radius: var(--radius-lg);
+    padding: var(--og-photo-mat);
+    border-radius: var(--og-radius-photo);
     background: rgb(var(--og-surface));
     cursor: pointer;
 }
@@ -412,6 +430,7 @@ a.og-ledger-item:focus-visible { outline: 2px solid rgb(var(--og-ink)); outline-
     width: 100%;
     height: 100%;
     object-fit: cover;
+    border-radius: calc(var(--og-radius-photo) * 0.5);
     transition: transform 120ms ease-out, border-radius 120ms ease-out;
 }
 .og-pick-empty { display: grid; place-items: center; height: 100%; font-size: 0.8125rem; color: rgb(var(--og-muted)); }
@@ -442,10 +461,10 @@ a.og-ledger-item:focus-visible { outline: 2px solid rgb(var(--og-ink)); outline-
 .og-pick-photo:focus-visible .og-pick-mark,
 .og-pick.is-selecting .og-pick-mark { opacity: 1; }
 
-/* Selected: the photo steps back inside a ring, with a filled check. */
-.og-pick.is-selected .og-pick-photo { background: rgb(var(--og-primary) / 0.18); }
-.og-pick.is-selected .og-pick-photo img { transform: scale(0.88); border-radius: var(--radius-md); }
-.og-pick.is-selected .og-pick-mark { background: rgb(var(--og-primary)); border-color: rgb(var(--og-primary)); color: rgb(var(--og-on-primary)); }
+/* Selected: the photo steps back on a tint of the mark, with a filled check that keeps its white edge on dark photos. */
+.og-pick.is-selected .og-pick-photo { background: rgb(var(--og-mark) / 0.14); }
+.og-pick.is-selected .og-pick-photo img { transform: scale(var(--og-selected-photo-scale)); border-radius: calc(var(--og-radius-photo) * 0.75); }
+.og-pick.is-selected .og-pick-mark { background: rgb(var(--og-mark)); color: rgb(var(--og-on-mark)); }
 .dark .og-pick.is-selected .og-pick-mark { box-shadow: 0 0 0 2px rgb(0 0 0 / 0.4); }
 
 .og-pick-cover {
@@ -494,7 +513,7 @@ a.og-ledger-item:focus-visible { outline: 2px solid rgb(var(--og-ink)); outline-
 
 /* Media picker field (MediaPickerField) */
 .og-mfield, .og-mfield-body { display: flex; flex-direction: column; gap: 0.75rem; }
-.og-mfield-frame { display: grid; place-items: center; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--radius-lg); background: rgb(var(--og-surface)); outline: 1px dashed rgb(var(--og-line)); outline-offset: -1px; }
+.og-mfield-frame { display: grid; place-items: center; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--og-radius-photo); background: rgb(var(--og-surface)); outline: 1px dashed rgb(var(--og-line)); outline-offset: -1px; }
 .og-mfield-frame img { width: 100%; height: 100%; object-fit: cover; }
 .og-mfield-frame:has(img) { outline: none; }
 .og-mfield-empty { padding: 1rem; text-align: center; }
@@ -504,7 +523,7 @@ a.og-ledger-item:focus-visible { outline: 2px solid rgb(var(--og-ink)); outline-
 .og-mfield-grid::after, .fi-ta-content-grid:has(.og-pick.is-compact)::after { content: ''; display: var(--og-row-spacer, block); flex: 999 1 0; }
 .og-mfield-thumb, .fi-ta-record:has(.og-pick.is-compact) { flex: var(--r, 1.5) 1 var(--og-basis, calc(var(--r, 1.5) * var(--row))); min-width: 0; }
 .og-mfield-grid { --row: 110px; scroll-margin-top: 5rem; }
-.og-mfield-thumb { position: relative; aspect-ratio: var(--r, 1.5); border-radius: var(--radius-lg); overflow: hidden; background: rgb(var(--og-surface)); }
+.og-mfield-thumb { position: relative; aspect-ratio: var(--r, 1.5); border-radius: var(--og-radius-photo); overflow: hidden; background: rgb(var(--og-surface)); }
 .og-mfield-thumb img { width: 100%; height: 100%; object-fit: cover; }
 .og-mfield-remove { position: absolute; top: 0.25rem; right: 0.25rem; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 9999px; background: rgb(0 0 0 / 0.6); color: #fff; }
 .og-mfield-remove svg { width: 0.75rem; height: 0.75rem; }
@@ -717,19 +736,20 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
 /* Dragging into order: the handle sits on the photo instead of beside it. */
 .fi-ta-record:has(.og-pick.is-compact) > .fi-ta-reorder-handle { position: absolute; top: 0.375rem; left: 0.375rem; z-index: 1; margin: 0; border-radius: 9999px; background: rgb(255 255 255 / 0.92); color: #1a1a1a; box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); }
 .fi-ta-record:has(.og-pick.is-compact):has(> .fi-ta-reorder-handle) .og-pick-mark { display: none; }
-.fi-ta-record:has(.og-pick.is-compact) { padding: 0; border-radius: var(--radius-lg); overflow: hidden; box-shadow: none; background: transparent; }
-.fi-ta-record:has(.og-pick.is-compact.is-selected) { box-shadow: 0 0 0 2px rgb(var(--og-ink)); }
+.fi-ta-record:has(.og-pick.is-compact) { padding: 0; border-radius: var(--og-radius-photo); overflow: visible; box-shadow: none; background: transparent; }
 .fi-ta-record:has(.og-pick.is-compact) .fi-ta-record-content-ctn,
 .fi-ta-record:has(.og-pick.is-compact) .fi-ta-record-content { padding: 0; }
-.og-pick.is-compact .og-pick-photo { border-radius: var(--radius-lg); }
+.og-pick.is-compact .og-pick-photo { padding: calc(var(--og-photo-mat) / 2); }
+/* The caption sits on the photo, inside the mat (half a mat in compact tiles). */
 .og-pick-caption {
-    position: absolute; inset-inline: 0; bottom: 0;
+    position: absolute; inset-inline: var(--og-photo-mat); bottom: var(--og-photo-mat);
     padding: 1.25rem 0.5rem 0.375rem;
     background: linear-gradient(to top, rgb(0 0 0 / 0.65), transparent);
     color: #fff; font-size: 0.75rem; font-weight: 500; text-align: start;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     pointer-events: none;
 }
+.og-pick.is-compact .og-pick-caption { inset-inline: calc(var(--og-photo-mat) / 2); bottom: calc(var(--og-photo-mat) / 2); }
 /* In a compact tile the cover badge sits in the caption, clear of the "open" button. */
 .og-pick-caption .og-pick-cover { position: static; display: inline-block; margin-inline-end: 0.375rem; padding: 0 0.375rem; font-size: 0.6875rem; line-height: 1.125rem; background: rgb(255 255 255 / 0.9); color: #1a1a1a; }
 

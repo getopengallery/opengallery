@@ -19,7 +19,7 @@
         @csrf
 
         <fieldset>
-            <legend class="text-sm font-medium text-ink">{{ __('Database type') }}</legend>
+            <legend class="text-caption font-medium text-ink">{{ __('Database type') }}</legend>
             <div class="mt-2 grid gap-2">
                 @foreach ($drivers as $driver)
                     <x-choice name="connection" :value="$driver" x-model="connection" :label="$labels[$driver][0]"

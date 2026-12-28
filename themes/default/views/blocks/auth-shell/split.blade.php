@@ -21,7 +21,7 @@
             <img src="{{ $image }}" alt="" class="absolute inset-0 h-full w-full object-cover">
         @endif
         @if ($caption)
-            <p class="absolute bottom-6 start-6 end-6 text-sm text-white drop-shadow-[0_1px_2px_rgb(0_0_0/0.6)]">{{ $caption }}</p>
+            <p class="absolute bottom-6 start-6 end-6 text-caption text-white drop-shadow-[0_1px_2px_rgb(0_0_0/0.6)]">{{ $caption }}</p>
         @endif
     </div>
 </div>

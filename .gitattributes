@@ -23,6 +23,8 @@
 /phpstan.neon export-ignore
 /phpunit.xml export-ignore
 /plugins/*/tests export-ignore
+# Development-only plugin: the component inventory for design work.
+/plugins/ui-inventory export-ignore
 /tests export-ignore
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore

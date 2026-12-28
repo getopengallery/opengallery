@@ -43,7 +43,7 @@
                             <input type="hidden" name="crop[h]" x-bind:value="crop.h">
                         </span>
                     </template>
-                    <button type="button" class="og-link text-sm text-muted hover:text-ink" x-cloak x-show="preview" x-on:click="adjust()">{{ __('Adjust') }}</button>
+                    <button type="button" class="og-link text-caption text-muted hover:text-ink" x-cloak x-show="preview" x-on:click="adjust()">{{ __('Adjust') }}</button>
                     <x-primary-button x-cloak x-show="preview">{{ __('Save picture') }}</x-primary-button>
                 </form>
 
@@ -51,7 +51,7 @@
                     <form method="post" action="{{ route('profile.avatar.destroy') }}" x-show="! preview">
                         @csrf
                         @method('delete')
-                        <button type="submit" class="og-link text-sm text-muted hover:text-ink max-sm:inline-flex max-sm:min-h-11 max-sm:items-center">{{ __('Remove') }}</button>
+                        <button type="submit" class="og-link text-caption text-muted hover:text-ink max-sm:inline-flex max-sm:min-h-11 max-sm:items-center">{{ __('Remove') }}</button>
                     </form>
                 @endif
 

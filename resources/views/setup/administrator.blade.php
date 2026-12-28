@@ -3,9 +3,9 @@
         <p class="mt-3 text-muted">{{ __('Your administrator account is ready:') }}</p>
         <p class="mt-4 rounded-og bg-surface px-4 py-3">
             <span class="font-medium">{{ $existing->name }}</span>
-            <span class="block text-sm text-muted">{{ $existing->email }}</span>
+            <span class="block text-caption text-muted">{{ $existing->email }}</span>
         </p>
-        <p class="mt-4 text-sm text-muted">{{ __('More people can be added later in the admin area under Users.') }}</p>
+        <p class="mt-4 text-caption text-muted">{{ __('More people can be added later in the admin area under Users.') }}</p>
         <a href="{{ route('setup.site') }}" class="og-btn-primary mt-8">{{ __('Continue') }}</a>
     @else
         <p class="mt-3 text-muted">

@@ -2,7 +2,7 @@
     <x-slot:title>{{ __('Profile') }}</x-slot:title>
 
     <x-slot name="header">
-        <h1 class="text-heading font-semibold">{{ __('Profile') }}</h1>
+        <h1 class="text-heading og-display">{{ __('Profile') }}</h1>
     </x-slot>
 
     <div class="og-container">

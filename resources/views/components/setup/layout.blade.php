@@ -35,7 +35,7 @@
         <header class="border-b border-line">
             <div class="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4 sm:px-6">
                 <x-logo-mark class="h-7 w-7 shrink-0" />
-                <span class="text-[1.0625rem] font-semibold tracking-[-0.01em]">OpenGallery</span>
+                <span class="og-display text-body tracking-[-0.01em]">OpenGallery</span>
                 <span class="text-muted">{{ __('Setup') }}</span>
             </div>
         </header>
@@ -57,13 +57,13 @@
                         @endphp
                         <li>
                             @if ($canOpen)
-                                <a href="{{ route($item->route()) }}" class="flex items-center gap-3 rounded-og px-2 py-1.5 text-sm text-ink hover:bg-surface">
+                                <a href="{{ route($item->route()) }}" class="flex items-center gap-3 rounded-og px-2 py-1.5 text-caption text-ink hover:bg-surface">
                                     @include('setup.partials.step-badge')
                                     {{ $item->label() }}
                                 </a>
                             @else
                                 <span @if ($isCurrent) aria-current="step" @endif @class([
-                                    'flex items-center gap-3 rounded-og px-2 py-1.5 text-sm',
+                                    'flex items-center gap-3 rounded-og px-2 py-1.5 text-caption',
                                     'font-semibold text-ink' => $isCurrent,
                                     'text-muted' => ! $isCurrent,
                                 ])>
@@ -77,7 +77,7 @@
             </nav>
 
             <main class="max-w-xl">
-                <h1 class="text-heading font-semibold">{{ $title }}</h1>
+                <h1 class="text-heading og-display">{{ $title }}</h1>
                 {{ $slot }}
             </main>
         </div>

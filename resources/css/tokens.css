@@ -1,9 +1,31 @@
 /*
- * Overlay and elevation tokens, shared by the site (app.css) and the admin
- * (admin.css). :where() keeps them below the active theme's :root variables,
- * which are printed before the stylesheet in the admin.
+ * Tokens with a default derived from others, and the overlay and elevation
+ * tokens, shared by the site (app.css) and the admin (admin.css). :where()
+ * keeps them below the active theme's :root variables, which are printed
+ * before the stylesheet in the admin.
+ *
+ * A derived default (var(--og-muted)) is resolved on :root, so it follows the
+ * theme and dark mode, but not a class that swaps the page tokens further
+ * down: such a class (.og-header) must declare it again.
  */
 :where(:root) {
+    --og-field: var(--og-muted); /* borders of fields, checkboxes and the off switch; at least 3:1 */
+    --og-mark: var(--og-ink); /* selected, current and favourite; never buttons, text or focus */
+    --og-on-mark: var(--og-canvas); /* a tick or icon on the mark */
+
+    /* The photo view (lightbox): today's black, whatever the page colours. */
+    --og-viewer-canvas: 0 0 0;
+    --og-viewer-surface: 26 26 26;
+    --og-viewer-ink: 255 255 255;
+    --og-viewer-muted: 179 179 179;
+    --og-viewer-line: 51 51 51;
+    --og-viewer-mark: var(--og-viewer-ink);
+
+    /* Headings with the og-display class. The stretch only works with a font that has a width axis. */
+    --og-font-display: var(--og-font-sans);
+    --og-font-display-weight: 600;
+    --og-font-display-stretch: 100%;
+
     --og-scrim: 0 0 0 / 0.5; /* behind dialogs, sheets and drawers */
     --og-scrim-strong: 0 0 0 / 0.85; /* behind an enlarged image */
     --og-shadow-pop: 0 8px 24px rgb(0 0 0 / 0.12); /* menus and popovers */
