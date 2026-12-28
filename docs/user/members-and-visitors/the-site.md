@@ -143,7 +143,7 @@ A page that does not exist (404), a page that expired because the form stayed op
 
 ## Forms
 
-A form can only be sent once: after you click its button, the button dims until the next page has loaded.
+A form can only be sent once: after you click its button, a turning ring shows in it until the next page has loaded.
 
 ## Pages
 
