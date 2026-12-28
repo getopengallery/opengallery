@@ -102,10 +102,14 @@ class WebDavController extends Controller
 
         $response = $server->httpResponse;
         $body = $response->getBody();
+        $length = $response->getHeader('Content-Length');
 
-        return new StreamedResponse(function () use ($body) {
+        return new StreamedResponse(function () use ($body, $length) {
             if (is_resource($body)) {
-                fpassthru($body);
+                // A part of a file (206) stops at Content-Length, not at the end of the file.
+                $output = fopen('php://output', 'wb');
+                stream_copy_to_stream($body, $output, $length === null ? null : (int) $length);
+                fclose($output);
                 fclose($body);
             } elseif (is_string($body)) {
                 echo $body;

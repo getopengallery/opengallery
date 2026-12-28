@@ -159,6 +159,18 @@ describe('the photos', function () {
             ->and($stranger->fresh()->trashed())->toBeFalse();
     });
 
+    it('sends only the requested part of a photo, as Finder asks for it', function () {
+        $user = webdavUser();
+        $album = Album::factory()->for($user, 'owner')->create(['title' => 'Holiday']);
+        galleryPhoto($album, $user, 'photo.jpg');
+        $full = dav('GET', 'Holiday/photo.jpg', $user)->streamedContent();
+
+        $part = dav('GET', 'Holiday/photo.jpg', $user, server: ['HTTP_RANGE' => 'bytes=5-14']);
+
+        $part->assertStatus(206)->assertHeader('Content-Range', 'bytes 5-14/'.strlen($full));
+        expect($part->streamedContent())->toBe(substr($full, 5, 10));
+    });
+
     it('uploads like Windows and Finder do, and finds the photo again under the name sent', function (string $jpeg) {
         $user = webdavUser();
         Album::factory()->for($user, 'owner')->create(['title' => 'Holiday']);
