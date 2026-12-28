@@ -92,9 +92,9 @@
             </div>
 
             {{-- The photos the viewer holds (this page's, and neighbouring pages once loaded), at their shape; the open one is ringed in the mark.
-                 One tab stop: the arrow keys step through the photos and focus follows. --}}
+                 One tab stop: the arrow keys step through the photos and focus follows. Centred while they fit; "safe" keeps the first one reachable once they scroll. --}}
             <div x-ref="strip" x-show="! full && items.length > 1" role="group" aria-label="{{ __('Photos') }}"
-                 class="og-viewer-strip flex shrink-0 items-center gap-1 overflow-x-auto px-3 pb-4 pt-2 [scrollbar-color:rgb(var(--og-line))_transparent] [scrollbar-width:thin] sm:px-4 sm:pt-2.5">
+                 class="og-viewer-strip flex shrink-0 items-center gap-1 overflow-x-auto [justify-content:safe_center] px-3 pb-4 pt-2 [scrollbar-color:rgb(var(--og-line))_transparent] [scrollbar-width:thin] sm:px-4 sm:pt-2.5">
                 <template x-for="(item, i) in items">
                     <button type="button" @click="show(i, i < index ? -1 : 1)" :tabindex="i === index ? 0 : -1" :aria-current="i === index && 'true'" :aria-label="item.title || @js(__('Photo'))"
                             class="group relative h-12 shrink-0 rounded-sm bg-surface sm:h-14" :class="i === index && 'mx-1 ring-2 ring-mark ring-offset-2 ring-offset-canvas'" :style="{ aspectRatio: item.ratio || 1 }">
