@@ -23,8 +23,9 @@
                     <a class="og-link rounded-og text-caption text-muted hover:text-ink max-sm:inline-flex max-sm:min-h-11 max-sm:items-center" href="{{ route('password.request') }}">{{ __('Forgot password?') }}</a>
                 @endif
             </div>
-            <x-text-input id="password" class="mt-1.5 w-full" type="password" name="password" required autocomplete="current-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+            <x-text-input id="password" class="mt-1.5 w-full" type="password" name="password" required autocomplete="current-password"
+                :aria-describedby="$errors->has('password') ? 'password-error' : null" :aria-invalid="$errors->has('password') ? 'true' : null" />
+            <x-input-error id="password-error" :messages="$errors->get('password')" class="mt-2" />
         </div>
 
         <label for="remember_me" class="flex items-center gap-2 text-caption text-muted">

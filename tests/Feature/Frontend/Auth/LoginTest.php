@@ -33,6 +33,21 @@ describe('the login page', function () {
     });
 });
 
+describe('a rejected password', function () {
+    it('is tied to its field for screen readers, and only then', function () {
+        $this->get(route('login', ['local' => 1]))
+            ->assertOk()
+            ->assertDontSee('aria-invalid', false)
+            ->assertDontSee('aria-describedby="password-error"', false);
+
+        $this->from(route('login', ['local' => 1]))->followingRedirects()
+            ->post(route('login'), ['email' => 'someone@example.com', 'password' => ''])
+            ->assertSeeHtml('aria-describedby="password-error"')
+            ->assertSeeHtml('aria-invalid="true"')
+            ->assertSeeHtml('id="password-error"');
+    });
+});
+
 describe('logging in', function () {
     it('logs in with the right password and opens the dashboard', function () {
         $user = User::factory()->create();

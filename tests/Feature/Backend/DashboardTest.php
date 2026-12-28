@@ -287,7 +287,7 @@ describe('personal widgets', function () {
         Livewire::test(RecentUploads::class)
             ->assertSee('Mine')
             ->assertDontSee('Someone else')
-            ->assertSee('1 in the last 7 days');
+            ->assertSee('1 new upload in the last 7 days');
     });
 });
 

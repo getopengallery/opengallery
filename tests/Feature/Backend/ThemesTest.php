@@ -20,6 +20,8 @@ describe('with the installed themes', function () {
 
         $page = Livewire::test(Themes::class);
         $table = $page->instance()->getTable();
+        // The colour cell is a link, so it carries the theme's name for screen readers.
+        $page->assertSeeHtml('<span class="fi-sr-only">Scrapbook</span>');
         expect($table->getRecordUrl($page->instance()->getTableRecord('default')))->toBe(ThemeSettings::getUrl(['theme' => 'default']));
 
         // The active theme is marked instead of offering to activate it again.

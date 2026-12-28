@@ -47,6 +47,11 @@
     --og-caption-font: 500 1.6rem/1.1 var(--og-font-hand);
 }
 
+:where(.dark) {
+    --og-print: 238 235 228;
+    --og-pen: 169 193 240;
+}
+
 /* ---- Page, type and controls ------------------------------------------ */
 
 body {
@@ -121,6 +126,21 @@ button:focus-visible {
     rotate: 0deg;
 }
 
+/* On phones a member's three header icons leave the sticker just too little room for a two-word name. */
+@media (max-width: 639px) {
+    .sb-header-bar { gap: 0.75rem; }
+    .sb-logo-sticker { padding-inline: 0.55rem 0.7rem; }
+}
+
+/* The sticker stays a light print in dark mode, so it keeps the light-mode logo. */
+.dark .sb-logo-sticker img:first-of-type {
+    display: block;
+}
+
+.dark .sb-logo-sticker img + img {
+    display: none;
+}
+
 .sb-nav {
     flex-wrap: wrap;
     align-items: center;
@@ -176,6 +196,12 @@ button:focus-visible {
 
 .sb-page-header h1 ~ p {
     margin-top: 1rem;
+}
+
+/* The title is inline (for the stripe), so a back link before it would share its line. */
+.sb-page-header a:has(+ h1) {
+    display: flex;
+    width: fit-content;
 }
 
 /* When and where, as a rubber stamp beside the title. */

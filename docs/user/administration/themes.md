@@ -120,7 +120,7 @@ Add your own CSS to fine-tune the site. It applies to the site only, not to the 
 
 ## Customizing the Scrapbook theme
 
-Scrapbook looks like a scrapbook kept calm and modern: white prints with handwritten captions, strips of washi tape, a highlighter stripe under the headings and dotted paper. It uses its own lettering (Bricolage Grotesque and Caveat) that is delivered with the theme, so visitors need no fonts of their own.
+Scrapbook looks like a scrapbook kept calm and modern: white prints with handwritten captions, strips of washi tape, a highlighter stripe under the headings and dotted paper. It uses its own lettering (Bricolage Grotesque and Caveat) that is delivered with the theme, so visitors need no fonts of their own. The logo sits on a light paper sticker in the header and on the login page. The sticker stays light in dark mode, so Scrapbook keeps showing your normal logo there and ignores the [logo for dark mode](settings.md#identity).
 
 ![The Scrapbook theme: white prints with handwritten captions on dotted paper](../../assets/themes-scrapbook.webp)
 

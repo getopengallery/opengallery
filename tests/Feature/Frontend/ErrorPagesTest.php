@@ -44,3 +44,11 @@ it('lets the server error and maintenance pages follow the site\'s light or dark
     expect(view('errors.500')->render())->toContain('filament:theme:mode')
         ->and(view('errors.503')->render())->toContain('filament:theme:mode');
 });
+
+it('lets the Scrapbook not-found page follow the site\'s light or dark choice', function () {
+    useTheme('scrapbook');
+
+    $this->get('/this-page-does-not-exist')
+        ->assertNotFound()
+        ->assertSee('filament:theme:mode', false);
+});

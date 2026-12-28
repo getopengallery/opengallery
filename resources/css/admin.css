@@ -67,7 +67,8 @@
 
 /* Field outlines take the field token (core: muted, at least 3:1 against the field in light and dark). */
 .fi-input-wrp:not(.fi-disabled):not(.fi-invalid), .fi-checkbox-input:not(:checked):not(.fi-invalid), .fi-radio-input:not(:checked):not(.fi-invalid) { --tw-ring-color: rgb(var(--og-field)); }
-.fi-input::placeholder, .fi-fo-textarea textarea::placeholder, .fi-select-input .fi-select-input-placeholder { color: rgb(var(--og-muted)); }
+/* Placeholders, also the empty-value ones in tables and infolists (Filament's gray-400 is below 4.5:1). */
+.fi-input::placeholder, .fi-fo-textarea textarea::placeholder, .fi-select-input .fi-select-input-placeholder, .fi-ta-placeholder, .fi-in-placeholder { color: rgb(var(--og-muted)); }
 
 /* One focus style: ink. Controls take it through Filament's ring colour; ones with no ring of their own get an outline. */
 .fi-input-wrp:not(.fi-disabled):not(.fi-invalid):not(:has(.fi-input-wrp-actions :focus)):focus-within,
