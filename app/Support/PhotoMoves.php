@@ -36,7 +36,8 @@ class PhotoMoves
         }
 
         $moved = 0;
-        $next = (int) Photo::withTrashed()->where('album_id', $album->id)->max('sort_order');
+        $first = null;
+        $start = $next = (int) Photo::withTrashed()->where('album_id', $album->id)->max('sort_order');
         $leftCovers = [];
 
         foreach (array_chunk(array_values(array_unique($photoIds)), self::CHUNK) as $chunk) {
@@ -84,6 +85,8 @@ class PhotoMoves
                 $leftCovers[$photo->album_id][] = $photo->id;
             }
 
+            $first ??= $photos->first()?->id;
+
             $moved += $photos->count();
         }
 
@@ -100,7 +103,11 @@ class PhotoMoves
         }
 
         if ($album->cover_photo_id === null || ! $album->photos()->whereKey($album->cover_photo_id)->exists()) {
-            $album->updateQuietly(['cover_photo_id' => $album->photos()->value('photos.id')]);
+            // As if moved one at a time: the first of the photos it had (up to $start) and the
+            // first to arrive, or else the first arrival not in the trash.
+            $album->updateQuietly(['cover_photo_id' => $album->photos()
+                ->where(fn ($query) => $query->where('photos.sort_order', '<=', $start)->orWhere('photos.id', $first))->value('photos.id')
+                ?? Photo::where('album_id', $album->id)->where('sort_order', '>', $start)->orderBy('sort_order')->value('id')]);
         }
 
         return $moved;

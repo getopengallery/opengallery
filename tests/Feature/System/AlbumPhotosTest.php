@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\PhotoOrder;
 use App\Models\Album;
 use App\Models\Photo;
 use App\Models\Pivots\CollectionPhoto;
@@ -102,6 +103,19 @@ describe('adding photos', function () {
         expect($album->fresh()->cover_photo_id)->toBe($first->id)
             ->and($from->fresh()->cover_photo_id)->toBe($second->id);
     });
+
+    it('gives an empty album without a cover the one the first photo to arrive would get, whatever its photo order', function (bool $firstInTrash) {
+        $from = Album::factory()->create();
+        [$b, $a, $c] = collect(['B', 'A', 'C'])->map(fn (string $title) => Photo::factory()->inAlbum($from)->create(['title' => $title]))->all();
+        if ($firstInTrash) {
+            $b->delete();
+        }
+        $album = Album::factory()->create(['photo_order' => PhotoOrder::TitleAsc, 'cover_photo_id' => null]);
+
+        $album->addPhotos([$b->id, $c->id, $a->id]);
+
+        expect($album->fresh()->cover_photo_id)->toBe($firstInTrash ? $c->id : $b->id);
+    })->with(['first one is shown' => false, 'first one is in the trash' => true]);
 
     it('finds a cover for a collection when another request takes the new one out meanwhile', function () {
         $photos = Photo::factory()->count(4)->create();
