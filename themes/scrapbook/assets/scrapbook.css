@@ -107,6 +107,8 @@ button:focus-visible {
     align-items: center;
     padding: 0.5rem 0.9rem 0.5rem 0.7rem;
     border-radius: 6px;
+    /* The logo is text-ink, which turns light in dark mode while the sticker stays a light print. */
+    --og-ink: var(--og-on-pop);
     background-color: rgb(var(--og-print));
     color: rgb(var(--og-on-pop));
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 6px 14px -8px rgb(0 0 0 / 0.3);
@@ -642,6 +644,20 @@ a.sb-pager-page:hover {
 .sb-pager-page[aria-current='page'] {
     background-color: rgb(var(--og-pop-2));
     color: rgb(var(--og-on-pop));
+}
+
+/* 44px touch targets on phones, like core's buttons (max-sm:min-h-11). */
+@media (max-width: 639px) {
+    .sb-chip,
+    .sb-pager-page,
+    .sb-pager-gap {
+        height: 2.75rem;
+    }
+
+    .sb-pager-page,
+    .sb-pager-gap {
+        min-width: 2.75rem;
+    }
 }
 
 /* ---- Empty state --------------------------------------------------------- */
