@@ -105,6 +105,16 @@ body:has(.sl-hero) .sl-header {
     background-color: transparent;
 }
 
+/* With the phone menu open the header takes its normal colours back, so the links never sit on the photograph. */
+body:has(.sl-hero) .sl-header:has([aria-controls='site-menu'][aria-expanded='true']) {
+    --og-header-ink: inherit;
+    --og-header-muted: inherit;
+    --og-header-canvas: inherit;
+    --og-header-surface: inherit;
+    --og-header-line: inherit;
+    background-color: rgb(var(--og-canvas));
+}
+
 /* ---- Featured photograph and introduction ---------------------------------- */
 
 .sl-hero {
@@ -229,19 +239,20 @@ body:has(.sl-hero) .sl-header {
     line-height: 1.6;
 }
 
-/* The owner's buttons turn into quiet text links. */
-.sl-page-header .og-btn-primary,
-.sl-page-header .og-btn-secondary {
+/* The owner's buttons turn into quiet text links; the search form's button stays a button. */
+.sl-page-header a.og-btn-primary,
+.sl-page-header a.og-btn-secondary {
     padding: 0;
     border-radius: 0;
     background: none;
+    box-shadow: none;
     color: rgb(var(--og-ink));
     font-size: 0.875rem;
     font-weight: 500;
 }
 
-.sl-page-header .og-btn-primary:hover,
-.sl-page-header .og-btn-secondary:hover {
+.sl-page-header a.og-btn-primary:hover,
+.sl-page-header a.og-btn-secondary:hover {
     background: none;
     text-decoration: underline;
     text-underline-offset: 4px;
