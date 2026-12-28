@@ -121,6 +121,15 @@ button:focus-visible {
     rotate: 0deg;
 }
 
+/* The sticker stays a light print in dark mode, so it keeps the light-mode logo. */
+.dark .sb-logo-sticker img:first-of-type {
+    display: block;
+}
+
+.dark .sb-logo-sticker img + img {
+    display: none;
+}
+
 .sb-nav {
     flex-wrap: wrap;
     align-items: center;
