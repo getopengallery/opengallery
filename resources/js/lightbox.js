@@ -17,7 +17,15 @@
  * the heart (items carry `favorite`: {url, active}), the "i" panel (items
  * carry `info`: camera details) and the slideshow (seconds per photo).
  *
- * @param {{id: number, src: string, title: string|null, description: string|null, taken: string|null, download?: string|null, favorite?: {url: string, active: boolean}|null, info?: {label: string, value: string}[]|null, footer?: {text: string|null, note: string|null, license: {name: string, title: string|null, url: string|null}|null}|null, position?: number, total?: number, page?: string, previousPage?: string, nextPage?: string, previousItems?: string, nextItems?: string}[]} items
+ * Full screen shows the photo only, on black, with every tool still in the bar.
+ * It also asks the browser for real full screen where it can (not on iPhone).
+ * Esc or the browser's own exit brings the view back; Close ends both.
+ *
+ * The strip shows the photos the viewer holds (`thumb`, `ratio`). It is one
+ * tab stop: only the open photo's frame can be tabbed to, and focus follows
+ * the arrow keys while it is in the strip.
+ *
+ * @param {{id: number, src: string, thumb?: string, ratio?: number, title: string|null, description: string|null, taken: string|null, download?: string|null, favorite?: {url: string, active: boolean}|null, info?: {label: string, value: string}[]|null, footer?: {text: string|null, note: string|null, license: {name: string, title: string|null, url: string|null}|null}|null, position?: number, total?: number, page?: string, previousPage?: string, nextPage?: string, previousItems?: string, nextItems?: string}[]} items
  */
 export default (items) => {
     /** Neighbouring pages being loaded or loaded: address => Promise of items. */
@@ -65,6 +73,7 @@ export default (items) => {
         infoOpen: false,
         playing: false,
         timer: null,
+        full: false,
 
         configure(options) {
             this.slideshow = Boolean(options?.slideshow);
@@ -115,6 +124,7 @@ export default (items) => {
             }
 
             this.pause();
+            this.exitFull();
             this.infoOpen = false;
             this.index = null;
             document.body.classList.remove('overflow-hidden');
@@ -155,6 +165,11 @@ export default (items) => {
             this.preload(index - delta);
             this.prefetch();
             this.remember();
+            this.$nextTick(() => {
+                const frame = this.$refs.strip?.querySelector('[aria-current]');
+                frame?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                if (this.$refs.strip?.contains(document.activeElement)) frame?.focus();
+            });
         },
 
         /** Add the neighbouring page's photos and show the first (or last) of them. */
@@ -212,6 +227,23 @@ export default (items) => {
             } finally {
                 this.favoriteBusy = false;
             }
+        },
+
+        enterFull() {
+            this.full = true;
+            // The Full screen button is hidden now, so focus moves to Close.
+            this.$nextTick(() => this.$refs.close?.focus());
+            this.$refs.viewer.requestFullscreen?.().catch(() => {});
+        },
+
+        exitFull() {
+            this.full = false;
+            if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        },
+
+        /** The browser keeps Esc for leaving real full screen, so the view comes back from here. */
+        onFullscreenChange() {
+            if (!document.fullscreenElement) this.full = false;
         },
 
         play() {
@@ -297,7 +329,7 @@ export default (items) => {
 
         /** Keep Tab inside the viewer (it is aria-modal). */
         keepFocus(event) {
-            const focusable = [...(this.$refs.viewer?.querySelectorAll('a[href], button') ?? [])].filter((element) => element.getClientRects().length);
+            const focusable = [...(this.$refs.viewer?.querySelectorAll('a[href], button:not([tabindex="-1"])') ?? [])].filter((element) => element.getClientRects().length);
             if (!focusable.length) return;
 
             const at = focusable.indexOf(document.activeElement);
@@ -311,6 +343,7 @@ export default (items) => {
             if (event.key === 'Tab') this.keepFocus(event);
             if (event.key === 'Escape') {
                 if (this.infoOpen) this.infoOpen = false;
+                else if (this.full) this.exitFull();
                 else this.close();
             }
             if (event.key === ' ' && this.slideshow && !event.target.closest?.('button, a, input, textarea')) {
