@@ -65,6 +65,7 @@ Default looks like a contact sheet: the photos lie on a cool grey page, and the 
 - **Use my own colours**: set your own colours for light and dark mode. Colours you leave empty keep the palette's.
   - **Field borders**: the outlines of inputs, checkboxes and radio buttons and the track of a switch that is off, on the site and in the admin.
   - **Marks**: only for "selected, current and favourite": the ring and tick of a selected photo in the admin's photo grids, the current photo in the strip under a photo, and a filled favourite heart. The tick takes the text or the background colour, whichever stands out more against your mark, in light and dark mode. If you set a light mark only, dark mode uses it too.
+  - **Header background**, **Header text** and **Header lines**: the colours of the bar at the top of every page, its menus and the phone menu. Colours you leave empty keep the palette's header colours, for example Experimental's orange. A header background alone is enough: the header text then becomes the page's text colour or the page's background colour, whichever stands out more against it, and the hover colour and the secondary links and icons follow. A header text you pick wins, and the secondary links and icons use it too. This works separately for light and dark mode. If you set a light colour only, dark mode uses it too, as with the other colours.
   - Field borders and marks need at least 3:1 contrast against the background to be seen: a pale yellow mark on white makes a faint ring.
 - **Corners**: From the palette, Square, Slightly rounded or Rounded.
 - **Typeface**: From the palette, Hanken Grotesk, System or Serif. System and Serif use fonts already on the visitor's device.
@@ -169,7 +170,7 @@ The transparent header needs a reasonably recent browser. In an older one the he
 ### Colours
 
 - **Palette**: Grey wall (the default, a cool grey page) or Linen (a warm, stone-coloured page that keeps the dark grey wall in dark mode). Sites that had the former White palette selected now show the grey wall; nothing needs to be changed.
-- **Use my own colours**: set your own page, text, secondary text, line and field border colours. Field borders are the outlines of inputs, checkboxes and radio buttons and the track of a switch that is off; they need at least 3:1 contrast against the background to be seen. Salon has no mark colour.
+- **Use my own colours**: set your own page, text, secondary text, line, field border, header background and header text colours. Field borders are the outlines of inputs, checkboxes and radio buttons and the track of a switch that is off; they need at least 3:1 contrast against the background to be seen. Salon has no mark colour. The header colours work as described for the [Default theme](#colours), but Salon has no header lines. On the home page the header stays transparent with white text over the featured photograph, whatever colours you pick; they apply on every other page and while the phone menu is open.
 
 ### Home page
 
