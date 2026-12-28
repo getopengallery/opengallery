@@ -23,8 +23,6 @@
         "--og-font-display-weight": "650",
         "--og-font-display-stretch": "72%",
         "--og-font-admin": "'Archivo'",
-        "--og-photo-mat": "12px",
-        "--og-selected-photo-scale": "1",
         "--og-viewer-canvas": "var(--og-canvas)",
         "--og-viewer-surface": "var(--og-surface)",
         "--og-viewer-ink": "var(--og-ink)",
