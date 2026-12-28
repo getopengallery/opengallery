@@ -134,9 +134,9 @@ class ThemeSettings extends Page
         $values = $this->form->getState();
 
         foreach ($themes->settingFields($this->theme) as $field) {
-            // A picked button clicked again is no longer picked: that keeps the default.
+            // A choice left empty (a button unpicked by a second click) keeps what was saved.
             if (in_array($field['type'], ['select', 'layout', 'palette'], true) && array_key_exists($field['key'], $values) && $values[$field['key']] === null) {
-                $values[$field['key']] = $field['default'] ?? null;
+                $values[$field['key']] = $previous[$field['key']] ?? $field['default'] ?? null;
             }
 
             if ($field['type'] !== 'image' || ! array_key_exists($field['key'], $values)) {
@@ -215,6 +215,11 @@ class ThemeSettings extends Page
             'css' => CodeEditor::make($key)->language(Language::Css),
             default => TextInput::make($key),
         };
+
+        if ($component instanceof ToggleButtons) {
+            // A second click on the picked button would unpick it: drop that click.
+            $component->extraAttributes(['x-on:click.capture' => "\$event.target.closest('[aria-pressed=true]') && \$event.stopPropagation()"], merge: true);
+        }
 
         if ($component instanceof Grid) {
             $component->columnSpanFull();
