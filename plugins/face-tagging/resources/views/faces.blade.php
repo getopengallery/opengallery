@@ -1,9 +1,9 @@
 <x-filament-panels::page>
     {{-- What the admin styles (resources/css/admin.css) do not cover: a cut-out face instead of a whole photo, the scan progress, and the toolbar order those styles only give to tables with filter chips (this block is only on this page). --}}
     <style>
-        .og-face-crop { position: absolute; inset: 0; overflow: hidden; transition: transform 120ms ease-out, border-radius 120ms ease-out; }
+        .og-face-crop { position: absolute; inset: calc(var(--og-photo-mat) / 2); overflow: hidden; transition: transform 120ms ease-out, border-radius 120ms ease-out; }
         .og-face-crop img { position: absolute; max-width: none; }
-        .og-pick.is-selected .og-face-crop { transform: scale(0.88); border-radius: var(--radius-md); }
+        .og-pick.is-selected .og-face-crop { transform: scale(var(--og-selected-photo-scale)); border-radius: calc(var(--og-radius-photo) * 0.75); }
         .og-pick.is-selected .og-pick-photo .og-face-crop img { transform: none; border-radius: 0; }
         span.og-pick-photo { cursor: default; }
         button.og-pick-open { cursor: pointer; }
