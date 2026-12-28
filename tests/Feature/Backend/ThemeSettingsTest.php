@@ -138,7 +138,9 @@ describe('as an admin', function () {
         Livewire::withQueryParams(['theme' => 'salon'])->test(ThemeSettings::class)
             ->assertSee('Landing page')
             ->assertSee('(when registration is open)')
-            ->assertSee('Login and registration');
+            ->assertSee('Login and registration')
+            ->assertSee('Heading typeface')
+            ->assertSee('Photo view');
     });
 
     it('saves the Scrapbook settings, including CSS values bound to its own tokens', function () {

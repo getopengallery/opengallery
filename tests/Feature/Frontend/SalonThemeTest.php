@@ -157,6 +157,27 @@ it('lets the photo filter setting replace the unfiltered default in the CSS vari
     expect($themes->cssVariables())->toContain('--og-photo-filter: grayscale(1) contrast(1.05);')->not->toContain('--og-photo-filter: none;');
 });
 
+it('sets the serif heading typeface, and the black viewer colours only while the photo view is always dark', function () {
+    $themes = useTheme('salon', ['heading_font' => 'serif', 'photo_view' => 'dark']);
+
+    $this->get(route('home'))
+        ->assertSee("--og-font-display: ui-serif, Georgia, 'Times New Roman', serif;", false)
+        ->assertSee('--og-font-display-weight: 400;', false)
+        ->assertDontSee('--og-font-display-weight: 650;', false)
+        ->assertSee('--og-viewer-canvas: 0 0 0;', false)
+        ->assertSee('--og-viewer-mark: var(--og-viewer-ink);', false)
+        ->assertDontSee('--og-viewer-canvas: var(--og-canvas);', false);
+
+    $themes->saveOptions('salon', ['heading_font' => '', 'photo_view' => '']);
+
+    $this->get(route('home'))
+        ->assertSee("--og-font-display: 'Archivo'", false)
+        ->assertSee('--og-font-display-weight: 650;', false)
+        ->assertDontSee('ui-serif', false)
+        ->assertDontSee('--og-viewer-canvas: 0 0 0;', false)
+        ->assertSee('--og-viewer-canvas: var(--og-canvas);', false); // the viewer follows the page colours
+});
+
 it('shows photographs as an exhibition when chosen', function () {
     $themes = useTheme('salon', ['photo_grid_layout' => 'exhibition']);
     $album = scrapbookAlbumWithPhoto();
