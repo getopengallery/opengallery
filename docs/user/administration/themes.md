@@ -42,7 +42,7 @@ Each theme decides which of these it offers, so the settings page looks differen
 
 OpenGallery comes with three themes. Each one keeps its own settings.
 
-- **Default**: a plain, neutral look with palettes, header, footer, landing page and login layouts. See [Customizing the Default theme](#customizing-the-default-theme).
+- **Default**: a plain, neutral look like a contact sheet, with palettes, header, footer, landing page and login layouts. See [Customizing the Default theme](#customizing-the-default-theme).
 - **Scrapbook**: a calm, modern take on a scrapbook, with white prints and handwritten captions. See [Customizing the Scrapbook theme](#customizing-the-scrapbook-theme).
 - **Salon**: a quiet portfolio with one big featured photograph. See [Customizing the Salon theme](#customizing-the-salon-theme).
 
@@ -52,16 +52,16 @@ Settings you saved for Default or Scrapbook before they got their current look a
 
 The Default theme shows what themes can do and has the settings below. Other themes may offer different ones. Click **Save** when you are done (it stays in view at the bottom while you scroll, and you are warned before leaving with unsaved changes), or **View site** to check the result.
 
-Default has a calm finish: soft grey borders and dividers, a solid header, in the header colour of the palette, that stays visible while scrolling, covers that zoom in slightly when you point at them or move the keyboard focus to them, and a collection (an album that contains other albums) drawn as a small stack of sheets behind the cover. On the dark photo at the top of the landing page, the keyboard focus shows as a white ring. The page navigation under long lists is a row of rounded page numbers. The home page shows a line under **Albums** that counts every listed album and its photos, for example "12 albums and 340 photos", and, while tagging is on, tag chips that filter the albums.
+Default looks like a contact sheet: the photos lie on a cool grey page, and the header, cards, panels and fields are white sheets on it (dark grey in dark mode). A red pen marks what is selected, current or a favourite. Photos in the admin's media library have square corners, and an album without a cover shows a photo icon. It has a calm finish: soft grey borders and dividers, a solid header, in the header colour of the palette, that stays visible while scrolling, covers that zoom in slightly when you point at them or move the keyboard focus to them, and a collection (an album that contains other albums) drawn as a small stack of sheets behind the cover. On the dark photo at the top of the landing page, the keyboard focus shows as a white ring. The page navigation under long lists is a row of rounded page numbers. The home page shows a line under **Albums** that counts every listed album and its photos, for example "12 albums and 340 photos", and, while tagging is on, tag chips that filter the albums.
 
 ![The settings of the Default theme, starting with colours and the header](../../assets/themes-settings.webp)
 
 ### Colours
 
 - **Palette**: a set of matching light and dark colours:
-  - **Black and white**: a quiet frame that never tints your photos.
-  - **Moss**: muted greens.
-  - **Experimental**: an orange header in the colour of the OpenGallery logo, warm paper, orange buttons (both with dark text), rounder corners and a serif typeface. It shows that a palette can change more than colours.
+  - **Black and white**: the contact-sheet look, a quiet frame that never tints your photos. Selected photos and favourites are marked in red.
+  - **Moss**: muted greens, on a white page. Its green is also the mark.
+  - **Experimental**: an orange header in the colour of the OpenGallery logo, warm paper, orange buttons (both with dark text), rounder corners and a serif typeface. It shows that a palette can change more than colours. Its mark is the dark text colour, because its orange is too pale to be seen on its page.
 - **Use my own colours**: set your own colours for light and dark mode. Colours you leave empty keep the palette's.
   - **Field borders**: the outlines of inputs, checkboxes and radio buttons and the track of a switch that is off, on the site and in the admin.
   - **Marks**: only for "selected, current and favourite": the ring and tick of a selected photo in the admin's photo grids, the current photo in the strip under a photo, and a filled favourite heart. The tick takes the text or the background colour, whichever stands out more against your mark, in light and dark mode. If you set a light mark only, dark mode uses it too.
@@ -70,6 +70,10 @@ Default has a calm finish: soft grey borders and dividers, a solid header, in th
 - **Typeface**: From the palette, Hanken Grotesk, System or Serif. System and Serif use fonts already on the visitor's device.
 
 Corners and Typeface start at "From the palette", so a palette like Experimental can bring its own. Pick a value to use it with every palette.
+
+In every palette the photo view uses the colours of the page: a light table in light mode and a dark page in dark mode, with the top bar, arrows and information panel as sheets and a red ring around the current photo in the strip. Full screen stays black. Text meets 4.5:1 contrast and field borders and marks 3:1 on the page and on the sheets. Colours you set under **Use my own colours** still replace the palette's, and the photo view follows them.
+
+After updating to a version with this look, a site on the Default theme looks different: a grey page, a light photo view and red marks instead of black ones. Moss and Experimental keep their own pages and borders. Settings and custom colours are kept.
 
 ### Header
 
