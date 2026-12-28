@@ -160,7 +160,7 @@ The newest album is shown only on the first page of the home page, only when no 
 
 ## Customizing the Salon theme
 
-Salon is a quiet portfolio: light, widely spaced lettering (Jost, delivered with the theme), your name in spaced capitals, and one photograph at a time. On the home page a full-width featured photograph fills the top of the page, with the header laid transparently over it, followed by a short introduction and a numbered index of square album cells.
+Salon is a quiet portfolio on a grey wall: square corners, narrow Archivo lettering for headings, and one photograph at a time. On the home page a full-width featured photograph fills the top of the page, with the header laid transparently over it, followed by a short introduction and a numbered index of square album cells, each cover sitting on a light mat.
 
 The transparent header needs a reasonably recent browser. In an older one the header simply sits above the photograph.
 
@@ -168,7 +168,7 @@ The transparent header needs a reasonably recent browser. In an older one the he
 
 ### Colours
 
-- **Palette**: White or Linen (a warm, off-white page).
+- **Palette**: Grey wall (the default, a cool grey page) or Linen (a warm, stone-coloured page that keeps the dark grey wall in dark mode). Sites that had the former White palette selected now show the grey wall; nothing needs to be changed.
 - **Use my own colours**: set your own page, text, secondary text, line and field border colours. Field borders are the outlines of inputs, checkboxes and radio buttons and the track of a switch that is off; they need at least 3:1 contrast against the background to be seen. Salon has no mark colour.
 
 ### Home page
@@ -188,6 +188,8 @@ The transparent header needs a reasonably recent browser. In an older one the he
 - **Photo layout**: One column (each photograph on its own), Pairs (two side by side) or Exhibition (a rhythm of large, paired and small photographs, each with its number and title).
 - **Photographs in**: Colour (the default) or Black and white. Black and white applies to the featured photograph, the covers and the photographs on the site, but not to the full-size view.
 - **Custom CSS**: as in the Default theme.
+
+The photo view uses the page colours, with its bar under the photo (see [Albums and photos](../members-and-visitors/the-site.md#albums-and-photos)). The admin area uses Archivo too and shows the photos of the media library on a light mat.
 
 On an album's page, a quiet bar with the album's buttons (shown only to the people who may use them) sits above the title, and a short list of Place, Year and Photographs stands beside it. At the foot of the page, **Next series** leads to the next album. Under the album index, **Show 24 more albums** adds the next albums in place; the page navigation below remains for visitors without JavaScript.
 

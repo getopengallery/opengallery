@@ -50,7 +50,7 @@ In the Salon theme, **Next series** at the foot of an album's page leads to the 
 
 Adding `#slideshow` to an album's address opens the photo viewer on the first photo and starts the slideshow, while the slideshow is turned on. Scrapbook uses it for **Start the slideshow** in the newest-album spread, shown when the album has more than one photo.
 
-Click a photo to view it large, on a dark background (the Default theme uses its page colours instead: a light grey table in light mode, dark grey in dark mode; full screen is always black) with its title and its position in the album (for example "62 / 140", counted across all pages). Below the photo, the viewer shows its description and the date it was taken, when there are any; an administrator can choose another detail, such as the image name, the license or the camera settings, or nothing (see [Photo information](../administration/settings.md#photo-information)). A long description scrolls below the photo, and a long title never hides the position. Photos and galleries placed in a page show nothing below the photo. In this view:
+Click a photo to view it large, on a dark background (the Default and Salon themes use their page colours instead: light grey in light mode, dark grey in dark mode; full screen is always black) with its title and its position in the album (for example "62 / 140", counted across all pages). Below the photo, the viewer shows its description and the date it was taken, when there are any; an administrator can choose another detail, such as the image name, the license or the camera settings, or nothing (see [Photo information](../administration/settings.md#photo-information)). A long description scrolls below the photo, and a long title never hides the position. Photos and galleries placed in a page show nothing below the photo. In this view:
 
 - the arrows on the sides, the left and right arrow keys, or swiping left and right on a phone or tablet move to the next or previous photo;
 - tapping or clicking the photo shows the next one;
@@ -68,6 +68,8 @@ Administrators can turn the heart, the **i** button and the slideshow off in the
 While a photo is open, the address in the browser points to that photo. Copy it to send someone a link that opens the album at this photo; reloading the page keeps it open too.
 
 The buttons are large enough to tap on a phone, and the photo view keeps clear of the notch and the home bar. Full-screen cover layouts of the start and login pages fit the visible screen, so they do not run under the browser's address bar.
+
+In the Salon theme the photo view has its own layout. The bar with the title, the position and the buttons sits under the photo: the previous and next buttons are round buttons at its start, and the slideshow, **i**, heart, download and close buttons are round buttons at its end. On a phone the bar has the title above and the buttons below, the close button moves to the top right corner and the previous and next buttons sit at the bottom left. From 640 pixels wide, the photo information opens as a column beside the photo; on a phone it stays a sheet from the bottom. Salon has no strip of photos and no **Full screen** button.
 
 ![A photo opened large on the site](../../assets/site-lightbox.webp)
 
