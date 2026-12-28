@@ -170,6 +170,79 @@
             ]
         },
         {
+            "key": "landing",
+            "label": "theme-salon::settings.sections.landing.label",
+            "description": "theme-salon::settings.sections.landing.description",
+            "fields": [
+                {
+                    "key": "landing_layout",
+                    "type": "layout",
+                    "label": "theme-salon::settings.fields.landing_layout.label",
+                    "block": "landing",
+                    "default": "default",
+                    "options": {
+                        "default": "theme-salon::settings.fields.landing_layout.options.text_only",
+                        "split": "theme-salon::settings.fields.landing_layout.options.text_and_image",
+                        "cover": "theme-salon::settings.fields.landing_layout.options.full_screen_image"
+                    }
+                },
+                {
+                    "key": "landing_heading",
+                    "type": "text",
+                    "label": "theme-salon::settings.fields.landing_heading.label",
+                    "help": "theme-salon::settings.fields.landing_heading.help"
+                },
+                {
+                    "key": "landing_text",
+                    "type": "textarea",
+                    "label": "theme-salon::settings.fields.landing_text.label"
+                },
+                {
+                    "key": "landing_image",
+                    "type": "image",
+                    "label": "theme-salon::settings.fields.landing_image.label",
+                    "help": "theme-salon::settings.fields.landing_image.help"
+                },
+                {
+                    "key": "landing_show_register",
+                    "type": "toggle",
+                    "label": "theme-salon::settings.fields.landing_show_register.label",
+                    "default": false,
+                    "help": "theme-salon::settings.fields.landing_show_register.help"
+                }
+            ]
+        },
+        {
+            "key": "auth",
+            "label": "theme-salon::settings.sections.auth.label",
+            "fields": [
+                {
+                    "key": "auth_layout",
+                    "type": "layout",
+                    "label": "theme-salon::settings.fields.auth_layout.label",
+                    "block": "auth-shell",
+                    "default": "default",
+                    "options": {
+                        "default": "theme-salon::settings.fields.auth_layout.options.centered",
+                        "split": "theme-salon::settings.fields.auth_layout.options.beside_a_photo",
+                        "cover": "theme-salon::settings.fields.auth_layout.options.on_a_photo"
+                    }
+                },
+                {
+                    "key": "auth_image",
+                    "type": "image",
+                    "label": "theme-salon::settings.fields.auth_image.label",
+                    "help": "theme-salon::settings.fields.auth_image.help"
+                },
+                {
+                    "key": "auth_caption",
+                    "type": "text",
+                    "label": "theme-salon::settings.fields.auth_caption.label",
+                    "help": "theme-salon::settings.fields.auth_caption.help"
+                }
+            ]
+        },
+        {
             "key": "header",
             "label": "theme-salon::settings.sections.header.label",
             "fields": [

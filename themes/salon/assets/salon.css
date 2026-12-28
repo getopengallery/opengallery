@@ -19,6 +19,7 @@
 }
 
 .sl-hero-img,
+.sl-print,
 .sl-cover,
 .sl-figure-link img {
     filter: var(--og-photo-filter);
@@ -223,6 +224,124 @@ body:has(.sl-hero) .sl-header:has([aria-controls='site-menu'][aria-expanded='tru
 .sl-index-title {
     color: rgb(var(--og-ink));
     font-size: 1.125rem;
+}
+
+/* ---- Landing page and login, the layouts with a photograph ---------------- */
+
+/* A photograph shown whole on the wall, at its own proportions. */
+.sl-print {
+    display: block;
+    max-width: 100%;
+    max-height: 75vh;
+    max-height: 75svh;
+    width: auto;
+    height: auto;
+}
+
+.sl-landing-split {
+    display: grid;
+    align-items: center;
+    gap: 3rem;
+    min-height: calc(100vh - 14rem);
+    min-height: calc(100svh - 14rem);
+    padding: 3rem 1.25rem;
+}
+
+@media (min-width: 1024px) {
+    .sl-landing-split {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: 5rem;
+        padding-inline: 3.5rem;
+    }
+
+    .sl-landing-split .sl-print { justify-self: center; }
+}
+
+/* Runs into the footer (the main area's bottom padding); dark without a photograph, so the white text stays readable. */
+.sl-landing-hero {
+    margin-bottom: -6rem;
+    background-color: rgb(30 30 30);
+}
+
+/* A deeper shade at the bottom, under the text. */
+.sl-landing-hero::after {
+    background: linear-gradient(180deg, rgb(0 0 0 / 0.35) 0%, transparent 24%, transparent 40%, rgb(0 0 0 / 0.6) 100%);
+}
+
+.sl-landing-copy {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 1;
+    padding: 0 1.25rem 4rem;
+}
+
+@media (min-width: 1024px) {
+    .sl-landing-copy { padding: 0 3.5rem 5rem; }
+}
+
+.sl-auth-split {
+    display: grid;
+    min-height: 100vh;
+    min-height: 100svh;
+}
+
+.sl-auth-figure {
+    display: none;
+}
+
+@media (min-width: 1024px) {
+    .sl-auth-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+
+    .sl-auth-figure {
+        display: grid;
+        align-content: center;
+        justify-content: center;
+        gap: 0.75rem;
+        padding: 4rem 3.5rem;
+    }
+}
+
+/* As wide as the photograph, like a label on the wall. */
+.sl-auth-figure figcaption {
+    width: 0;
+    min-width: 100%;
+    color: rgb(var(--og-muted));
+    font-size: 0.875rem;
+}
+
+.sl-auth-cover {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100svh;
+    background-color: rgb(30 30 30);
+    color: #fff;
+}
+
+.sl-auth-cover .sl-hero-img { z-index: -1; }
+
+/* A soft shade at the bottom keeps the caption readable. */
+.sl-auth-cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, transparent 70%, rgb(0 0 0 / 0.35) 100%);
+}
+
+.sl-auth-panel {
+    width: 100%;
+    max-width: 28rem;
+    padding: 2rem;
+    background-color: rgb(var(--og-canvas));
+    color: rgb(var(--og-ink));
+}
+
+@media (min-width: 640px) {
+    .sl-auth-panel { padding: 2.5rem; }
 }
 
 /* ---- Page header ----------------------------------------------------------- */
