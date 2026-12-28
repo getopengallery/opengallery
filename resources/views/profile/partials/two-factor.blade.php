@@ -9,14 +9,14 @@
         :text="__('After your password, a code from an app on your phone is asked for. A stolen password is then not enough to sign in.')" />
 
     @if (session('status') === 'two-factor-off')
-        <p class="mt-4 text-sm text-muted" role="status">{{ __('Two-factor sign-in is off.') }}</p>
+        <p class="mt-4 text-caption text-muted" role="status">{{ __('Two-factor sign-in is off.') }}</p>
     @endif
 
     @if ($enabled)
         <p class="mt-4 font-medium text-ink">{{ __('Two-factor sign-in is on.') }}</p>
 
         @if (session('showRecoveryCodes'))
-            <div class="mt-4 rounded-og border border-line bg-surface p-4 text-sm" role="status">
+            <div class="mt-4 rounded-og border border-line bg-surface p-4 text-caption" role="status">
                 <p class="font-semibold text-ink">{{ __('Save your recovery codes') }}</p>
                 <p class="mt-1 text-muted">{{ __('Each code signs you in once if you lose your phone. Keep them somewhere safe: they are only shown now.') }}</p>
                 <ul class="mt-3 grid gap-1 font-mono text-ink sm:grid-cols-2">
@@ -26,7 +26,7 @@
                 </ul>
             </div>
         @else
-            <p class="mt-1 text-sm text-muted">{{ trans_choice('You have :count recovery code left.|You have :count recovery codes left.', count($user->recoveryCodes())) }}</p>
+            <p class="mt-1 text-caption text-muted">{{ trans_choice('You have :count recovery code left.|You have :count recovery codes left.', count($user->recoveryCodes())) }}</p>
         @endif
 
         <div class="mt-4 flex flex-wrap gap-3">
@@ -54,14 +54,14 @@
             'button' => __('Turn off two-factor sign-in'),
         ])
     @elseif ($settingUp)
-        <p class="mt-4 text-sm text-ink">{{ __('Scan this QR code with an authenticator app, then enter the code the app shows.') }}</p>
+        <p class="mt-4 text-caption text-ink">{{ __('Scan this QR code with an authenticator app, then enter the code the app shows.') }}</p>
 
         {{-- White in every theme: scanners need a light border around a QR code. --}}
         <div class="mt-4 inline-block rounded-og bg-white p-4" role="img" aria-label="{{ __('QR code for your authenticator app') }}">
             {!! $user->twoFactorQrCodeSvg() !!}
         </div>
 
-        <p class="mt-3 text-sm text-muted">
+        <p class="mt-3 text-caption text-muted">
             {{ __('Cannot scan it? Enter this key in the app:') }}
             <code class="break-all font-mono text-ink">{{ \App\Support\TwoFactor::setUpKey($user) }}</code>
         </p>

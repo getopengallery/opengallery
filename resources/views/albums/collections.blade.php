@@ -4,7 +4,7 @@
 
     <x-slot name="header">
         <x-back-link :href="route('home')">{{ __('Albums') }}</x-back-link>
-        <h1 class="text-heading font-semibold">{{ __('Collections') }}</h1>
+        <h1 class="text-heading og-display">{{ __('Collections') }}</h1>
     </x-slot>
 
     <div class="og-container">

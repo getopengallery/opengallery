@@ -29,11 +29,12 @@
 
 <h3 class="inv-sub">Type scale</h3>
 <div class="inv-stack">
-    <x-ui-inventory::spec label="text-heading font-semibold"><p class="text-heading font-semibold">{{ \Plugins\UiInventory\Fixtures::LONG_TITLE }}</p></x-ui-inventory::spec>
-    <x-ui-inventory::spec label="text-title font-semibold"><p class="text-title font-semibold">{{ __('Albums') }} · {{ \Plugins\UiInventory\Fixtures::LONG_WORD }}</p></x-ui-inventory::spec>
+    <x-ui-inventory::spec label="text-display og-display (landing)"><p class="text-display og-display text-balance">{{ config('app.name') }}</p></x-ui-inventory::spec>
+    <x-ui-inventory::spec label="text-heading og-display"><p class="text-heading og-display">{{ \Plugins\UiInventory\Fixtures::LONG_TITLE }}</p></x-ui-inventory::spec>
+    <x-ui-inventory::spec label="text-title og-display"><p class="text-title og-display">{{ __('Albums') }} · {{ \Plugins\UiInventory\Fixtures::LONG_WORD }}</p></x-ui-inventory::spec>
     <x-ui-inventory::spec label="text-body"><p class="text-body max-w-2xl">Die Bilder vom Sommerfest zeigen das Kinderprogramm, die Tombola und das Abschlussfeuerwerk über dem Marktplatz. Sie wurden von vielen Helferinnen und Helfern aufgenommen und hier gesammelt.</p></x-ui-inventory::spec>
-    <x-ui-inventory::spec label="text-sm"><p class="text-sm">{{ __('It may have moved, or the link is wrong.') }}</p></x-ui-inventory::spec>
     <x-ui-inventory::spec label="text-caption text-muted"><p class="text-caption text-muted">{{ trans_choice('{0} Empty|{1} :count photo|[2,*] :count photos', 128) }} · 12.08.2026</p></x-ui-inventory::spec>
+    <x-ui-inventory::spec label="text-micro"><p class="text-micro tabular-nums">99+</p></x-ui-inventory::spec>
 </div>
 
 <h3 class="inv-sub">Radius and depth</h3>

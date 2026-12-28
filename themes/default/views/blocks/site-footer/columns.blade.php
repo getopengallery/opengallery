@@ -5,7 +5,7 @@
 @endphp
 
 <footer class="border-t border-line bg-surface">
-    <div class="og-container grid gap-10 py-12 text-sm sm:grid-cols-[2fr_1fr_1fr]">
+    <div class="og-container grid gap-10 py-12 text-caption sm:grid-cols-[2fr_1fr_1fr]">
         <div class="space-y-4">
             <x-application-logo />
             @if ($text)

@@ -5,7 +5,7 @@
 --}}
 @if ($paginator->hasPages())
     @php
-        $cell = 'inline-flex items-center tabular-nums border border-line py-2 text-sm font-medium leading-5';
+        $cell = 'inline-flex items-center tabular-nums border border-line py-2 text-caption font-medium leading-5';
         $link = 'bg-canvas transition duration-150 ease-in-out hover:bg-surface';
         $arrows = [
             'prev' => [$paginator->previousPageUrl(), __('pagination.previous'), 'rounded-l-og', 'M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z'],
@@ -28,7 +28,7 @@
         <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between sm:gap-2">
 
             <div>
-                <p class="text-sm leading-5 text-muted">
+                <p class="text-caption leading-5 text-muted">
                     @php
                         $number = fn (int $value): string => '<span class="font-medium tabular-nums text-ink">'.$value.'</span>';
                     @endphp
@@ -41,7 +41,7 @@
             </div>
 
             <div>
-                <span class="inline-flex rounded-og shadow-sm rtl:flex-row-reverse">
+                <span class="inline-flex rounded-og rtl:flex-row-reverse">
                     @foreach (['prev', 'numbers', 'next'] as $part)
                         @if ($part === 'numbers')
                             @foreach ($elements as $element)
@@ -51,7 +51,7 @@
                                 @else
                                     @foreach ($element as $page => $url)
                                         @if ($page == $paginator->currentPage())
-                                            <span aria-current="page" class="{{ $cell }} -ml-px cursor-default bg-surface px-4 text-ink">{{ $page }}</span>
+                                            <span aria-current="page" class="{{ $cell }} -ml-px cursor-default bg-primary px-4 font-semibold text-on-primary">{{ $page }}</span>
                                         @else
                                             <a href="{{ $url }}" class="{{ $cell }} {{ $link }} -ml-px px-4 text-ink" aria-label="{{ __('Go to page :page', ['page' => $page]) }}">{{ $page }}</a>
                                         @endif

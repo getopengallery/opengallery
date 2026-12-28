@@ -44,7 +44,7 @@
     <x-ui-inventory::spec label=".og-checkbox off / on / focus / disabled" source="auth/login">
         <div class="inv-stack">
             @foreach ([[], ['checked' => true], ['data-inv-force' => 'focus-visible'], ['disabled' => true, 'checked' => true]] as $i => $attributes)
-                <label class="flex items-center gap-2 text-sm text-muted">
+                <label class="flex items-center gap-2 text-caption text-muted">
                     <input type="checkbox" class="og-checkbox" name="inv-check-{{ $i }}" {{ new \Illuminate\View\ComponentAttributeBag($attributes) }}>
                     {{ __('Keep me logged in') }}
                 </label>

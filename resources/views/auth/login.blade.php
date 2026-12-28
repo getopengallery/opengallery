@@ -1,7 +1,7 @@
 <x-guest-layout>
     <x-slot:title>{{ __('Log in') }}</x-slot:title>
 
-    <h1 class="text-heading font-semibold">{{ __('Log in') }}</h1>
+    <h1 class="text-heading og-display">{{ __('Log in') }}</h1>
     @if (config('gallery.registration_enabled'))
         <p class="mt-2 text-muted">
             {{ __('New here?') }}
@@ -20,14 +20,14 @@
             <div class="flex items-baseline justify-between">
                 <x-input-label for="password" :value="__('Password')" />
                 @if (Route::has('password.request'))
-                    <a class="og-link rounded-og text-sm text-muted hover:text-ink max-sm:inline-flex max-sm:min-h-11 max-sm:items-center" href="{{ route('password.request') }}">{{ __('Forgot password?') }}</a>
+                    <a class="og-link rounded-og text-caption text-muted hover:text-ink max-sm:inline-flex max-sm:min-h-11 max-sm:items-center" href="{{ route('password.request') }}">{{ __('Forgot password?') }}</a>
                 @endif
             </div>
             <x-text-input id="password" class="mt-1.5 w-full" type="password" name="password" required autocomplete="current-password" />
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
-        <label for="remember_me" class="flex items-center gap-2 text-sm text-muted">
+        <label for="remember_me" class="flex items-center gap-2 text-caption text-muted">
             <input id="remember_me" type="checkbox" class="og-checkbox" name="remember">
             {{ __('Keep me logged in') }}
         </label>

@@ -35,7 +35,7 @@ The service provider adds the Faces page with `Panel::configureUsing()`, pins th
 - Unnamed faces have no toolbar bulk actions, so no selection. Their tile buttons call `mountAction()` for the page actions `nameFace` and `ignoreFace` (`Faces`), which resolve only an unnamed face in the actor's library; a stale tile does nothing.
 - A person's faces are selectable and handled by the "Actions" bulk actions (move, remove from the person, ignore).
 - The Unnamed / People switch is the `tab-switch` view. The service provider puts it into the toolbar with a `TablesRenderHook::TOOLBAR_END` render hook scoped to `Faces`, and it calls `Faces::setTab()`, so the page is not reloaded.
-- The few extra styles are a `<style>` block in `faces.blade.php`. They depend on core admin classes (`og-pick`, `og-pick-open`, `og-segmented`, `og-uploader-bar`) and on Filament's toolbar markup, so check the page when those change.
+- The few extra styles are a `<style>` block in `faces.blade.php`. They depend on core admin classes (`og-pick`, `og-pick-open`, `og-segmented`, `og-uploader-bar`) and on Filament's toolbar markup, and on the admin tokens `--og-photo-mat`, `--og-selected-photo-scale`, `--og-radius-photo`, `--og-mark` and `--og-on-mark` (see [Admin-only tokens](themes.md#admin-only-tokens)): the face crop follows the mat, the selected scale and the photo corners of the theme. Check the page when those change.
 
 ## Data flow
 

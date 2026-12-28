@@ -69,7 +69,7 @@ Everything except `theme.json` is optional. Administrators install a theme by co
 
 ## Tokens
 
-Tokens are CSS variables named `--og-*`. Colours are written as hex in `theme.json` and turned into RGB channels, so Tailwind opacity modifiers work. Defaults live in `resources/css/app.css` and in the Default theme; those of the [overlay and shadow tokens](#overlays-and-shadows) in `resources/css/tokens.css`.
+Tokens are CSS variables named `--og-*`. Colours are written as hex in `theme.json` and turned into RGB channels, so Tailwind opacity modifiers work. Defaults live in `resources/css/app.css` and in the Default theme; those of the tokens below that have a derived default (`--og-field`, `--og-mark`, `--og-on-mark`), of the [photo view tokens](#photo-view-tokens) and of the [overlay and shadow tokens](#overlays-and-shadows) in `resources/css/tokens.css`.
 
 | Variable | Tailwind | Used for |
 | --- | --- | --- |
@@ -82,10 +82,35 @@ Tokens are CSS variables named `--og-*`. Colours are written as hex in `theme.js
 | `--og-on-primary` | `on-primary` | Text on primary |
 | `--og-danger` | `danger` | Errors and destructive buttons; its light value is also the admin's danger colour |
 | `--og-on-danger` | `on-danger` | Text on danger |
+| `--og-field` | `field` | Borders of inputs, checkboxes, radios and the off switch track, in the admin too. Default `--og-muted`. At least 3:1 against canvas and surface |
+| `--og-mark` | `mark` | Only "selected, current and favourite": the ring and the filled tick of a selected photo in the admin's photo grids (the tick's icon is `--og-on-mark`; buttons, switches and checkboxes keep `--og-primary`), the current photo in the viewer strip, a filled favourite heart. Default `--og-ink`. Never for buttons, text or focus. At least 3:1 |
+| `--og-on-mark` | `on-mark` | A tick or icon drawn on the mark. Default `--og-canvas`. Core sets it itself when an administrator picks a custom mark (see below) |
 | `--og-radius` | `rounded-og` | Corner radius (not a colour, any CSS length) |
 | `--og-font-sans` | `font-sans` | Typeface stack (not a colour) |
+| `--og-font-display` | none | Face of page and section titles. Default `var(--og-font-sans)` (not a colour) |
+| `--og-font-display-weight` | none | Weight of page and section titles. Default `600` (a number, not a colour) |
+| `--og-font-display-stretch` | none | Width of page and section titles. Default `100%`; only has an effect with a font that has a width axis |
 
 `variables_dark` applies when the `<html>` element has the `dark` class. Only list the tokens that change in dark mode.
+
+None of the bundled themes sets `--og-field`, `--og-mark` or `--og-on-mark` itself; they use the defaults unless an administrator picks custom colours for `field` or `mark`. There is no picker for `on-mark`: when a custom `mark` is set, `ThemeManager::resolvedVariables()` sets `--og-on-mark` to the theme's ink or canvas, whichever has the higher WCAG contrast ratio with the mark, for light and dark mode (a light-only mark also sets the dark tick, because the light mark applies in dark mode unless a dark one is set). A colour that cannot be read leaves the default `var(--og-canvas)`. These defaults are declared in `resources/css/tokens.css` under `:where(:root)`, so a value from the theme always wins. The three `--og-font-display*` tokens default in the same file. They are plain CSS values, not RGB channels, and a theme sets them in `variables` like `--og-font-sans`. Core's page titles (`h1 text-heading`) and section titles (`h2 text-title`, including `components/section-heading`) carry the `og-display` class, which sets `font-family`, `font-weight` and `font-stretch` from them. With the defaults they look as before: the sans face at weight 600. Because `og-display` is a class, it beats element selectors such as `h1 { font-weight: 300 }` in a theme stylesheet; to change the weight or face of headings, set the tokens instead.
+
+### Admin-only tokens
+
+These tokens only shape the admin. They are not in `tokens.css` or Tailwind; their defaults are in the `:where(:root)` block of `resources/css/admin.css`, so a value from the theme always wins. A theme sets them in `variables`, `variables_dark` or a palette, because the admin cannot load a theme stylesheet. The Default, Salon and Scrapbook themes do not set them.
+
+| Variable | Default | Used for |
+| --- | --- | --- |
+| `--og-font-admin` | `'Hanken Grotesk Variable'` | The admin's font: `admin.css` sets Filament's `--font-family` from it. A CSS font-family list; only fonts the admin loads work (core's `fonts.css` ships Hanken), so a theme font that only its own stylesheet loads has no effect here |
+| `--og-radius-photo` | `var(--og-radius)` | Corners of the admin's photo tiles only: the media library, an album's photos, the picker, the thumbnails and single-photo frame of `MediaPickerField` and the face tiles. The rest of the admin keeps `--og-radius` |
+| `--og-photo-mat` | `0px` | Padding of `surface` around the photo inside a tile. Compact tiles (an album's photos, faces) get half. The caption sits on the photo, inside the mat |
+| `--og-mark-shape` | `var(--og-radius-photo)` | Border radius of the selection ring |
+| `--og-mark-tilt` | `0deg` | Rotation of the selection ring |
+| `--og-selected-photo-scale` | `0.88` | How far a selected photo steps back inside its tile (a number, not a length) |
+
+The selection ring is a `::after` of the grid record (`.fi-ta-record:has(.og-pick.is-selected)`), 2.5px wide and 2px outside the tile, in `--og-mark`; the filled tick keeps a white edge so it reads on dark photos, and the selected photo has a 14% `--og-mark` tint behind it. The [face-tagging plugin](face-tagging.md) reads `--og-photo-mat`, `--og-selected-photo-scale` and `--og-radius-photo` for its face crops.
+
+A derived default (`var(--og-muted)`) is resolved on `:root`: it follows the theme's values and dark mode, but not a class that swaps the page tokens further down the tree. `.og-header` therefore declares `--og-field: var(--og-header-muted)` again. A theme that sets `--og-field` explicitly sees the header use `--og-header-muted` for its field borders, not its own value.
 
 ### Header colours
 
@@ -113,7 +138,7 @@ Set all five together, because a coloured background usually needs text colours 
 
 Set them in `variables` only to use the same header in light and dark mode, or in `variables_dark` too to change it there. Menus that open from the header (the account menu, the mobile menu) use the header colours as well.
 
-In views, use these tokens and the `og-*` component classes (`og-container`, `og-btn-primary`, `og-btn-secondary`, `og-btn-danger`, `og-input` (it shows the danger border while `aria-invalid="true"`), `og-link`, `og-prose`, `og-avatar`, `og-icon-btn`, `og-checkbox`, `og-safe-area`). `og-icon-btn` is a square icon-only button (44px on phones, 36px from `sm` up; colours come from the classes you add). `og-checkbox` styles a checkbox. `og-safe-area` pads a full-screen overlay by the device's safe-area insets, so it stays clear of the notch and the home bar; core's layouts set `viewport-fit=cover` for this, so a theme that replaces a layout keeps that in its viewport meta tag. Use `100dvh` rather than `100vh` for full-screen covers, so they do not overflow under a mobile browser's address bar. Never use raw Tailwind colours such as `gray-*` or `red-*`, and never hard-code hex colours.
+In views, use these tokens and the `og-*` component classes (`og-container`, `og-btn-primary`, `og-btn-secondary`, `og-btn-danger`, `og-input` (see below), `og-link`, `og-prose`, `og-avatar`, `og-icon-btn`, `og-checkbox`, `og-radio`, `og-safe-area`, `og-viewer`, `og-spinner`). `og-icon-btn` is a square icon-only button (44px on phones, 36px from `sm` up; colours come from the classes you add). `resources/js/tooltip.js` shows the button's `aria-label` (or its `data-tooltip`, which wins) as a tooltip on mouse hover and keyboard focus, never on touch, so an `og-icon-btn` needs no `title`: a `title` would add a second, native tooltip. Use `data-tooltip` when the visible hint should differ from the accessible name. The tooltip is one `div.og-tooltip` (`aria-hidden`, z-index 60) appended to the closest `.og-viewer` when the button is in the photo view (so it takes the viewer colours there: white with black text by default) and to `body` everywhere else; restyle `.og-tooltip` to change its look. It stays while the pointer is on it, Esc hides it (and is not passed on, so an open lightbox closes on the second Esc), and a click or scrolling hides it. `og-input` has a `field` border; on focus it gets an ink border and a 1px inset ink ring; with `aria-invalid="true"` the border and the focus ring turn danger; a disabled field uses the surface background, the line border and muted text. `og-checkbox` and `og-radio` style a checkbox and a radio button: a `field` border on the canvas background, a 2px ink outline on keyboard focus, and 45% opacity when disabled. Checked, the control fills with `primary` and the tick or dot is drawn in `on-primary` (a `::before` mask), so it shows on any primary colour, in dark mode too; with forced colours (Windows high contrast) the mask is off and the browser draws the checked control. `og-viewer` is the root of the photo view: it swaps the page tokens for the [photo view tokens](#photo-view-tokens). `og-spinner` is a 28px ring that turns in the current text colour and only shows after 300 ms, so a quick load flashes nothing; with `prefers-reduced-motion: reduce` it turns slower (2.4s) instead of freezing. A busy button (`aria-busy="true"` on `og-btn`, `og-btn-primary`, `og-btn-secondary` or `og-btn-danger`) keeps its full colour and still ignores the pointer, and shows a turning ring before its label: a `::before` pseudo-element, 1em square, with a 2px border in the current text colour and a transparent end side, turning in 0.8s (2.4s with `prefers-reduced-motion: reduce`). So a theme must not use `::before` on these classes for its own decoration, or the ring replaces it; restyle the ring with `.og-btn-primary[aria-busy='true']::before` and the like. `app.js` sets busy on the submit button of a POST form while it is sent (opt out with `data-no-busy`), and the `load-more` block sets it while the next page loads. `og-safe-area` pads a full-screen overlay by the device's safe-area insets, so it stays clear of the notch and the home bar; core's layouts set `viewport-fit=cover` for this, so a theme that replaces a layout keeps that in its viewport meta tag. Use `100dvh` rather than `100vh` for full-screen covers, so they do not overflow under a mobile browser's address bar. Never use raw Tailwind colours such as `gray-*` or `red-*`, and never hard-code hex colours.
 
 Values must be hex colours or plain CSS values (letters, digits, spaces, commas, quotes, `%`, `.`, `/`, `(`, `)`, `-`). Anything else is dropped.
 
@@ -136,6 +161,47 @@ A theme can set them in `variables`, `variables_dark` or a palette, which reache
 
 There is also the radius `rounded-og-sm` for menu items, checkboxes and thumbnails: half of `--og-radius`, at most 4px.
 
+### Photo view tokens
+
+The photo view (lightbox) has tokens of its own, so it can stay dark whatever the page colours are. Their defaults are in `resources/css/tokens.css` and give today's black viewer:
+
+| Variable | Default | Used for |
+| --- | --- | --- |
+| `--og-viewer-canvas` | `0 0 0` | Background |
+| `--og-viewer-surface` | `26 26 26` | Panels and hover backgrounds |
+| `--og-viewer-ink` | `255 255 255` | Text and icons |
+| `--og-viewer-muted` | `179 179 179` | Secondary text |
+| `--og-viewer-line` | `51 51 51` | Borders and dividers |
+| `--og-viewer-mark` | `--og-viewer-ink` | The "selected, current and favourite" mark inside the viewer |
+
+They have no Tailwind class. Write them as RGB channels.
+
+The `og-viewer` class on the root of the photo view (`resources/views/blocks/lightbox.blade.php`) applies them, as `.og-header` does for the header tokens: inside it canvas, surface, ink, muted and line are the viewer's values and `mark` is `--og-viewer-mark`. The tokens with a derived default are declared again there: `--og-field` is the viewer's muted, `--og-on-mark` and `--og-on-primary` its canvas, and `--og-primary` its ink. The viewer's own classes are therefore the normal ones (`text-ink`, `text-muted`, `bg-surface`, `bg-canvas/90`, `text-mark` for a filled favourite heart). The same goes for a view of your own inside the viewer.
+
+Parts of the viewer carry hook classes without styles of their own, so a theme can restyle them from its stylesheet instead of overriding the `lightbox` block:
+
+| Class | Part |
+| --- | --- |
+| `og-viewer-bar` | Top bar |
+| `og-viewer-stage` | Photo area |
+| `og-viewer-info` | Information panel |
+| `og-viewer-strip` | Strip of photos below the photo |
+| `og-viewer-prev`, `og-viewer-next` | Previous and Next buttons |
+| `og-viewer-fullscreen` | Full screen button |
+| `og-viewer-close` | Close button |
+
+A theme can leave the Full screen button out with `.og-viewer-fullscreen { display: none; }` (`display: none` also removes it from the tab order). The same goes for the strip: `.og-viewer-strip { display: none; }`.
+
+The strip (`og-viewer-strip`, `x-ref="strip"`) is a `role="group"` labelled with the core key "Photos". It shows only when there is more than one item and not in full screen. Its frames are buttons sized by the item's `ratio`: the open one has `aria-current="true"`, `tabindex="0"` and a `ring-mark` ring (the `--og-mark` token), the others have `tabindex="-1"` and 60% opacity, so the strip is one Tab stop and the arrow keys move focus inside it. A favourite shows a heart in `text-mark`. The pictures come from each item's `thumb`.
+
+Layout: the main column (stage, the text below the photo and the strip) and the information panel `og-viewer-info` are siblings in a flex row. In the normal view from `sm` up the panel is a static 20rem column with `bg-surface`; on phones it is a solid bottom sheet. In full screen it is absolute over the photo with `bg-canvas/90`, and only then does the Next arrow move beside the panel.
+
+In full screen the root also has the class `is-full`, and `.og-viewer.is-full` resets the `--og-viewer-*` set to the core black values (`0 0 0`, `26 26 26`, `255 255 255`, `179 179 179`, `51 51 51`, mark `255 255 255`). A theme's viewer colours therefore apply to the normal view only: full screen is black in every theme. The text under the photo is hidden there. A theme can style `.og-viewer.is-full` but should not undo the black.
+
+The state lives in the `ogLightbox` Alpine component (`resources/js/lightbox.js`): `full`, `enterFull()`, `exitFull()` and `onFullscreenChange()`. Where the browser supports it, `enterFull()` also requests the browser's real full screen. The browser keeps Escape for leaving it, so the normal view comes back from the `fullscreenchange` event. Close ends the view and full screen together.
+
+The Previous and Next arrows sit on a round backdrop (`bg-canvas/55` with a `line` ring, `bg-canvas/85` on hover). The "Couldn't save. Try again." message is a centred notice (surface background, 1px `line` ring, `rounded-og`) 24px above the bottom of the photo area; it is still a `role="status"` live region. While a photo loads, the viewer shows `og-spinner` centred in the muted colour.
+
 ### Theme tokens
 
 A theme may add tokens of its own. Any key named `--og-{name}` in `variables`, `variables_dark` or a palette is written out like the core tokens (hex turned into RGB channels), so palettes and `css_variable` fields can change it. Use them in the theme's stylesheet; they have no Tailwind class. The Scrapbook theme adds:
@@ -145,7 +211,6 @@ A theme may add tokens of its own. Any key named `--og-{name}` in `variables`, `
 | `--og-pop-1` to `--og-pop-4` | Sticker, tape and doodle colours |
 | `--og-on-pop` | Text on a sticker colour |
 | `--og-print` | Photo frames and notebook paper |
-| `--og-font-display` | Headline lettering |
 | `--og-paper` | Page background, a CSS image such as `radial-gradient(...)` |
 
 A select field bound to such a token lets administrators pick whole CSS values, for example Scrapbook's paper patterns:
@@ -183,6 +248,23 @@ Scrapbook and Salon self-host their fonts: woff2 files in `assets/fonts/` next t
 
 Then name the font in `--og-font-sans` (with a system fallback) in `theme.json`. Only the active theme's own `styles` are loaded; a child theme does not inherit its parent's stylesheets, so list every stylesheet it needs.
 
+### Type scale
+
+Views use the token scale, not Tailwind's default sizes:
+
+| Class | Size / line height | Used for |
+| --- | --- | --- |
+| `text-micro` | 12px / 16px | Badges and small avatar initials |
+| `text-caption` | 14px / 20px | Small text, buttons (`.og-btn`) |
+| `text-body` | 16px / 25.6px | Running text |
+| `text-title` | 20px / 28px | Section titles |
+| `text-heading` | 32px / 38px | Page titles |
+| `text-display` | `clamp(2.5rem, 1.9rem + 1.5vw, 3.25rem)` / 1.1, letter-spacing -0.025em | Large titles such as a landing page: 40px on phones, 52px at 1440px. Core's landing title (`blocks/partials/landing-copy`) uses it |
+
+Use `text-caption` instead of `text-sm` in new theme views. Add `og-display` to a title that should follow the `--og-font-display*` tokens.
+
+Long words do not overflow: `body` has `overflow-wrap: break-word`, and `h1`, `h2`, `h3`, `label`, `.og-btn` and the `callout` component use `overflow-wrap: anywhere`. Below 640px they also hyphenate (`hyphens: auto`), which relies on `<html lang>`; wider screens do not hyphenate.
+
 ### Tailwind classes in theme views
 
 Built assets ship with each release, and Tailwind only compiles classes it finds in `resources/views` and `themes/**` at build time. A theme installed later may only use classes that already exist in the build. To be safe, style a theme's own markup with the tokens and `og-*` classes, or with plain CSS in a stylesheet listed in `styles`:
@@ -194,6 +276,8 @@ Built assets ship with each release, and Tailwind only compiles classes it finds
     box-shadow: 0 0 0 1px rgb(var(--og-line));
 }
 ```
+
+The classes `text-sm`, `text-lg`, `text-xl` and `text-2xl` are safelisted in `tailwind.config.js`, so themes and plugins written against earlier releases keep them even though core no longer uses them. New views should use the [type scale](#type-scale).
 
 ## Palettes
 
@@ -227,7 +311,7 @@ The same folder also reaches the parts of the site that do not come from `resour
 | `views/vendor/{namespace}/...` | Views of a package, the same path Laravel uses for published views, for example `vendor/notifications/email.blade.php` |
 | `views/vendor/mail/html/...` and `views/vendor/mail/text/...` | E-mail layout and components (`button`, `header`, `footer`, `themes/default.css`, ...) |
 
-An error page may be shown because the database is unavailable. Core's 403, 404, 419 and 429 pages are short views around `<x-notice>` (the guest layout with a **Go to the gallery** button), because they only happen in a working application. The 500 and 503 (maintenance) pages must stay self-contained: static markup and the theme's own CSS, with no database, site or theme settings, `route()` or DB-backed components (core's use `url('/')` and the built core stylesheet). A theme can override any of them with `views/errors/{status}.blade.php`. An album that a logged-in person may not see has its own page, `albums/forbidden.blade.php`, which themes override like any other view; it gets no album data on purpose.
+An error page may be shown because the database is unavailable. Core's 403, 404, 419 and 429 pages are short views around `<x-notice>` (the guest layout with a **Go to the gallery** button), because they only happen in a working application. The 500 and 503 (maintenance) pages must stay self-contained: static markup and the theme's own CSS, with no database, site or theme settings, `route()` or DB-backed components (core's use `url('/')` and the built core stylesheet). Core's two views also carry a small inline script before `@vite` that reads `localStorage` `filament:theme:mode` (`dark`, `light` or `system`, otherwise `prefers-color-scheme`) and toggles the `dark` class on `<html>`, the key the site and the setup wizard use, so they follow the visitor's light or dark choice with core's colours. A theme that replaces `errors/500` or `errors/503` should copy the script to follow dark mode too (inline scripts are allowed, the CSP sets no `script-src`). A theme can override any of them with `views/errors/{status}.blade.php`. An album that a logged-in person may not see has its own page, `albums/forbidden.blade.php`, which themes override like any other view; it gets no album data on purpose.
 
 Album, password and page views pass search engine and link preview details to the layout (`<x-app-layout :meta="$meta">`). Keep that attribute when you override them, and include `partials.page-meta` in the `<head>` of a layout you replace (see [Search engines and link previews](../internals/search-engines.md)).
 
@@ -294,7 +378,7 @@ On the site, a sticky header sits at `z-40`; dialogs, the photo viewer and dropd
 
 Core's views space things by role: `mt-14` / `space-y-14` between the parts of a page, `mt-8` before a section, `mt-4` or `mt-6` between blocks. Buttons are `px-4 py-2` (`og-btn`); full-width form buttons add `py-2.5`, and the landing page's buttons use `px-5 py-2.5`.
 
-White on photos uses a few opacity steps. In the photo viewer, longer text is `text-white/85` and secondary text `text-white/70` or `text-white/50`; the second landing button on a photo is `bg-white/10 ring-white/50 hover:bg-white/25`.
+White on photos uses opacity steps. The second landing button on a photo is `bg-white/10 ring-white/50 hover:bg-white/25`. The photo viewer does not: it uses the tokens through `og-viewer` (`text-ink`, `text-muted`, `bg-surface`; see [Photo view tokens](#photo-view-tokens)).
 
 ## Blocks
 
@@ -351,7 +435,7 @@ Field types:
 | `pages` | List of page IDs | Read with `Theme::pages()`, which skips drafts and pages the visitor may not see. |
 | `tags` | List of tag IDs | A searchable multi-select of all tags, kept in the order picked. Read with `Theme::option($key, [])` and look the ids up yourself, for example to filter the `$tags` of the home view (see `themes/default/views/albums/index.blade.php`). |
 | `palette` | Palette key | Options come from `palettes` |
-| `colors` | Light and dark hex per token | Needs `tokens`, for example `["primary", "canvas"]` |
+| `colors` | Light and dark hex per token | Needs `tokens`, for example `["primary", "canvas"]`. `field` and `mark` are valid tokens (labelled "Field borders" and "Marks"); Default lists both, Salon only `field` |
 | `css` | CSS | Added to every site page, escaped so it cannot leave its style tag |
 
 Optional field keys: `label`, `help`, `default`, `visible_if` (`{"other_key": value}`), `block` (the field picks that block's variant), `css_variable` (the value is written to that `--og-*` variable).
@@ -430,7 +514,18 @@ The theme's own texts (its settings form, words in its own views) belong in `lan
 
 Recent changes that affect existing themes:
 
-- Core now has error views for 404, 419, 429, 500 and 503 next to 403 (see [Views](#views)); a theme without its own `views/errors/` gets them. `app.js` adds a submit guard to every POST form: while it is sent, `aria-busy="true"` is set on its submit button and `.og-btn[aria-busy=true]` dims it. Forms that already cancel the submit, have a `target` or carry `data-no-busy` are skipped. `.og-input` shows the danger border when `aria-invalid="true"`. The global `tnum` was removed from `html`: use `tabular-nums` where digits must line up. The `empty-state` block keeps its props, and core now passes an action in its slot (a **Browse albums** button).
+- A theme whose `colors` field lists `mark` in its `tokens` gets `--og-on-mark` picked automatically for a custom mark; nothing to change. Add `field` and `mark` to `tokens` to let administrators pick them.
+- The admin's selection mark (ring and tick of a selected photo in the media library, an album's photos, the picker and the face grid) now uses `--og-mark` and `--og-on-mark` instead of ink and the accent, and the admin's field outlines and off switch track use `--og-field` (a little darker than before: at least 3:1). Themes with an ink accent look the same; a theme with a coloured accent now sees the tick in `--og-mark` (ink by default). New admin-only tokens `--og-font-admin`, `--og-radius-photo`, `--og-photo-mat`, `--og-mark-shape`, `--og-mark-tilt` and `--og-selected-photo-scale`, all with defaults (see [Admin-only tokens](#admin-only-tokens)), so no theme has to change.
+- The landing title in `blocks/partials/landing-copy` now uses `text-display og-display` instead of arbitrary sizes (same size as before: 40px on phones, 52px at 1440px), so it follows the `--og-font-display*` tokens, and the lead under it uses `text-title leading-relaxed` instead of `text-lg` (20px instead of 18px). The partial is used by core's `landing` block, Scrapbook's landing and the Default theme's `landing/split` and `landing/cover`. A theme that replaces `blocks/partials/landing-copy` should copy the change. The 500 and 503 error views now follow dark mode through an inline script (see [Views](#views)); a theme that replaces them should copy it.
+- The photo view (`lightbox` block) now has the root class `og-viewer`, which swaps the page tokens for the `--og-viewer-*` tokens (see [Photo view tokens](#photo-view-tokens)). It no longer uses `bg-black`, `text-white`, `text-white/85|70|50`, `bg-white/10`, `bg-black/90`, `decoration-white/40` or `focus-visible:outline-white`, but `text-ink`, `text-muted`, `bg-surface`, `bg-canvas/90` and `decoration-muted`; the faint labels are now muted (179 179 179) and a filled favourite heart is `text-mark`. A theme whose CSS restyled the lightbox through `.bg-black` or `.text-white` selectors should set the viewer tokens or use the new hook classes (`og-viewer-bar`, `og-viewer-stage`, `og-viewer-info`, `og-viewer-prev`, `og-viewer-next`, `og-viewer-close`). Previous and Next sit on a round backdrop without a drop shadow, the save error is a centred notice, a loading photo shows the new `og-spinner`, and the tooltip of a button in the viewer is appended inside `.og-viewer` and takes its colours. A theme that replaces the `lightbox` block should add `og-viewer` to its root.
+- The photo view has a **Full screen** button (hook class `og-viewer-fullscreen`, new core key "Full screen") and a root class `is-full` while it is on; `.og-viewer.is-full` resets the `--og-viewer-*` tokens to black, so full screen is black in every theme (see [Photo view tokens](#photo-view-tokens)). A theme can hide the button with `.og-viewer-fullscreen { display: none; }`. A theme that replaces the `lightbox` block should keep the button and the `is-full` binding (`full`, `enterFull()`, `exitFull()` and `onFullscreenChange()` in `resources/js/lightbox.js`). With the information panel open in full screen, the Next arrow now sits beside the panel, not under it.
+- The photo view has a strip of photos below the photo (hook class `og-viewer-strip`, see [Photo view tokens](#photo-view-tokens)). The lightbox items from `App\Support\PhotoGridItems`, the `albums.photos` route and `App\Filament\RichEditor\GalleryBlock` now carry `thumb` and `ratio`; a theme or plugin that passes its own items with more than one photo to `ogLightbox(...)` should include `thumb` (and `ratio`, default 1). The information panel `og-viewer-info` is now a sibling of the main column in a flex row: a static `bg-surface` column of 20rem from `sm` up in the normal view, still absolute over the photo (`bg-canvas/90`) in full screen. A theme that replaces the `lightbox` block should add the strip or leave it out on purpose, and a theme that styled `og-viewer-info` as an overlay should check the new column layout.
+- Icon-only buttons (`og-icon-btn`) now show a tooltip from `aria-label` or `data-tooltip` (`resources/js/tooltip.js`, styled by `.og-tooltip`), and core's icon buttons no longer have a `title`. Remove `title` from your own `og-icon-btn` buttons, or the browser shows a second tooltip (see [Tokens](#tokens) for the classes). The site name next to the logo now uses `og-display text-body`, so a theme that sets `--og-font-display` (Scrapbook does) also changes its face. In core's `pagination` block the current page is filled with `primary` and `on-primary` and set semibold, and the shadow under the page numbers is gone; the bundled themes have their own pagination views and are unchanged. `<x-back-link>` has a 20px chevron aligned to the first line of the label and is at least 24px tall (44px on phones).
+- Core's `album-header` block no longer wraps the title block and the actions in a `flex-wrap items-end justify-between` row: the title block takes the full width, and the visibility pill (shown when the album is not public) and the buttons (`albums.partials.actions`) follow in one `mt-3 flex flex-wrap items-center gap-3` row under the description, rendered only when there is a pill or a button. A long unbreakable word in the description no longer widens the header past a phone screen. A theme that overrides `album-header` and kept the old wrapper keeps working; Salon and Scrapbook are unchanged. Core's `album-tile` and `pinned-tile` now show the Heroicons outline "photo" icon (`h-10 w-10 text-muted`) as the empty cover of an album without photos or of Favorites without photos yet, in place of the faint rectangle; the Default theme's own tiles are unchanged.
+- `.og-checkbox` and the new `.og-radio` draw the checked mark as a `::before` mask in `--og-on-primary` over a `--og-primary` fill, and checked, both have `background-image: none`. Theme CSS that restyled a checked checkbox through `background-image` no longer shows; set `--og-primary` and `--og-on-primary` instead. `.og-input` now has the `field` border, an ink focus ring and a disabled look (see [Tokens](#tokens)). `<x-choice>` radios carry `og-radio`; a theme that replaces `components/choice` should add it.
+- New tokens `--og-field`, `--og-mark` and `--og-on-mark` (Tailwind `field`, `mark`, `on-mark`) and the photo view tokens `--og-viewer-*`, all with defaults in `resources/css/tokens.css`, so no theme has to change (see [Tokens](#tokens) and [Photo view tokens](#photo-view-tokens)). The `text-caption` step is now 14px with a 20px line height (it was 13px). The Default theme already used 14px and its override was removed; Salon, Scrapbook and any theme without its own `.text-caption` rule get the 1px larger caption.
+- New font sizes `text-micro` and `text-display`, new tokens `--og-font-display`, `--og-font-display-weight` and `--og-font-display-stretch` and the class `og-display` (see [Type scale](#type-scale) and [Tokens](#tokens)). Core views, the bundled themes and the face-tagging plugin now use `text-caption` instead of `text-sm`; small avatar initials and the notification badge are 12px (`text-micro`). A theme that already sets `--og-font-display` (Scrapbook does) now also changes core's page and section titles. A stylesheet rule such as `h1 { font-weight: 300 }` still does not change core headings (`font-semibold` won before, `og-display` wins now): set `--og-font-display-weight` instead. Long words now wrap, and hyphenate on phones. The classes `text-sm`, `text-lg`, `text-xl` and `text-2xl` stay in the shipped CSS through a safelist, so existing views keep working.
+- Core now has error views for 404, 419, 429, 500 and 503 next to 403 (see [Views](#views)); a theme without its own `views/errors/` gets them. `app.js` adds a submit guard to every POST form: while it is sent, `aria-busy="true"` is set on its submit button, which keeps its colour and shows a turning ring (see the `og-*` classes under [Tokens](#tokens) above). Forms that already cancel the submit, have a `target` or carry `data-no-busy` are skipped. `.og-input` shows the danger border when `aria-invalid="true"`. The global `tnum` was removed from `html`: use `tabular-nums` where digits must line up. The `empty-state` block keeps its props, and core now passes an action in its slot (a **Browse albums** button). Busy buttons no longer fade to 60% opacity and `load-more` no longer adds `opacity-40`: a busy `og-btn*` keeps its colour and shows a ring drawn with `::before`, so do not use `::before` on those classes. The core `empty-state` block now shows a 40px `rectangle-stack` Heroicon (`text-muted`, `aria-hidden`) above the message, and the message is `text-ink`; a theme that replaces `empty-state` is not affected.
 - **Default 3.0.0 and Scrapbook 2.0.0** are the former "Default 2" and "Scrapbook 2" looks; the `-2` folders no longer exist. A child theme of `scrapbook` loses its old views, the `scrapbook-doodles` partial and the core-copy overrides in `lang/{en,de}.json`, so it must use the new views and the `theme-scrapbook::` texts. Default's defaults changed (`header_sticky` on, `album_grid_layout` `three`, `--og-line` `#E8E8E8`). Saved settings are kept where the keys still match, others fall back to the defaults.
 - **`image` fields store a photo id** instead of a path (see [Settings](#settings)): read it with `Theme::option()` (an integer) or `Theme::image()` (a URL), and do not read the file yourself. `max_kb` is ignored.
 - [Two-factor sign-in](../architecture/security.md#two-factor-sign-in): a theme that replaces `profile/edit.blade.php` should include `profile.partials.two-factor`, or people cannot set it up. The code page is the new view `auth/two-factor-challenge.blade.php`, which uses the guest layout.

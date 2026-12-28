@@ -28,7 +28,7 @@
     <div class="og-container space-y-14">
         @if ($children->isNotEmpty())
             <section aria-labelledby="sub-albums">
-                <h2 id="sub-albums" class="mb-5 text-title font-semibold">{{ __('Albums in :album', ['album' => $album->title]) }}</h2>
+                <h2 id="sub-albums" class="mb-5 text-title og-display">{{ __('Albums in :album', ['album' => $album->title]) }}</h2>
                 <x-block name="album-grid" :albums="$children" />
                 <div class="mt-14">{{ $children->links() }}</div>
             </section>
@@ -36,7 +36,7 @@
 
         @if ($collectionChildren->isNotEmpty())
             <section aria-labelledby="sub-collections">
-                <h2 id="sub-collections" class="mb-5 text-title font-semibold">{{ __('Collections in :album', ['album' => $album->title]) }}</h2>
+                <h2 id="sub-collections" class="mb-5 text-title og-display">{{ __('Collections in :album', ['album' => $album->title]) }}</h2>
                 <x-block name="album-grid" :albums="$collectionChildren" />
                 <div class="mt-14">{{ $collectionChildren->links() }}</div>
             </section>

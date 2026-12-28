@@ -3,8 +3,8 @@
 
     <x-slot name="header">
         <x-back-link :href="route('dashboard')">{{ __('My albums') }}</x-back-link>
-        <h1 class="text-heading font-semibold">{{ __('face-tagging::faces.images_of_you') }}</h1>
-        <p class="mt-2 text-sm text-muted">{{ __('face-tagging::faces.images_of_you_help') }}</p>
+        <h1 class="text-heading og-display">{{ __('face-tagging::faces.images_of_you') }}</h1>
+        <p class="mt-2 text-caption text-muted">{{ __('face-tagging::faces.images_of_you_help') }}</p>
     </x-slot>
 
     <div class="og-container space-y-14">

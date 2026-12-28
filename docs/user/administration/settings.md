@@ -174,7 +174,7 @@ Only photos uploaded after you save are compressed. Once compression is saved as
   - **Camera and settings**: one line such as "Canon EOS R5 · 50 mm · f/1.8 · 1/200 s · ISO 100". Needs **Show photo information** to be on, and never shows the location.
   - **Nothing**.
 
-  When a photo does not have the chosen detail, nothing is shown below it. Photos and galleries placed in a page do not show anything below the photo.
+  When a photo does not have the chosen detail, nothing is shown below it. Photos and galleries placed in a page do not show anything below the photo. The text is also hidden in the viewer's full screen view.
 
 ### Slideshow
 

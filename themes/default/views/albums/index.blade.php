@@ -32,7 +32,7 @@
         <x-slot name="header">
             <div class="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <h1 class="text-heading font-semibold">{{ __('Albums') }}</h1>
+                    <h1 class="text-heading og-display">{{ __('Albums') }}</h1>
                     @if ($totals)
                         <p class="mt-2 text-muted">{{ $totals }}</p>
                     @endif
@@ -51,7 +51,7 @@
             <x-block name="page-header">
                 <div class="flex flex-wrap items-end justify-between gap-4">
                     <div>
-                        <h2 class="text-heading font-semibold">{{ __('Albums') }}</h2>
+                        <h2 class="text-heading og-display">{{ __('Albums') }}</h2>
                         @if ($totals)
                             <p class="mt-2 text-muted">{{ $totals }}</p>
                         @endif

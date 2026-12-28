@@ -1,7 +1,7 @@
 <x-guest-layout>
     <x-slot:title>{{ __('Create account') }}</x-slot:title>
 
-    <h1 class="text-heading font-semibold">{{ __('Create account') }}</h1>
+    <h1 class="text-heading og-display">{{ __('Create account') }}</h1>
     <p class="mt-2 text-muted">
         {{ __('Already have one?') }}
         <a href="{{ route('login') }}" class="og-link rounded-og text-ink">{{ __('Log in') }}</a>
