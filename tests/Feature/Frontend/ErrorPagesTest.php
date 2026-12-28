@@ -39,3 +39,8 @@ it('renders the server error and maintenance pages without the database', functi
     expect(view('errors.500')->render())->toContain('Something went wrong on our side')->toContain(url('/'))
         ->and(view('errors.503')->render())->toContain('We will be back soon')->toContain(url('/'));
 });
+
+it('lets the server error and maintenance pages follow the site\'s light or dark choice', function () {
+    expect(view('errors.500')->render())->toContain('filament:theme:mode')
+        ->and(view('errors.503')->render())->toContain('filament:theme:mode');
+});

@@ -73,7 +73,8 @@
                         "canvas",
                         "ink",
                         "muted",
-                        "line"
+                        "line",
+                        "field"
                     ],
                     "visible_if": {
                         "custom_colors": true
