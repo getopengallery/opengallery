@@ -306,6 +306,15 @@ The palettes of the bundled themes keep a text contrast of at least 4.5:1 (WCAG 
 
 Fields bound to a CSS variable (`css_variable`) are applied after the palette, so an administrator's explicit choice wins. Give such a field an empty option (`"": "From the palette"`) as its default to let the palette decide until the administrator picks something.
 
+A `select` field may also carry `css_variables`, a map from option value to the set of variables that option writes, so one choice can set several tokens:
+
+```json
+{ "key": "viewer", "type": "select", "default": "", "options": { "": "From the theme", "dark": "Dark" },
+  "css_variables": { "dark": { "--og-viewer-canvas": "#000000", "--og-viewer-ink": "#FFFFFF" } } }
+```
+
+The chosen option's entry is applied like `css_variable`: into the light variables only (they also apply in dark mode unless `variables_dark` or a palette's dark variables set the same token), after the palette and after the field's own `css_variable`, so the map wins over both. An option without an entry sets nothing; an empty-value option may have one. Values are written like other variables (hex becomes RGB channels, `var(--og-...)` and plain CSS values pass). A field hidden by `visible_if` applies nothing.
+
 ## Views
 
 Any view under `resources/views` can be replaced by a file with the same relative path in the theme's `views/` folder. A child theme's views win over its parent's, and both win over core.
@@ -446,7 +455,7 @@ Field types:
 | `colors` | Light and dark hex per token | Needs `tokens`, for example `["primary", "canvas"]`. `field` and `mark` are valid tokens (labelled "Field borders" and "Marks"); Default and Scrapbook list both, Salon only `field`. The header tokens are valid too: `header-canvas`, `header-ink` and `header-line` (labelled "Header background", "Header text" and "Header lines"), and also `header-surface` and `header-muted`, which no bundled theme lists. Default lists `header-canvas`, `header-ink` and `header-line`, Salon `header-canvas` and `header-ink`, Scrapbook none |
 | `css` | CSS | Added to every site page, escaped so it cannot leave its style tag |
 
-Optional field keys: `label`, `help`, `default`, `visible_if` (`{"other_key": value}`), `block` (the field picks that block's variant), `css_variable` (the value is written to that `--og-*` variable).
+Optional field keys: `label`, `help`, `default`, `visible_if` (`{"other_key": value}`), `block` (the field picks that block's variant), `css_variable` (the value is written to that `--og-*` variable), `css_variables` (a `select` field: per option, the variables that option writes, see [Palettes](#palettes)).
 
 Give every section a `key`: child themes match sections by it. Texts (section `label` and `description`, field `label` and `help`, option and palette names, the theme's `name` and `description`) are shown as written, or translated when they are a key in the theme's namespace, such as `"label": "theme-polaroid::settings.sections.login"`. See [Languages and translations](translations.md#writing-themes).
 
@@ -474,7 +483,7 @@ A theme with `"parent": "{slug}"` builds on another theme (up to five levels):
 Settings merge like this:
 
 - sections match by `key`, or by `label` when they have no key; fields match by `key`;
-- a matching section or field takes the child's attributes over the parent's, and a field's `options` are added to the parent's;
+- a matching section or field takes the child's attributes over the parent's, and a field's `options` are added to the parent's; its `css_variables` merge per option the same way (the child's entry for an option replaces the parent's entry for that option, the parent's other entries stay, and `{}` leaves an option setting nothing);
 - new sections and fields are added at the end;
 - `"remove": true` drops the parent's section or field.
 
@@ -522,6 +531,7 @@ The theme's own texts (its settings form, words in its own views) belong in `lan
 
 Recent changes that affect existing themes:
 
+- A `select` field may carry `css_variables`, a map from option value to the variables that option sets (see [Palettes](#palettes)). No bundled theme uses it yet; existing themes need no change.
 - The `colors` field accepts the header tokens (`header-canvas`, `header-ink`, `header-line`, `header-surface`, `header-muted`), and a picked header background derives the other header tokens (see [Header colours](#header-colours)). Default lists three of them and Salon two; Salon's `.sl-header` now has the background `rgb(var(--og-header-canvas))`. A child theme that restyles the header needs no change; a theme that wants the pickers adds the tokens to `tokens`.
 - **Salon** is restyled (grey wall, square corners, Archivo, covers shown whole and centred in square cells without a mat, a photo view in the page colours with the bar under the photo). Core now ships Archivo (see [Fonts](#fonts)), and Salon no longer ships Jost: `themes/salon/assets/fonts` is gone. A child theme of Salon that named `'Jost'` in `--og-font-sans` must ship its own font file and `@font-face`, or it falls back to the system font. The palette key `white` now means the grey wall (label "Grey wall", the default; a white option is no longer offered) and `linen` is a warm stone wall (canvas `#DCD8CF`) that keeps the dark grey wall in dark mode. A saved `white` simply shows the grey wall, and no setting migrates. A child theme that sets its own canvas for `white` or `linen` should check its colours, and one that restyled Salon's lightbox should check the new layout (see [Photo view tokens](#photo-view-tokens)).
 - The Default theme now has the "contact sheet" look: grey `--og-canvas`, white `--og-surface`, its own `--og-field`, `--og-mark` (red), `--og-on-mark` and `--og-danger`, `--og-radius-photo: 0px`, `--og-mark-shape` and `--og-mark-tilt`, and a light photo view through `--og-viewer-*` set to `var(--og-*)` (see [Photo view tokens](#photo-view-tokens)); Moss and Experimental set field borders and a mark in their own colours. Its stylesheet adds white fields, a white viewer bar and arrows, and a hand-drawn ring on the strip's `aria-current` frame. A child theme of Default inherits all of this; to keep the old black photo view, set the `--og-viewer-*` tokens to the core values. Full screen stays black.
