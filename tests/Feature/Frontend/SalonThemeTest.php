@@ -4,9 +4,11 @@ use App\Enums\Role;
 use App\Enums\Visibility;
 use App\Models\Album;
 use App\Models\Photo;
+use App\Support\SiteSettings;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 beforeEach(function () {
     Storage::fake('gallery');
@@ -271,3 +273,63 @@ it('shows more albums in place, keeping the pager for visitors without JavaScrip
     expect(substr_count($page->getContent(), 'rel="next"'))->toBe(2)
         ->and($page->getContent())->toContain('<div class="mt-14" x-show="false">');
 });
+
+it('lays the landing page out beside a photograph or over it, and over nothing without one', function () {
+    Storage::disk('local')->put('themes/salon/lake.jpg', 'jpeg');
+    $url = route('theme.upload', ['path' => 'themes/salon/lake.jpg']);
+    applySiteSettings([SiteSettings::PUBLIC_ALBUMS => false]);
+
+    useTheme('salon', ['landing_layout' => 'split', 'landing_heading' => 'Hello, Smith family', 'landing_image' => 'themes/salon/lake.jpg']);
+    $this->get(route('home'))->assertOk()->assertSee('class="sl-landing-split"', false)->assertSee('Hello, Smith family')->assertSee('src="'.$url.'" alt="" class="sl-print"', false);
+
+    useTheme('salon', ['landing_layout' => 'cover', 'landing_heading' => 'Hello, Smith family', 'landing_image' => 'themes/salon/lake.jpg']);
+    $this->get(route('home'))->assertOk()->assertSee('sl-landing-hero', false)->assertSee('src="'.$url.'" alt="" class="sl-hero-img"', false)->assertDontSee('sl-landing-split', false);
+
+    useTheme('salon', ['landing_layout' => 'cover', 'landing_heading' => 'Hello, Smith family']);
+    $this->get(route('home'))->assertOk()->assertSee('sl-landing-hero', false)->assertSee('Hello, Smith family')->assertDontSee('<img', false)->assertDontSee('sl-hero-img', false);
+});
+
+it('offers Create account on the landing page only when the theme setting is on and registration is open', function (bool $show, bool $registration, bool $shown) {
+    config(['gallery.registration_enabled' => $registration]);
+    applySiteSettings([SiteSettings::PUBLIC_ALBUMS => false]);
+    useTheme('salon', ['landing_layout' => 'split', 'landing_show_register' => $show]);
+
+    $html = $this->get(route('home'))->assertOk()->getContent();
+    $landing = Str::betweenFirst($html, '<section class="sl-landing-split"', '</section>');
+
+    expect($landing)->toContain('>Log in</a>');
+    $shown ? expect($landing)->toContain('Create account') : expect($landing)->not->toContain('Create account');
+})->with([
+    'default' => [false, true, false],
+    'switched on' => [true, true, true],
+    'registration closed' => [true, false, false],
+]);
+
+it('puts the login form beside a photograph with its caption, or on a panel over it', function () {
+    Storage::disk('local')->put('themes/salon/lake.jpg', 'jpeg');
+    $url = route('theme.upload', ['path' => 'themes/salon/lake.jpg']);
+
+    useTheme('salon', ['auth_layout' => 'split', 'auth_image' => 'themes/salon/lake.jpg', 'auth_caption' => 'Lake Garda, 2024']);
+    $this->get(route('login'))->assertOk()
+        ->assertSee('class="sl-auth-split"', false)
+        ->assertSee('<figure class="sl-auth-figure">', false)
+        ->assertSee('src="'.$url.'" alt="" class="sl-print"', false)
+        ->assertSee('<figcaption>Lake Garda, 2024</figcaption>', false)
+        ->assertDontSee('sl-auth-cover', false);
+
+    useTheme('salon', ['auth_layout' => 'cover', 'auth_image' => 'themes/salon/lake.jpg', 'auth_caption' => 'Lake Garda, 2024']);
+    $this->get(route('login'))->assertOk()
+        ->assertSee('class="sl-auth-cover"', false)
+        ->assertSee('class="sl-auth-panel"', false)
+        ->assertSee('src="'.$url.'" alt="" class="sl-hero-img"', false)
+        ->assertSee('<p class="sl-hero-caption">Lake Garda, 2024</p>', false)
+        ->assertDontSee('sl-auth-split', false);
+});
+
+it('leaves out the photograph and the caption of the login page when there is no photograph', function (string $layout) {
+    useTheme('salon', ['auth_layout' => $layout, 'auth_caption' => 'Lake Garda, 2024']);
+
+    $page = $this->get(route('login'))->assertOk()->assertSee('sl-auth-'.$layout, false)->assertDontSee('sl-auth-figure', false)->assertDontSee('<img', false);
+
+    $page->assertDontSee('Lake Garda, 2024');
+})->with(['split', 'cover']);

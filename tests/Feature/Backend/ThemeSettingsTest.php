@@ -134,6 +134,13 @@ describe('as an admin', function () {
             ->assertSee('Photo view');
     });
 
+    it('lists the Salon theme\'s landing page and login settings, and names its album index section apart from them', function () {
+        Livewire::withQueryParams(['theme' => 'salon'])->test(ThemeSettings::class)
+            ->assertSee('Landing page')
+            ->assertSee('(when registration is open)')
+            ->assertSee('Login and registration');
+    });
+
     it('saves the Scrapbook settings, including CSS values bound to its own tokens', function () {
         useScrapbookTheme();
         $grid = 'linear-gradient(rgb(var(--og-ink) / 0.08) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--og-ink) / 0.08) 1px, transparent 1px)';
@@ -158,4 +165,14 @@ it('shows a theme\'s own texts from its language files in the reader\'s language
         ->assertOk()
         ->assertSee('Farben')
         ->assertSee('Schwarz-Weiß');
+});
+
+it('calls Salon\'s album index section "Albenübersicht" in German and leaves "Startseite" to its landing page', function () {
+    $this->actingAs(userWithRole(Role::SuperAdmin, ['locale' => 'de']));
+
+    $this->get(route('filament.admin.pages.themes.settings', ['theme' => 'salon']))
+        ->assertOk()
+        ->assertSee('Albenübersicht')
+        ->assertSee('Startseite')
+        ->assertSee('Anmeldung und Registrierung');
 });
