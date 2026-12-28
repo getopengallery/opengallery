@@ -11,7 +11,7 @@
 
     <x-slot name="header">
         <div class="flex flex-wrap items-end justify-between gap-4">
-            <h1 class="text-heading font-semibold">{{ __('My albums') }}</h1>
+            <h1 class="text-heading og-display">{{ __('My albums') }}</h1>
             <div class="flex flex-wrap gap-2">
                 @if ($worksOnAlbums)
                     <a href="{{ \App\Filament\Resources\Albums\AlbumResource::getUrl() }}" class="og-btn-secondary">{{ __('Manage albums') }}</a>
@@ -58,7 +58,7 @@
 
         @if ($ownCollections->isNotEmpty())
             <section aria-labelledby="own-collections">
-                <h2 id="own-collections" class="mb-5 text-title font-semibold">{{ __('Your collections') }}</h2>
+                <h2 id="own-collections" class="mb-5 text-title og-display">{{ __('Your collections') }}</h2>
                 <x-block name="album-grid" :albums="$ownCollections" />
                 <div class="mt-14">{{ $ownCollections->links() }}</div>
             </section>
@@ -66,7 +66,7 @@
 
         @if ($shared->isNotEmpty())
             <section aria-labelledby="shared">
-                <h2 id="shared" class="mb-5 text-title font-semibold">{{ __('Shared with you') }}</h2>
+                <h2 id="shared" class="mb-5 text-title og-display">{{ __('Shared with you') }}</h2>
                 <x-block name="album-grid" :albums="$shared" />
                 <div class="mt-14">{{ $shared->links() }}</div>
             </section>
@@ -74,7 +74,7 @@
 
         @if ($sharedCollections->isNotEmpty())
             <section aria-labelledby="shared-collections">
-                <h2 id="shared-collections" class="mb-5 text-title font-semibold">{{ __('Collections shared with you') }}</h2>
+                <h2 id="shared-collections" class="mb-5 text-title og-display">{{ __('Collections shared with you') }}</h2>
                 <x-block name="album-grid" :albums="$sharedCollections" />
                 <div class="mt-14">{{ $sharedCollections->links() }}</div>
             </section>

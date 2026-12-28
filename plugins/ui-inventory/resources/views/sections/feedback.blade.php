@@ -20,7 +20,7 @@
             @foreach (['sm', 'md', 'lg'] as $size)
                 <div><p class="inv-label">{{ $size }}</p><x-avatar :user="$person" :size="$size" /></div>
             @endforeach
-            <div><p class="inv-label">name</p><p class="text-sm font-medium">{{ $person->name }}</p></div>
+            <div><p class="inv-label">name</p><p class="text-caption font-medium">{{ $person->name }}</p></div>
         </div>
     @endforeach
 </div>

@@ -83,11 +83,11 @@ class GalleryBlock extends PageMediaBlock
         $page = $data['page'] ?? null;
         $items = static::photos((array) ($config['photo_ids'] ?? []))
             ->map(fn (Photo $photo) => [
-                'thumb' => static::url($page, $photo, 'thumb'),
+                'thumb' => $thumb = static::url($page, $photo, 'thumb'),
                 'srcset' => static::srcset($page, $photo, ['small', 'thumb']),
-                'ratio' => $photo->aspectRatio(),
+                'ratio' => $ratio = $photo->aspectRatio(),
                 ...ImageLoading::next(),
-                'lightbox' => ['src' => static::url($page, $photo, 'preview'), 'title' => $photo->title],
+                'lightbox' => ['src' => static::url($page, $photo, 'preview'), 'thumb' => $thumb, 'ratio' => $ratio, 'title' => $photo->title],
             ])
             ->filter(fn (array $item) => $item['thumb'] && $item['lightbox']['src'])
             ->values();

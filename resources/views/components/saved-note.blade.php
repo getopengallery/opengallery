@@ -3,5 +3,5 @@
 
 @if (in_array(session('status'), (array) $for, true))
     <p x-data="{ show: true }" x-show="show" x-transition x-init="setTimeout(() => show = false, 2000)"
-       role="status" {{ $attributes->class('text-sm text-muted') }}>{{ $slot->isEmpty() ? __('Saved.') : $slot }}</p>
+       role="status" {{ $attributes->class('text-caption text-muted') }}>{{ $slot->isEmpty() ? __('Saved.') : $slot }}</p>
 @endif

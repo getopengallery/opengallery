@@ -2,7 +2,7 @@
 @auth
     <x-dropdown align="right" width="48">
         <x-slot name="trigger">
-            <button type="button" aria-expanded="false" :aria-expanded="open" class="inline-flex items-center gap-2 rounded-og py-1.5 pe-1 ps-1.5 text-sm font-medium text-ink hover:bg-surface">
+            <button type="button" aria-expanded="false" :aria-expanded="open" class="inline-flex items-center gap-2 rounded-og py-1.5 pe-1 ps-1.5 text-caption font-medium text-ink hover:bg-surface">
                 <x-avatar :user="Auth::user()" size="sm" />
                 {{ Auth::user()->name }}
                 <svg class="h-4 w-4 text-muted" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -25,7 +25,7 @@
         </x-slot>
     </x-dropdown>
 @else
-    <a href="{{ route('login') }}" class="rounded-og px-3 py-2 text-sm font-medium text-muted hover:text-ink">{{ __('Log in') }}</a>
+    <a href="{{ route('login') }}" class="rounded-og px-3 py-2 text-caption font-medium text-muted hover:text-ink">{{ __('Log in') }}</a>
     @if (config('gallery.registration_enabled'))
         <a href="{{ route('register') }}" class="og-btn-primary ms-1 py-1.5">{{ __('Create account') }}</a>
     @endif

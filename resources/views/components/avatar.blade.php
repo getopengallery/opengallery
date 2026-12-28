@@ -3,7 +3,7 @@
 
 @php
     $url = \App\Support\Avatars::url($user);
-    $sizes = ['sm' => 'h-7 w-7 text-[0.6875rem]', 'md' => 'h-10 w-10 text-sm', 'lg' => 'h-20 w-20 text-xl'];
+    $sizes = ['sm' => 'h-7 w-7 text-micro', 'md' => 'h-10 w-10 text-caption', 'lg' => 'h-20 w-20 text-title'];
 @endphp
 
 <span {{ $attributes->class(['og-avatar', $sizes[$size] ?? $sizes['md']]) }}>

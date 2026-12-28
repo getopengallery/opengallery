@@ -9,7 +9,7 @@
                 :value="session('app_password')" readonly x-data="" x-on:focus="$el.select()" class="font-mono" />
         </div>
     @elseif (session('status') === 'app-password-deleted')
-        <p class="mt-4 text-sm text-muted" role="status">{{ __('App password revoked.') }}</p>
+        <p class="mt-4 text-caption text-muted" role="status">{{ __('App password revoked.') }}</p>
     @endif
 
     @if ($user->appPasswords->isNotEmpty())
@@ -18,7 +18,7 @@
                 <li class="flex items-center justify-between gap-4 py-3">
                     <div class="min-w-0">
                         <p class="truncate font-medium text-ink">{{ $appPassword->name }}</p>
-                        <p class="text-sm text-muted">
+                        <p class="text-caption text-muted">
                             {{ $appPassword->last_used_at
                                 ? __('Last used :time', ['time' => $appPassword->last_used_at->diffForHumans()])
                                 : __('Never used') }}

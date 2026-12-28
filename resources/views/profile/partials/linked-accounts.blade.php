@@ -12,9 +12,9 @@
         <x-input-error :messages="$errors->get('sign_in')" class="mt-4" />
 
         @if (session('status') === 'account-linked')
-            <p class="mt-4 text-sm text-muted" role="status">{{ __('Account linked.') }}</p>
+            <p class="mt-4 text-caption text-muted" role="status">{{ __('Account linked.') }}</p>
         @elseif (session('status') === 'account-unlinked')
-            <p class="mt-4 text-sm text-muted" role="status">{{ __('Account unlinked.') }}</p>
+            <p class="mt-4 text-caption text-muted" role="status">{{ __('Account unlinked.') }}</p>
         @endif
 
         <ul class="mt-6 divide-y divide-line">
@@ -30,7 +30,7 @@
                         <div class="min-w-0">
                             <p class="font-medium text-ink">{{ $option?->name ?? $key }}</p>
                             @if ($linked->has($key))
-                                <p class="truncate text-sm text-muted">{{ $linked[$key]->email ?? __('Linked') }}</p>
+                                <p class="truncate text-caption text-muted">{{ $linked[$key]->email ?? __('Linked') }}</p>
                             @endif
                         </div>
                     </div>
@@ -42,7 +42,7 @@
                             <x-secondary-button type="submit">{{ __('Unlink') }}</x-secondary-button>
                         </form>
                     @elseif ($option)
-                        <a href="{{ $option->linkUrl }}" class="og-link rounded-og text-sm font-medium text-ink">{{ __('Link') }}</a>
+                        <a href="{{ $option->linkUrl }}" class="og-link rounded-og text-caption font-medium text-ink">{{ __('Link') }}</a>
                     @endif
                 </li>
             @endforeach

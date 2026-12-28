@@ -21,8 +21,9 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * photo's place on the page (App\Support\ImageLoading): the first photos load
  * straight away, the rest when scrolled to.
  *
- * The `lightbox` part is what the lightbox (resources/js/lightbox.js) shows,
- * including a `download` address when downloads are on (Settings → Photos)
+ * The `lightbox` part is what the lightbox (resources/js/lightbox.js) shows:
+ * the large image (`src`), the `thumb` and `ratio` for its strip of photos,
+ * a `download` address when downloads are on (Settings → Photos)
  * and the album allows them, the heart (`favorite`: toggle address and
  * whether it is on; null for guests or with favourites off) and the camera
  * details for the "i" panel (`info`, App\Support\PhotoExif; null when that
@@ -41,7 +42,7 @@ class PhotoGridItems
 {
     /**
      * @param  iterable<Photo>  $photos
-     * @return Collection<int, array{ratio: float, thumb: string, srcset: ?string, loading: string, fetchpriority: string, decoding: string, lightbox: array{id: int, src: string, title: ?string, description: ?string, taken: ?string, download: ?string, favorite: ?array{url: string, active: bool}, info: ?list<array{label: string, value: string}>, license: ?array{name: string, title: ?string, url: ?string}, footer: ?array{text: ?string, note: ?string, license: ?array{name: string, title: ?string, url: ?string}}, position?: int, total?: int, page?: string, previousPage?: string, nextPage?: string, previousItems?: string, nextItems?: string}}>
+     * @return Collection<int, array{ratio: float, thumb: string, srcset: ?string, loading: string, fetchpriority: string, decoding: string, lightbox: array{id: int, src: string, title: ?string, description: ?string, taken: ?string, download: ?string, favorite: ?array{url: string, active: bool}, info: ?list<array{label: string, value: string}>, license: ?array{name: string, title: ?string, url: ?string}, footer: ?array{text: ?string, note: ?string, license: ?array{name: string, title: ?string, url: ?string}}, thumb: string, ratio: float, position?: int, total?: int, page?: string, previousPage?: string, nextPage?: string, previousItems?: string, nextItems?: string}}>
      */
     public static function from(iterable $photos): Collection
     {
@@ -67,12 +68,15 @@ class PhotoGridItems
                     return null;
                 }
 
+                $ratio = $photo->aspectRatio();
+                $thumb = route('media.show', [$media, 'thumb']);
+
                 return [
-                    'ratio' => $photo->aspectRatio(),
-                    'thumb' => route('media.show', [$media, 'thumb']),
+                    'ratio' => $ratio,
+                    'thumb' => $thumb,
                     'srcset' => Srcset::for($photo, [
                         'small' => $media->hasGeneratedConversion('small') ? route('media.show', [$media, 'small']) : null,
-                        'thumb' => route('media.show', [$media, 'thumb']),
+                        'thumb' => $thumb,
                     ]),
                     ...ImageLoading::next(),
                     'lightbox' => [
@@ -86,6 +90,8 @@ class PhotoGridItems
                         'info' => $info ? PhotoExif::details($photo) : null,
                         'license' => $licenses ? Licensing::displayFor($photo) : null,
                         'footer' => self::footer($footer, $photo, $media, $info),
+                        'thumb' => $thumb,
+                        'ratio' => $ratio,
                     ],
                 ];
             })

@@ -6,6 +6,8 @@ use App\Models\Page;
 use App\Models\User;
 use App\Support\SiteSettings;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Js;
+use Illuminate\Support\Str;
 
 beforeEach(fn () => Storage::fake('gallery'));
 
@@ -77,6 +79,18 @@ describe('photos on a page', function () {
             ->assertSee('--r: 0.6667', false)
             ->assertSee('ogLightbox', false)
             ->assertSee('More photos');
+    });
+
+    it('give a gallery\'s strip of photos thumbnails from the page, never from the album', function () {
+        $private = Album::factory()->visibility(Visibility::Private)->create();
+        $photo = galleryPhoto($private, name: 'Placed.jpg', width: 300, height: 200);
+        $page = Page::factory()->create(['body' => customBlockMarkup('gallery', ['photo_ids' => [$photo->id]])]);
+        $item = fn (string $thumb) => Str::between(Js::from(['thumb' => $thumb, 'ratio' => $photo->aspectRatio()]), '{', '}');
+
+        $this->get(route('pages.show', $page))
+            ->assertOk()
+            ->assertSee($item(route('pages.photo', [$page, $photo, 'thumb'])), false)
+            ->assertDontSee($item(photoThumbUrl($photo)), false);
     });
 
     it('are served to the visitors of a published page, even from private albums, for their own browser only', function () {

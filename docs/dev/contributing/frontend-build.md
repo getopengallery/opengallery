@@ -30,7 +30,7 @@ If a page fails with "Unable to locate file in Vite manifest" or a change does n
 | --- | --- | --- |
 | `resources/css/app.css` | Tailwind (base, components, utilities), the self-hosted Hanken Grotesk font, the default `--og-*` tokens and the `og-*` component classes | Site |
 | `resources/css/fonts.css` | Hanken Grotesk only | Admin panel (`AdminPanelProvider` loads it through `LocalFontProvider`, so the admin uses the same typeface without a font CDN) |
-| `resources/js/app.js` | Alpine.js with the `ogLightbox` component (`lightbox.js`) and the `appearance` store for light/dark mode (`appearance.js`) | Site |
+| `resources/js/app.js` | Alpine.js with the `ogLightbox` component (`lightbox.js`), the `appearance` store for light/dark mode (`appearance.js`) and the tooltip of icon buttons (`tooltip.js`) | Site |
 | `resources/css/admin.css` | The admin's own `og-*` classes and its changes to Filament's look, as plain CSS (no Tailwind) | Admin panel |
 | `resources/js/admin/uploads.js` | The Alpine components of the photo uploader and the image fields | Admin panel |
 | `resources/js/admin/page.js` | Photo rows and the global search fix | Admin panel |
@@ -44,7 +44,7 @@ The rest of the admin panel's JavaScript and CSS comes from Filament's own publi
 - colours `canvas`, `surface`, `ink`, `muted`, `line`, `field`, `mark`, `on-mark`, `primary`, `on-primary`, `danger`, `on-danger` are `rgb(var(--og-{name}) / <alpha-value>)`, so opacity modifiers work;
 - `rounded-og` is `var(--og-radius)`, `rounded-og-sm` is half of it (at most 4px), `font-sans` starts with `var(--og-font-sans)`;
 - `bg-scrim`, `shadow-og-pop` and `shadow-og-dialog` use the [overlay and shadow tokens](../extending/themes.md#overlays-and-shadows);
-- the font sizes `caption` (14px), `body`, `title` and `heading` form the type scale;
+- the font sizes `micro` (12px), `caption` (14px), `body` (16px), `title` (20px), `heading` (32px) and `display` (fluid, 40px to 52px) form the type scale (see [Type scale](../extending/themes.md#type-scale)). `text-sm`, `text-lg`, `text-xl` and `text-2xl` are in the `safelist` so views of themes and plugins built against earlier releases keep them; core views do not use them;
 - `darkMode: 'class'`: dark styles apply under `html.dark`, the same switch the Filament admin uses (stored as `filament:theme:mode`).
 
 Token defaults are in `resources/css/app.css` and in the Default theme's `theme.json`; the overlay and shadow tokens are in `resources/css/tokens.css`, which `app.css` and `admin.css` both import. A new colour need gets a new token in all three places (app.css, tailwind.config.js, the Default theme), never a hard-coded value. See [Writing themes](../extending/themes.md#tokens).

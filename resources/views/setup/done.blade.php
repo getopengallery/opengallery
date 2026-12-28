@@ -18,7 +18,7 @@
 
     <section class="mt-10">
         <x-section-heading :title="__('Still to do')" />
-        <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-muted">
+        <ul class="mt-3 list-disc space-y-2 ps-5 text-caption text-muted">
             @if ($mailDelivery === \App\Enums\MailDelivery::Server)
                 <li>{{ __('Set up e-mail under Settings → E-mail and send a test e-mail, so password resets and invitations reach people.') }}</li>
             @else

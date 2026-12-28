@@ -111,7 +111,9 @@
                         "surface",
                         "ink",
                         "muted",
-                        "line"
+                        "line",
+                        "field",
+                        "mark"
                     ],
                     "visible_if": {
                         "custom_colors": true

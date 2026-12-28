@@ -6,7 +6,7 @@
 
     <x-slot:title>{{ $heading }}</x-slot:title>
 
-    <h1 class="text-heading font-semibold">{{ $heading }}</h1>
+    <h1 class="text-heading og-display">{{ $heading }}</h1>
     <p class="mt-2 text-muted">{{ ($invitation ?? false)
         ? __('Welcome to :site. Choose a password for your account; you are logged in right after.', ['site' => config('app.name')])
         : __('Set a new password for your account, then log in with it.') }}</p>

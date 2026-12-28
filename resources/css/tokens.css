@@ -21,6 +21,11 @@
     --og-viewer-line: 51 51 51;
     --og-viewer-mark: var(--og-viewer-ink);
 
+    /* Headings with the og-display class. The stretch only works with a font that has a width axis. */
+    --og-font-display: var(--og-font-sans);
+    --og-font-display-weight: 600;
+    --og-font-display-stretch: 100%;
+
     --og-scrim: 0 0 0 / 0.5; /* behind dialogs, sheets and drawers */
     --og-scrim-strong: 0 0 0 / 0.85; /* behind an enlarged image */
     --og-shadow-pop: 0 8px 24px rgb(0 0 0 / 0.12); /* menus and popovers */

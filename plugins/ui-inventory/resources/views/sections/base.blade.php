@@ -1,8 +1,8 @@
 {{-- Headings, text and links as pages use them. --}}
 <div class="inv-grid">
     <x-ui-inventory::spec label="h1 text-heading (page title)" wide>
-        <h1 class="text-heading font-semibold">{{ \Plugins\UiInventory\Fixtures::LONG_TITLE }}</h1>
-        <p class="mt-1 text-sm tabular-nums text-muted">Oberkirchbach · 12.–14. Aug. 2026 · {{ trans_choice('{0} No photos|{1} :count photo|[2,*] :count photos', 1248) }}</p>
+        <h1 class="text-heading og-display">{{ \Plugins\UiInventory\Fixtures::LONG_TITLE }}</h1>
+        <p class="mt-1 text-caption tabular-nums text-muted">Oberkirchbach · 12.–14. Aug. 2026 · {{ trans_choice('{0} No photos|{1} :count photo|[2,*] :count photos', 1248) }}</p>
     </x-ui-inventory::spec>
 
     <x-ui-inventory::spec label="x-section-heading" source="components/section-heading">
