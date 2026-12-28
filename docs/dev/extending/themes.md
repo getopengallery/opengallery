@@ -82,9 +82,9 @@ Tokens are CSS variables named `--og-*`. Colours are written as hex in `theme.js
 | `--og-on-primary` | `on-primary` | Text on primary |
 | `--og-danger` | `danger` | Errors and destructive buttons; its light value is also the admin's danger colour |
 | `--og-on-danger` | `on-danger` | Text on danger |
-| `--og-field` | `field` | Borders of inputs, checkboxes, radios and the off switch track. Default `--og-muted`. At least 3:1 against canvas and surface |
-| `--og-mark` | `mark` | Only "selected, current and favourite": the admin's selection ring and tick, the current photo in the viewer strip, a filled favourite heart. Default `--og-ink`. Never for buttons, text or focus. At least 3:1 |
-| `--og-on-mark` | `on-mark` | A tick or icon drawn on the mark. Default `--og-canvas` |
+| `--og-field` | `field` | Borders of inputs, checkboxes, radios and the off switch track, in the admin too. Default `--og-muted`. At least 3:1 against canvas and surface |
+| `--og-mark` | `mark` | Only "selected, current and favourite": the ring and the filled tick of a selected photo in the admin's photo grids (the tick's icon is `--og-on-mark`; buttons, switches and checkboxes keep `--og-primary`), the current photo in the viewer strip, a filled favourite heart. Default `--og-ink`. Never for buttons, text or focus. At least 3:1 |
+| `--og-on-mark` | `on-mark` | A tick or icon drawn on the mark. Default `--og-canvas`. Core sets it itself when an administrator picks a custom mark (see below) |
 | `--og-radius` | `rounded-og` | Corner radius (not a colour, any CSS length) |
 | `--og-font-sans` | `font-sans` | Typeface stack (not a colour) |
 | `--og-font-display` | none | Face of page and section titles. Default `var(--og-font-sans)` (not a colour) |
@@ -93,7 +93,22 @@ Tokens are CSS variables named `--og-*`. Colours are written as hex in `theme.js
 
 `variables_dark` applies when the `<html>` element has the `dark` class. Only list the tokens that change in dark mode.
 
-None of the bundled themes sets `--og-field`, `--og-mark` or `--og-on-mark`; they use the defaults. These defaults are declared in `resources/css/tokens.css` under `:where(:root)`, so a value from the theme always wins. The three `--og-font-display*` tokens default in the same file. They are plain CSS values, not RGB channels, and a theme sets them in `variables` like `--og-font-sans`. Core's page titles (`h1 text-heading`) and section titles (`h2 text-title`, including `components/section-heading`) carry the `og-display` class, which sets `font-family`, `font-weight` and `font-stretch` from them. With the defaults they look as before: the sans face at weight 600. Because `og-display` is a class, it beats element selectors such as `h1 { font-weight: 300 }` in a theme stylesheet; to change the weight or face of headings, set the tokens instead.
+None of the bundled themes sets `--og-field`, `--og-mark` or `--og-on-mark` itself; they use the defaults unless an administrator picks custom colours for `field` or `mark`. There is no picker for `on-mark`: when a custom `mark` is set, `ThemeManager::resolvedVariables()` sets `--og-on-mark` to the theme's ink or canvas, whichever has the higher WCAG contrast ratio with the mark, for light and dark mode (a light-only mark also sets the dark tick, because the light mark applies in dark mode unless a dark one is set). A colour that cannot be read leaves the default `var(--og-canvas)`. These defaults are declared in `resources/css/tokens.css` under `:where(:root)`, so a value from the theme always wins. The three `--og-font-display*` tokens default in the same file. They are plain CSS values, not RGB channels, and a theme sets them in `variables` like `--og-font-sans`. Core's page titles (`h1 text-heading`) and section titles (`h2 text-title`, including `components/section-heading`) carry the `og-display` class, which sets `font-family`, `font-weight` and `font-stretch` from them. With the defaults they look as before: the sans face at weight 600. Because `og-display` is a class, it beats element selectors such as `h1 { font-weight: 300 }` in a theme stylesheet; to change the weight or face of headings, set the tokens instead.
+
+### Admin-only tokens
+
+These tokens only shape the admin. They are not in `tokens.css` or Tailwind; their defaults are in the `:where(:root)` block of `resources/css/admin.css`, so a value from the theme always wins. A theme sets them in `variables`, `variables_dark` or a palette, because the admin cannot load a theme stylesheet. The Default, Salon and Scrapbook themes do not set them.
+
+| Variable | Default | Used for |
+| --- | --- | --- |
+| `--og-font-admin` | `'Hanken Grotesk Variable'` | The admin's font: `admin.css` sets Filament's `--font-family` from it. A CSS font-family list; only fonts the admin loads work (core's `fonts.css` ships Hanken), so a theme font that only its own stylesheet loads has no effect here |
+| `--og-radius-photo` | `var(--og-radius)` | Corners of the admin's photo tiles only: the media library, an album's photos, the picker, the thumbnails and single-photo frame of `MediaPickerField` and the face tiles. The rest of the admin keeps `--og-radius` |
+| `--og-photo-mat` | `0px` | Padding of `surface` around the photo inside a tile. Compact tiles (an album's photos, faces) get half. The caption sits on the photo, inside the mat |
+| `--og-mark-shape` | `var(--og-radius-photo)` | Border radius of the selection ring |
+| `--og-mark-tilt` | `0deg` | Rotation of the selection ring |
+| `--og-selected-photo-scale` | `0.88` | How far a selected photo steps back inside its tile (a number, not a length) |
+
+The selection ring is a `::after` of the grid record (`.fi-ta-record:has(.og-pick.is-selected)`), 2.5px wide and 2px outside the tile, in `--og-mark`; the filled tick keeps a white edge so it reads on dark photos, and the selected photo has a 14% `--og-mark` tint behind it. The [face-tagging plugin](face-tagging.md) reads `--og-photo-mat`, `--og-selected-photo-scale` and `--og-radius-photo` for its face crops.
 
 A derived default (`var(--og-muted)`) is resolved on `:root`: it follows the theme's values and dark mode, but not a class that swaps the page tokens further down the tree. `.og-header` therefore declares `--og-field: var(--og-header-muted)` again. A theme that sets `--og-field` explicitly sees the header use `--og-header-muted` for its field borders, not its own value.
 
@@ -420,7 +435,7 @@ Field types:
 | `pages` | List of page IDs | Read with `Theme::pages()`, which skips drafts and pages the visitor may not see. |
 | `tags` | List of tag IDs | A searchable multi-select of all tags, kept in the order picked. Read with `Theme::option($key, [])` and look the ids up yourself, for example to filter the `$tags` of the home view (see `themes/default/views/albums/index.blade.php`). |
 | `palette` | Palette key | Options come from `palettes` |
-| `colors` | Light and dark hex per token | Needs `tokens`, for example `["primary", "canvas"]` |
+| `colors` | Light and dark hex per token | Needs `tokens`, for example `["primary", "canvas"]`. `field` and `mark` are valid tokens (labelled "Field borders" and "Marks"); Default lists both, Salon only `field` |
 | `css` | CSS | Added to every site page, escaped so it cannot leave its style tag |
 
 Optional field keys: `label`, `help`, `default`, `visible_if` (`{"other_key": value}`), `block` (the field picks that block's variant), `css_variable` (the value is written to that `--og-*` variable).
@@ -499,6 +514,8 @@ The theme's own texts (its settings form, words in its own views) belong in `lan
 
 Recent changes that affect existing themes:
 
+- A theme whose `colors` field lists `mark` in its `tokens` gets `--og-on-mark` picked automatically for a custom mark; nothing to change. Add `field` and `mark` to `tokens` to let administrators pick them.
+- The admin's selection mark (ring and tick of a selected photo in the media library, an album's photos, the picker and the face grid) now uses `--og-mark` and `--og-on-mark` instead of ink and the accent, and the admin's field outlines and off switch track use `--og-field` (a little darker than before: at least 3:1). Themes with an ink accent look the same; a theme with a coloured accent now sees the tick in `--og-mark` (ink by default). New admin-only tokens `--og-font-admin`, `--og-radius-photo`, `--og-photo-mat`, `--og-mark-shape`, `--og-mark-tilt` and `--og-selected-photo-scale`, all with defaults (see [Admin-only tokens](#admin-only-tokens)), so no theme has to change.
 - The landing title in `blocks/partials/landing-copy` now uses `text-display og-display` instead of arbitrary sizes (same size as before: 40px on phones, 52px at 1440px), so it follows the `--og-font-display*` tokens, and the lead under it uses `text-title leading-relaxed` instead of `text-lg` (20px instead of 18px). The partial is used by core's `landing` block, Scrapbook's landing and the Default theme's `landing/split` and `landing/cover`. A theme that replaces `blocks/partials/landing-copy` should copy the change. The 500 and 503 error views now follow dark mode through an inline script (see [Views](#views)); a theme that replaces them should copy it.
 - The photo view (`lightbox` block) now has the root class `og-viewer`, which swaps the page tokens for the `--og-viewer-*` tokens (see [Photo view tokens](#photo-view-tokens)). It no longer uses `bg-black`, `text-white`, `text-white/85|70|50`, `bg-white/10`, `bg-black/90`, `decoration-white/40` or `focus-visible:outline-white`, but `text-ink`, `text-muted`, `bg-surface`, `bg-canvas/90` and `decoration-muted`; the faint labels are now muted (179 179 179) and a filled favourite heart is `text-mark`. A theme whose CSS restyled the lightbox through `.bg-black` or `.text-white` selectors should set the viewer tokens or use the new hook classes (`og-viewer-bar`, `og-viewer-stage`, `og-viewer-info`, `og-viewer-prev`, `og-viewer-next`, `og-viewer-close`). Previous and Next sit on a round backdrop without a drop shadow, the save error is a centred notice, a loading photo shows the new `og-spinner`, and the tooltip of a button in the viewer is appended inside `.og-viewer` and takes its colours. A theme that replaces the `lightbox` block should add `og-viewer` to its root.
 - The photo view has a **Full screen** button (hook class `og-viewer-fullscreen`, new core key "Full screen") and a root class `is-full` while it is on; `.og-viewer.is-full` resets the `--og-viewer-*` tokens to black, so full screen is black in every theme (see [Photo view tokens](#photo-view-tokens)). A theme can hide the button with `.og-viewer-fullscreen { display: none; }`. A theme that replaces the `lightbox` block should keep the button and the `is-full` binding (`full`, `enterFull()`, `exitFull()` and `onFullscreenChange()` in `resources/js/lightbox.js`). With the information panel open in full screen, the Next arrow now sits beside the panel, not under it.
