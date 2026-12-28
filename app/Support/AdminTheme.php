@@ -33,7 +33,8 @@ class AdminTheme
     /**
      * Greys with the hue of the theme's secondary text colour (so a slate
      * theme gets bluish greys), with the darkest shades set to the theme's
-     * dark-mode background, surface and lines.
+     * dark-mode background, surface and lines. Every shade keeps Filament's
+     * neutral lightness, so grey text keeps its contrast.
      *
      * @return array<int, string>
      */
@@ -43,6 +44,11 @@ class AdminTheme
         [, $dark] = app(ThemeManager::class)->resolvedVariables();
 
         $palette = self::isAchromatic($muted) ? Color::Neutral : Color::hex($muted);
+
+        // Color::hex() spreads the shades over its own lightness scale, which leaves grey text below 4.5:1.
+        foreach ($palette as $shade => $colour) {
+            $palette[$shade] = preg_replace('/^oklch\([\d.]+/', strtok(Color::Neutral[$shade], ' '), $colour);
+        }
 
         foreach ([950 => '--og-canvas', 900 => '--og-surface', 800 => '--og-line'] as $shade => $token) {
             if ($hex = self::hex((string) ($dark[$token] ?? ''))) {
