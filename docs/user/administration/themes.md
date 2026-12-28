@@ -188,6 +188,24 @@ The transparent header needs a reasonably recent browser. In an older one the he
 - **Line under the title**: what follows the album title in the index: Year (the default), Place and year (the album's place, when it has one, and the year), Number of photos or Nothing. The year is that of the album's **Taken from** date, or of the day it was added when that is empty.
 - **Let visitors choose the columns**: on by default. On wide screens a small picker above the index lets visitors choose 2 to 6 columns, and their browser remembers the choice. Turn it off to always use **Columns in the album index**.
 
+### Landing page
+
+Shown to visitors who are not logged in while public albums are turned off in [Settings → Access](settings.md#users--visitors).
+
+- **Layout**: Text only (the default), Text and image or Full-screen image.
+- **Heading**: leave empty to use the site name.
+- **Text**: a few sentences under the heading.
+- **Photograph**: used by the two image layouts. Chosen as described under [Choosing an image](#choosing-an-image). Text and image shows the whole photograph beside the text (below it on phones), never cropped. Full-screen image fills the window like the featured photograph: the header turns transparent over it, the **Photographs in** setting applies, and the text sits at the bottom left. Without a photograph it shows a dark wall.
+- **Show "Create account" (when registration is open)**: off by default, because the header already links to it.
+
+### Login and registration
+
+- **Layout**: Centered (the default), Beside a photograph or On a photograph.
+- **Photograph**: used by the two photograph layouts. See [Choosing an image](#choosing-an-image).
+- **Caption**: optional, for example a place and a date. It is shown only together with the photograph.
+
+Beside a photograph shows the form on the wall and the whole photograph next to it, with the caption underneath; the photograph is hidden on screens narrower than 1024 pixels. On a photograph fills the window with the photograph and puts the form on a panel in the wall colour, with the caption in the corner.
+
 ### Header, footer and albums
 
 - **Pages in the header** and **Show the light/dark switch**: as in the Default theme.
@@ -204,7 +222,7 @@ Long lists of albums and photos use a quiet page navigation: "1 to 60 of 120" an
 
 ## Choosing an image
 
-Settings that ask for an image (the landing page and login images of Default, the landing page image of Scrapbook and the featured photograph of Salon) use the same photo picker as album covers. Click the button next to the setting to choose any photo from the media library that you may see, or upload a new one in the picker. Photos you upload there go into your private system album "Site images" (see [System albums](../content/albums.md#system-albums)).
+Settings that ask for an image (the landing page and login images of Default, the landing page image of Scrapbook, and the featured photograph and the landing page and login photographs of Salon) use the same photo picker as album covers. Click the button next to the setting to choose any photo from the media library that you may see, or upload a new one in the picker. Photos you upload there go into your private system album "Site images" (see [System albums](../content/albums.md#system-albums)).
 
 A photo you choose is shown to every visitor, even when it is in a private album, but only while the active theme uses it. Remove it from the setting, or switch to another theme, and it is private again. Location (GPS) data is not sent to people who may not edit the photo.
 
