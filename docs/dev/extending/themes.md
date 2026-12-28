@@ -435,7 +435,7 @@ Field types:
 | `pages` | List of page IDs | Read with `Theme::pages()`, which skips drafts and pages the visitor may not see. |
 | `tags` | List of tag IDs | A searchable multi-select of all tags, kept in the order picked. Read with `Theme::option($key, [])` and look the ids up yourself, for example to filter the `$tags` of the home view (see `themes/default/views/albums/index.blade.php`). |
 | `palette` | Palette key | Options come from `palettes` |
-| `colors` | Light and dark hex per token | Needs `tokens`, for example `["primary", "canvas"]`. `field` and `mark` are valid tokens (labelled "Field borders" and "Marks"); Default lists both, Salon only `field` |
+| `colors` | Light and dark hex per token | Needs `tokens`, for example `["primary", "canvas"]`. `field` and `mark` are valid tokens (labelled "Field borders" and "Marks"); Default and Scrapbook list both, Salon only `field` |
 | `css` | CSS | Added to every site page, escaped so it cannot leave its style tag |
 
 Optional field keys: `label`, `help`, `default`, `visible_if` (`{"other_key": value}`), `block` (the field picks that block's variant), `css_variable` (the value is written to that `--og-*` variable).

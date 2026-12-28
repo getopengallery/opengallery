@@ -127,7 +127,7 @@ Scrapbook looks like a scrapbook kept calm and modern: white prints with handwri
 ### Colours and paper
 
 - **Tape colours**: Sunny, Sea or Kraft paper. They set the tape and highlighter colours, in light and dark mode.
-- **Use my own colours**: set your own page colours. Tape colours always come from the palette.
+- **Use my own colours**: set your own page colours, including **Field borders** and **Marks**, which work as described for the [Default theme](#colours). Tape colours always come from the palette.
 - **Paper**: the page background: Dotted, Grid paper or Plain.
 
 ### Look
