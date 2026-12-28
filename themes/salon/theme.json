@@ -7,31 +7,45 @@
         "salon.css"
     ],
     "variables": {
-        "--og-canvas": "#FFFFFF",
-        "--og-surface": "#F5F4F1",
-        "--og-ink": "#1E1E1E",
-        "--og-muted": "#6B6B6B",
-        "--og-line": "#E6E4E0",
-        "--og-primary": "#1E1E1E",
-        "--og-on-primary": "#FFFFFF",
+        "--og-canvas": "#D9D9D6",
+        "--og-surface": "#E6E6E3",
+        "--og-ink": "#1F1F1E",
+        "--og-muted": "#575755",
+        "--og-line": "#B5B5B1",
+        "--og-field": "#767673",
+        "--og-primary": "#1F1F1E",
+        "--og-on-primary": "#F4F4F2",
         "--og-danger": "#B3261E",
-        "--og-on-danger": "#FFFFFF",
+        "--og-on-danger": "#F4F4F2",
         "--og-radius": "0px",
-        "--og-font-sans": "'Jost', ui-sans-serif, system-ui, sans-serif",
+        "--og-font-sans": "'Archivo', ui-sans-serif, system-ui, sans-serif",
+        "--og-font-display": "'Archivo', ui-sans-serif, system-ui, sans-serif",
+        "--og-font-display-weight": "650",
+        "--og-font-display-stretch": "72%",
+        "--og-font-admin": "'Archivo'",
+        "--og-photo-mat": "12px",
+        "--og-selected-photo-scale": "1",
+        "--og-viewer-canvas": "var(--og-canvas)",
+        "--og-viewer-surface": "var(--og-surface)",
+        "--og-viewer-ink": "var(--og-ink)",
+        "--og-viewer-muted": "var(--og-muted)",
+        "--og-viewer-line": "var(--og-line)",
+        "--og-viewer-mark": "var(--og-mark)",
         "--og-index-columns": "4",
         "--og-titles": "1",
         "--og-photo-filter": "none"
     },
     "variables_dark": {
-        "--og-canvas": "#141414",
-        "--og-surface": "#1E1E1E",
-        "--og-ink": "#E8E6E2",
-        "--og-muted": "#8C8A86",
-        "--og-line": "#2E2E2C",
-        "--og-primary": "#E8E6E2",
-        "--og-on-primary": "#141414",
+        "--og-canvas": "#2F2F2E",
+        "--og-surface": "#3A3A39",
+        "--og-ink": "#EDEDEB",
+        "--og-muted": "#A8A8A5",
+        "--og-line": "#5A5A58",
+        "--og-field": "#868683",
+        "--og-primary": "#F4F4F2",
+        "--og-on-primary": "#1F1F1E",
         "--og-danger": "#FF8A80",
-        "--og-on-danger": "#141414"
+        "--og-on-danger": "#1F1F1E"
     },
     "palettes": {
         "white": {
@@ -40,10 +54,11 @@
         "linen": {
             "label": "theme-salon::settings.palettes.linen",
             "variables": {
-                "--og-canvas": "#F5F2EC",
-                "--og-surface": "#ECE8E0",
-                "--og-muted": "#66625C",
-                "--og-line": "#DDD8CF"
+                "--og-canvas": "#DCD8CF",
+                "--og-surface": "#E9E5DC",
+                "--og-muted": "#575550",
+                "--og-line": "#B8B3A8",
+                "--og-field": "#77736B"
             }
         }
     },

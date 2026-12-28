@@ -103,7 +103,7 @@ return [
         ],
     ],
     'palettes' => [
-        'white' => 'White',
+        'white' => 'Grey wall',
         'linen' => 'Linen',
     ],
 ];
