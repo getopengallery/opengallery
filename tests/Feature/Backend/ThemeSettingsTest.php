@@ -108,12 +108,15 @@ describe('as an admin', function () {
             ->and(array_map('intval', app(ThemeManager::class)->option('tag_filter_tags')))->toBe([$city->id, $beach->id]);
     });
 
-    it('offers the field border and mark pickers only to the themes that list those tokens', function () {
+    it('offers the field border and mark pickers only to the themes that list those tokens, Default and Scrapbook with both', function () {
         themeOptions(['custom_colors' => true]);
         Livewire::test(ThemeSettings::class)->assertSee('Field borders')->assertSee('Marks');
 
         app(ThemeManager::class)->saveOptions('salon', ['custom_colors' => true]);
         Livewire::withQueryParams(['theme' => 'salon'])->test(ThemeSettings::class)->assertSee('Field borders')->assertDontSee('Marks');
+
+        app(ThemeManager::class)->saveOptions('scrapbook', ['custom_colors' => true]);
+        Livewire::withQueryParams(['theme' => 'scrapbook'])->test(ThemeSettings::class)->assertSee('Field borders')->assertSee('Marks');
     });
 
     it('saves the Scrapbook settings, including CSS values bound to its own tokens', function () {
