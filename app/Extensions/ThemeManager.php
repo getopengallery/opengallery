@@ -266,6 +266,11 @@ class ThemeManager
             if (isset($field['css_variable']) && is_scalar($value) && $value !== '') {
                 $light[$field['css_variable']] = (string) $value;
             }
+
+            // One choice may set several variables: {"option value": {"--og-x": "…", …}}.
+            if (is_scalar($value) && is_array($field['css_variables'][(string) $value] ?? null)) {
+                $light = array_merge($light, $field['css_variables'][(string) $value]);
+            }
         }
 
         // A custom mark has no picker for the tick on it. Light values also apply in dark mode unless
@@ -439,8 +444,10 @@ class ThemeManager
             $base = $fields[$key] ?? [];
             $merged = array_replace($base, $field);
 
-            if (is_array($base['options'] ?? null) && is_array($field['options'] ?? null)) {
-                $merged['options'] = array_replace($base['options'], $field['options']);
+            foreach (['options', 'css_variables'] as $list) {
+                if (is_array($base[$list] ?? null) && is_array($field[$list] ?? null)) {
+                    $merged[$list] = array_replace($base[$list], $field[$list]);
+                }
             }
 
             $fields[$key] = $merged;

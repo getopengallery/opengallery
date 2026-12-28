@@ -40,7 +40,9 @@ use Livewire\Attributes\Url;
  * Field types: text, textarea, toggle, select (options), layout (options,
  * shown as buttons), image, pages, tags, palette, colors (tokens), css.
  * Optional keys: label, help, default, visible_if {key: value},
- * block (the field picks that block's variant), css_variable.
+ * block (the field picks that block's variant), css_variable (the value
+ * goes into that variable), css_variables (per option, a map of variables
+ * that option sets).
  *
  * Texts from theme.json (labels, help, descriptions, option and palette
  * names) are shown through Manifest::text(): a key like
