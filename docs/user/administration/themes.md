@@ -73,7 +73,7 @@ Corners and Typeface start at "From the palette", so a palette like Experimental
 
 In every palette the photo view uses the colours of the page: a light table in light mode and a dark page in dark mode, with the top bar, arrows and information panel as sheets and a red ring around the current photo in the strip. Full screen stays black. Text meets 4.5:1 contrast and field borders and marks 3:1 on the page and on the sheets. Colours you set under **Use my own colours** still replace the palette's, and the photo view follows them.
 
-After updating to a version with this look, a site on the Default theme looks different: a grey page, a light photo view and red marks instead of black ones. Moss and Experimental keep their own pages and borders. Settings and custom colours are kept.
+After updating to a version with this look, a site on the Default theme looks different: a grey page, a light photo view and red marks instead of black ones. Moss and Experimental keep their own white pages. Settings and custom colours are kept.
 
 ### Header
 
