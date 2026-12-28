@@ -25,6 +25,8 @@ class UserAvatarColumn extends ImageColumn
 
         $this->label('')
             ->state(fn (User $record): ?string => filament()->getUserAvatarUrl($record))
+            // The cell is a link to the person, so the picture names them.
+            ->alt(fn (User $record): string => $record->name)
             ->circular()
             ->imageSize(32)
             ->grow(false);
