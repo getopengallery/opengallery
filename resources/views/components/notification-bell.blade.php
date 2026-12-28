@@ -7,7 +7,6 @@
     @php($unread = \App\Support\Inbox::unreadCount(auth()->user()))
     <a href="{{ route('notifications.index') }}"
        aria-label="{{ $unread ? __('Notifications, :count unread', ['count' => $unread]) : __('Notifications') }}"
-       title="{{ __('Notifications') }}"
        @if (request()->routeIs('notifications.index')) aria-current="page" @endif
        {{ $attributes->merge(['class' => 'og-icon-btn relative text-muted hover:bg-surface hover:text-ink']) }}>
         <svg viewBox="0 0 20 20" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

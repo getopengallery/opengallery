@@ -79,6 +79,30 @@ describe('the site name and look', function () {
         expect(app(ThemeManager::class)->cssVariables())->toContain('--og-primary: 255 0 0;');
     });
 
+    it('picks the tick on a custom mark from the ink or the canvas, whichever reads better, in both modes', function (string $mark, string $light, string $dark) {
+        themeOptions(['custom_colors' => true, 'colors' => ['light' => ['mark' => $mark]]]);
+
+        [$lightVariables, $darkVariables] = app(ThemeManager::class)->resolvedVariables();
+
+        expect($lightVariables['--og-on-mark'])->toBe($light)
+            ->and($darkVariables['--og-on-mark'])->toBe($dark); // dark has no mark of its own, so it follows the light one
+    })->with([
+        'a light mark gets the ink' => ['#F5D90A', '#1A1A1A', '#1B1B1B'],
+        'a dark mark gets the canvas' => ['#7A1F5C', '#FFFFFF', '#EDEDED'],
+    ]);
+
+    it('sets no tick colour without a custom mark, or while custom colours are off', function (array $options) {
+        themeOptions($options);
+
+        [$light, $dark] = app(ThemeManager::class)->resolvedVariables();
+
+        expect($light)->not->toHaveKey('--og-on-mark')
+            ->and($dark)->not->toHaveKey('--og-on-mark');
+    })->with([
+        'no mark chosen' => [['custom_colors' => true, 'colors' => ['light' => ['primary' => '#FF0000']]]],
+        'custom colours off' => [['custom_colors' => false, 'colors' => ['light' => ['mark' => '#F5D90A'], 'dark' => ['mark' => '#7A1F5C']]]],
+    ]);
+
     it('lets a palette set corners and typeface until the owner picks their own, and keeps the header in view unless turned off', function () {
         $this->get(route('home'))->assertSee('sticky top-0', false);
 

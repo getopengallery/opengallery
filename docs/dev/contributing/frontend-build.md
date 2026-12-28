@@ -30,7 +30,7 @@ If a page fails with "Unable to locate file in Vite manifest" or a change does n
 | --- | --- | --- |
 | `resources/css/app.css` | Tailwind (base, components, utilities), the self-hosted Hanken Grotesk font, the default `--og-*` tokens and the `og-*` component classes | Site |
 | `resources/css/fonts.css` | Hanken Grotesk only | Admin panel (`AdminPanelProvider` loads it through `LocalFontProvider`, so the admin uses the same typeface without a font CDN) |
-| `resources/js/app.js` | Alpine.js with the `ogLightbox` component (`lightbox.js`) and the `appearance` store for light/dark mode (`appearance.js`) | Site |
+| `resources/js/app.js` | Alpine.js with the `ogLightbox` component (`lightbox.js`), the `appearance` store for light/dark mode (`appearance.js`) and the tooltip of icon buttons (`tooltip.js`) | Site |
 | `resources/css/admin.css` | The admin's own `og-*` classes and its changes to Filament's look, as plain CSS (no Tailwind) | Admin panel |
 | `resources/js/admin/uploads.js` | The Alpine components of the photo uploader and the image fields | Admin panel |
 | `resources/js/admin/page.js` | Photo rows and the global search fix | Admin panel |

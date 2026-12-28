@@ -126,6 +126,41 @@
         color: rgb(var(--og-ink));
     }
 
+    /* The photo view (lightbox block): the page tokens become the --og-viewer-* set, derived ones included. */
+    .og-viewer {
+        --og-canvas: var(--og-viewer-canvas);
+        --og-surface: var(--og-viewer-surface);
+        --og-ink: var(--og-viewer-ink);
+        --og-muted: var(--og-viewer-muted);
+        --og-line: var(--og-viewer-line);
+        --og-field: var(--og-viewer-muted);
+        --og-mark: var(--og-viewer-mark);
+        --og-on-mark: var(--og-viewer-canvas);
+        --og-primary: var(--og-viewer-ink);
+        --og-on-primary: var(--og-viewer-canvas);
+        background-color: rgb(var(--og-canvas));
+        color: rgb(var(--og-ink));
+    }
+    /* Full screen shows the photo on black in every theme: the core viewer values. */
+    .og-viewer.is-full {
+        --og-viewer-canvas: 0 0 0; --og-viewer-surface: 26 26 26; --og-viewer-ink: 255 255 255;
+        --og-viewer-muted: 179 179 179; --og-viewer-line: 51 51 51; --og-viewer-mark: 255 255 255;
+    }
+
+    /* A turning ring while something loads, in the text colour. It shows after 300 ms, so a quick load never flashes it. */
+    .og-spinner {
+        @apply inline-block h-7 w-7 rounded-full border-2 border-current border-e-transparent opacity-0;
+        animation: og-spin 0.8s linear infinite, og-appear 0s 300ms forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        /* Slower instead of the near-zero duration every other animation gets, which would make it flicker. */
+        .og-spinner,
+        :is(.og-btn, .og-btn-primary, .og-btn-secondary, .og-btn-danger)[aria-busy='true']::before {
+            animation-duration: 2.4s, 0s !important;
+        }
+    }
+
     .og-container {
         @apply mx-auto w-full max-w-screen-xl px-4 sm:px-6 lg:px-8;
     }
@@ -135,8 +170,15 @@
         overflow-wrap: anywhere;
     }
 
+    /* Busy (a form on its way, more albums loading): the button keeps its colour and a turning ring comes before the label. */
     .og-btn[aria-busy='true'] {
-        @apply pointer-events-none opacity-60;
+        @apply pointer-events-none;
+    }
+
+    .og-btn[aria-busy='true']::before {
+        @apply h-[1em] w-[1em] shrink-0 rounded-full border-2 border-current border-e-transparent;
+        content: '';
+        animation: og-spin 0.8s linear infinite;
     }
 
     .og-btn-primary {
@@ -270,5 +312,30 @@
     /* Profile picture or initials (x-avatar). */
     .og-avatar {
         @apply inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-line font-semibold leading-none text-ink;
+    }
+}
+
+/* The tooltip of icon-only buttons (resources/js/tooltip.js). Outside the layers: only the script uses the class, so Tailwind would drop it from the components layer. */
+.og-tooltip {
+    @apply pointer-events-auto fixed z-[60] whitespace-nowrap bg-ink px-2 py-1 text-micro font-medium text-canvas;
+    border-radius: min(calc(var(--og-radius) * 0.5), 4px);
+}
+
+/* Bridges the gap to the button, so the pointer can move onto the tooltip without closing it. */
+.og-tooltip::before {
+    content: '';
+    position: absolute;
+    inset: -6px 0;
+}
+
+@keyframes og-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes og-appear {
+    to {
+        opacity: 1;
     }
 }

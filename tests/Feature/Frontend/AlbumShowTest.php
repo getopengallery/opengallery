@@ -23,6 +23,7 @@ use App\Support\SiteSettings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Js;
+use Illuminate\Support\Str;
 
 beforeEach(fn () => Storage::fake('gallery'));
 
@@ -261,8 +262,9 @@ describe('the photos on the album page', function () {
 
         // One sub-album tile and six photos: the first six images load at once, the tile (first on the page) with high priority.
         $html = $response->assertOk()->getContent();
-        expect(substr_count($html, 'loading="eager"'))->toBe(6);
-        expect(substr_count($html, 'loading="lazy"'))->toBe(1);
+        // The viewer's strip of photos has its own lazy images, drawn by Alpine from `:src`; only the grid's own images (`src=`) count.
+        expect(preg_match_all('/<img src="[^>]*loading="eager"/', $html))->toBe(6);
+        expect(preg_match_all('/<img src="[^>]*loading="lazy"/', $html))->toBe(1);
         $response->assertSeeInOrder([route('albums.show', $subAlbum), 'fetchpriority="high"', 'og-justified', 'fetchpriority="auto"'], false);
     });
 
@@ -306,6 +308,50 @@ describe('the photos on the album page', function () {
 });
 
 describe('the lightbox', function () {
+    it('offers a translated Full screen button in the photo view', function (string $locale, string $label) {
+        $album = frontendPublicAlbum();
+        photoOnFreshDisk($album);
+
+        $this->actingAs(User::factory()->create(['locale' => $locale]))
+            ->get(route('albums.show', $album))
+            ->assertOk()
+            ->assertSee('og-viewer-fullscreen', false)
+            ->assertSee('aria-label="'.$label.'"', false);
+    })->with([
+        'English' => ['en', 'Full screen'],
+        'German' => ['de', 'Vollbild'],
+    ]);
+
+    it('offers a translated strip of photos in the photo view, with each photo\'s thumbnail and shape', function (string $locale, string $label) {
+        $album = frontendPublicAlbum();
+        $photo = photoOnFreshDisk($album);
+        $item = Str::between(Js::from(['thumb' => photoThumbUrl($photo), 'ratio' => $photo->aspectRatio()]), '{', '}');
+
+        $this->actingAs(User::factory()->create(['locale' => $locale]))
+            ->get(route('albums.show', $album))
+            ->assertOk()
+            ->assertSee('og-viewer-strip', false)
+            ->assertSee('role="group" aria-label="'.$label.'"', false)
+            ->assertSee($item, false);
+
+        $this->getJson(route('albums.photos', $album))
+            ->assertOk()
+            ->assertJsonPath('items.0.thumb', photoThumbUrl($photo))
+            ->assertJsonPath('items.0.ratio', $photo->aspectRatio());
+    })->with([
+        'English' => ['en', 'Photos'],
+        'German' => ['de', 'Fotos'],
+    ]);
+
+    it('gives the strip of an unlisted album\'s share link thumbnails the visitor may load', function () {
+        $album = Album::factory()->visibility(Visibility::Unlisted)->create();
+        $photo = photoOnFreshDisk($album);
+        $item = Str::between(Js::from(['thumb' => photoThumbUrl($photo), 'ratio' => $photo->aspectRatio()]), '{', '}');
+
+        $this->get(route('albums.shared', $album->share_token))->assertOk()->assertSee($item, false);
+        $this->get(photoThumbUrl($photo))->assertOk();
+    });
+
     it('numbers photos across pages, links to the neighbouring pages and loads their photos', function () {
         $album = frontendPublicAlbum();
         $photos = collect(range(1, 3))->map(fn () => photoOnFreshDisk($album));
