@@ -63,6 +63,9 @@ Default has a calm finish: soft grey borders and dividers, a solid header, in th
   - **Moss**: muted greens.
   - **Experimental**: an orange header in the colour of the OpenGallery logo, warm paper, orange buttons (both with dark text), rounder corners and a serif typeface. It shows that a palette can change more than colours.
 - **Use my own colours**: set your own colours for light and dark mode. Colours you leave empty keep the palette's.
+  - **Field borders**: the outlines of inputs, checkboxes and radio buttons and the track of a switch that is off, on the site and in the admin.
+  - **Marks**: only for "selected, current and favourite": the ring and tick of a selected photo in the admin's photo grids, the current photo in the strip under a photo, and a filled favourite heart. The tick takes the text or the background colour, whichever stands out more against your mark, in light and dark mode. If you set a light mark only, dark mode uses it too.
+  - Field borders and marks need at least 3:1 contrast against the background to be seen: a pale yellow mark on white makes a faint ring.
 - **Corners**: From the palette, Square, Slightly rounded or Rounded.
 - **Typeface**: From the palette, Hanken Grotesk, System or Serif. System and Serif use fonts already on the visitor's device.
 
@@ -162,7 +165,7 @@ The transparent header needs a reasonably recent browser. In an older one the he
 ### Colours
 
 - **Palette**: White or Linen (a warm, off-white page).
-- **Use my own colours**: set your own page, text, secondary text and line colours.
+- **Use my own colours**: set your own page, text, secondary text, line and field border colours. Field borders are the outlines of inputs, checkboxes and radio buttons and the track of a switch that is off; they need at least 3:1 contrast against the background to be seen. Salon has no mark colour.
 
 ### Home page
 
