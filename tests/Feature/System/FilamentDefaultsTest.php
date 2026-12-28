@@ -79,9 +79,9 @@ it('colours the admin from the theme settings', function (?array $options, strin
     $custom = ['palette' => 'neutral', 'colors' => ['light' => ['primary' => '#B4235A'], 'dark' => ['canvas' => '#101010']]];
 
     return [
-        'the theme colours by default' => [null, '#1A1A1A', [950 => '#1B1B1B'], true],
+        'the theme colours by default' => [null, '#1B1D1F', [950 => '#1E2124', 900 => '#272B2F'], null],
         'the palette chosen in the theme settings, with its warm grey tint' => [['palette' => 'exp'], '#FF5C35', [950 => '#181210', 900 => '#221916'], false],
-        'custom colours turned off' => [[...$custom, 'custom_colors' => false], '#1A1A1A', [], null],
+        'custom colours turned off' => [[...$custom, 'custom_colors' => false], '#1B1D1F', [], null],
         'custom colours turned on' => [[...$custom, 'custom_colors' => true], '#B4235A', [950 => '#101010'], null],
     ];
 });
@@ -95,7 +95,7 @@ it('gives the admin the danger colour of the active theme', function (string $th
 
     $this->get(AlbumResource::getUrl())->assertOk()->assertSee('--danger-600:'.expectedShade($danger), false);
 })->with([
-    'the default theme' => ['default', [], '#DC2626'],
+    'the default theme' => ['default', [], '#B3261E'],
     'another theme' => ['scrapbook', [], '#C62828'],
     // Bundled themes offer no danger field; a theme listing it among its colour tokens saves it like this.
     'a custom colour' => ['default', ['custom_colors' => true, 'colors' => ['light' => ['danger' => '#7A1F5C']]], '#7A1F5C'],

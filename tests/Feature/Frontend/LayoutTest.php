@@ -79,25 +79,26 @@ describe('the site name and look', function () {
         expect(app(ThemeManager::class)->cssVariables())->toContain('--og-primary: 255 0 0;');
     });
 
-    it('picks the tick on a custom mark from the ink or the canvas, whichever reads better, in both modes', function (string $mark, string $light, string $dark) {
-        themeOptions(['custom_colors' => true, 'colors' => ['light' => ['mark' => $mark]]]);
+    it('picks the tick on a custom mark from the ink or the canvas, whichever reads better, in both modes', function (string $lightMark, ?string $darkMark, string $light, string $dark) {
+        themeOptions(['custom_colors' => true, 'colors' => ['light' => ['mark' => $lightMark], 'dark' => ['mark' => $darkMark ?? '']]]);
 
         [$lightVariables, $darkVariables] = app(ThemeManager::class)->resolvedVariables();
 
         expect($lightVariables['--og-on-mark'])->toBe($light)
-            ->and($darkVariables['--og-on-mark'])->toBe($dark); // dark has no mark of its own, so it follows the light one
+            ->and($darkVariables['--og-on-mark'])->toBe($dark);
     })->with([
-        'a light mark gets the ink' => ['#F5D90A', '#1A1A1A', '#1B1B1B'],
-        'a dark mark gets the canvas' => ['#7A1F5C', '#FFFFFF', '#EDEDED'],
+        'a light mark gets the ink' => ['#F5D90A', '#7A1F5C', '#1B1D1F', '#E8EAEC'],
+        'a dark mark gets the canvas' => ['#7A1F5C', '#F5D90A', '#EEF0F0', '#1E2124'],
+        'dark without a mark of its own keeps the theme\'s coral' => ['#7A1F5C', null, '#EEF0F0', '#1E2124'],
     ]);
 
-    it('sets no tick colour without a custom mark, or while custom colours are off', function (array $options) {
+    it('keeps the theme\'s own tick colour without a custom mark, or while custom colours are off', function (array $options) {
         themeOptions($options);
 
         [$light, $dark] = app(ThemeManager::class)->resolvedVariables();
 
-        expect($light)->not->toHaveKey('--og-on-mark')
-            ->and($dark)->not->toHaveKey('--og-on-mark');
+        expect($light['--og-on-mark'])->toBe('#FFFFFF')
+            ->and($dark['--og-on-mark'])->toBe('#1E2124');
     })->with([
         'no mark chosen' => [['custom_colors' => true, 'colors' => ['light' => ['primary' => '#FF0000']]]],
         'custom colours off' => [['custom_colors' => false, 'colors' => ['light' => ['mark' => '#F5D90A'], 'dark' => ['mark' => '#7A1F5C']]]],

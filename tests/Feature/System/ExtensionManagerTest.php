@@ -19,8 +19,8 @@ describe('themes', function () {
 
         expect($themes->active()->slug)->toBe('default')
             ->and($themes->cssVariables())
-            ->toContain(':root { --og-canvas: 255 255 255;')
-            ->toContain(':root.dark { --og-canvas: 27 27 27;');
+            ->toContain(':root { --og-canvas: 238 240 240;')
+            ->toContain(':root.dark { --og-canvas: 30 33 36;');
     });
 
     it('activates themes and inherits settings from the parent theme', function () {
