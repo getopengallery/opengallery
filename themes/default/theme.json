@@ -175,6 +175,20 @@
                         "ui-serif, Georgia, serif": "theme-default::settings.fields.font.options.serif"
                     },
                     "help": "theme-default::settings.fields.font.help"
+                },
+                {
+                    "key": "heading_font",
+                    "type": "select",
+                    "label": "theme-default::settings.fields.heading_font.label",
+                    "css_variable": "--og-font-display",
+                    "default": "",
+                    "options": {
+                        "": "theme-default::settings.fields.heading_font.options.same_as_the_text",
+                        "'Hanken Grotesk Variable'": "theme-default::settings.fields.heading_font.options.hanken_grotesk",
+                        "system-ui, sans-serif": "theme-default::settings.fields.heading_font.options.system",
+                        "ui-serif, Georgia, serif": "theme-default::settings.fields.heading_font.options.serif"
+                    },
+                    "help": "theme-default::settings.fields.heading_font.help"
                 }
             ]
         },
@@ -262,6 +276,20 @@
                     "help": "theme-default::settings.fields.album_grid_layout.help"
                 },
                 {
+                    "key": "cover_ratio",
+                    "type": "select",
+                    "label": "theme-default::settings.fields.cover_ratio.label",
+                    "css_variable": "--og-cover-ratio",
+                    "default": "",
+                    "options": {
+                        "": "theme-default::settings.fields.cover_ratio.options.landscape",
+                        "3 / 2": "theme-default::settings.fields.cover_ratio.options.wide",
+                        "1 / 1": "theme-default::settings.fields.cover_ratio.options.square",
+                        "3 / 4": "theme-default::settings.fields.cover_ratio.options.portrait"
+                    },
+                    "help": "theme-default::settings.fields.cover_ratio.help"
+                },
+                {
                     "key": "photo_grid_layout",
                     "type": "layout",
                     "label": "theme-default::settings.fields.photo_grid_layout.label",
@@ -272,6 +300,27 @@
                         "square": "theme-default::settings.fields.photo_grid_layout.options.square_crops"
                     },
                     "help": "theme-default::settings.fields.photo_grid_layout.help"
+                },
+                {
+                    "key": "photo_view",
+                    "type": "select",
+                    "label": "theme-default::settings.fields.photo_view.label",
+                    "default": "",
+                    "options": {
+                        "": "theme-default::settings.fields.photo_view.options.page_colours",
+                        "dark": "theme-default::settings.fields.photo_view.options.always_dark"
+                    },
+                    "css_variables": {
+                        "dark": {
+                            "--og-viewer-canvas": "#000000",
+                            "--og-viewer-surface": "#1A1A1A",
+                            "--og-viewer-ink": "#FFFFFF",
+                            "--og-viewer-muted": "#B3B3B3",
+                            "--og-viewer-line": "#333333",
+                            "--og-viewer-mark": "var(--og-viewer-ink)"
+                        }
+                    },
+                    "help": "theme-default::settings.fields.photo_view.help"
                 },
                 {
                     "key": "tag_filter",
@@ -294,9 +343,9 @@
             ]
         },
         {
-            "key": "landing",
-            "label": "theme-default::settings.sections.landing.label",
-            "description": "theme-default::settings.sections.landing.description",
+            "key": "home",
+            "label": "theme-default::settings.sections.home.label",
+            "description": "theme-default::settings.sections.home.description",
             "fields": [
                 {
                     "key": "landing_on_home",
@@ -309,7 +358,14 @@
                         "everyone": "theme-default::settings.fields.landing_on_home.options.everyone"
                     },
                     "help": "theme-default::settings.fields.landing_on_home.help"
-                },
+                }
+            ]
+        },
+        {
+            "key": "landing",
+            "label": "theme-default::settings.sections.landing.label",
+            "description": "theme-default::settings.sections.landing.description",
+            "fields": [
                 {
                     "key": "landing_layout",
                     "type": "layout",

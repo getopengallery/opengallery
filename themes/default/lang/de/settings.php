@@ -18,9 +18,13 @@ return [
         'albums' => [
             'label' => 'Alben',
         ],
+        'home' => [
+            'label' => 'Albenübersicht',
+            'description' => 'Die Albenliste, mit der die Website beginnt.',
+        ],
         'landing' => [
             'label' => 'Startseite',
-            'description' => 'Wird nicht angemeldeten Besuchern gezeigt, solange öffentliche Alben ausgeschaltet sind (Einstellungen → Zugang). Sie kann auch die Albenliste auf der Startseite eröffnen.',
+            'description' => 'Wird nicht angemeldeten Besuchern gezeigt, solange öffentliche Alben ausgeschaltet sind (Einstellungen → Zugang). Unter „Albenübersicht“ kannst du sie auch über den Alben zeigen.',
         ],
         'auth' => [
             'label' => 'Anmeldung und Registrierung',
@@ -53,6 +57,16 @@ return [
             'help' => 'System und Serif verwenden Schriften, die auf dem Gerät der Besucher bereits vorhanden sind.',
             'options' => [
                 'from_the_palette' => 'Aus der Palette',
+                'hanken_grotesk' => 'Hanken Grotesk',
+                'system' => 'System',
+                'serif' => 'Serif',
+            ],
+        ],
+        'heading_font' => [
+            'label' => 'Schrift der Überschriften',
+            'help' => 'Für Seiten- und Abschnittstitel. „Wie der Text“ folgt der Schrift oben.',
+            'options' => [
+                'same_as_the_text' => 'Wie der Text',
                 'hanken_grotesk' => 'Hanken Grotesk',
                 'system' => 'System',
                 'serif' => 'Serif',
@@ -101,12 +115,30 @@ return [
                 'large' => 'Groß',
             ],
         ],
+        'cover_ratio' => [
+            'label' => 'Form der Titelbilder',
+            'help' => 'Die Form der Albumtitelbilder. Jedes Titelbild wird um seinen Fokuspunkt zugeschnitten.',
+            'options' => [
+                'landscape' => 'Querformat (4:3)',
+                'wide' => 'Breit (3:2)',
+                'square' => 'Quadratisch',
+                'portrait' => 'Hochformat (3:4)',
+            ],
+        ],
         'photo_grid_layout' => [
             'label' => 'Fotolayout',
             'help' => 'Bündige Reihen behalten die Form jedes Fotos. Quadratische Ausschnitte zeigen ein gleichmäßiges Raster.',
             'options' => [
                 'justified_rows' => 'Bündige Reihen',
                 'square_crops' => 'Quadratische Ausschnitte',
+            ],
+        ],
+        'photo_view' => [
+            'label' => 'Fotoansicht',
+            'help' => 'Seitenfarben folgt dem hellen und dunklen Modus. Immer dunkel zeigt Fotos auf Schwarz, wie im Vollbild.',
+            'options' => [
+                'page_colours' => 'Seitenfarben',
+                'always_dark' => 'Immer dunkel',
             ],
         ],
         'tag_filter' => [
@@ -122,7 +154,7 @@ return [
             'label' => 'Angezeigte Tags',
         ],
         'landing_on_home' => [
-            'label' => 'Über der Albenliste zeigen',
+            'label' => 'Startseite über den Alben zeigen',
             'help' => 'Die Startseite beginnt mit dieser Seite, die Alben folgen darunter. Nicht angemeldete Besucher sehen weiterhin nur die Startseite, solange öffentliche Alben ausgeschaltet sind.',
             'options' => [
                 'never' => 'Nie',
