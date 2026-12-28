@@ -160,7 +160,7 @@ The newest album is shown only on the first page of the home page, only when no 
 
 ## Customizing the Salon theme
 
-Salon is a quiet portfolio on a grey wall: square corners, narrow Archivo lettering for headings, and one photograph at a time. On the home page a full-width featured photograph fills the top of the page, with the header laid transparently over it, followed by a short introduction and a numbered index of square album cells, each cover sitting on a light mat.
+Salon is a quiet portfolio on a grey wall: square corners, narrow Archivo lettering for headings, and one photograph at a time. On the home page a full-width featured photograph fills the top of the page, with the header laid transparently over it, followed by a short introduction and a numbered index of square album cells, each cover shown whole, at its own proportions, in its square (an album without a cover shows a plain square).
 
 The transparent header needs a reasonably recent browser. In an older one the header simply sits above the photograph.
 
