@@ -134,9 +134,9 @@ class ThemeSettings extends Page
         $values = $this->form->getState();
 
         foreach ($themes->settingFields($this->theme) as $field) {
-            // A choice left empty (a button unpicked by a second click) keeps what was saved.
-            if (in_array($field['type'], ['select', 'layout', 'palette'], true) && array_key_exists($field['key'], $values) && $values[$field['key']] === null) {
-                $values[$field['key']] = $previous[$field['key']] ?? $field['default'] ?? null;
+            // Choices are stored as the option's string key ("0" can arrive as 0); one left empty keeps what was saved.
+            if (in_array($field['type'], ['select', 'layout', 'palette'], true) && array_key_exists($field['key'], $values)) {
+                $values[$field['key']] = $values[$field['key']] === null ? $previous[$field['key']] ?? $field['default'] ?? null : (string) $values[$field['key']];
             }
 
             if ($field['type'] !== 'image' || ! array_key_exists($field['key'], $values)) {

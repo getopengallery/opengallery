@@ -9,6 +9,7 @@ use App\Models\Album;
 use App\Models\Page as ContentPage;
 use App\Models\Tag;
 use Filament\Forms\Components\Select;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
@@ -157,6 +158,100 @@ describe('as an admin', function () {
 
         expect(app(ThemeManager::class)->cssVariables())
             ->toContain('--og-pop-1: 157 184 232;', "--og-paper: {$grid};", '--og-tilt: 0.5;');
+    });
+
+    it('draws the Default theme\'s layout choices as picture buttons with the theme\'s sketches', function () {
+        $sketch = trim(file_get_contents(base_path('themes/default/assets/previews/header-layout-minimal.svg')));
+
+        Livewire::test(ThemeSettings::class)
+            ->assertSeeHtml('og-picks')
+            ->assertSeeHtml($sketch);
+    });
+
+    it('keeps the saved choice when a layout, select or palette arrives empty', function (string $key, string $saved) {
+        themeOptions([$key => $saved]);
+
+        Livewire::test(ThemeSettings::class)
+            ->set("data.{$key}", null)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        expect(app(ThemeManager::class)->option($key))->toBe($saved);
+    })->with([
+        'a layout' => ['header_layout', 'minimal'],
+        'a select' => ['radius', '14px'],
+        'a palette' => ['palette', 'exp'],
+    ]);
+
+    it('draws the accents of a Scrapbook palette as tiles in its swatch', function () {
+        Livewire::withQueryParams(['theme' => 'scrapbook'])->test(ThemeSettings::class)
+            ->assertSeeHtml('fill="#9DB8E8"') // Sea's first accent
+            ->assertSeeHtml('fill="#BFA27A"'); // Kraft's last accent
+    });
+
+    describe('with a temporary theme', function () {
+        afterEach(fn () => File::deleteDirectory(app(ThemeManager::class)->path()));
+
+        $pickTheme = fn (array $field = [], array $extra = []) => array_merge(['name' => 'Pick', 'settings' => [['label' => 'Look', 'fields' => [array_merge([
+            'key' => 'pick',
+            'type' => 'select',
+            'label' => 'Pick',
+            'default' => '',
+            'options' => ['' => 'Auto', '0' => 'None', '1' => 'One'],
+            'previews' => ['' => 'previews/auto.svg', '0' => 'previews/none.svg', '1' => 'previews/one.svg'],
+        ], $field)]]]], $extra);
+        $pickFiles = fn () => array_map(fn (string $name) => themeAsset('pick', "previews/{$name}.svg", "<svg><title>{$name} sketch</title></svg>"), ['auto', 'none', 'one']);
+
+        it('falls back to the normal component when a picture is missing or rejected', function (?string $broken) use ($pickTheme, $pickFiles) {
+            useThemeManifests(['pick' => $pickTheme()], 'pick');
+            $pickFiles();
+            $broken === null ? File::delete(app(ThemeManager::class)->path().'/pick/assets/previews/one.svg') : themeAsset('pick', 'previews/one.svg', $broken);
+
+            Livewire::withQueryParams(['theme' => 'pick'])->test(ThemeSettings::class)
+                ->assertFormFieldExists('pick', fn ($field) => $field instanceof Select)
+                ->assertDontSeeHtml('og-picks')
+                ->assertDontSeeHtml('auto sketch');
+        })->with([
+            'a missing file' => [null],
+            'a script' => ['<svg><script>alert(1)</script></svg>'],
+            'an event handler' => ['<svg onload="alert(1)"></svg>'],
+            'an id' => ['<svg><rect id="one"/></svg>'],
+            'not an svg' => ['<div>one</div>'],
+        ]);
+
+        it('shows a child theme the pictures of its parent', function () use ($pickTheme, $pickFiles) {
+            useThemeManifests(['pick' => $pickTheme(), 'child' => ['name' => 'Child', 'parent' => 'pick']], 'child');
+            $pickFiles();
+
+            Livewire::withQueryParams(['theme' => 'child'])->test(ThemeSettings::class)
+                ->assertSeeHtml('og-picks')
+                ->assertSeeHtml('<svg><title>none sketch</title></svg>');
+        });
+
+        it('keeps a picked option with an empty or zero value picked and saves it back, not as null', function (string $value) use ($pickTheme, $pickFiles) {
+            $themes = useThemeManifests(['pick' => $pickTheme()], 'pick');
+            $pickFiles();
+            $themes->saveOptions('pick', ['pick' => $value]);
+
+            Livewire::withQueryParams(['theme' => 'pick'])->test(ThemeSettings::class)
+                ->assertSet('data.pick', $value)
+                ->call('save')
+                ->assertHasNoErrors();
+
+            expect($themes->option('pick'))->toBe($value);
+        })->with(['empty' => [''], 'zero' => ['0']]);
+
+        it('draws two tiles in the line colour for a palette without accents', function () {
+            useThemeManifests(['swatch' => [
+                'name' => 'Swatch',
+                'palettes' => ['only' => ['label' => 'Only', 'variables' => ['--og-line' => '#123456']]],
+                'settings' => [['label' => 'Look', 'fields' => [['key' => 'palette', 'type' => 'palette', 'label' => 'Palette', 'default' => 'only']]]],
+            ]], 'swatch');
+
+            $html = Livewire::withQueryParams(['theme' => 'swatch'])->test(ThemeSettings::class)->html();
+
+            expect(preg_match_all('/y="74"[^>]*fill="#123456"/', $html))->toBe(4); // two tiles, light and dark
+        });
     });
 });
 

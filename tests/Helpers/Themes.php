@@ -44,6 +44,14 @@ function useThemeManifests(array $manifests, string $activate): ThemeManager
     return $themes;
 }
 
+/** Writes $contents to assets/$path of the theme $slug in the temporary themes folder of useThemeManifests(). */
+function themeAsset(string $slug, string $path, string $contents): void
+{
+    $file = app(ThemeManager::class)->path()."/{$slug}/assets/{$path}";
+    File::ensureDirectoryExists(dirname($file));
+    File::put($file, $contents);
+}
+
 /** Looks views up in core only, as when no theme overrides them (the Default theme ships its own pagination). */
 function useCoreViews(): void
 {

@@ -48,6 +48,60 @@ describe('themes', function () {
 
         $this->get(route('home'))->assertSee('contact-sheet footer');
     });
+
+    describe('option previews', function () {
+        afterEach(fn () => File::deleteDirectory(app(ThemeManager::class)->path()));
+
+        $previewField = ['key' => 'look', 'type' => 'layout', 'label' => 'Look', 'options' => ['a' => 'A', 'b' => 'B'], 'previews' => ['a' => 'previews/a.svg', 'b' => 'previews/b.svg']];
+
+        it('reads a choice\'s sketch from the theme and falls back to the parent\'s files, child first', function () use ($previewField) {
+            $themes = useThemeManifests(['parent' => ['name' => 'Parent'], 'child' => ['name' => 'Child', 'parent' => 'parent']], 'child');
+            themeAsset('parent', 'previews/a.svg', "  <svg><title>parent a</title></svg>\n");
+            themeAsset('parent', 'previews/b.svg', '<svg><title>parent b</title></svg>');
+            themeAsset('child', 'previews/b.svg', '<svg><title>child b</title></svg>');
+
+            expect($themes->optionPreview('child', $previewField, 'a'))->toBe('<svg><title>parent a</title></svg>')
+                ->and($themes->optionPreview('child', $previewField, 'b'))->toBe('<svg><title>child b</title></svg>')
+                ->and($themes->optionPreview('parent', $previewField, 'b'))->toBe('<svg><title>parent b</title></svg>');
+        });
+
+        it('has no sketch for an option without an entry, a missing file or a path outside the assets', function (string $option, array $previews) {
+            $themes = useThemeManifests(['plain' => ['name' => 'Plain']], 'plain');
+            themeAsset('plain', 'previews/a.svg', '<svg></svg>');
+            File::put($themes->path().'/plain/secret.svg', '<svg></svg>');
+
+            expect($themes->optionPreview('plain', ['previews' => $previews], $option))->toBeNull();
+        })->with([
+            'an option without an entry' => ['b', ['a' => 'previews/a.svg']],
+            'a missing file' => ['a', ['a' => 'previews/gone.svg']],
+            'a path outside the assets' => ['a', ['a' => '../secret.svg']],
+            'no previews at all' => ['a', []],
+        ]);
+
+        it('leaves out a sketch that could reach the rest of the page', function (string $svg) {
+            $themes = useThemeManifests(['plain' => ['name' => 'Plain']], 'plain');
+            themeAsset('plain', 'previews/a.svg', $svg);
+
+            expect($themes->optionPreview('plain', ['previews' => ['a' => 'previews/a.svg']], 'a'))->toBeNull();
+        })->with([
+            'not an svg' => ['<div></div>'],
+            'a style element' => ['<svg><style>body{display:none}</style></svg>'],
+            'a script' => ['<svg><script>alert(1)</script></svg>'],
+            'a foreign object' => ['<svg><foreignObject></foreignObject></svg>'],
+            'an id' => ['<svg><rect id="x"/></svg>'],
+            'an event handler' => ['<svg onload="alert(1)"></svg>'],
+        ]);
+
+        it('lets a child theme add sketches to a field without dropping its parent\'s', function () use ($previewField) {
+            $themes = useThemeManifests([
+                'parent' => ['name' => 'Parent', 'settings' => [['label' => 'Look', 'fields' => [$previewField]]]],
+                'child' => ['name' => 'Child', 'parent' => 'parent', 'settings' => [['label' => 'Look', 'fields' => [['key' => 'look', 'previews' => ['b' => 'previews/child-b.svg']]]]]],
+            ], 'child');
+
+            expect(collect($themes->settingFields('child'))->firstWhere('key', 'look')['previews'])
+                ->toBe(['a' => 'previews/a.svg', 'b' => 'previews/child-b.svg']);
+        });
+    });
 });
 
 describe('theme seams', function () {
