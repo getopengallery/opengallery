@@ -42,7 +42,7 @@ class PhotoGridItems
 {
     /**
      * @param  iterable<Photo>  $photos
-     * @return Collection<int, array{ratio: float, thumb: string, srcset: ?string, loading: string, fetchpriority: string, decoding: string, lightbox: array{id: int, src: string, thumb: string, ratio: float, title: ?string, description: ?string, taken: ?string, download: ?string, favorite: ?array{url: string, active: bool}, info: ?list<array{label: string, value: string}>, license: ?array{name: string, title: ?string, url: ?string}, footer: ?array{text: ?string, note: ?string, license: ?array{name: string, title: ?string, url: ?string}}, position?: int, total?: int, page?: string, previousPage?: string, nextPage?: string, previousItems?: string, nextItems?: string}}>
+     * @return Collection<int, array{ratio: float, thumb: string, srcset: ?string, loading: string, fetchpriority: string, decoding: string, lightbox: array{id: int, src: string, title: ?string, description: ?string, taken: ?string, download: ?string, favorite: ?array{url: string, active: bool}, info: ?list<array{label: string, value: string}>, license: ?array{name: string, title: ?string, url: ?string}, footer: ?array{text: ?string, note: ?string, license: ?array{name: string, title: ?string, url: ?string}}, thumb: string, ratio: float, position?: int, total?: int, page?: string, previousPage?: string, nextPage?: string, previousItems?: string, nextItems?: string}}>
      */
     public static function from(iterable $photos): Collection
     {
@@ -82,8 +82,6 @@ class PhotoGridItems
                     'lightbox' => [
                         'id' => $photo->id,
                         'src' => route('media.show', [$media, 'preview']),
-                        'thumb' => $thumb,
-                        'ratio' => $ratio,
                         'title' => $photo->title,
                         'description' => $photo->description,
                         'taken' => DateFormat::date($photo->taken_at),
@@ -92,6 +90,8 @@ class PhotoGridItems
                         'info' => $info ? PhotoExif::details($photo) : null,
                         'license' => $licenses ? Licensing::displayFor($photo) : null,
                         'footer' => self::footer($footer, $photo, $media, $info),
+                        'thumb' => $thumb,
+                        'ratio' => $ratio,
                     ],
                 ];
             })
