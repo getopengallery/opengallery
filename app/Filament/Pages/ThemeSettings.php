@@ -11,6 +11,7 @@ use App\Models\Page as ContentPage;
 use App\Models\Photo;
 use App\Models\Tag;
 use App\Support\ActivityLog;
+use App\Support\AdminTheme;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CodeEditor;
 use Filament\Forms\Components\CodeEditor\Enums\Language;
@@ -30,6 +31,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Url;
 
@@ -42,7 +44,11 @@ use Livewire\Attributes\Url;
  * Optional keys: label, help, default, visible_if {key: value},
  * block (the field picks that block's variant), css_variable (the value
  * goes into that variable), css_variables (per option, a map of variables
- * that option sets).
+ * that option sets), previews (per option, a sketch in the theme's assets).
+ *
+ * A choice whose every option has a picture is shown as picture buttons
+ * (pictures()): the theme's sketches, a sample of each font, the colours
+ * of each palette.
  *
  * Texts from theme.json (labels, help, descriptions, option and palette
  * names) are shown through Manifest::text(): a key like
@@ -128,6 +134,11 @@ class ThemeSettings extends Page
         $values = $this->form->getState();
 
         foreach ($themes->settingFields($this->theme) as $field) {
+            // A picked button clicked again is no longer picked: that keeps the default.
+            if (in_array($field['type'], ['select', 'layout', 'palette'], true) && array_key_exists($field['key'], $values) && $values[$field['key']] === null) {
+                $values[$field['key']] = $field['default'] ?? null;
+            }
+
             if ($field['type'] !== 'image' || ! array_key_exists($field['key'], $values)) {
                 continue;
             }
@@ -172,13 +183,17 @@ class ThemeSettings extends Page
     {
         $key = $field['key'];
         $label = Manifest::text($field['label'] ?? null) ?? str($key)->headline()->lower()->ucfirst()->value();
-        $options = array_map(fn (mixed $option) => Manifest::text($option), (array) ($field['options'] ?? []));
+        $options = $field['type'] === 'palette'
+            ? collect(app(ThemeManager::class)->palettes($this->theme))->map(fn ($p, $k) => Manifest::text($p['label'] ?? $k))->all()
+            : array_map(fn (mixed $option) => Manifest::text($option), (array) ($field['options'] ?? []));
+        $pictures = $this->pictures($field, $options);
 
-        $component = match ($field['type']) {
+        $component = match ($pictures === null ? $field['type'] : 'pictures') {
+            'pictures' => ToggleButtons::make($key)->options($pictures)->inline()->extraAttributes(['class' => 'og-picks']),
             'textarea' => Textarea::make($key)->rows(4),
             'toggle' => Toggle::make($key),
             'select' => Select::make($key)->options($options)->selectablePlaceholder(false),
-            'layout' => ToggleButtons::make($key)->options($options)->inline(),
+            'layout', 'palette' => ToggleButtons::make($key)->options($options)->inline(),
             'image' => MediaPickerField::make($key)
                 ->chooseLabel(__('Choose image'))
                 ->confirmLabel(__('Use this image'))
@@ -193,10 +208,6 @@ class ThemeSettings extends Page
                 ->searchable()
                 ->options(fn () => Tag::query()->orderBy('name')->pluck('name', 'id'))
                 ->helperText(Manifest::text($field['help'] ?? null) ?? __('Tags, in the order you pick them.')),
-            'palette' => ToggleButtons::make($key)
-                ->options(collect(app(ThemeManager::class)->palettes($this->theme))->map(fn ($p, $k) => Manifest::text($p['label'] ?? $k))->all())
-                ->inline()
-                ->live(),
             'colors' => Grid::make(2)->schema([
                 Section::make(__('Light mode'))->compact()->schema($this->colorPickers($key, 'light', (array) ($field['tokens'] ?? []))),
                 Section::make(__('Dark mode'))->compact()->schema($this->colorPickers($key, 'dark', (array) ($field['tokens'] ?? []))),
@@ -232,13 +243,82 @@ class ThemeSettings extends Page
             });
         }
 
-        // Let fields that others depend on refresh the form.
+        // Let the palette and fields that others depend on refresh the form.
         $dependedOn = collect(app(ThemeManager::class)->settingFields($this->theme))->flatMap(fn ($f) => array_keys((array) ($f['visible_if'] ?? [])));
-        if ($dependedOn->contains($key)) {
+        if ($field['type'] === 'palette' || $dependedOn->contains($key)) {
             $component->live();
         }
 
         return $component;
+    }
+
+    /**
+     * Pictures for a choice's options, as button labels (filament.partials.theme-option), or null
+     * unless every option has one: the theme's sketch (ThemeManager::optionPreview()), a sample of the
+     * face for a font choice, the light and dark colours of a palette. Samples and colours follow the
+     * saved options, not ones changed in the form since.
+     *
+     * @param  array<string, mixed>  $field
+     * @param  array<int|string, string>  $options  labels by value
+     * @return array<int|string, HtmlString>|null
+     */
+    private function pictures(array $field, array $options): ?array
+    {
+        if ($options === [] || ! in_array($field['type'], ['select', 'layout', 'palette'], true)) {
+            return null;
+        }
+
+        $themes = app(ThemeManager::class);
+        $saved = $themes->options($this->theme);
+        $variables = collect($field['css_variables'] ?? [])->filter(fn ($set) => is_array($set))->flatMap(fn (array $set) => array_keys($set))->push($field['css_variable'] ?? null);
+        $font = $field['type'] === 'select' && $variables->intersect(['--og-font-sans', '--og-font-display'])->isNotEmpty();
+        // Palettes are drawn in their own colours: custom colours are left out.
+        $noCustomColours = collect($themes->settingFields($this->theme))->where('type', 'colors')->mapWithKeys(fn (array $f) => [$f['key'] => null])->all();
+        $pictures = [];
+
+        foreach ($options as $value => $label) {
+            $value = (string) $value;
+
+            if ($field['type'] === 'palette') {
+                [$light, $dark] = $themes->resolvedVariables($this->theme, [...$saved, ...$noCustomColours, $field['key'] => $value]);
+                $accents = array_slice(array_filter((array) ($field['accents'] ?? []), 'is_string'), 0, 4);
+                $picture = ['light' => $this->swatchColours($light, [], $accents), 'dark' => $this->swatchColours(array_merge($light, $dark), ['#1B1B1B', '#252525', '#EDEDED', '#323232'], $accents), 'round' => (float) ($light['--og-radius'] ?? 6) > 0];
+            } elseif ($font) {
+                [$light] = $themes->resolvedVariables($this->theme, [...$saved, $field['key'] => $value]);
+                $picture = ['display' => $variables->contains('--og-font-display'), 'fonts' => collect(['--og-font-sans', '--og-font-display', '--og-font-display-weight', '--og-font-display-stretch'])
+                    ->mapWithKeys(fn (string $name) => [$name => $themes->normalizeValue((string) ($light[$name] ?? '')) ?? 'initial'])->all()];
+            } else {
+                $svg = $themes->optionPreview($this->theme, $field, $value);
+                $picture = $svg === null ? null : ['svg' => $svg];
+            }
+
+            if ($picture === null) {
+                return null;
+            }
+
+            $pictures[$value] = new HtmlString(view('filament.partials.theme-option', [...$picture, 'label' => $label])->render());
+        }
+
+        return $pictures;
+    }
+
+    /**
+     * One mode's colours for a palette swatch, as hex: core's defaults where the theme sets none.
+     * The tiles at the bottom show the field's `accents` (variables such as tape colours), else the line colour.
+     *
+     * @param  array<string, string>  $vars
+     * @param  list<string>  $defaults  canvas, surface, ink and line, if not core's light ones
+     * @param  array<int, string>  $accents
+     * @return array{canvas: string, surface: string, ink: string, line: string, primary: string, header: string, tiles: list<string>}
+     */
+    private function swatchColours(array $vars, array $defaults, array $accents): array
+    {
+        [$canvas, $surface, $ink, $line] = $defaults ?: ['#FFFFFF', '#F3F3F3', '#1A1A1A', '#E3E3E3'];
+        $hex = fn (string $token, string $fallback): string => AdminTheme::hex((string) ($vars["--og-{$token}"] ?? '')) ?? $fallback;
+        $colours = ['canvas' => $hex('canvas', $canvas), 'surface' => $hex('surface', $surface), 'ink' => $hex('ink', $ink), 'line' => $hex('line', $line)];
+        $tiles = array_values(array_filter(array_map(fn (string $name) => AdminTheme::hex((string) ($vars[$name] ?? '')), $accents)));
+
+        return [...$colours, 'primary' => $hex('primary', $colours['ink']), 'header' => $hex('header-canvas', $colours['surface']), 'tiles' => $tiles ?: [$colours['line'], $colours['line']]];
     }
 
     /**

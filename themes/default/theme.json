@@ -160,6 +160,12 @@
                         "0px": "theme-default::settings.fields.radius.options.square",
                         "6px": "theme-default::settings.fields.radius.options.slightly_rounded",
                         "14px": "theme-default::settings.fields.radius.options.rounded"
+                    },
+                    "previews": {
+                        "": "previews/radius-from-the-palette.svg",
+                        "0px": "previews/radius-square.svg",
+                        "6px": "previews/radius-slightly-rounded.svg",
+                        "14px": "previews/radius-rounded.svg"
                     }
                 },
                 {
@@ -207,6 +213,11 @@
                         "centered": "theme-default::settings.fields.header_layout.options.centered",
                         "minimal": "theme-default::settings.fields.header_layout.options.minimal"
                     },
+                    "previews": {
+                        "default": "previews/header-layout-classic.svg",
+                        "centered": "previews/header-layout-centered.svg",
+                        "minimal": "previews/header-layout-minimal.svg"
+                    },
                     "help": "theme-default::settings.fields.header_layout.help"
                 },
                 {
@@ -242,6 +253,11 @@
                         "default": "theme-default::settings.fields.footer_layout.options.one_line",
                         "columns": "theme-default::settings.fields.footer_layout.options.columns",
                         "none": "theme-default::settings.fields.footer_layout.options.no_footer"
+                    },
+                    "previews": {
+                        "default": "previews/footer-layout-one-line.svg",
+                        "columns": "previews/footer-layout-columns.svg",
+                        "none": "previews/footer-layout-no-footer.svg"
                     }
                 },
                 {
@@ -273,6 +289,11 @@
                         "default": "theme-default::settings.fields.album_grid_layout.options.grid",
                         "large": "theme-default::settings.fields.album_grid_layout.options.large"
                     },
+                    "previews": {
+                        "three": "previews/album-grid-layout-three.svg",
+                        "default": "previews/album-grid-layout-grid.svg",
+                        "large": "previews/album-grid-layout-large.svg"
+                    },
                     "help": "theme-default::settings.fields.album_grid_layout.help"
                 },
                 {
@@ -287,6 +308,12 @@
                         "1 / 1": "theme-default::settings.fields.cover_ratio.options.square",
                         "3 / 4": "theme-default::settings.fields.cover_ratio.options.portrait"
                     },
+                    "previews": {
+                        "": "previews/cover-ratio-landscape.svg",
+                        "3 / 2": "previews/cover-ratio-wide.svg",
+                        "1 / 1": "previews/cover-ratio-square.svg",
+                        "3 / 4": "previews/cover-ratio-portrait.svg"
+                    },
                     "help": "theme-default::settings.fields.cover_ratio.help"
                 },
                 {
@@ -299,6 +326,10 @@
                         "default": "theme-default::settings.fields.photo_grid_layout.options.justified_rows",
                         "square": "theme-default::settings.fields.photo_grid_layout.options.square_crops"
                     },
+                    "previews": {
+                        "default": "previews/photo-grid-layout-justified-rows.svg",
+                        "square": "previews/photo-grid-layout-square-crops.svg"
+                    },
                     "help": "theme-default::settings.fields.photo_grid_layout.help"
                 },
                 {
@@ -309,6 +340,10 @@
                     "options": {
                         "": "theme-default::settings.fields.photo_view.options.page_colours",
                         "dark": "theme-default::settings.fields.photo_view.options.always_dark"
+                    },
+                    "previews": {
+                        "": "previews/photo-view-page-colours.svg",
+                        "dark": "previews/photo-view-always-dark.svg"
                     },
                     "css_variables": {
                         "dark": {
@@ -331,6 +366,11 @@
                         "all": "theme-default::settings.fields.tag_filter.options.all",
                         "chosen": "theme-default::settings.fields.tag_filter.options.chosen",
                         "off": "theme-default::settings.fields.tag_filter.options.off"
+                    },
+                    "previews": {
+                        "all": "previews/tag-filter-all.svg",
+                        "chosen": "previews/tag-filter-chosen.svg",
+                        "off": "previews/tag-filter-off.svg"
                     },
                     "help": "theme-default::settings.fields.tag_filter.help"
                 },
@@ -376,6 +416,11 @@
                         "default": "theme-default::settings.fields.landing_layout.options.text_only",
                         "split": "theme-default::settings.fields.landing_layout.options.text_and_image",
                         "cover": "theme-default::settings.fields.landing_layout.options.full_screen_image"
+                    },
+                    "previews": {
+                        "default": "previews/landing-layout-text-only.svg",
+                        "split": "previews/landing-layout-text-and-image.svg",
+                        "cover": "previews/landing-layout-full-screen-image.svg"
                     }
                 },
                 {
@@ -417,6 +462,11 @@
                         "default": "theme-default::settings.fields.auth_layout.options.centered",
                         "split": "theme-default::settings.fields.auth_layout.options.form_and_image",
                         "cover": "theme-default::settings.fields.auth_layout.options.form_on_an_image"
+                    },
+                    "previews": {
+                        "default": "previews/auth-layout-centered.svg",
+                        "split": "previews/auth-layout-form-and-image.svg",
+                        "cover": "previews/auth-layout-form-on-an-image.svg"
                     }
                 },
                 {

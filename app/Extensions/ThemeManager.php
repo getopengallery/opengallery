@@ -227,16 +227,21 @@ class ThemeManager
         return $css;
     }
 
-    /** @return array{0: array<string, string>, 1: array<string, string>} light and dark variables */
-    public function resolvedVariables(): array
+    /**
+     * The active theme's variables, or another theme's with some options set differently (the settings page draws its choices with them).
+     *
+     * @param  array<string, mixed>|null  $options
+     * @return array{0: array<string, string>, 1: array<string, string>} light and dark variables
+     */
+    public function resolvedVariables(?string $slug = null, ?array $options = null): array
     {
-        $light = (array) $this->mergedSetting('variables');
-        $dark = (array) $this->mergedSetting('variables_dark');
-        $options = $this->options();
+        $light = (array) $this->mergedSetting('variables', $slug);
+        $dark = (array) $this->mergedSetting('variables_dark', $slug);
+        $options ??= $this->options($slug);
         $customMark = ['light' => false, 'dark' => false];
         $customHeader = ['light' => [], 'dark' => []];
 
-        foreach ($this->settingFields() as $field) {
+        foreach ($this->settingFields($slug) as $field) {
             if (! $this->fieldActive($field, $options)) {
                 continue;
             }
@@ -244,7 +249,7 @@ class ThemeManager
             $value = $options[$field['key']] ?? null;
 
             if ($field['type'] === 'palette' && is_string($value)) {
-                $palette = (array) ($this->palettes()[$value] ?? []);
+                $palette = (array) ($this->palettes($slug)[$value] ?? []);
                 $light = array_merge($light, (array) ($palette['variables'] ?? []));
                 $dark = array_merge($dark, (array) ($palette['variables_dark'] ?? []));
             }
@@ -444,7 +449,7 @@ class ThemeManager
             $base = $fields[$key] ?? [];
             $merged = array_replace($base, $field);
 
-            foreach (['options', 'css_variables'] as $list) {
+            foreach (['options', 'previews', 'css_variables'] as $list) {
                 if (is_array($base[$list] ?? null) && is_array($field[$list] ?? null)) {
                     $merged[$list] = array_replace($base[$list], $field[$list]);
                 }
@@ -597,6 +602,29 @@ class ThemeManager
         return $file && str_starts_with($file, $base.DIRECTORY_SEPARATOR) && is_file($file) ? $file : null;
     }
 
+    /**
+     * The sketch a theme draws for one choice of a settings field, shown on its settings page:
+     * "previews": {"option": "previews/file.svg"} in theme.json, a file in the assets of the
+     * theme or of a parent. Files with style elements, scripts or ids are left out, as those
+     * would reach the rest of the page.
+     *
+     * @param  array<string, mixed>  $field
+     */
+    public function optionPreview(string $slug, array $field, string $option): ?string
+    {
+        $path = $field['previews'][$option] ?? null;
+
+        foreach (is_string($path) ? $this->chainFor($this->all()->get($slug)) : [] as $theme) {
+            if ($file = $this->assetPath($theme->slug, $path)) {
+                $svg = trim((string) file_get_contents($file));
+
+                return str_starts_with($svg, '<svg') && ! preg_match('/<(style|script|foreignObject)|\s(id|on[a-z]+)\s*=/i', $svg) ? $svg : null;
+            }
+        }
+
+        return null;
+    }
+
     /** @return array<string, mixed> parent values overridden by child values */
     private function mergedSetting(string $key, ?string $slug = null): array
     {
@@ -617,7 +645,7 @@ class ThemeManager
     }
 
     /** "#RRGGBB" → "R G B"; other safe values pass through; unsafe → null. */
-    private function normalizeValue(string $value): ?string
+    public function normalizeValue(string $value): ?string
     {
         if (preg_match('/^#([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})$/', $value, $m)) {
             return implode(' ', array_map('hexdec', array_slice($m, 1)));

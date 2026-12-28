@@ -1130,3 +1130,66 @@ button.og-iu-drop:hover { background-color: color-mix(in srgb, rgb(var(--og-surf
 .fi-ta-ctn:has(.fi-ta-empty-state):not(:has(.fi-ta-search-field input:not(:placeholder-shown), .fi-ta-search-field input:focus, .og-filter-chip.is-active, .fi-ta-filter-indicators)) .og-filter-bar,
 .fi-ta-ctn:has(.fi-ta-empty-state):not(:has(.fi-ta-search-field input:not(:placeholder-shown), .fi-ta-search-field input:focus, .og-filter-chip.is-active, .fi-ta-filter-indicators)) thead,
 .fi-ta-ctn:has(.fi-ta-empty-state):not(:has(.fi-ta-search-field input:not(:placeholder-shown), .fi-ta-search-field input:focus, .og-filter-chip.is-active, .fi-ta-filter-indicators)) .fi-ta-header-toolbar:not(:has(.og-toolbar-end)) { display: none; }
+
+/*
+ * Theme settings: choices drawn as picture buttons (filament.partials.theme-option, class og-picks on the
+ * toggle buttons). Sketches are theme SVGs drawn with the sk-* classes below, so they follow light and dark
+ * mode; the selected card gets an ink ring, which shows whatever the accent is.
+ */
+.fi-fo-toggle-buttons.og-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(10.5rem, calc(50% - 0.375rem)), 1fr)); gap: 0.75rem; max-width: 56rem; }
+.og-picks .fi-fo-toggle-buttons-btn-ctn { display: contents; }
+.og-picks .fi-btn {
+    --pb-paper: var(--gray-100); --pb-surface: var(--color-white, white); --pb-ink: var(--gray-700); --pb-text: var(--gray-400);
+    --pb-photo: var(--gray-300); --pb-photo-ridge: var(--gray-400); --pb-tile: var(--gray-200); --pb-line: var(--gray-300);
+    --pb-shade: var(--gray-500); --pb-shade-ridge: var(--gray-700);
+    display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0.5rem;
+    width: 100%; height: auto; min-height: 0; margin: 0; padding: 0.375rem 0.375rem 0.5rem;
+    background: transparent; color: var(--gray-700); box-shadow: none;
+    border: 1px solid var(--gray-200); border-radius: calc(var(--og-radius) + 2px); text-align: start; font-weight: 400;
+}
+.og-picks .fi-btn:hover { border-color: var(--gray-300); background: var(--gray-50); }
+.og-picks .fi-btn[aria-pressed="true"] { border-color: rgb(var(--og-ink)); box-shadow: inset 0 0 0 1px rgb(var(--og-ink)); color: var(--gray-950); }
+.og-picks .fi-btn[aria-pressed="true"] .og-pick-label { font-weight: 600; }
+.og-picks .fi-btn:focus-visible { outline: 2px solid rgb(var(--og-ink)); outline-offset: 2px; --tw-ring-offset-shadow: 0 0 #0000; }
+.og-pick-art { display: block; aspect-ratio: 8 / 5; overflow: hidden; border-radius: calc(var(--og-radius) * 0.5); background: var(--pb-paper); }
+.og-pick-art svg { display: block; width: 100%; height: 100%; }
+.og-pick-label { display: block; padding: 0 0.125rem; font-size: 0.875rem; line-height: 1.25rem; white-space: normal; }
+/* Font samples: the face, weight and width the option gives; core's defaults where the theme sets none. */
+.og-pick-type {
+    display: flex; flex-direction: column; justify-content: center; gap: 0.125rem; height: 100%; padding: 0 0.75rem;
+    color: var(--gray-900); line-height: 1.15; white-space: nowrap; overflow: hidden;
+    font-family: var(--og-font-sans, 'Hanken Grotesk Variable'); font-size: 0.8125rem; font-weight: 400;
+}
+.og-pick-type[data-face="display"] {
+    font-family: var(--og-font-display, var(--og-font-sans, 'Hanken Grotesk Variable'));
+    font-weight: var(--og-font-display-weight, 600); font-stretch: var(--og-font-display-stretch, 100%);
+}
+.og-pick-type-large { font-size: 2rem; line-height: 1; }
+.og-picks .sk-paper { fill: var(--pb-paper); }
+.og-picks .sk-surface { fill: var(--pb-surface); }
+.og-picks .sk-ink { fill: var(--pb-ink); }
+.og-picks .sk-text { fill: var(--pb-text); }
+.og-picks .sk-photo { fill: var(--pb-photo); }
+.og-picks .sk-photo-ridge { fill: var(--pb-photo-ridge); }
+.og-picks .sk-tile { fill: var(--pb-tile); }
+.og-picks .sk-shade { fill: var(--pb-shade); }
+.og-picks .sk-shade-ridge { fill: var(--pb-shade-ridge); }
+.og-picks .sk-line { fill: var(--pb-line); }
+.og-picks .sk-outline { fill: none; stroke: var(--pb-line); stroke-width: 0.9; }
+.og-picks .sk-white { fill: var(--color-white, white); }
+.og-picks .sk-white-soft { fill: var(--color-white, white); opacity: 0.6; }
+.og-picks .sk-white-outline { fill: none; stroke: var(--color-white, white); stroke-width: 0.9; opacity: 0.8; }
+.og-picks .sk-black { fill: var(--color-black, black); }
+.og-picks .sk-cursor { fill: var(--pb-ink); stroke: var(--pb-paper); stroke-width: 0.8; }
+.og-picks .sk-tape { fill: var(--pb-text); opacity: 0.45; }
+.og-picks .sk-dots { fill: none; stroke: var(--pb-text); stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: 0 8; }
+.og-picks .sk-rules { fill: none; stroke: var(--pb-line); stroke-width: 0.5; }
+.dark .og-picks .fi-btn {
+    --pb-paper: var(--gray-950); --pb-surface: var(--gray-800); --pb-ink: var(--gray-300); --pb-text: var(--gray-600);
+    --pb-photo: var(--gray-600); --pb-photo-ridge: var(--gray-500); --pb-tile: var(--gray-800); --pb-line: var(--gray-600);
+    --pb-shade: var(--gray-600); --pb-shade-ridge: var(--gray-800);
+    border-color: var(--gray-700); color: var(--gray-300);
+}
+.dark .og-picks .fi-btn:hover { border-color: var(--gray-600); background: var(--gray-800); }
+.dark .og-picks .fi-btn[aria-pressed="true"] { color: var(--color-white, white); }
+.dark .og-pick-type { color: var(--gray-100); }

@@ -80,6 +80,7 @@
                     "type": "palette",
                     "label": "theme-scrapbook::settings.fields.palette.label",
                     "default": "sunny",
+                    "accents": ["--og-pop-1", "--og-pop-2", "--og-pop-3", "--og-pop-4"],
                     "help": "theme-scrapbook::settings.fields.palette.help"
                 },
                 {
@@ -117,6 +118,11 @@
                         "": "theme-scrapbook::settings.fields.paper.options.dots",
                         "linear-gradient(rgb(var(--og-ink) / 0.08) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--og-ink) / 0.08) 1px, transparent 1px)": "theme-scrapbook::settings.fields.paper.options.grid",
                         "none": "theme-scrapbook::settings.fields.paper.options.plain"
+                    },
+                    "previews": {
+                        "": "previews/paper-dots.svg",
+                        "linear-gradient(rgb(var(--og-ink) / 0.08) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--og-ink) / 0.08) 1px, transparent 1px)": "previews/paper-grid.svg",
+                        "none": "previews/paper-plain.svg"
                     }
                 }
             ]
@@ -239,6 +245,10 @@
                     "options": {
                         "default": "theme-scrapbook::settings.fields.photo_grid_layout.options.pile",
                         "polaroids": "theme-scrapbook::settings.fields.photo_grid_layout.options.polaroids"
+                    },
+                    "previews": {
+                        "default": "previews/photo-grid-layout-pile.svg",
+                        "polaroids": "previews/photo-grid-layout-polaroids.svg"
                     },
                     "help": "theme-scrapbook::settings.fields.photo_grid_layout.help"
                 }
