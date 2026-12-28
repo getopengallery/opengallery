@@ -318,9 +318,16 @@ body:has(.sl-hero) .sl-header {
     flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
-    hyphens: auto;
     font-size: 1.125rem;
     line-height: 1.2;
+}
+
+/* Long words hyphenate on phones only, as in core (max-sm:hyphens-auto). */
+@media (max-width: 639px) {
+    .sl-title,
+    .sl-album-head {
+        hyphens: auto;
+    }
 }
 
 .sl-no,
@@ -538,7 +545,6 @@ body:has(.sl-hero) .sl-header {
     gap: 2.5rem 5rem;
     align-items: end;
     overflow-wrap: anywhere;
-    hyphens: auto;
 }
 
 @media (min-width: 1024px) {
