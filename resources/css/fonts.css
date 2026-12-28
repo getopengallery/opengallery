@@ -1,2 +1,12 @@
 /* Loaded by the Filament admin so it shares the site's typeface (self-hosted, no font CDN). */
 @import '@fontsource-variable/hanken-grotesk/wght.css';
+
+/* Archivo (SIL OFL 1.1, fonts/OFL-Archivo.txt): Latin, weights 300–700, widths 72–100%. Used by the Salon theme; loaded only where a page asks for it. */
+@font-face {
+    font-family: 'Archivo';
+    font-style: normal;
+    font-weight: 300 700;
+    font-stretch: 72% 100%;
+    font-display: swap;
+    src: url('./fonts/archivo-latin-wdth-wght.woff2') format('woff2');
+}
