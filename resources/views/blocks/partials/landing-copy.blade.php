@@ -12,10 +12,10 @@
     $primary = $onHome ? ['href' => '#albums', 'label' => __('View albums')] : ['href' => route('login'), 'label' => __('Log in')];
 @endphp
 
-<h1 class="text-balance text-[2.5rem] font-semibold leading-[1.1] tracking-[-0.025em] sm:text-[3.25rem]">{{ $heading }}</h1>
+<h1 class="text-balance text-display og-display">{{ $heading }}</h1>
 
 @if ($text)
-    <div @class(['mt-5 max-w-[34rem] whitespace-pre-line text-lg leading-relaxed', 'text-muted' => ! $inverse, 'text-white/85' => $inverse])>{{ $text }}</div>
+    <div @class(['mt-5 max-w-[34rem] whitespace-pre-line text-title leading-relaxed', 'text-muted' => ! $inverse, 'text-white/85' => $inverse])>{{ $text }}</div>
 @endif
 
 <div class="mt-9 flex flex-wrap gap-3">
