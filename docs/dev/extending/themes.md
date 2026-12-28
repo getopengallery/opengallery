@@ -217,6 +217,8 @@ A theme may add tokens of its own. Any key named `--og-{name}` in `variables`, `
 | `--og-print` | Photo frames and notebook paper |
 | `--og-paper` | Page background, a CSS image such as `radial-gradient(...)` |
 
+The Default theme adds `--og-cover-ratio`, the shape of its album covers as a CSS `aspect-ratio` value (`3 / 2`; unset means `4 / 3`). Its `cover_ratio` select sets it, and the album-tile and pinned-tile views use it through `aspect-[var(--og-cover-ratio,4/3)]`. The class is in the views and not in `default.css` because a child theme does not inherit its parent's `styles`.
+
 A select field bound to such a token lets administrators pick whole CSS values, for example Scrapbook's paper patterns:
 
 ```json
@@ -312,6 +314,8 @@ A `select` field may also carry `css_variables`, a map from option value to the 
 { "key": "viewer", "type": "select", "default": "", "options": { "": "From the theme", "dark": "Dark" },
   "css_variables": { "dark": { "--og-viewer-canvas": "#000000", "--og-viewer-ink": "#FFFFFF" } } }
 ```
+
+The Default theme's `photo_view` field is a real example: "Always dark" (`dark`) sets all six `--og-viewer-*` tokens to the core black values, and the empty option leaves the theme's page colours.
 
 The chosen option's entry is applied like `css_variable`: into the light variables only (they also apply in dark mode unless `variables_dark` or a palette's dark variables set the same token), after the palette and after the field's own `css_variable`, so the map wins over both. An option without an entry sets nothing; an empty-value option may have one. Values are written like other variables (hex becomes RGB channels, `var(--og-...)` and plain CSS values pass). A field hidden by `visible_if` applies nothing.
 
@@ -416,7 +420,7 @@ Admins can set a focus point on a cover photo, the spot that must stay in view w
 ```
 
 - The method returns `object-position: X% Y%;`, or null when there is no focus point for the current cover (or it is the middle). Keep `object-fit: cover` as the fallback, as above.
-- Pass the real shape of your tile: the Default theme uses `3 / 2`, the Scrapbook theme's square polaroid uses `1`. The photo's own ratio is read from the cover (`Photo::aspectRatio()`), so the same point works for every shape.
+- Pass the real shape of your tile: the Default theme uses the ratio of its `cover_ratio` setting (`4 / 3` unless the administrator picks another), the Scrapbook theme's square polaroid uses `1`. Default's `album-tile` reads `Theme::option('cover_ratio')` (`w / h`, empty means `4 / 3`) and passes the matching number to `coverFocusStyle()`; a child theme that overrides `album-tile` should do the same, and size the box with `aspect-[var(--og-cover-ratio,4/3)]` so the box and the focus point agree. The photo's own ratio is read from the cover (`Photo::aspectRatio()`), so the same point works for every shape.
 - The focus point is never cropped out of the file; nothing else is needed on the box.
 - A theme that shows the whole cover (for example a lightbox or a hero) does not call it.
 
@@ -531,7 +535,7 @@ The theme's own texts (its settings form, words in its own views) belong in `lan
 
 Recent changes that affect existing themes:
 
-- A `select` field may carry `css_variables`, a map from option value to the variables that option sets (see [Palettes](#palettes)). No bundled theme uses it yet; existing themes need no change.
+- A `select` field may carry `css_variables`, a map from option value to the variables that option sets (see [Palettes](#palettes)). Default uses it for its `photo_view` field; existing themes need no change.
 - The `colors` field accepts the header tokens (`header-canvas`, `header-ink`, `header-line`, `header-surface`, `header-muted`), and a picked header background derives the other header tokens (see [Header colours](#header-colours)). Default lists three of them and Salon two; Salon's `.sl-header` now has the background `rgb(var(--og-header-canvas))`. A child theme that restyles the header needs no change; a theme that wants the pickers adds the tokens to `tokens`.
 - **Salon** is restyled (grey wall, square corners, Archivo, covers shown whole and centred in square cells without a mat, a photo view in the page colours with the bar under the photo). Core now ships Archivo (see [Fonts](#fonts)), and Salon no longer ships Jost: `themes/salon/assets/fonts` is gone. A child theme of Salon that named `'Jost'` in `--og-font-sans` must ship its own font file and `@font-face`, or it falls back to the system font. The palette key `white` now means the grey wall (label "Grey wall", the default; a white option is no longer offered) and `linen` is a warm stone wall (canvas `#DCD8CF`) that keeps the dark grey wall in dark mode. A saved `white` simply shows the grey wall, and no setting migrates. A child theme that sets its own canvas for `white` or `linen` should check its colours, and one that restyled Salon's lightbox should check the new layout (see [Photo view tokens](#photo-view-tokens)).
 - The Default theme now has the "contact sheet" look: grey `--og-canvas`, white `--og-surface`, its own `--og-field`, `--og-mark` (red), `--og-on-mark` and `--og-danger`, `--og-radius-photo: 0px`, `--og-mark-shape` and `--og-mark-tilt`, and a light photo view through `--og-viewer-*` set to `var(--og-*)` (see [Photo view tokens](#photo-view-tokens)); Moss and Experimental set field borders and a mark in their own colours. Its stylesheet adds white fields, a white viewer bar and arrows, and a hand-drawn ring on the strip's `aria-current` frame. A child theme of Default inherits all of this; to keep the old black photo view, set the `--og-viewer-*` tokens to the core values. Full screen stays black.
@@ -559,6 +563,7 @@ Recent changes that affect existing themes:
 - The new `pinned-tile` block draws the Favorites entry and plugin tiles on "My albums" (see [Blocks](blocks.md#the-blocks)). A theme that only overrides `favorites-tile` keeps working; override `pinned-tile` to restyle Favorites and plugin entries together, as the Default and Scrapbook themes do.
 - A theme that replaces the `lightbox` block needs `x-ref="viewer"` on its dialog root, so Tab stays inside the viewer. `x-modal`, `x-crop-dialog` and `x-focus-dialog` now have a close button; a theme that replaces one of these components should add it (see [Overlays and actions](#overlays-and-actions)).
 - The pagination summary is one translatable sentence, `Showing :first to :last of :total results` (or `Showing :count of :total results`); core no longer translates `Showing`, `to`, `of` and `results` on their own. A theme that overrides the `pagination` block should use the sentences.
+- The Default theme has a new `home` section (label "Home page") that holds the `landing_on_home` field, moved out of `landing`; a child theme that matched that field or placed it in the `landing` section should use `home`. New Default fields: `heading_font` (`--og-font-display`), `cover_ratio` (`--og-cover-ratio`, used by `album-tile` and `pinned-tile`) and `photo_view` (`css_variables` for `--og-viewer-*`). A child theme that overrides `album-tile` should read `cover_ratio` as described under [Album covers](#album-covers).
 - Multilingual support: the Default theme's sections now have keys (`colours`, `header`, `footer`, `albums`, `landing`, `auth`, `custom_css`) and its labels are translation keys. A child theme that matched a Default section by its English `label` must use the `key` instead.
 - A theme's `lang/{locale}/{group}.php` files are now its own namespaced texts (`theme-{slug}::group.key`); they no longer override core's group files such as `validation.php`. Core wording is still changed with `lang/{locale}.json`.
 

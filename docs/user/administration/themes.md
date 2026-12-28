@@ -54,7 +54,7 @@ The Default theme shows what themes can do and has the settings below. Other the
 
 Default looks like a contact sheet: the photos lie on a cool grey page, and the header, cards, panels and fields are white sheets on it (dark grey in dark mode). A red pen marks what is selected, current or a favourite. Photos in the admin's media library have square corners, and an album without a cover shows a photo icon. It has a calm finish: soft grey borders and dividers, a solid header, in the header colour of the palette, that stays visible while scrolling, covers that zoom in slightly when you point at them or move the keyboard focus to them, and a collection (an album that contains other albums) drawn as a small stack of sheets behind the cover. On the dark photo at the top of the landing page, the keyboard focus shows as a white ring. The page navigation under long lists is a row of rounded page numbers. The home page shows a line under **Albums** that counts every listed album and its photos, for example "12 albums and 340 photos", and, while tagging is on, tag chips that filter the albums.
 
-![The settings of the Default theme, starting with colours and the header](../../assets/themes-settings.webp)
+![The settings of the Default theme, starting with the colours](../../assets/themes-settings.webp)
 
 ### Colours
 
@@ -69,6 +69,7 @@ Default looks like a contact sheet: the photos lie on a cool grey page, and the 
   - Field borders and marks need at least 3:1 contrast against the background to be seen: a pale yellow mark on white makes a faint ring.
 - **Corners**: From the palette, Square, Slightly rounded or Rounded.
 - **Typeface**: From the palette, Hanken Grotesk, System or Serif. System and Serif use fonts already on the visitor's device.
+- **Heading typeface**: Same as the text (the default), Hanken Grotesk, System or Serif. It changes page and section titles only; the text keeps the **Typeface** above.
 
 Corners and Typeface start at "From the palette", so a palette like Experimental can bring its own. Pick a value to use it with every palette.
 
@@ -92,17 +93,22 @@ After updating to a version with this look, a site on the Default theme looks di
 ### Albums
 
 - **Album tiles**: Three per row (the default), Grid (up to four albums per row) or Large (two per row, with bigger covers).
+- **Cover shape**: Landscape (4:3, the default), Wide (3:2), Square or Portrait (3:4). Covers are still cut around the album's cover focus point, now in the new shape.
 - **Photo layout**: Justified rows (each photo keeps its shape, rows of equal height) or Square crops (a uniform grid).
+- **Photo view**: Page colours (the default) follows light and dark mode, as described under [Colours](#colours). Always dark shows photos on black, as in full screen.
 - **Tag filter**: the tag chips above the albums on the home page, while tagging is on. **All tags** (the default) shows every tag of the listed albums, **Only chosen tags** shows just the tags you pick, and **Hidden** shows no chips.
 - **Tags to show**: shown with **Only chosen tags**. Search and pick the tags; they appear in the order you pick them. A chosen tag that none of the listed albums has is left out.
 
+### Home page
+
+The album list the site opens with.
+
+- **Show the landing page above the albums**: Never (the default), To visitors who are not logged in, or To everyone. The [landing page](#landing-page) then fills the top of the home page, its button **View albums** leads down to the album list, and the albums follow below it. Only the first page of the album list starts with it.
+
 ### Landing page
 
-The landing page is shown to visitors who are not logged in while public albums are turned off and the [site settings](settings.md#users--visitors) choose "A landing page".
+The landing page is shown to visitors who are not logged in while public albums are turned off and the [site settings](settings.md#users--visitors) choose "A landing page". You can also show it above the albums under [Home page](#home-page), for example when public albums are on.
 
-It can also open the home page while the albums are listed there, for example when public albums are on. The landing page then fills the top of the home page, its button **View albums** leads down to the album list, and the albums follow below it. Only the first page of the album list starts with it.
-
-- **Show above the album list**: Never (the default), To visitors who are not logged in, or To everyone.
 - **Layout**: Text only, Text and image, or Full-screen image.
 - **Heading**: leave empty to use the site name.
 - **Text**: above the album list, an empty text is simply left out.
