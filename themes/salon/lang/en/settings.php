@@ -33,6 +33,14 @@ return [
             'label' => 'Use my own colours',
             'help' => 'Overrides the palette for the colours you set below.',
         ],
+        'heading_font' => [
+            'label' => 'Heading typeface',
+            'help' => 'For page and section titles. Serif uses a font already on the visitor\'s device.',
+            'options' => [
+                'archivo' => 'Archivo',
+                'serif' => 'Serif',
+            ],
+        ],
         'featured_photo' => [
             'label' => 'Featured photograph',
             'help' => 'Shown full width under the header on the first page of the album index. Leave empty to use the cover of the first album.',
@@ -137,6 +145,14 @@ return [
             'options' => [
                 'colour' => 'Colour',
                 'black_and_white' => 'Black and white',
+            ],
+        ],
+        'photo_view' => [
+            'label' => 'Photo view',
+            'help' => 'The wall shows each photograph on the page colour, as in the album. Always dark shows it on black.',
+            'options' => [
+                'the_wall' => 'The wall',
+                'always_dark' => 'Always dark',
             ],
         ],
         'custom_css' => [

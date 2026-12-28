@@ -94,6 +94,23 @@
                     "visible_if": {
                         "custom_colors": true
                     }
+                },
+                {
+                    "key": "heading_font",
+                    "type": "select",
+                    "label": "theme-salon::settings.fields.heading_font.label",
+                    "default": "",
+                    "options": {
+                        "": "theme-salon::settings.fields.heading_font.options.archivo",
+                        "serif": "theme-salon::settings.fields.heading_font.options.serif"
+                    },
+                    "css_variables": {
+                        "serif": {
+                            "--og-font-display": "ui-serif, Georgia, 'Times New Roman', serif",
+                            "--og-font-display-weight": "400"
+                        }
+                    },
+                    "help": "theme-salon::settings.fields.heading_font.help"
                 }
             ]
         },
@@ -304,6 +321,27 @@
                         "grayscale(1) contrast(1.05)": "theme-salon::settings.fields.photo_filter.options.black_and_white"
                     },
                     "help": "theme-salon::settings.fields.photo_filter.help"
+                },
+                {
+                    "key": "photo_view",
+                    "type": "select",
+                    "label": "theme-salon::settings.fields.photo_view.label",
+                    "default": "",
+                    "options": {
+                        "": "theme-salon::settings.fields.photo_view.options.the_wall",
+                        "dark": "theme-salon::settings.fields.photo_view.options.always_dark"
+                    },
+                    "css_variables": {
+                        "dark": {
+                            "--og-viewer-canvas": "#000000",
+                            "--og-viewer-surface": "#1A1A1A",
+                            "--og-viewer-ink": "#FFFFFF",
+                            "--og-viewer-muted": "#B3B3B3",
+                            "--og-viewer-line": "#333333",
+                            "--og-viewer-mark": "var(--og-viewer-ink)"
+                        }
+                    },
+                    "help": "theme-salon::settings.fields.photo_view.help"
                 }
             ]
         },

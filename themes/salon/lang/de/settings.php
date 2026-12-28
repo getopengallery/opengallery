@@ -33,6 +33,14 @@ return [
             'label' => 'Eigene Farben verwenden',
             'help' => 'Überschreibt die Palette für die unten gesetzten Farben.',
         ],
+        'heading_font' => [
+            'label' => 'Schrift der Überschriften',
+            'help' => 'Für Seiten- und Abschnittstitel. Serif nutzt eine Schrift, die schon auf dem Gerät der Besucher ist.',
+            'options' => [
+                'archivo' => 'Archivo',
+                'serif' => 'Serif',
+            ],
+        ],
         'featured_photo' => [
             'label' => 'Titelfoto',
             'help' => 'Wird auf der ersten Seite des Albumindex in voller Breite unter der Kopfzeile gezeigt. Leer lassen, um das Titelbild des ersten Albums zu verwenden.',
@@ -137,6 +145,14 @@ return [
             'options' => [
                 'colour' => 'Farbe',
                 'black_and_white' => 'Schwarzweiß',
+            ],
+        ],
+        'photo_view' => [
+            'label' => 'Fotoansicht',
+            'help' => 'Die Wand zeigt jedes Foto auf der Seitenfarbe, wie im Album. Immer dunkel zeigt es auf Schwarz.',
+            'options' => [
+                'the_wall' => 'Die Wand',
+                'always_dark' => 'Immer dunkel',
             ],
         ],
         'custom_css' => [
