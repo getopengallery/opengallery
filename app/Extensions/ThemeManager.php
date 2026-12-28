@@ -233,6 +233,7 @@ class ThemeManager
         $light = (array) $this->mergedSetting('variables');
         $dark = (array) $this->mergedSetting('variables_dark');
         $options = $this->options();
+        $customMark = ['light' => false, 'dark' => false];
 
         foreach ($this->settingFields() as $field) {
             if (! $this->fieldActive($field, $options)) {
@@ -254,6 +255,8 @@ class ThemeManager
                 foreach ((array) ($value['dark'] ?? []) as $token => $hex) {
                     filled($hex) && $dark["--og-{$token}"] = $hex;
                 }
+                $customMark['light'] = $customMark['light'] || filled($value['light']['mark'] ?? null);
+                $customMark['dark'] = $customMark['dark'] || filled($value['dark']['mark'] ?? null);
             }
 
             if (isset($field['css_variable']) && is_scalar($value) && $value !== '') {
@@ -261,7 +264,44 @@ class ThemeManager
             }
         }
 
+        // A custom mark has no picker for the tick on it. Light values also apply in dark mode unless
+        // dark sets its own, so dark gets a tick for its mark too (core's defaults where nothing is set).
+        if ($customMark['light']) {
+            $light['--og-on-mark'] = $this->onMark($light['--og-mark'], $light['--og-ink'] ?? '26 26 26', $light['--og-canvas'] ?? '255 255 255');
+        }
+        if ($customMark['light'] || $customMark['dark']) {
+            $dark['--og-on-mark'] = $this->onMark($dark['--og-mark'] ?? $light['--og-mark'], $dark['--og-ink'] ?? $light['--og-ink'] ?? '237 237 237', $dark['--og-canvas'] ?? $light['--og-canvas'] ?? '27 27 27');
+        }
+
         return [$light, $dark];
+    }
+
+    /** Ink or canvas, whichever contrasts more with the mark (WCAG contrast ratio); the default canvas if a colour is not "#RRGGBB" or "R G B". */
+    private function onMark(string $mark, string $ink, string $canvas): string
+    {
+        $luminance = function (string $colour): ?float {
+            if (! preg_match('/^(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})$/', (string) $this->normalizeValue(trim($colour)), $m)) {
+                return null;
+            }
+
+            [$r, $g, $b] = array_map(function (string $channel): float {
+                $c = min(255, (int) $channel) / 255;
+
+                return $c <= 0.04045 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4;
+            }, array_slice($m, 1));
+
+            return 0.2126 * $r + 0.7152 * $g + 0.0722 * $b;
+        };
+
+        [$markLuminance, $inkLuminance, $canvasLuminance] = [$luminance($mark), $luminance($ink), $luminance($canvas)];
+
+        if ($markLuminance === null || $inkLuminance === null || $canvasLuminance === null) {
+            return 'var(--og-canvas)';
+        }
+
+        $contrast = fn (float $a, float $b): float => (max($a, $b) + 0.05) / (min($a, $b) + 0.05);
+
+        return $contrast($markLuminance, $inkLuminance) > $contrast($markLuminance, $canvasLuminance) ? $ink : $canvas;
     }
 
     /** Custom CSS from the theme's "css" fields; cannot break out of its <style> tag. */

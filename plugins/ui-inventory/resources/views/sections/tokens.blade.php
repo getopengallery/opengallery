@@ -29,6 +29,7 @@
 
 <h3 class="inv-sub">Type scale</h3>
 <div class="inv-stack">
+    <x-ui-inventory::spec label="text-display og-display (landing)"><p class="text-display og-display text-balance">{{ config('app.name') }}</p></x-ui-inventory::spec>
     <x-ui-inventory::spec label="text-heading og-display"><p class="text-heading og-display">{{ \Plugins\UiInventory\Fixtures::LONG_TITLE }}</p></x-ui-inventory::spec>
     <x-ui-inventory::spec label="text-title og-display"><p class="text-title og-display">{{ __('Albums') }} · {{ \Plugins\UiInventory\Fixtures::LONG_WORD }}</p></x-ui-inventory::spec>
     <x-ui-inventory::spec label="text-body"><p class="text-body max-w-2xl">Die Bilder vom Sommerfest zeigen das Kinderprogramm, die Tombola und das Abschlussfeuerwerk über dem Marktplatz. Sie wurden von vielen Helferinnen und Helfern aufgenommen und hier gesammelt.</p></x-ui-inventory::spec>

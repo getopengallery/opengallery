@@ -139,11 +139,11 @@ The app shows the same albums as the site and you stay logged in as in the brows
 
 ## Error pages
 
-A page that does not exist (404), a page that expired because the form stayed open too long (419) and too many requests (429) are shown in the site's own look with a **Go to the gallery** button. Server errors and maintenance mode show a plain page with the same button, which still works when the database is down. Themes may style these pages (see [Themes](../../dev/extending/themes.md#views)).
+A page that does not exist (404), a page that expired because the form stayed open too long (419) and too many requests (429) are shown in the site's own look with a **Go to the gallery** button. Server errors and maintenance mode show a plain page with the same button, which still works when the database is down. That page follows the light or dark mode chosen on the site. Themes may style these pages (see [Themes](../../dev/extending/themes.md#views)).
 
 ## Forms
 
-A form can only be sent once: after you click its button, the button dims until the next page has loaded.
+A form can only be sent once: after you click its button, a turning ring shows in it until the next page has loaded.
 
 ## Pages
 
