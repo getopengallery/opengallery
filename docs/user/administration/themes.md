@@ -6,7 +6,7 @@ order: 40
 
 A theme decides how the site looks. Themes are managed under **Appearance & extensions → Themes** in the admin. You need the permission "Choose and set up themes", and to [upload new themes](#installing-a-theme) also "Upload themes and plugins".
 
-The admin area follows the active theme's colours and corner style too, including the colour of delete buttons and error messages. The theme's accent colour fills buttons, switches and selections in the admin, while text, links and focus outlines use the text colour. In dark mode the admin uses the theme's dark accent.
+The admin area follows the active theme's colours and corner style too, including the colour of delete buttons and error messages. The theme's accent colour fills buttons, switches and checkboxes in the admin, while text, links and focus outlines use the text colour. A selected photo in the admin's photo grids is marked with the theme's mark colour (the text colour unless the theme sets its own), not the accent. In dark mode the admin uses the theme's dark accent.
 
 ## Choosing a theme
 
