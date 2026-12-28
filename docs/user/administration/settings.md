@@ -34,7 +34,7 @@ How the site presents itself in the header, the browser tab and e-mails.
 - **Site name**: shown in the header, in the browser tab and in e-mails.
 - **Show site name next to the logo**: turn this off if your logo already contains the name.
 - **Logo**: PNG, SVG, WebP or JPEG of up to 1 MB, shown about 28 pixels high. Without one, the OpenGallery mark is used; it switches to white in dark mode by itself.
-- **Logo for dark mode**: optional, used when the site is shown in dark mode.
+- **Logo for dark mode**: optional, used when the site is shown in dark mode. A theme can keep the normal logo where its background stays light: Scrapbook shows the normal logo on its light sticker, so it does not use the dark mode logo.
 - **Favicon**: the small icon in the browser tab. A square PNG or SVG of at least 64 × 64 pixels (an ICO file works too), up to 256 KB. Without one, the OpenGallery mark is used.
 
 ### Language
