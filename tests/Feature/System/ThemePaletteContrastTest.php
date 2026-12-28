@@ -2,7 +2,7 @@
 
 use App\Extensions\ThemeManager;
 
-it('keeps text readable (WCAG 4.5:1) in every palette of a bundled theme, light and dark', function (string $slug) {
+it('keeps text readable (WCAG 4.5:1) and field borders and marks visible (3:1) in every palette of a bundled theme, light and dark', function (string $slug) {
     $themes = app(ThemeManager::class);
     $themes->activate($slug);
 
@@ -23,23 +23,28 @@ it('keeps text readable (WCAG 4.5:1) in every palette of a bundled theme, light 
         [$light, $dark] = $themes->resolvedVariables();
 
         foreach (['light' => $light, 'dark' => array_merge($light, $dark)] as $mode => $tokens) {
+            // Core derives a missing field from the muted colour and a missing mark from the ink (resources/css/tokens.css).
             $token = fn (string $name): string => $tokens["--og-{$name}"]
-                ?? $tokens['--og-'.str_replace('header-', '', $name)];
+                ?? $tokens['--og-'.str_replace(['header-', 'field', 'mark'], ['', 'muted', 'ink'], $name)];
 
             foreach ([
-                ['ink', 'canvas'],
-                ['muted', 'canvas'],
-                ['on-primary', 'primary'],
-                ['on-danger', 'danger'],
-                ['header-ink', 'header-canvas'],
-                ['header-muted', 'header-canvas'],
-            ] as [$text, $background]) {
+                ['ink', 'canvas', 4.5],
+                ['muted', 'canvas', 4.5],
+                ['on-primary', 'primary', 4.5],
+                ['on-danger', 'danger', 4.5],
+                ['header-ink', 'header-canvas', 4.5],
+                ['header-muted', 'header-canvas', 4.5],
+                ['field', 'canvas', 3],
+                ['field', 'surface', 3],
+                ['mark', 'canvas', 3],
+                ['mark', 'surface', 3],
+            ] as [$text, $background, $minimum]) {
                 expect([$token($text), $token($background)])->each->toMatch('/^#[0-9a-f]{6}$/i');
 
                 $values = [$luminance($token($text)), $luminance($token($background))];
                 $ratio = (max($values) + 0.05) / (min($values) + 0.05);
 
-                if ($ratio < 4.5) {
+                if ($ratio < $minimum) {
                     $failures[] = sprintf('%s %s: %s on %s is %.2f:1', $palette, $mode, $text, $background, $ratio);
                 }
             }

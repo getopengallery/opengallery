@@ -8,9 +8,14 @@ return [
     'sections' => [
         'colours' => ['label' => 'Farben'],
         'home' => [
-            'label' => 'Startseite',
+            'label' => 'Albenübersicht',
             'description' => 'Das Titelfoto, die Einleitung und der Albumindex unter „/“.',
         ],
+        'landing' => [
+            'label' => 'Startseite',
+            'description' => 'Wird nicht angemeldeten Besuchern gezeigt, solange öffentliche Alben ausgeschaltet sind (Einstellungen → Zugang).',
+        ],
+        'auth' => ['label' => 'Anmeldung und Registrierung'],
         'header' => ['label' => 'Kopfzeile'],
         'footer' => ['label' => 'Fußzeile'],
         'albums' => ['label' => 'Alben'],
@@ -27,6 +32,14 @@ return [
         'custom_colors' => [
             'label' => 'Eigene Farben verwenden',
             'help' => 'Überschreibt die Palette für die unten gesetzten Farben.',
+        ],
+        'heading_font' => [
+            'label' => 'Schrift der Überschriften',
+            'help' => 'Für Seiten- und Abschnittstitel. Serif nutzt eine Schrift, die schon auf dem Gerät der Besucher ist.',
+            'options' => [
+                'archivo' => 'Archivo',
+                'serif' => 'Serif',
+            ],
         ],
         'featured_photo' => [
             'label' => 'Titelfoto',
@@ -73,6 +86,43 @@ return [
                 'none' => 'Nichts',
             ],
         ],
+        'landing_layout' => [
+            'label' => 'Layout',
+            'options' => [
+                'text_only' => 'Nur Text',
+                'text_and_image' => 'Text und Bild',
+                'full_screen_image' => 'Bild im Vollbild',
+            ],
+        ],
+        'landing_heading' => [
+            'label' => 'Überschrift',
+            'help' => 'Leer lassen, um den Namen der Website zu verwenden.',
+        ],
+        'landing_text' => ['label' => 'Text'],
+        'landing_image' => [
+            'label' => 'Foto',
+            'help' => '„Text und Bild“ zeigt es ganz neben dem Text. „Bild im Vollbild“ füllt das Fenster damit, wie das Titelfoto.',
+        ],
+        'landing_show_register' => [
+            'label' => '„Konto erstellen“ zeigen (wenn die Registrierung offen ist)',
+            'help' => 'Die Kopfzeile verlinkt es bereits.',
+        ],
+        'auth_layout' => [
+            'label' => 'Layout',
+            'options' => [
+                'centered' => 'Zentriert',
+                'beside_a_photo' => 'Neben einem Foto',
+                'on_a_photo' => 'Auf einem Foto',
+            ],
+        ],
+        'auth_image' => [
+            'label' => 'Foto',
+            'help' => 'Für die Layouts mit Foto.',
+        ],
+        'auth_caption' => [
+            'label' => 'Bildunterschrift',
+            'help' => 'Optional, z. B. ein Ort und ein Datum.',
+        ],
         'header_pages' => ['label' => 'Seiten in der Kopfzeile'],
         'header_mode_toggle' => ['label' => 'Hell/Dunkel-Schalter anzeigen'],
         'footer_text' => [
@@ -97,13 +147,21 @@ return [
                 'black_and_white' => 'Schwarzweiß',
             ],
         ],
+        'photo_view' => [
+            'label' => 'Fotoansicht',
+            'help' => 'Die Wand zeigt jedes Foto auf der Seitenfarbe, wie im Album. Immer dunkel zeigt es auf Schwarz.',
+            'options' => [
+                'the_wall' => 'Die Wand',
+                'always_dark' => 'Immer dunkel',
+            ],
+        ],
         'custom_css' => [
             'label' => 'CSS',
             'help' => 'Verwende die Farb-Tokens, z. B. color: rgb(var(--og-muted));',
         ],
     ],
     'palettes' => [
-        'white' => 'Weiß',
+        'white' => 'Graue Wand',
         'linen' => 'Leinen',
     ],
 ];

@@ -9,6 +9,14 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>404 – {{ __('theme-scrapbook::site.not_found_title') }}</title>
+        {{-- Light or dark as chosen on the site (the same key as resources/views/partials/theme-head). --}}
+        <script>
+            (() => {
+                const mode = localStorage.getItem('filament:theme:mode') ?? 'system';
+                const dark = mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.classList.toggle('dark', dark);
+            })();
+        </script>
         @vite(['resources/css/app.css'])
         <link rel="stylesheet" href="{{ route('theme.asset', ['theme' => 'scrapbook', 'path' => 'scrapbook.css']) }}">
     </head>

@@ -22,8 +22,8 @@ describe('with the app turned on', function () {
                 'start_url' => url('/').'/',
                 'scope' => url('/').'/',
                 'display' => 'standalone',
-                'theme_color' => '#FFFFFF',
-                'background_color' => '#FFFFFF',
+                'theme_color' => '#EEF0F0',
+                'background_color' => '#EEF0F0',
             ])
             ->assertJsonFragment(['src' => asset('web-app/icon-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable']);
 

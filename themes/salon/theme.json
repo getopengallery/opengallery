@@ -7,31 +7,43 @@
         "salon.css"
     ],
     "variables": {
-        "--og-canvas": "#FFFFFF",
-        "--og-surface": "#F5F4F1",
-        "--og-ink": "#1E1E1E",
-        "--og-muted": "#6B6B6B",
-        "--og-line": "#E6E4E0",
-        "--og-primary": "#1E1E1E",
-        "--og-on-primary": "#FFFFFF",
+        "--og-canvas": "#D9D9D6",
+        "--og-surface": "#E6E6E3",
+        "--og-ink": "#1F1F1E",
+        "--og-muted": "#575755",
+        "--og-line": "#B5B5B1",
+        "--og-field": "#767673",
+        "--og-primary": "#1F1F1E",
+        "--og-on-primary": "#F4F4F2",
         "--og-danger": "#B3261E",
-        "--og-on-danger": "#FFFFFF",
+        "--og-on-danger": "#F4F4F2",
         "--og-radius": "0px",
-        "--og-font-sans": "'Jost', ui-sans-serif, system-ui, sans-serif",
+        "--og-font-sans": "'Archivo', ui-sans-serif, system-ui, sans-serif",
+        "--og-font-display": "'Archivo', ui-sans-serif, system-ui, sans-serif",
+        "--og-font-display-weight": "650",
+        "--og-font-display-stretch": "72%",
+        "--og-font-admin": "'Archivo'",
+        "--og-viewer-canvas": "var(--og-canvas)",
+        "--og-viewer-surface": "var(--og-surface)",
+        "--og-viewer-ink": "var(--og-ink)",
+        "--og-viewer-muted": "var(--og-muted)",
+        "--og-viewer-line": "var(--og-line)",
+        "--og-viewer-mark": "var(--og-mark)",
         "--og-index-columns": "4",
         "--og-titles": "1",
         "--og-photo-filter": "none"
     },
     "variables_dark": {
-        "--og-canvas": "#141414",
-        "--og-surface": "#1E1E1E",
-        "--og-ink": "#E8E6E2",
-        "--og-muted": "#8C8A86",
-        "--og-line": "#2E2E2C",
-        "--og-primary": "#E8E6E2",
-        "--og-on-primary": "#141414",
+        "--og-canvas": "#2F2F2E",
+        "--og-surface": "#3A3A39",
+        "--og-ink": "#EDEDEB",
+        "--og-muted": "#A8A8A5",
+        "--og-line": "#5A5A58",
+        "--og-field": "#868683",
+        "--og-primary": "#F4F4F2",
+        "--og-on-primary": "#1F1F1E",
         "--og-danger": "#FF8A80",
-        "--og-on-danger": "#141414"
+        "--og-on-danger": "#1F1F1E"
     },
     "palettes": {
         "white": {
@@ -40,10 +52,11 @@
         "linen": {
             "label": "theme-salon::settings.palettes.linen",
             "variables": {
-                "--og-canvas": "#F5F2EC",
-                "--og-surface": "#ECE8E0",
-                "--og-muted": "#66625C",
-                "--og-line": "#DDD8CF"
+                "--og-canvas": "#DCD8CF",
+                "--og-surface": "#E9E5DC",
+                "--og-muted": "#575550",
+                "--og-line": "#B8B3A8",
+                "--og-field": "#77736B"
             }
         }
     },
@@ -74,11 +87,30 @@
                         "ink",
                         "muted",
                         "line",
-                        "field"
+                        "field",
+                        "header-canvas",
+                        "header-ink"
                     ],
                     "visible_if": {
                         "custom_colors": true
                     }
+                },
+                {
+                    "key": "heading_font",
+                    "type": "select",
+                    "label": "theme-salon::settings.fields.heading_font.label",
+                    "default": "",
+                    "options": {
+                        "": "theme-salon::settings.fields.heading_font.options.archivo",
+                        "serif": "theme-salon::settings.fields.heading_font.options.serif"
+                    },
+                    "css_variables": {
+                        "serif": {
+                            "--og-font-display": "ui-serif, Georgia, 'Times New Roman', serif",
+                            "--og-font-display-weight": "400"
+                        }
+                    },
+                    "help": "theme-salon::settings.fields.heading_font.help"
                 }
             ]
         },
@@ -155,6 +187,79 @@
             ]
         },
         {
+            "key": "landing",
+            "label": "theme-salon::settings.sections.landing.label",
+            "description": "theme-salon::settings.sections.landing.description",
+            "fields": [
+                {
+                    "key": "landing_layout",
+                    "type": "layout",
+                    "label": "theme-salon::settings.fields.landing_layout.label",
+                    "block": "landing",
+                    "default": "default",
+                    "options": {
+                        "default": "theme-salon::settings.fields.landing_layout.options.text_only",
+                        "split": "theme-salon::settings.fields.landing_layout.options.text_and_image",
+                        "cover": "theme-salon::settings.fields.landing_layout.options.full_screen_image"
+                    }
+                },
+                {
+                    "key": "landing_heading",
+                    "type": "text",
+                    "label": "theme-salon::settings.fields.landing_heading.label",
+                    "help": "theme-salon::settings.fields.landing_heading.help"
+                },
+                {
+                    "key": "landing_text",
+                    "type": "textarea",
+                    "label": "theme-salon::settings.fields.landing_text.label"
+                },
+                {
+                    "key": "landing_image",
+                    "type": "image",
+                    "label": "theme-salon::settings.fields.landing_image.label",
+                    "help": "theme-salon::settings.fields.landing_image.help"
+                },
+                {
+                    "key": "landing_show_register",
+                    "type": "toggle",
+                    "label": "theme-salon::settings.fields.landing_show_register.label",
+                    "default": false,
+                    "help": "theme-salon::settings.fields.landing_show_register.help"
+                }
+            ]
+        },
+        {
+            "key": "auth",
+            "label": "theme-salon::settings.sections.auth.label",
+            "fields": [
+                {
+                    "key": "auth_layout",
+                    "type": "layout",
+                    "label": "theme-salon::settings.fields.auth_layout.label",
+                    "block": "auth-shell",
+                    "default": "default",
+                    "options": {
+                        "default": "theme-salon::settings.fields.auth_layout.options.centered",
+                        "split": "theme-salon::settings.fields.auth_layout.options.beside_a_photo",
+                        "cover": "theme-salon::settings.fields.auth_layout.options.on_a_photo"
+                    }
+                },
+                {
+                    "key": "auth_image",
+                    "type": "image",
+                    "label": "theme-salon::settings.fields.auth_image.label",
+                    "help": "theme-salon::settings.fields.auth_image.help"
+                },
+                {
+                    "key": "auth_caption",
+                    "type": "text",
+                    "label": "theme-salon::settings.fields.auth_caption.label",
+                    "help": "theme-salon::settings.fields.auth_caption.help"
+                }
+            ]
+        },
+        {
             "key": "header",
             "label": "theme-salon::settings.sections.header.label",
             "fields": [
@@ -216,6 +321,27 @@
                         "grayscale(1) contrast(1.05)": "theme-salon::settings.fields.photo_filter.options.black_and_white"
                     },
                     "help": "theme-salon::settings.fields.photo_filter.help"
+                },
+                {
+                    "key": "photo_view",
+                    "type": "select",
+                    "label": "theme-salon::settings.fields.photo_view.label",
+                    "default": "",
+                    "options": {
+                        "": "theme-salon::settings.fields.photo_view.options.the_wall",
+                        "dark": "theme-salon::settings.fields.photo_view.options.always_dark"
+                    },
+                    "css_variables": {
+                        "dark": {
+                            "--og-viewer-canvas": "#000000",
+                            "--og-viewer-surface": "#1A1A1A",
+                            "--og-viewer-ink": "#FFFFFF",
+                            "--og-viewer-muted": "#B3B3B3",
+                            "--og-viewer-line": "#333333",
+                            "--og-viewer-mark": "var(--og-viewer-ink)"
+                        }
+                    },
+                    "help": "theme-salon::settings.fields.photo_view.help"
                 }
             ]
         },

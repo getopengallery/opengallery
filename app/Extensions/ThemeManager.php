@@ -234,6 +234,7 @@ class ThemeManager
         $dark = (array) $this->mergedSetting('variables_dark');
         $options = $this->options();
         $customMark = ['light' => false, 'dark' => false];
+        $customHeader = ['light' => [], 'dark' => []];
 
         foreach ($this->settingFields() as $field) {
             if (! $this->fieldActive($field, $options)) {
@@ -257,10 +258,18 @@ class ThemeManager
                 }
                 $customMark['light'] = $customMark['light'] || filled($value['light']['mark'] ?? null);
                 $customMark['dark'] = $customMark['dark'] || filled($value['dark']['mark'] ?? null);
+                foreach (['light', 'dark'] as $mode) {
+                    $customHeader[$mode] += array_filter((array) ($value[$mode] ?? []), fn ($hex, $token) => filled($hex) && str_starts_with((string) $token, 'header-'), ARRAY_FILTER_USE_BOTH);
+                }
             }
 
             if (isset($field['css_variable']) && is_scalar($value) && $value !== '') {
                 $light[$field['css_variable']] = (string) $value;
+            }
+
+            // One choice may set several variables: {"option value": {"--og-x": "…", …}}.
+            if (is_scalar($value) && is_array($field['css_variables'][(string) $value] ?? null)) {
+                $light = array_merge($light, $field['css_variables'][(string) $value]);
             }
         }
 
@@ -273,7 +282,34 @@ class ThemeManager
             $dark['--og-on-mark'] = $this->onMark($dark['--og-mark'] ?? $light['--og-mark'], $dark['--og-ink'] ?? $light['--og-ink'] ?? '237 237 237', $dark['--og-canvas'] ?? $light['--og-canvas'] ?? '27 27 27');
         }
 
+        $light = $this->followHeaderColours($light, $customHeader['light'], $light);
+        $dark = $this->followHeaderColours($dark, $customHeader['dark'], $light);
+
         return [$light, $dark];
+    }
+
+    /**
+     * The colour pickers cover the header's background, text and lines. Its surface (buttons, hover)
+     * follows a picked background and its secondary text a picked text colour; a background picked
+     * without a text colour gets ink or canvas, whichever contrasts more.
+     *
+     * @param  array<string, string>  $vars  one mode's variables
+     * @param  array<string, string>  $picked  that mode's header picks, by token ("header-canvas" => "#RRGGBB")
+     * @param  array<string, string>  $light  the light variables, which dark mode falls back to
+     * @return array<string, string>
+     */
+    private function followHeaderColours(array $vars, array $picked, array $light): array
+    {
+        if (isset($picked['header-canvas'])) {
+            $vars['--og-header-surface'] = $picked['header-surface'] ?? $picked['header-canvas'];
+            $vars['--og-header-ink'] = $picked['header-ink'] ?? $this->onMark($picked['header-canvas'], $vars['--og-ink'] ?? $light['--og-ink'] ?? '26 26 26', $vars['--og-canvas'] ?? $light['--og-canvas'] ?? '255 255 255');
+        }
+
+        if (isset($picked['header-canvas']) || isset($picked['header-ink'])) {
+            $vars['--og-header-muted'] = $picked['header-muted'] ?? $vars['--og-header-ink'];
+        }
+
+        return $vars;
     }
 
     /** Ink or canvas, whichever contrasts more with the mark (WCAG contrast ratio); the default canvas if a colour is not "#RRGGBB" or "R G B". */
@@ -408,8 +444,10 @@ class ThemeManager
             $base = $fields[$key] ?? [];
             $merged = array_replace($base, $field);
 
-            if (is_array($base['options'] ?? null) && is_array($field['options'] ?? null)) {
-                $merged['options'] = array_replace($base['options'], $field['options']);
+            foreach (['options', 'css_variables'] as $list) {
+                if (is_array($base[$list] ?? null) && is_array($field[$list] ?? null)) {
+                    $merged[$list] = array_replace($base[$list], $field[$list]);
+                }
             }
 
             $fields[$key] = $merged;

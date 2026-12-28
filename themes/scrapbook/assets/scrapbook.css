@@ -47,6 +47,11 @@
     --og-caption-font: 500 1.6rem/1.1 var(--og-font-hand);
 }
 
+:where(.dark) {
+    --og-print: 238 235 228;
+    --og-pen: 169 193 240;
+}
+
 /* ---- Page, type and controls ------------------------------------------ */
 
 body {
@@ -107,6 +112,8 @@ button:focus-visible {
     align-items: center;
     padding: 0.5rem 0.9rem 0.5rem 0.7rem;
     border-radius: 6px;
+    /* The logo is text-ink, which turns light in dark mode while the sticker stays a light print. */
+    --og-ink: var(--og-on-pop);
     background-color: rgb(var(--og-print));
     color: rgb(var(--og-on-pop));
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 6px 14px -8px rgb(0 0 0 / 0.3);
@@ -117,6 +124,21 @@ button:focus-visible {
 
 .sb-logo-sticker:hover {
     rotate: 0deg;
+}
+
+/* On phones a member's three header icons leave the sticker just too little room for a two-word name. */
+@media (max-width: 639px) {
+    .sb-header-bar { gap: 0.75rem; }
+    .sb-logo-sticker { padding-inline: 0.55rem 0.7rem; }
+}
+
+/* The sticker stays a light print in dark mode, so it keeps the light-mode logo. */
+.dark .sb-logo-sticker img:first-of-type {
+    display: block;
+}
+
+.dark .sb-logo-sticker img + img {
+    display: none;
 }
 
 .sb-nav {
@@ -174,6 +196,12 @@ button:focus-visible {
 
 .sb-page-header h1 ~ p {
     margin-top: 1rem;
+}
+
+/* The title is inline (for the stripe), so a back link before it would share its line. */
+.sb-page-header a:has(+ h1) {
+    display: flex;
+    width: fit-content;
 }
 
 /* When and where, as a rubber stamp beside the title. */
@@ -642,6 +670,20 @@ a.sb-pager-page:hover {
 .sb-pager-page[aria-current='page'] {
     background-color: rgb(var(--og-pop-2));
     color: rgb(var(--og-on-pop));
+}
+
+/* 44px touch targets on phones, like core's buttons (max-sm:min-h-11). */
+@media (max-width: 639px) {
+    .sb-chip,
+    .sb-pager-page,
+    .sb-pager-gap {
+        height: 2.75rem;
+    }
+
+    .sb-pager-page,
+    .sb-pager-gap {
+        min-width: 2.75rem;
+    }
 }
 
 /* ---- Empty state --------------------------------------------------------- */

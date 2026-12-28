@@ -1,10 +1,14 @@
-{{-- Block: album-tile (Default). The cover zooms slightly on hover; a collection's cover sits on two sheets, like a stack. Props: album. --}}
+{{-- Block: album-tile (Default). The cover zooms slightly on hover; a collection's cover sits on two sheets, like a stack. Its shape is the "Cover shape" setting ("w / h", 4:3 when empty), which also places the focus point. Props: album. --}}
+@php
+    [$coverWidth, $coverHeight] = array_map('floatval', explode('/', (string) (\App\Support\Theme::option('cover_ratio') ?: '4 / 3'))) + [0, 0];
+    $coverRatio = $coverWidth > 0 && $coverHeight > 0 ? $coverWidth / $coverHeight : 4 / 3;
+@endphp
 <a href="{{ route('albums.show', $album) }}" class="d2-tile group block rounded-og">
     <div @class(['d2-stack' => $album->isCollection()])>
-        <div class="d2-cover aspect-[4/3] overflow-hidden rounded-og bg-surface">
-            <x-cover-image :photo="$album->coverPhoto" :focus="$album->coverFocusStyle(4 / 3)" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" class="h-full w-full object-cover">
-                <div class="flex h-full items-center justify-center text-line">
-                    <svg viewBox="0 0 24 18" class="w-10" aria-hidden="true"><rect x="5" y="4" width="14" height="10" rx="0.5" fill="currentColor"/></svg>
+        <div class="d2-cover aspect-[var(--og-cover-ratio,4/3)] overflow-hidden rounded-og bg-surface">
+            <x-cover-image :photo="$album->coverPhoto" :focus="$album->coverFocusStyle($coverRatio)" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" class="h-full w-full object-cover">
+                <div class="flex h-full items-center justify-center text-muted">
+                    <svg class="h-10 w-10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909M3.75 19.5h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"/></svg>
                 </div>
             </x-cover-image>
         </div>

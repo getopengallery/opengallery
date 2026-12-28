@@ -50,12 +50,12 @@ In the Salon theme, **Next series** at the foot of an album's page leads to the 
 
 Adding `#slideshow` to an album's address opens the photo viewer on the first photo and starts the slideshow, while the slideshow is turned on. Scrapbook uses it for **Start the slideshow** in the newest-album spread, shown when the album has more than one photo.
 
-Click a photo to view it large, on a dark background with its title and its position in the album (for example "62 / 140", counted across all pages). Below the photo, the viewer shows its description and the date it was taken, when there are any; an administrator can choose another detail, such as the image name, the license or the camera settings, or nothing (see [Photo information](../administration/settings.md#photo-information)). A long description scrolls below the photo, and a long title never hides the position. Photos and galleries placed in a page show nothing below the photo. In this view:
+Click a photo to view it large, on a dark background (the Default and Salon themes use their page colours instead: light grey in light mode, dark grey in dark mode; full screen is always black) with its title and its position in the album (for example "62 / 140", counted across all pages). Below the photo, the viewer shows its description and the date it was taken, when there are any; an administrator can choose another detail, such as the image name, the license or the camera settings, or nothing (see [Photo information](../administration/settings.md#photo-information)). A long description scrolls below the photo, and a long title never hides the position. Photos and galleries placed in a page show nothing below the photo. In this view:
 
 - the arrows on the sides, the left and right arrow keys, or swiping left and right on a phone or tablet move to the next or previous photo;
 - tapping or clicking the photo shows the next one;
 - after the last photo of a page, the view goes on with the photos of the album's next page (and the other way round at the first photo); closing the view on a photo from another page opens that page of the album;
-- the cross, a click on the dark background around the photo, or the Escape key closes it; the Tab key moves between the buttons and links of the view without leaving it;
+- the cross, a click on the background around the photo, or the Escape key closes it; the Tab key moves between the buttons and links of the view without leaving it;
 - the download button saves the original file, if downloads are turned on for the site and the album lets visitors download photos (see [Sharing albums](../content/sharing.md#letting-visitors-download-photos));
 - the heart, for people who are logged in, adds the photo to your private **Favorites** or takes it out again (see [Favorites](#favorites)); if saving fails, the viewer says "Couldn't save. Try again.";
 - the strip of photos below the photo shows small pictures of the photos, each in its real shape. The open photo has a ring around it, and a photo you have favorited shows a small heart. Click or tap a picture to open that photo. On an album with several pages the strip shows the photos of the current page, and the neighbouring pages once you have stepped into them. It only shows when there is more than one photo, and it is hidden in full screen. With the keyboard, the strip is one stop for the Tab key (it lands on the open photo), and the left and right arrow keys change the photo and move the focus along in the strip;
@@ -68,6 +68,8 @@ Administrators can turn the heart, the **i** button and the slideshow off in the
 While a photo is open, the address in the browser points to that photo. Copy it to send someone a link that opens the album at this photo; reloading the page keeps it open too.
 
 The buttons are large enough to tap on a phone, and the photo view keeps clear of the notch and the home bar. Full-screen cover layouts of the start and login pages fit the visible screen, so they do not run under the browser's address bar.
+
+In the Salon theme the photo view has its own layout. The bar with the title, the position and the buttons sits under the photo: the previous and next buttons are round buttons at its start, and the slideshow, **i**, heart, download and close buttons are round buttons at its end. On a phone the bar has the title above and the buttons below, the close button moves to the top right corner and the previous and next buttons sit at the bottom left. From 640 pixels wide, the photo information opens as a column beside the photo; on a phone it stays a sheet from the bottom. Salon has no strip of photos and no **Full screen** button.
 
 ![A photo opened large on the site](../../assets/site-lightbox.webp)
 

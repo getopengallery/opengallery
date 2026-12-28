@@ -18,9 +18,13 @@ return [
         'albums' => [
             'label' => 'Albums',
         ],
+        'home' => [
+            'label' => 'Home page',
+            'description' => 'The album list the site opens with.',
+        ],
         'landing' => [
             'label' => 'Landing page',
-            'description' => 'Shown to visitors who are not logged in while public albums are turned off (Settings → Access). It can also open the album list on the home page.',
+            'description' => 'Shown to visitors who are not logged in while public albums are turned off (Settings → Access). Under Home page you can also show it above the albums.',
         ],
         'auth' => [
             'label' => 'Login and registration',
@@ -53,6 +57,16 @@ return [
             'help' => 'System and Serif use fonts already on the visitor\'s device.',
             'options' => [
                 'from_the_palette' => 'From the palette',
+                'hanken_grotesk' => 'Hanken Grotesk',
+                'system' => 'System',
+                'serif' => 'Serif',
+            ],
+        ],
+        'heading_font' => [
+            'label' => 'Heading typeface',
+            'help' => 'For page and section titles. Same as the text follows the typeface above.',
+            'options' => [
+                'same_as_the_text' => 'Same as the text',
                 'hanken_grotesk' => 'Hanken Grotesk',
                 'system' => 'System',
                 'serif' => 'Serif',
@@ -101,12 +115,30 @@ return [
                 'large' => 'Large',
             ],
         ],
+        'cover_ratio' => [
+            'label' => 'Cover shape',
+            'help' => 'The shape of album covers. Each cover is cut around its focus point.',
+            'options' => [
+                'landscape' => 'Landscape (4:3)',
+                'wide' => 'Wide (3:2)',
+                'square' => 'Square',
+                'portrait' => 'Portrait (3:4)',
+            ],
+        ],
         'photo_grid_layout' => [
             'label' => 'Photo layout',
             'help' => 'Justified rows keep each photo\'s shape. Square crops show a uniform grid.',
             'options' => [
                 'justified_rows' => 'Justified rows',
                 'square_crops' => 'Square crops',
+            ],
+        ],
+        'photo_view' => [
+            'label' => 'Photo view',
+            'help' => 'Page colours follows light and dark mode. Always dark shows photos on black, as in full screen.',
+            'options' => [
+                'page_colours' => 'Page colours',
+                'always_dark' => 'Always dark',
             ],
         ],
         'tag_filter' => [
@@ -122,7 +154,7 @@ return [
             'label' => 'Tags to show',
         ],
         'landing_on_home' => [
-            'label' => 'Show above the album list',
+            'label' => 'Show the landing page above the albums',
             'help' => 'Opens the home page with this landing page; the albums follow below it. Visitors who are not logged in still get the landing page alone while public albums are turned off.',
             'options' => [
                 'never' => 'Never',

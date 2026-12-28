@@ -40,7 +40,9 @@ use Livewire\Attributes\Url;
  * Field types: text, textarea, toggle, select (options), layout (options,
  * shown as buttons), image, pages, tags, palette, colors (tokens), css.
  * Optional keys: label, help, default, visible_if {key: value},
- * block (the field picks that block's variant), css_variable.
+ * block (the field picks that block's variant), css_variable (the value
+ * goes into that variable), css_variables (per option, a map of variables
+ * that option sets).
  *
  * Texts from theme.json (labels, help, descriptions, option and palette
  * names) are shown through Manifest::text(): a key like
@@ -245,7 +247,7 @@ class ThemeSettings extends Page
      */
     private function colorPickers(string $key, string $mode, array $tokens): array
     {
-        $names = ['canvas' => __('Background'), 'surface' => __('Surface'), 'ink' => __('Text'), 'muted' => __('Secondary text'), 'line' => __('Lines'), 'primary' => __('Primary'), 'on-primary' => __('Text on primary'), 'field' => __('Field borders'), 'mark' => __('Marks')];
+        $names = ['canvas' => __('Background'), 'surface' => __('Surface'), 'ink' => __('Text'), 'muted' => __('Secondary text'), 'line' => __('Lines'), 'primary' => __('Primary'), 'on-primary' => __('Text on primary'), 'field' => __('Field borders'), 'mark' => __('Marks'), 'header-canvas' => __('Header background'), 'header-ink' => __('Header text'), 'header-line' => __('Header lines')];
 
         return array_map(fn (string $token) => ColorPicker::make("{$key}.{$mode}.{$token}")
             ->label($names[$token] ?? $token)

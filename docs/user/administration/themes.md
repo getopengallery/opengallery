@@ -42,7 +42,7 @@ Each theme decides which of these it offers, so the settings page looks differen
 
 OpenGallery comes with three themes. Each one keeps its own settings.
 
-- **Default**: a plain, neutral look with palettes, header, footer, landing page and login layouts. See [Customizing the Default theme](#customizing-the-default-theme).
+- **Default**: a plain, neutral look like a contact sheet, with palettes, header, footer, landing page and login layouts. See [Customizing the Default theme](#customizing-the-default-theme).
 - **Scrapbook**: a calm, modern take on a scrapbook, with white prints and handwritten captions. See [Customizing the Scrapbook theme](#customizing-the-scrapbook-theme).
 - **Salon**: a quiet portfolio with one big featured photograph. See [Customizing the Salon theme](#customizing-the-salon-theme).
 
@@ -52,24 +52,30 @@ Settings you saved for Default or Scrapbook before they got their current look a
 
 The Default theme shows what themes can do and has the settings below. Other themes may offer different ones. Click **Save** when you are done (it stays in view at the bottom while you scroll, and you are warned before leaving with unsaved changes), or **View site** to check the result.
 
-Default has a calm finish: soft grey borders and dividers, a solid header, in the header colour of the palette, that stays visible while scrolling, covers that zoom in slightly when you point at them or move the keyboard focus to them, and a collection (an album that contains other albums) drawn as a small stack of sheets behind the cover. On the dark photo at the top of the landing page, the keyboard focus shows as a white ring. The page navigation under long lists is a row of rounded page numbers. The home page shows a line under **Albums** that counts every listed album and its photos, for example "12 albums and 340 photos", and, while tagging is on, tag chips that filter the albums.
+Default looks like a contact sheet: the photos lie on a cool grey page, and the header, cards, panels and fields are white sheets on it (dark grey in dark mode). A red pen marks what is selected, current or a favourite. Photos in the admin's media library have square corners, and an album without a cover shows a photo icon. It has a calm finish: soft grey borders and dividers, a solid header, in the header colour of the palette, that stays visible while scrolling, covers that zoom in slightly when you point at them or move the keyboard focus to them, and a collection (an album that contains other albums) drawn as a small stack of sheets behind the cover. On the dark photo at the top of the landing page, the keyboard focus shows as a white ring. The page navigation under long lists is a row of rounded page numbers. The home page shows a line under **Albums** that counts every listed album and its photos, for example "12 albums and 340 photos", and, while tagging is on, tag chips that filter the albums.
 
-![The settings of the Default theme, starting with colours and the header](../../assets/themes-settings.webp)
+![The settings of the Default theme, starting with the colours](../../assets/themes-settings.webp)
 
 ### Colours
 
 - **Palette**: a set of matching light and dark colours:
-  - **Black and white**: a quiet frame that never tints your photos.
-  - **Moss**: muted greens.
-  - **Experimental**: an orange header in the colour of the OpenGallery logo, warm paper, orange buttons (both with dark text), rounder corners and a serif typeface. It shows that a palette can change more than colours.
+  - **Black and white**: the contact-sheet look, a quiet frame that never tints your photos. Selected photos and favourites are marked in red.
+  - **Moss**: muted greens, on a white page. Its green is also the mark.
+  - **Experimental**: an orange header in the colour of the OpenGallery logo, warm paper, orange buttons (both with dark text), rounder corners and a serif typeface. It shows that a palette can change more than colours. Its mark is the dark text colour, because its orange is too pale to be seen on its page.
 - **Use my own colours**: set your own colours for light and dark mode. Colours you leave empty keep the palette's.
   - **Field borders**: the outlines of inputs, checkboxes and radio buttons and the track of a switch that is off, on the site and in the admin.
   - **Marks**: only for "selected, current and favourite": the ring and tick of a selected photo in the admin's photo grids, the current photo in the strip under a photo, and a filled favourite heart. The tick takes the text or the background colour, whichever stands out more against your mark, in light and dark mode. If you set a light mark only, dark mode uses it too.
+  - **Header background**, **Header text** and **Header lines**: the colours of the bar at the top of every page, its menus and the phone menu. Colours you leave empty keep the palette's header colours, for example Experimental's orange. A header background alone is enough: the header text then becomes the page's text colour or the page's background colour, whichever stands out more against it, and the hover colour and the secondary links and icons follow. A header text you pick wins, and the secondary links and icons use it too. This works separately for light and dark mode. If you set a light colour only, dark mode uses it too, as with the other colours.
   - Field borders and marks need at least 3:1 contrast against the background to be seen: a pale yellow mark on white makes a faint ring.
 - **Corners**: From the palette, Square, Slightly rounded or Rounded.
 - **Typeface**: From the palette, Hanken Grotesk, System or Serif. System and Serif use fonts already on the visitor's device.
+- **Heading typeface**: Same as the text (the default), Hanken Grotesk, System or Serif. It changes page and section titles only; the text keeps the **Typeface** above.
 
 Corners and Typeface start at "From the palette", so a palette like Experimental can bring its own. Pick a value to use it with every palette.
+
+In every palette the photo view uses the colours of the page: a light table in light mode and a dark page in dark mode, with the top bar, arrows and information panel as sheets and a red ring around the current photo in the strip. Full screen stays black. Text meets 4.5:1 contrast and field borders and marks 3:1 on the page and on the sheets. Colours you set under **Use my own colours** still replace the palette's, and the photo view follows them.
+
+After updating to a version with this look, a site on the Default theme looks different: a grey page, a light photo view and red marks instead of black ones. Moss and Experimental keep their own white pages. Settings and custom colours are kept.
 
 ### Header
 
@@ -87,17 +93,22 @@ Corners and Typeface start at "From the palette", so a palette like Experimental
 ### Albums
 
 - **Album tiles**: Three per row (the default), Grid (up to four albums per row) or Large (two per row, with bigger covers).
+- **Cover shape**: Landscape (4:3, the default), Wide (3:2), Square or Portrait (3:4). Covers are still cut around the album's cover focus point, now in the new shape.
 - **Photo layout**: Justified rows (each photo keeps its shape, rows of equal height) or Square crops (a uniform grid).
+- **Photo view**: Page colours (the default) follows light and dark mode, as described under [Colours](#colours). Always dark shows photos on black, as in full screen.
 - **Tag filter**: the tag chips above the albums on the home page, while tagging is on. **All tags** (the default) shows every tag of the listed albums, **Only chosen tags** shows just the tags you pick, and **Hidden** shows no chips.
 - **Tags to show**: shown with **Only chosen tags**. Search and pick the tags; they appear in the order you pick them. A chosen tag that none of the listed albums has is left out.
 
+### Home page
+
+The album list the site opens with.
+
+- **Show the landing page above the albums**: Never (the default), To visitors who are not logged in, or To everyone. The [landing page](#landing-page) then fills the top of the home page, its button **View albums** leads down to the album list, and the albums follow below it. Only the first page of the album list starts with it.
+
 ### Landing page
 
-The landing page is shown to visitors who are not logged in while public albums are turned off and the [site settings](settings.md#users--visitors) choose "A landing page".
+The landing page is shown to visitors who are not logged in while public albums are turned off and the [site settings](settings.md#users--visitors) choose "A landing page". You can also show it above the albums under [Home page](#home-page), for example when public albums are on.
 
-It can also open the home page while the albums are listed there, for example when public albums are on. The landing page then fills the top of the home page, its button **View albums** leads down to the album list, and the albums follow below it. Only the first page of the album list starts with it.
-
-- **Show above the album list**: Never (the default), To visitors who are not logged in, or To everyone.
 - **Layout**: Text only, Text and image, or Full-screen image.
 - **Heading**: leave empty to use the site name.
 - **Text**: above the album list, an empty text is simply left out.
@@ -116,14 +127,14 @@ Add your own CSS to fine-tune the site. It applies to the site only, not to the 
 
 ## Customizing the Scrapbook theme
 
-Scrapbook looks like a scrapbook kept calm and modern: white prints with handwritten captions, strips of washi tape, a highlighter stripe under the headings and dotted paper. It uses its own lettering (Bricolage Grotesque and Caveat) that is delivered with the theme, so visitors need no fonts of their own.
+Scrapbook looks like a scrapbook kept calm and modern: white prints with handwritten captions, strips of washi tape, a highlighter stripe under the headings and dotted paper. It uses its own lettering (Bricolage Grotesque and Caveat) that is delivered with the theme, so visitors need no fonts of their own. The logo sits on a light paper sticker in the header and on the login page. The sticker stays light in dark mode, so Scrapbook keeps showing your normal logo there and ignores the [logo for dark mode](settings.md#identity).
 
 ![The Scrapbook theme: white prints with handwritten captions on dotted paper](../../assets/themes-scrapbook.webp)
 
 ### Colours and paper
 
 - **Tape colours**: Sunny, Sea or Kraft paper. They set the tape and highlighter colours, in light and dark mode.
-- **Use my own colours**: set your own page colours. Tape colours always come from the palette.
+- **Use my own colours**: set your own page colours, including **Field borders** and **Marks**, which work as described for the [Default theme](#colours). Tape colours always come from the palette.
 - **Paper**: the page background: Dotted, Grid paper or Plain.
 
 ### Look
@@ -156,7 +167,7 @@ The newest album is shown only on the first page of the home page, only when no 
 
 ## Customizing the Salon theme
 
-Salon is a quiet portfolio: light, widely spaced lettering (Jost, delivered with the theme), your name in spaced capitals, and one photograph at a time. On the home page a full-width featured photograph fills the top of the page, with the header laid transparently over it, followed by a short introduction and a numbered index of square album cells.
+Salon is a quiet portfolio on a grey wall: square corners, narrow Archivo lettering for headings, and one photograph at a time. On the home page a full-width featured photograph fills the top of the page, with the header laid transparently over it, followed by a short introduction and a numbered index of square album cells, each cover shown whole, at its own proportions, in its square (an album without a cover shows a plain square).
 
 The transparent header needs a reasonably recent browser. In an older one the header simply sits above the photograph.
 
@@ -164,8 +175,9 @@ The transparent header needs a reasonably recent browser. In an older one the he
 
 ### Colours
 
-- **Palette**: White or Linen (a warm, off-white page).
-- **Use my own colours**: set your own page, text, secondary text, line and field border colours. Field borders are the outlines of inputs, checkboxes and radio buttons and the track of a switch that is off; they need at least 3:1 contrast against the background to be seen. Salon has no mark colour.
+- **Palette**: Grey wall (the default, a cool grey page) or Linen (a warm, stone-coloured page that keeps the dark grey wall in dark mode). Sites that had the former White palette selected now show the grey wall; nothing needs to be changed.
+- **Use my own colours**: set your own page, text, secondary text, line, field border, header background and header text colours. Field borders are the outlines of inputs, checkboxes and radio buttons and the track of a switch that is off; they need at least 3:1 contrast against the background to be seen. Salon has no mark colour. The header colours work as described for the [Default theme](#colours), but Salon has no header lines. On the home page the header stays transparent with white text over the featured photograph, whatever colours you pick; they apply on every other page and while the phone menu is open.
+- **Heading typeface**: Archivo (the default, narrow lettering) or Serif, a serif font already on the visitor's device. It changes the site name, the page and album titles and the titles of the landing and login pages; the menu links and the text stay in narrow Archivo. Serif is set in regular weight and normal width, because serif faces have no narrow cut.
 
 ### Home page
 
@@ -177,13 +189,34 @@ The transparent header needs a reasonably recent browser. In an older one the he
 - **Line under the title**: what follows the album title in the index: Year (the default), Place and year (the album's place, when it has one, and the year), Number of photos or Nothing. The year is that of the album's **Taken from** date, or of the day it was added when that is empty.
 - **Let visitors choose the columns**: on by default. On wide screens a small picker above the index lets visitors choose 2 to 6 columns, and their browser remembers the choice. Turn it off to always use **Columns in the album index**.
 
+### Landing page
+
+Shown to visitors who are not logged in while public albums are turned off in [Settings → Access](settings.md#users--visitors).
+
+- **Layout**: Text only (the default), Text and image or Full-screen image.
+- **Heading**: leave empty to use the site name.
+- **Text**: a few sentences under the heading.
+- **Photograph**: used by the two image layouts. Chosen as described under [Choosing an image](#choosing-an-image). Text and image shows the whole photograph beside the text (below it on phones), never cropped. Full-screen image fills the window like the featured photograph: the header turns transparent over it, the **Photographs in** setting applies, and the text sits at the bottom left. Without a photograph it shows a dark wall.
+- **Show "Create account" (when registration is open)**: off by default, because the header already links to it.
+
+### Login and registration
+
+- **Layout**: Centered (the default), Beside a photograph or On a photograph.
+- **Photograph**: used by the two photograph layouts. See [Choosing an image](#choosing-an-image).
+- **Caption**: optional, for example a place and a date. It is shown only together with the photograph.
+
+Beside a photograph shows the form on the wall and the whole photograph next to it, with the caption underneath; the photograph is hidden on screens narrower than 1024 pixels. On a photograph fills the window with the photograph and puts the form on a panel in the wall colour, with the caption in the corner.
+
 ### Header, footer and albums
 
 - **Pages in the header** and **Show the light/dark switch**: as in the Default theme.
 - **Footer**: a **Text** next to the name, for example what you photograph, and **Pages in the footer**.
 - **Photo layout**: One column (each photograph on its own), Pairs (two side by side) or Exhibition (a rhythm of large, paired and small photographs, each with its number and title).
 - **Photographs in**: Colour (the default) or Black and white. Black and white applies to the featured photograph, the covers and the photographs on the site, but not to the full-size view.
+- **Photo view**: The wall (the default) shows each photograph on the page colour, as in the album. Always dark shows it on black, as in full screen, in light and dark mode and with every palette. **Photographs in** applies to the site only, not to the photo view.
 - **Custom CSS**: as in the Default theme.
+
+Unless **Photo view** is set to Always dark, the photo view uses the page colours, with its bar under the photo (see [Albums and photos](../members-and-visitors/the-site.md#albums-and-photos)). The admin area uses Archivo too.
 
 On an album's page, a quiet bar with the album's buttons (shown only to the people who may use them) sits above the title, and a short list of Place, Year and Photographs stands beside it. At the foot of the page, **Next series** leads to the next album. Under the album index, **Show 24 more albums** adds the next albums in place; the page navigation below remains for visitors without JavaScript.
 
@@ -191,7 +224,7 @@ Long lists of albums and photos use a quiet page navigation: "1 to 60 of 120" an
 
 ## Choosing an image
 
-Settings that ask for an image (the landing page and login images of Default, the landing page image of Scrapbook and the featured photograph of Salon) use the same photo picker as album covers. Click the button next to the setting to choose any photo from the media library that you may see, or upload a new one in the picker. Photos you upload there go into your private system album "Site images" (see [System albums](../content/albums.md#system-albums)).
+Settings that ask for an image (the landing page and login images of Default, the landing page image of Scrapbook, and the featured photograph and the landing page and login photographs of Salon) use the same photo picker as album covers. Click the button next to the setting to choose any photo from the media library that you may see, or upload a new one in the picker. Photos you upload there go into your private system album "Site images" (see [System albums](../content/albums.md#system-albums)).
 
 A photo you choose is shown to every visitor, even when it is in a private album, but only while the active theme uses it. Remove it from the setting, or switch to another theme, and it is private again. Location (GPS) data is not sent to people who may not edit the photo.
 

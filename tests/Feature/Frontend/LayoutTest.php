@@ -79,28 +79,78 @@ describe('the site name and look', function () {
         expect(app(ThemeManager::class)->cssVariables())->toContain('--og-primary: 255 0 0;');
     });
 
-    it('picks the tick on a custom mark from the ink or the canvas, whichever reads better, in both modes', function (string $mark, string $light, string $dark) {
-        themeOptions(['custom_colors' => true, 'colors' => ['light' => ['mark' => $mark]]]);
+    it('picks the tick on a custom mark from the ink or the canvas, whichever reads better, in both modes', function (string $lightMark, ?string $darkMark, string $light, string $dark) {
+        themeOptions(['custom_colors' => true, 'colors' => ['light' => ['mark' => $lightMark], 'dark' => ['mark' => $darkMark ?? '']]]);
 
         [$lightVariables, $darkVariables] = app(ThemeManager::class)->resolvedVariables();
 
         expect($lightVariables['--og-on-mark'])->toBe($light)
-            ->and($darkVariables['--og-on-mark'])->toBe($dark); // dark has no mark of its own, so it follows the light one
+            ->and($darkVariables['--og-on-mark'])->toBe($dark);
     })->with([
-        'a light mark gets the ink' => ['#F5D90A', '#1A1A1A', '#1B1B1B'],
-        'a dark mark gets the canvas' => ['#7A1F5C', '#FFFFFF', '#EDEDED'],
+        'a light mark gets the ink' => ['#F5D90A', '#7A1F5C', '#1B1D1F', '#E8EAEC'],
+        'a dark mark gets the canvas' => ['#7A1F5C', '#F5D90A', '#EEF0F0', '#1E2124'],
+        'dark without a mark of its own keeps the theme\'s coral' => ['#7A1F5C', null, '#EEF0F0', '#1E2124'],
     ]);
 
-    it('sets no tick colour without a custom mark, or while custom colours are off', function (array $options) {
+    it('keeps the theme\'s own tick colour without a custom mark, or while custom colours are off', function (array $options) {
         themeOptions($options);
 
         [$light, $dark] = app(ThemeManager::class)->resolvedVariables();
 
-        expect($light)->not->toHaveKey('--og-on-mark')
-            ->and($dark)->not->toHaveKey('--og-on-mark');
+        expect($light['--og-on-mark'])->toBe('#FFFFFF')
+            ->and($dark['--og-on-mark'])->toBe('#1E2124');
     })->with([
         'no mark chosen' => [['custom_colors' => true, 'colors' => ['light' => ['primary' => '#FF0000']]]],
         'custom colours off' => [['custom_colors' => false, 'colors' => ['light' => ['mark' => '#F5D90A'], 'dark' => ['mark' => '#7A1F5C']]]],
+    ]);
+
+    it('derives the header colours from the picked colours, per mode', function (array $colors, array $light, array $dark) {
+        themeOptions(['custom_colors' => true, 'colors' => $colors]);
+
+        [$lightVariables, $darkVariables] = app(ThemeManager::class)->resolvedVariables();
+
+        expect(array_intersect_key($lightVariables, $light))->toBe($light)
+            ->and(array_intersect_key($darkVariables, $dark))->toBe($dark);
+    })->with([
+        'a dark background alone gets the page canvas as text, and surface and secondary text follow' => [
+            ['light' => ['header-canvas' => '#0B1F3A']],
+            ['--og-header-surface' => '#0B1F3A', '--og-header-ink' => '#EEF0F0', '--og-header-muted' => '#EEF0F0'],
+            [],
+        ],
+        'a light background alone gets the page ink' => [
+            ['light' => ['header-canvas' => '#F5D90A']],
+            ['--og-header-surface' => '#F5D90A', '--og-header-ink' => '#1B1D1F', '--og-header-muted' => '#1B1D1F'],
+            [],
+        ],
+        'a picked text, surface and secondary text win' => [
+            ['light' => ['header-canvas' => '#0B1F3A', 'header-surface' => '#123456', 'header-ink' => '#FFD700', 'header-muted' => '#AABBCC']],
+            ['--og-header-surface' => '#123456', '--og-header-ink' => '#FFD700', '--og-header-muted' => '#AABBCC'],
+            [],
+        ],
+        'a picked text alone becomes the secondary text' => [
+            ['light' => ['header-ink' => '#FFD700']],
+            ['--og-header-ink' => '#FFD700', '--og-header-muted' => '#FFD700'],
+            [],
+        ],
+        'a dark-mode pick leaves light mode alone and contrasts against the dark page colours' => [
+            ['dark' => ['header-canvas' => '#F5D90A']],
+            [],
+            ['--og-header-surface' => '#F5D90A', '--og-header-ink' => '#1E2124', '--og-header-muted' => '#1E2124'],
+        ],
+    ]);
+
+    it('leaves the header colours alone without a header pick or while custom colours are off', function (array $options) {
+        themeOptions(['palette' => 'exp', ...$options]);
+
+        [$light] = app(ThemeManager::class)->resolvedVariables();
+
+        expect($light['--og-header-canvas'])->toBe('#FF5C35')
+            ->and($light['--og-header-surface'])->toBe('#FF7A57')
+            ->and($light['--og-header-ink'])->toBe('#221512')
+            ->and($light['--og-header-muted'])->toBe('#3D1A10');
+    })->with([
+        'no header colour picked' => [['custom_colors' => true, 'colors' => ['light' => ['primary' => '#FF0000']]]],
+        'custom colours off' => [['custom_colors' => false, 'colors' => ['light' => ['header-canvas' => '#0B1F3A', 'header-ink' => '#FFD700']]]],
     ]);
 
     it('lets a palette set corners and typeface until the owner picks their own, and keeps the header in view unless turned off', function () {
@@ -121,6 +171,22 @@ describe('the site name and look', function () {
         themeOptions(['palette' => 'exp', 'radius' => '0px', 'font' => "'Hanken Grotesk Variable'"]);
         expect(app(ThemeManager::class)->cssVariables())->toContain('--og-radius: 0px;', "--og-font-sans: 'Hanken Grotesk Variable';")
             ->not->toContain('14px', 'ui-serif');
+    });
+
+    it('sets the heading typeface, and the viewer colours only while the photo view is always dark', function () {
+        themeOptions(['heading_font' => 'ui-serif, Georgia, serif', 'photo_view' => 'dark']);
+
+        $this->get(route('home'))
+            ->assertSee('--og-font-display: ui-serif, Georgia, serif;', false)
+            ->assertSee('--og-viewer-canvas: 0 0 0;', false)
+            ->assertSee('--og-viewer-mark: var(--og-viewer-ink);', false);
+
+        themeOptions(['heading_font' => '', 'photo_view' => '']);
+
+        $this->get(route('home'))
+            ->assertDontSee('--og-font-display', false)
+            ->assertDontSee('--og-viewer-canvas: 0 0 0;', false)
+            ->assertSee('--og-viewer-canvas: var(--og-canvas);', false); // the viewer follows the page colours
     });
 
     it('switches header, footer, landing and login layouts from the settings', function () {

@@ -1,5 +1,5 @@
 <x-filament-widgets::widget>
-    <x-filament::section :heading="__('Your recent uploads')" :description="trans_choice('{0} None in the last 7 days|{1} :count in the last 7 days|[2,*] :count in the last 7 days', $thisWeek)">
+    <x-filament::section :heading="__('Your recent uploads')" :description="trans_choice('{0} No new uploads in the last 7 days|{1} :count new upload in the last 7 days|[2,*] :count new uploads in the last 7 days', $thisWeek)">
         @if ($photos->isEmpty())
             <p class="og-muted">{{ __('Photos you upload appear here.') }}</p>
         @else

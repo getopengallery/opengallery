@@ -53,7 +53,8 @@ trait PhotoPageActions
                 ->color('gray')
                 ->url(fn (Photo $record) => route('media.show', ['media' => $record->original(), 'download' => 1]))
                 ->visible(fn (Photo $record) => $record->original() !== null && AlbumAccess::canDownload(auth()->user(), $record)),
-            TrashActions::moveToTrash()->modalDescription(self::trashDescription()),
+            // Outlined: a routine action next to grey buttons, so it should not be the loudest thing on the page.
+            TrashActions::moveToTrash()->outlined()->modalDescription(self::trashDescription()),
             // A restored photo can be changed again, so editors move on to the edit page.
             TrashActions::restore()->successRedirectUrl(fn (Photo $record): string => PhotoResource::detailUrl($record)),
             TrashActions::deletePermanently(),

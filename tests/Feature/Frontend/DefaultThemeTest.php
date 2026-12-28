@@ -16,7 +16,7 @@ it('renders its stylesheet, line colour, three-per-row album grid and sticky hea
 
     expect($themes->blockView('album-grid'))->toBe('blocks.album-grid.three')
         ->and($themes->option('header_sticky'))->toBeTrue()
-        ->and($themes->cssVariables())->toContain('--og-line: 232 232 232;');
+        ->and($themes->cssVariables())->toContain('--og-line: 211 215 218;', '--og-viewer-canvas: var(--og-canvas);', '--og-mark-shape: 10px 5px 11px 6px / 6px 11px 5px 10px;', '--og-mark-tilt: -0.6deg;');
 
     $this->get(route('home'))
         ->assertOk()
@@ -103,7 +103,7 @@ it('draws the Favorites tile on My albums like an album tile and still links to 
     $this->actingAs($member)->get(route('dashboard'))
         ->assertOk()
         ->assertSee('<a href="'.route('favorites.index').'" class="d2-tile group block rounded-og">', false)
-        ->assertSee('d2-cover aspect-[4/3]', false)
+        ->assertSee('d2-cover aspect-[var(--og-cover-ratio,4/3)]', false)
         ->assertDontSee('aspect-[3/2]', false)
         ->assertSee('1 photo');
 });

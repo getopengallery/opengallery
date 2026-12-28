@@ -45,6 +45,7 @@ describe('as a super admin', function () {
         $group = Group::factory()->create();
         $image = UploadedFile::fake()->image('a.jpg');
         $member = User::factory()->create([
+            'name' => 'Ann <O\'Hara>',
             'email_verified_at' => '2026-03-07 09:05:00',
             'avatar_path' => Avatars::store($image->getRealPath()),
         ]);
@@ -64,6 +65,8 @@ describe('as a super admin', function () {
             ->assertSeeHtml(RoleResource::getUrl('edit', ['record' => $role]))
             ->assertSeeHtml(GroupResource::getUrl('edit', ['record' => $group]))
             ->assertTableColumnStateSet('avatar', Avatars::url($member), $member)
+            // The picture names the person (escaped), since the cell links to them.
+            ->assertSeeHtml('alt="'.e($member->name).'"')
             ->assertActionDoesNotExist(TestAction::make('edit')->table($member))
             ->assertActionHasIcon($approve, ActionIcons::APPROVE)
             ->assertActionHasColor($approve, 'success');

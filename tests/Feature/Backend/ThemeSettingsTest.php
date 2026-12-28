@@ -108,12 +108,39 @@ describe('as an admin', function () {
             ->and(array_map('intval', app(ThemeManager::class)->option('tag_filter_tags')))->toBe([$city->id, $beach->id]);
     });
 
-    it('offers the field border and mark pickers only to the themes that list those tokens', function () {
+    it('offers the field border and mark pickers only to the themes that list those tokens, Default and Scrapbook with both', function () {
         themeOptions(['custom_colors' => true]);
         Livewire::test(ThemeSettings::class)->assertSee('Field borders')->assertSee('Marks');
 
         app(ThemeManager::class)->saveOptions('salon', ['custom_colors' => true]);
         Livewire::withQueryParams(['theme' => 'salon'])->test(ThemeSettings::class)->assertSee('Field borders')->assertDontSee('Marks');
+
+        app(ThemeManager::class)->saveOptions('scrapbook', ['custom_colors' => true]);
+        Livewire::withQueryParams(['theme' => 'scrapbook'])->test(ThemeSettings::class)->assertSee('Field borders')->assertSee('Marks');
+    });
+
+    it('labels the header colour pickers of the Default theme', function () {
+        themeOptions(['custom_colors' => true]);
+
+        Livewire::test(ThemeSettings::class)->assertSee('Header background')->assertSee('Header text')->assertSee('Header lines');
+    });
+
+    it('lists the Default theme\'s home page, typeface, cover shape and photo view settings', function () {
+        Livewire::test(ThemeSettings::class)
+            ->assertSee('Home page')
+            ->assertSee('Show the landing page above the albums')
+            ->assertSee('Heading typeface')
+            ->assertSee('Cover shape')
+            ->assertSee('Photo view');
+    });
+
+    it('lists the Salon theme\'s landing page and login settings, and names its album index section apart from them', function () {
+        Livewire::withQueryParams(['theme' => 'salon'])->test(ThemeSettings::class)
+            ->assertSee('Landing page')
+            ->assertSee('(when registration is open)')
+            ->assertSee('Login and registration')
+            ->assertSee('Heading typeface')
+            ->assertSee('Photo view');
     });
 
     it('saves the Scrapbook settings, including CSS values bound to its own tokens', function () {
@@ -140,4 +167,14 @@ it('shows a theme\'s own texts from its language files in the reader\'s language
         ->assertOk()
         ->assertSee('Farben')
         ->assertSee('Schwarz-Weiß');
+});
+
+it('calls Salon\'s album index section "Albenübersicht" in German and leaves "Startseite" to its landing page', function () {
+    $this->actingAs(userWithRole(Role::SuperAdmin, ['locale' => 'de']));
+
+    $this->get(route('filament.admin.pages.themes.settings', ['theme' => 'salon']))
+        ->assertOk()
+        ->assertSee('Albenübersicht')
+        ->assertSee('Startseite')
+        ->assertSee('Anmeldung und Registrierung');
 });
