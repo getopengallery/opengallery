@@ -16,7 +16,7 @@
         </div>
     </div>
 
-    @if (filled($caption))
+    @if ($image && filled($caption))
         <p class="sl-hero-caption">{{ $caption }}</p>
     @endif
 </div>
