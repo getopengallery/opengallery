@@ -222,12 +222,16 @@ A select field bound to such a token lets administrators pick whole CSS values, 
 } }
 ```
 
-Error pages are rendered without the theme's variables (see [Views](#views)). Give the theme's own tokens fallbacks in its stylesheet with zero specificity, so `theme.json` still wins everywhere else:
+Error pages are rendered without the theme's variables (see [Views](#views)). Give the theme's own tokens fallbacks in its stylesheet with zero specificity, so `theme.json` still wins everywhere else. Dark-mode fallbacks go in `:where(.dark)` the same way, so `variables_dark` still wins on normal pages:
 
 ```css
 :where(:root) {
     --og-pop-1: 255 79 139;
     --og-on-pop: 43 27 61;
+}
+
+:where(.dark) {
+    --og-pop-1: 255 120 170;
 }
 ```
 
@@ -311,7 +315,7 @@ The same folder also reaches the parts of the site that do not come from `resour
 | `views/vendor/{namespace}/...` | Views of a package, the same path Laravel uses for published views, for example `vendor/notifications/email.blade.php` |
 | `views/vendor/mail/html/...` and `views/vendor/mail/text/...` | E-mail layout and components (`button`, `header`, `footer`, `themes/default.css`, ...) |
 
-An error page may be shown because the database is unavailable. Core's 403, 404, 419 and 429 pages are short views around `<x-notice>` (the guest layout with a **Go to the gallery** button), because they only happen in a working application. The 500 and 503 (maintenance) pages must stay self-contained: static markup and the theme's own CSS, with no database, site or theme settings, `route()` or DB-backed components (core's use `url('/')` and the built core stylesheet). Core's two views also carry a small inline script before `@vite` that reads `localStorage` `filament:theme:mode` (`dark`, `light` or `system`, otherwise `prefers-color-scheme`) and toggles the `dark` class on `<html>`, the key the site and the setup wizard use, so they follow the visitor's light or dark choice with core's colours. A theme that replaces `errors/500` or `errors/503` should copy the script to follow dark mode too (inline scripts are allowed, the CSP sets no `script-src`). A theme can override any of them with `views/errors/{status}.blade.php`. An album that a logged-in person may not see has its own page, `albums/forbidden.blade.php`, which themes override like any other view; it gets no album data on purpose.
+An error page may be shown because the database is unavailable. Core's 403, 404, 419 and 429 pages are short views around `<x-notice>` (the guest layout with a **Go to the gallery** button), because they only happen in a working application. The 500 and 503 (maintenance) pages must stay self-contained: static markup and the theme's own CSS, with no database, site or theme settings, `route()` or DB-backed components (core's use `url('/')` and the built core stylesheet). Core's two views also carry a small inline script before `@vite` that reads `localStorage` `filament:theme:mode` (`dark`, `light` or `system`, otherwise `prefers-color-scheme`) and toggles the `dark` class on `<html>`, the key the site and the setup wizard use, so they follow the visitor's light or dark choice with core's colours. Any self-contained theme error page, meaning one not built on `<x-notice>` or the layout (a replaced `errors/500` or `errors/503`, or Scrapbook's `errors/404`), should copy the script, or it stays light in dark mode (inline scripts are allowed, the CSP sets no `script-src`). A theme can override any of them with `views/errors/{status}.blade.php`. An album that a logged-in person may not see has its own page, `albums/forbidden.blade.php`, which themes override like any other view; it gets no album data on purpose.
 
 Album, password and page views pass search engine and link preview details to the layout (`<x-app-layout :meta="$meta">`). Keep that attribute when you override them, and include `partials.page-meta` in the `<head>` of a layout you replace (see [Search engines and link previews](../internals/search-engines.md)).
 
