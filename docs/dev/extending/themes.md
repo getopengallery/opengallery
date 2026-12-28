@@ -97,7 +97,7 @@ Of the bundled themes only Default sets `--og-mark` and `--og-on-mark` itself, a
 
 ### Admin-only tokens
 
-These tokens only shape the admin. They are not in `tokens.css` or Tailwind; their defaults are in the `:where(:root)` block of `resources/css/admin.css`, so a value from the theme always wins. A theme sets them in `variables`, `variables_dark` or a palette, because the admin cannot load a theme stylesheet. Default sets `--og-radius-photo` (`0px`), `--og-mark-shape` and `--og-mark-tilt` (square photo corners, a hand-drawn ring); Salon sets `--og-font-admin` (`'Archivo'`), `--og-photo-mat` (`12px`) and `--og-selected-photo-scale` (`1`: a selected photo keeps its size inside the mat); Scrapbook sets none of them.
+These tokens only shape the admin. They are not in `tokens.css` or Tailwind; their defaults are in the `:where(:root)` block of `resources/css/admin.css`, so a value from the theme always wins. A theme sets them in `variables`, `variables_dark` or a palette, because the admin cannot load a theme stylesheet. Default sets `--og-radius-photo` (`0px`), `--og-mark-shape` and `--og-mark-tilt` (square photo corners, a hand-drawn ring); Salon sets only `--og-font-admin` (`'Archivo'`); Scrapbook sets none of them.
 
 | Variable | Default | Used for |
 | --- | --- | --- |

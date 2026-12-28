@@ -189,7 +189,7 @@ The transparent header needs a reasonably recent browser. In an older one the he
 - **Photographs in**: Colour (the default) or Black and white. Black and white applies to the featured photograph, the covers and the photographs on the site, but not to the full-size view.
 - **Custom CSS**: as in the Default theme.
 
-The photo view uses the page colours, with its bar under the photo (see [Albums and photos](../members-and-visitors/the-site.md#albums-and-photos)). The admin area uses Archivo too and shows the photos of the media library on a light mat.
+The photo view uses the page colours, with its bar under the photo (see [Albums and photos](../members-and-visitors/the-site.md#albums-and-photos)). The admin area uses Archivo too.
 
 On an album's page, a quiet bar with the album's buttons (shown only to the people who may use them) sits above the title, and a short list of Place, Year and Photographs stands beside it. At the foot of the page, **Next series** leads to the next album. Under the album index, **Show 24 more albums** adds the next albums in place; the page navigation below remains for visitors without JavaScript.
 
