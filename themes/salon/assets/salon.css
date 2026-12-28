@@ -1,7 +1,7 @@
 /*
  * Salon theme: a quiet portfolio on a grey wall. Archivo throughout, narrow
  * and heavy for names and headings (the core display tokens), a full-bleed
- * featured photograph, a numbered index of matted square cells and one
+ * featured photograph, a numbered index of square cells and one
  * photograph at a time.
  *
  * Plain CSS, so the theme needs no build step. Colours come only from the
@@ -274,13 +274,17 @@ body:has(.sl-hero) .sl-header {
     gap: 0.75rem;
 }
 
-/* The mat: every cover sits on the surface colour, at its own proportions (contain) inside the square. */
+/* Every cover at its own proportions (contain), centred in the square. The minmax(0) track keeps a portrait cover from stretching the square. */
 .sl-frame {
     display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     place-items: center;
     aspect-ratio: 1 / 1;
     overflow: hidden;
-    padding: 8%;
+}
+
+/* An album without a cover still shows its square. */
+.sl-frame:has(.sl-empty) {
     background-color: rgb(var(--og-surface));
 }
 
