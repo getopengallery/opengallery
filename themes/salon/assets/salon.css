@@ -318,6 +318,7 @@ body:has(.sl-hero) .sl-header {
     flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
+    hyphens: auto;
     font-size: 1.125rem;
     line-height: 1.2;
 }
@@ -536,6 +537,8 @@ body:has(.sl-hero) .sl-header {
     display: grid;
     gap: 2.5rem 5rem;
     align-items: end;
+    overflow-wrap: anywhere;
+    hyphens: auto;
 }
 
 @media (min-width: 1024px) {
