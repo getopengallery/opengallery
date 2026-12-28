@@ -87,7 +87,9 @@
                         "ink",
                         "muted",
                         "line",
-                        "field"
+                        "field",
+                        "header-canvas",
+                        "header-ink"
                     ],
                     "visible_if": {
                         "custom_colors": true

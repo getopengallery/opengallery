@@ -245,7 +245,7 @@ class ThemeSettings extends Page
      */
     private function colorPickers(string $key, string $mode, array $tokens): array
     {
-        $names = ['canvas' => __('Background'), 'surface' => __('Surface'), 'ink' => __('Text'), 'muted' => __('Secondary text'), 'line' => __('Lines'), 'primary' => __('Primary'), 'on-primary' => __('Text on primary'), 'field' => __('Field borders'), 'mark' => __('Marks')];
+        $names = ['canvas' => __('Background'), 'surface' => __('Surface'), 'ink' => __('Text'), 'muted' => __('Secondary text'), 'line' => __('Lines'), 'primary' => __('Primary'), 'on-primary' => __('Text on primary'), 'field' => __('Field borders'), 'mark' => __('Marks'), 'header-canvas' => __('Header background'), 'header-ink' => __('Header text'), 'header-line' => __('Header lines')];
 
         return array_map(fn (string $token) => ColorPicker::make("{$key}.{$mode}.{$token}")
             ->label($names[$token] ?? $token)

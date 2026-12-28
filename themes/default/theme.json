@@ -140,7 +140,10 @@
                         "muted",
                         "line",
                         "field",
-                        "mark"
+                        "mark",
+                        "header-canvas",
+                        "header-ink",
+                        "header-line"
                     ],
                     "visible_if": {
                         "custom_colors": true

@@ -51,6 +51,11 @@ button:focus-visible {
 
 /* ---- Header ---------------------------------------------------------------- */
 
+/* The header's own background; the page colour unless custom colours or a palette set one. */
+.sl-header {
+    background-color: rgb(var(--og-header-canvas));
+}
+
 .sl-header-bar {
     display: flex;
     align-items: center;
