@@ -86,6 +86,23 @@ it('colours the admin from the theme settings', function (?array $options, strin
     ];
 });
 
+it('keeps the lightness of a tinted admin grey equal to the neutral grey so labels stay readable', function (?array $options) {
+    if ($options !== null) {
+        app(ThemeManager::class)->saveOptions('default', $options);
+    }
+
+    foreach (range(50, 700, 50) as $shade) {
+        if (! isset(Color::Neutral[$shade])) {
+            continue;
+        }
+
+        expect(strtok(AdminTheme::gray()[$shade], ' '))->toBe(strtok(Color::Neutral[$shade], ' '));
+    }
+})->with([
+    'the theme colours by default' => [null],
+    'the exp palette' => [['palette' => 'exp']],
+]);
+
 it('gives the admin the danger colour of the active theme', function (string $theme, array $options, string $danger) {
     $themes = app(ThemeManager::class);
     $themes->activate($theme);
