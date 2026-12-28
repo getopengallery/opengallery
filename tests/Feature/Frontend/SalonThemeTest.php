@@ -14,7 +14,7 @@ beforeEach(function () {
 });
 
 it('renders albums and photos with its own blocks, stylesheet and tokens', function () {
-    useTheme('salon');
+    $themes = useTheme('salon');
     $album = scrapbookAlbumWithPhoto();
 
     $this->get(route('home'))
@@ -27,7 +27,9 @@ it('renders albums and photos with its own blocks, stylesheet and tokens', funct
 
     $this->get(route('albums.show', $album))->assertOk()->assertSee('sl-figures', false)->assertDontSee('sl-figures--pairs', false);
     $this->get('/themes/salon/salon.css')->assertOk()->assertHeader('Content-Type', 'text/css; charset=utf-8');
-    expect(base_path('themes/salon/assets/fonts/jost-latin-wght-normal.woff2'))->toBeFile();
+    expect(base_path('resources/css/fonts/archivo-latin-wdth-wght.woff2'))->toBeFile()
+        ->and(base_path('resources/css/fonts/OFL-Archivo.txt'))->toBeFile()
+        ->and($themes->cssVariables())->toContain("--og-font-display: 'Archivo'", '--og-viewer-canvas: var(--og-canvas);');
 });
 
 it('shows the first album cover as the hero on the first page, with its caption and introduction', function () {
@@ -99,7 +101,7 @@ it('shows photographs in pairs when chosen', function () {
 it('switches to its linen palette', function () {
     $themes = useTheme('salon', ['palette' => 'linen']);
 
-    expect($themes->cssVariables())->toContain('--og-canvas: 245 242 236;');
+    expect($themes->cssVariables())->toContain('--og-canvas: 220 216 207;');
 });
 
 it('offers the column picker next to the index title unless it is switched off', function (bool $enabled) {
