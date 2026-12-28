@@ -103,7 +103,7 @@ it('draws the Favorites tile on My albums like an album tile and still links to 
     $this->actingAs($member)->get(route('dashboard'))
         ->assertOk()
         ->assertSee('<a href="'.route('favorites.index').'" class="d2-tile group block rounded-og">', false)
-        ->assertSee('d2-cover aspect-[4/3]', false)
+        ->assertSee('d2-cover aspect-[var(--og-cover-ratio,4/3)]', false)
         ->assertDontSee('aspect-[3/2]', false)
         ->assertSee('1 photo');
 });

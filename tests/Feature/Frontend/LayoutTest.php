@@ -173,6 +173,22 @@ describe('the site name and look', function () {
             ->not->toContain('14px', 'ui-serif');
     });
 
+    it('sets the heading typeface, and the viewer colours only while the photo view is always dark', function () {
+        themeOptions(['heading_font' => 'ui-serif, Georgia, serif', 'photo_view' => 'dark']);
+
+        $this->get(route('home'))
+            ->assertSee('--og-font-display: ui-serif, Georgia, serif;', false)
+            ->assertSee('--og-viewer-canvas: 0 0 0;', false)
+            ->assertSee('--og-viewer-mark: var(--og-viewer-ink);', false);
+
+        themeOptions(['heading_font' => '', 'photo_view' => '']);
+
+        $this->get(route('home'))
+            ->assertDontSee('--og-font-display', false)
+            ->assertDontSee('--og-viewer-canvas: 0 0 0;', false)
+            ->assertSee('--og-viewer-canvas: var(--og-canvas);', false); // the viewer follows the page colours
+    });
+
     it('switches header, footer, landing and login layouts from the settings', function () {
         $themes = app(ThemeManager::class);
         expect($themes->blockView('photo-grid'))->toBe('blocks.photo-grid');

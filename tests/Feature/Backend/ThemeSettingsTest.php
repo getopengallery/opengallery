@@ -125,6 +125,15 @@ describe('as an admin', function () {
         Livewire::test(ThemeSettings::class)->assertSee('Header background')->assertSee('Header text')->assertSee('Header lines');
     });
 
+    it('lists the Default theme\'s home page, typeface, cover shape and photo view settings', function () {
+        Livewire::test(ThemeSettings::class)
+            ->assertSee('Home page')
+            ->assertSee('Show the landing page above the albums')
+            ->assertSee('Heading typeface')
+            ->assertSee('Cover shape')
+            ->assertSee('Photo view');
+    });
+
     it('saves the Scrapbook settings, including CSS values bound to its own tokens', function () {
         useScrapbookTheme();
         $grid = 'linear-gradient(rgb(var(--og-ink) / 0.08) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--og-ink) / 0.08) 1px, transparent 1px)';

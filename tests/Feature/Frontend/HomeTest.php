@@ -56,6 +56,23 @@ describe('a guest', function () {
         $this->get(route('home'))->assertOk()->assertDontSee('object-position', false);
     });
 
+    it('sees the cover kept around the chosen spot for the cover shape set in the theme', function (string $shape, float $ratio) {
+        Storage::fake('gallery');
+        $album = Album::factory()->visibility(Visibility::Public)->create();
+        $photo = galleryPhoto($album, width: 160, height: 240);
+        $album->update(['cover_photo_id' => $photo->id, 'cover_focus' => ['photo' => $photo->id, 'x' => 70, 'y' => 30]]);
+        themeOptions(['cover_ratio' => $shape]);
+
+        $response = $this->get(route('home'))->assertOk()->assertSee('style="'.$album->fresh()->coverFocusStyle($ratio).'"', false);
+
+        $shape === ''
+            ? $response->assertDontSee('--og-cover-ratio:', false)
+            : $response->assertSee("--og-cover-ratio: {$shape};", false);
+    })->with([
+        'a square' => ['1 / 1', 1.0],
+        'the 4:3 default' => ['', 4 / 3],
+    ]);
+
     it('gets the site description and the plain summary card in the link preview, escaped', function () {
         Setting::put(SiteSettings::DESCRIPTION, 'Photos by "us" <script>alert(1)</script>');
 
