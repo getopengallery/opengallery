@@ -144,11 +144,18 @@
                     "css_variable": "--og-index-columns",
                     "default": "",
                     "options": {
-                        "": "theme-salon::settings.fields.index_columns.options.four",
                         "2": "theme-salon::settings.fields.index_columns.options.two",
                         "3": "theme-salon::settings.fields.index_columns.options.three",
+                        "": "theme-salon::settings.fields.index_columns.options.four",
                         "5": "theme-salon::settings.fields.index_columns.options.five",
                         "6": "theme-salon::settings.fields.index_columns.options.six"
+                    },
+                    "previews": {
+                        "2": "previews/index-columns-two.svg",
+                        "3": "previews/index-columns-three.svg",
+                        "": "previews/index-columns-four.svg",
+                        "5": "previews/index-columns-five.svg",
+                        "6": "previews/index-columns-six.svg"
                     },
                     "help": "theme-salon::settings.fields.index_columns.help"
                 },
@@ -161,6 +168,10 @@
                     "options": {
                         "": "theme-salon::settings.fields.titles.options.always",
                         "0": "theme-salon::settings.fields.titles.options.on_hover"
+                    },
+                    "previews": {
+                        "": "previews/titles-always.svg",
+                        "0": "previews/titles-on-hover.svg"
                     },
                     "help": "theme-salon::settings.fields.titles.help"
                 },
@@ -201,6 +212,11 @@
                         "default": "theme-salon::settings.fields.landing_layout.options.text_only",
                         "split": "theme-salon::settings.fields.landing_layout.options.text_and_image",
                         "cover": "theme-salon::settings.fields.landing_layout.options.full_screen_image"
+                    },
+                    "previews": {
+                        "default": "previews/landing-layout-text-only.svg",
+                        "split": "previews/landing-layout-text-and-image.svg",
+                        "cover": "previews/landing-layout-full-screen-image.svg"
                     }
                 },
                 {
@@ -243,6 +259,11 @@
                         "default": "theme-salon::settings.fields.auth_layout.options.centered",
                         "split": "theme-salon::settings.fields.auth_layout.options.beside_a_photo",
                         "cover": "theme-salon::settings.fields.auth_layout.options.on_a_photo"
+                    },
+                    "previews": {
+                        "default": "previews/auth-layout-centered.svg",
+                        "split": "previews/auth-layout-beside-a-photo.svg",
+                        "cover": "previews/auth-layout-on-a-photo.svg"
                     }
                 },
                 {
@@ -308,6 +329,11 @@
                         "pairs": "theme-salon::settings.fields.photo_grid_layout.options.pairs",
                         "exhibition": "theme-salon::settings.fields.photo_grid_layout.options.exhibition"
                     },
+                    "previews": {
+                        "default": "previews/photo-grid-layout-single.svg",
+                        "pairs": "previews/photo-grid-layout-pairs.svg",
+                        "exhibition": "previews/photo-grid-layout-exhibition.svg"
+                    },
                     "help": "theme-salon::settings.fields.photo_grid_layout.help"
                 },
                 {
@@ -320,6 +346,10 @@
                         "": "theme-salon::settings.fields.photo_filter.options.colour",
                         "grayscale(1) contrast(1.05)": "theme-salon::settings.fields.photo_filter.options.black_and_white"
                     },
+                    "previews": {
+                        "": "previews/photo-filter-colour.svg",
+                        "grayscale(1) contrast(1.05)": "previews/photo-filter-black-and-white.svg"
+                    },
                     "help": "theme-salon::settings.fields.photo_filter.help"
                 },
                 {
@@ -330,6 +360,10 @@
                     "options": {
                         "": "theme-salon::settings.fields.photo_view.options.the_wall",
                         "dark": "theme-salon::settings.fields.photo_view.options.always_dark"
+                    },
+                    "previews": {
+                        "": "previews/photo-view-the-wall.svg",
+                        "dark": "previews/photo-view-always-dark.svg"
                     },
                     "css_variables": {
                         "dark": {

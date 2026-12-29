@@ -121,6 +121,7 @@
   },
   "themes-list": { "url": "/admin/themes", "as": "admin@example.com" },
   "themes-settings": { "url": "/admin/themes/settings", "as": "admin@example.com" },
+  "themes-settings-layouts": { "url": "/admin/themes/settings", "as": "admin@example.com", "clip": "section.fi-section:has(h2:text-is('Header'))" },
   "themes-upload": { "url": "/admin/themes", "as": "admin@example.com", "steps": [{ "click": "button:has-text('Upload theme')" }, { "wait": 600 }] },
   "themes-scrapbook": {
     "url": "/", "as": null,

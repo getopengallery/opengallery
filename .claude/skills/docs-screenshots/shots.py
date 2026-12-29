@@ -385,9 +385,10 @@ def shoot(browser, name: str, shot: dict, sessions: dict) -> None:
     page.wait_for_timeout(shot.get("delay", 300))
 
     options = {"animations": "disabled", "caret": "hide"}
-    if shot.get("clip"):
-        # A sticky Save bar would float over the cropped field.
+    if shot.get("clip") or shot.get("full_page"):
+        # A sticky Save bar would float over the cropped field, or mid-page in a full-page shot.
         page.add_style_tag(content=".fi-sc-actions.fi-sticky .fi-ac{position:static!important;transform:none!important}")
+    if shot.get("clip"):
         # One selector, or a list: the crop then covers all of them.
         selectors = shot["clip"] if isinstance(shot["clip"], list) else [shot["clip"]]
         boxes = []

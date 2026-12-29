@@ -450,18 +450,73 @@ Field types:
 | --- | --- | --- |
 | `text`, `textarea` | String | |
 | `toggle` | Boolean | |
-| `select` | Option key | Needs `options` |
-| `layout` | Option key | Like `select`, shown as buttons. Use with `block` to choose a block variant. |
+| `select` | Option key | Needs `options`. Shown as picture cards when `previews` covers every option (see [Option pictures](#option-pictures)); typeface selects always are. |
+| `layout` | Option key | Like `select`, shown as buttons (picture cards when `previews` covers every option). Use with `block` to choose a block variant. |
 | `image` | Photo id (integer, null when empty) | A photo chosen in the same picker as album covers (`MediaPickerField`): any photo the person may see, or a new upload, which goes to their private "Site images" album (`Album::siteImages()`, upload target `site-images`). `Theme::option($key)` returns the id; `Theme::image($key)` returns a URL. `max_kb` no longer applies. |
 | `pages` | List of page IDs | Read with `Theme::pages()`, which skips drafts and pages the visitor may not see. |
 | `tags` | List of tag IDs | A searchable multi-select of all tags, kept in the order picked. Read with `Theme::option($key, [])` and look the ids up yourself, for example to filter the `$tags` of the home view (see `themes/default/views/albums/index.blade.php`). |
-| `palette` | Palette key | Options come from `palettes` |
+| `palette` | Palette key | Options come from `palettes`. Each option shows a swatch drawn by core (see [Palette swatches](#palette-swatches)). |
 | `colors` | Light and dark hex per token | Needs `tokens`, for example `["primary", "canvas"]`. `field` and `mark` are valid tokens (labelled "Field borders" and "Marks"); Default and Scrapbook list both, Salon only `field`. The header tokens are valid too: `header-canvas`, `header-ink` and `header-line` (labelled "Header background", "Header text" and "Header lines"), and also `header-surface` and `header-muted`, which no bundled theme lists. Default lists `header-canvas`, `header-ink` and `header-line`, Salon `header-canvas` and `header-ink`, Scrapbook none |
 | `css` | CSS | Added to every site page, escaped so it cannot leave its style tag |
 
-Optional field keys: `label`, `help`, `default`, `visible_if` (`{"other_key": value}`), `block` (the field picks that block's variant), `css_variable` (the value is written to that `--og-*` variable), `css_variables` (a `select` field: per option, the variables that option writes, see [Palettes](#palettes)).
+Optional field keys: `label`, `help`, `default`, `visible_if` (`{"other_key": value}`), `block` (the field picks that block's variant), `css_variable` (the value is written to that `--og-*` variable), `css_variables` (a `select` field: per option, the variables that option writes, see [Palettes](#palettes)), `previews` (a `select` or `layout` field: a picture per option, see [Option pictures](#option-pictures)) and `accents` (a `palette` field: see [Palette swatches](#palette-swatches)).
+
+A choice is saved as the option's string key. A submitted empty choice keeps the saved value instead of clearing it.
 
 Give every section a `key`: child themes match sections by it. Texts (section `label` and `description`, field `label` and `help`, option and palette names, the theme's `name` and `description`) are shown as written, or translated when they are a key in the theme's namespace, such as `"label": "theme-polaroid::settings.sections.login"`. See [Languages and translations](translations.md#writing-themes).
+
+### Option pictures
+
+The settings page shows a `select` or `layout` field as small picture cards, 8:5 each, when the field has a `previews` map from option value to an SVG path relative to the theme's `assets/` folder. The card of the saved option has a dark ring and a bold name; clicking it again keeps it picked. The pictures show the saved settings and do not follow unsaved changes elsewhere on the page.
+
+```json
+{ "key": "footer_layout", "type": "layout", "label": "Layout", "block": "site-footer", "default": "default",
+  "options": { "default": "One line", "columns": "Columns", "none": "No footer" },
+  "previews": { "default": "previews/footer-layout-one-line.svg", "columns": "previews/footer-layout-columns.svg", "none": "previews/footer-layout-no-footer.svg" } }
+```
+
+The pictures are used only when there is one for every option. If one is missing, not an SVG or fails the rules below, the whole field stays a dropdown (`select`) or plain buttons (`layout`). `ThemeManager::optionPreview(string $slug, array $field, string $option): ?string` returns the SVG text or null. It looks through the theme's parent chain, child first, so a child theme can ship its own picture for an option it adds. The bundled themes keep theirs in `themes/{slug}/assets/previews/`, named `{field-key}-{option}.svg`.
+
+The SVG is inlined into the admin page, so a file is ignored unless it:
+
+- starts with `<svg`;
+- has no `<style>`, `<script>` or `<foreignObject>`;
+- has no `id=` attribute and no `on…=` event attribute.
+
+Give it a `viewBox` (for example `viewBox="0 0 160 100"`) and no fixed width or height; the card scales it. Draw with the admin's classes instead of colours, so the picture follows light and dark mode. They are defined at the end of `resources/css/admin.css`, which also says which one fills and which one strokes:
+
+| Class | Draws |
+| --- | --- |
+| `sk-paper`, `sk-surface`, `sk-ink`, `sk-text` | Fills: the page, a sheet on it, strong text and normal text |
+| `sk-photo`, `sk-photo-ridge`, `sk-tile` | Fills: a photo, the hills in it and an album tile |
+| `sk-shade`, `sk-shade-ridge` | Fills: a dark photo and its hills |
+| `sk-line` | Fill in the border colour |
+| `sk-outline` | Outline only (stroke, no fill) in the border colour |
+| `sk-white`, `sk-white-soft`, `sk-black` | Fills that stay white, faded white or black, for text on a photo |
+| `sk-white-outline` | White outline only |
+| `sk-cursor`, `sk-tape` | Fills: a pointer and a strip of tape |
+| `sk-dots`, `sk-rules` | Strokes: dotted paper and ruled lines |
+
+Plain `fill` attributes are allowed too. Salon's colour sketch of "Photographs in" uses them, and its black and white one adds `style="filter:grayscale(1)"` to the root element.
+
+A child theme's `previews` merge per option over its parent's, like `options` and `css_variables`.
+
+### Typeface and palette cards
+
+Two kinds of field get their cards from core, so they need no files and no `previews`:
+
+- A `select` whose options write `--og-font-sans` or `--og-font-display` (through `css_variables` or `css_variable`) shows "Aa" and the sample "Summer by the lake" in each option's font.
+- A `palette` field shows a swatch of each palette's light and dark colours side by side, drawn from the palette's values (the administrator's own colours are left out).
+
+#### Palette swatches
+
+The bottom row of a swatch shows two tiles in the line colour. To show other colours there, list up to four CSS variable names in `accents` on the `palette` field. Scrapbook shows its tape colours:
+
+```json
+{ "key": "palette", "type": "palette", "label": "Tape colours", "accents": ["--og-pop-1", "--og-pop-2", "--og-pop-3", "--og-pop-4"] }
+```
+
+### Reading settings
 
 Values are stored per theme in the `settings` table (`theme.options.{slug}`). Read them in Blade:
 
@@ -487,7 +542,7 @@ A theme with `"parent": "{slug}"` builds on another theme (up to five levels):
 Settings merge like this:
 
 - sections match by `key`, or by `label` when they have no key; fields match by `key`;
-- a matching section or field takes the child's attributes over the parent's, and a field's `options` are added to the parent's; its `css_variables` merge per option the same way (the child's entry for an option replaces the parent's entry for that option, the parent's other entries stay, and `{}` leaves an option setting nothing);
+- a matching section or field takes the child's attributes over the parent's, and a field's `options` are added to the parent's; its `css_variables` and `previews` merge per option the same way (the child's entry for an option replaces the parent's entry for that option, the parent's other entries stay, and `{}` leaves an option setting nothing);
 - new sections and fields are added at the end;
 - `"remove": true` drops the parent's section or field.
 

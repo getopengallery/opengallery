@@ -38,6 +38,8 @@ A theme is more than a set of colours. Besides colours, corners and typeface, it
 
 Each theme decides which of these it offers, so the settings page looks different from theme to theme. Settings you save belong to one theme: switching to another theme and back keeps them.
 
+Many choices are picked from small pictures instead of a list. Layouts and styles show a sketch of each option, typefaces show a sample line in each font, and palettes show their light and dark colours side by side. Click a picture to pick it: the picked one has a dark frame and a bold name, and clicking it again keeps it picked. The pictures show your saved settings, so they do not change until you click **Save**. A choice a theme has no pictures for is shown as a normal list or row of buttons.
+
 ## The bundled themes
 
 OpenGallery comes with three themes. Each one keeps its own settings.
@@ -78,6 +80,8 @@ In every palette the photo view uses the colours of the page: a light table in l
 After updating to a version with this look, a site on the Default theme looks different: a grey page, a light photo view and red marks instead of black ones. Moss and Experimental keep their own white pages. Settings and custom colours are kept.
 
 ### Header
+
+![The header layouts as picture cards](../../assets/themes-settings-layouts.webp)
 
 - **Layout**: Classic (logo left, links right), Centered (logo above the links) or Minimal (logo and a menu button).
 - **Pages in the header**: which [pages](../content/pages.md) to link.
